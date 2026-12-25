@@ -110,14 +110,6 @@
   }
   lattice($('#large'),pairs);
   lattice($('#small'),[[1,0],[1,17]]);
-  const buttons = $$('[data-power]');
-  buttons.forEach(btn=>btn.addEventListener('click',()=>{
-    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-    $('#leftweight').textContent=String(7**Number(btn.dataset.power));
-    $('#explain').textContent=btn.dataset.power==='2' ?
-      'With squared cofactors, the first pair carries 49 times the weight of the second. Both intersection lengths are still one.' :
-      'Equal weights give both pairs a value of 1. Counting the common factor of 17 alone loses the difference between 7 and 1.';
-  }));
   const nav = $('#nav'), menu = $('.menu'), links = $$('#nav a');
   function toggleMenu(open) {
     menu.setAttribute('aria-expanded',String(open));

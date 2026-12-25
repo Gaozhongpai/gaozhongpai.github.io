@@ -17,7 +17,7 @@
   const info = {
     overview:{
       role:'Reading the map',title:'One criterion, two test cases',
-      description:'The real quadratic character belongs to both problems. The level-one form tests Grand RH beyond this dihedral example. The unified paper gives a criterion for each case. Both still need the signed bound.',
+      description:'Both examples belong to Grand RH. The real quadratic character also belongs to Unitary Weil. The missing signed bound is open in both cases.',
       links:[['Read the criterion',pdf+50],['See the open estimate','#problem']],
       more:['induction','How the goals relate']
     },
@@ -56,12 +56,12 @@
     },
     grand:{
       role:'Open problem · Automorphic forms',title:'Grand Riemann hypothesis',
-      description:'Do all nontrivial zeros of standard L-functions of unitary cuspidal representations of GL(n) lie on Re s = ½, for every degree and every number field? The two forms in the paper are special cases. The level-one form tests the method beyond the dihedral example.',
+      description:'The conjecture covers standard cuspidal L-functions on GL(n) over every number field. Both test cases occur on GL(2) over ℚ.',
       links:[['Forms in scope',pdf+2],['Open estimate','#problem']],more:['induction','Why this would imply the Weil case']
     },
     weil:{
       role:'Open problem · Weil representations',title:'Unitary Weil L-functions',
-      description:'The target covers finite-dimensional continuous unitary representations of global Weil groups over all number fields. In dimension one these are unitary Hecke characters. The paper treats a single infinite-order example. Its signed estimate remains open.',
+      description:'The target covers finite-dimensional unitary Weil representations over all number fields. The real quadratic example is one-dimensional and has infinite order.',
       links:[['Real quadratic example',pdf+1],['All-height criterion',pdf+50]],more:['induction','Trace the link from Grand RH']
     },
     induction:{
@@ -144,7 +144,10 @@
   function choose(id,fromClick=false){
     current=id;
     const data=info[id];
-    reset.disabled=id==='overview';
+    reset.setAttribute('aria-pressed',String(id==='overview'));
+    for(const btn of root.querySelectorAll('[data-route]')){
+      btn.setAttribute('aria-pressed',String(id===btn.dataset.route));
+    }
     note.innerHTML='<div><div class="tag">'+data.role+'</div><h3>'+data.title+'</h3></div>'+
       '<div><p>'+data.description+'</p><div class="map-links"></div></div>';
     const links=note.querySelector('.map-links');
@@ -188,6 +191,9 @@
     b.addEventListener('click',()=>choose(id===current?'overview':id,true));
   }
   reset.addEventListener('click',()=>choose('overview',true));
+  for(const btn of root.querySelectorAll('[data-route]')){
+    btn.addEventListener('click',()=>choose(btn.dataset.route,true));
+  }
   function readLink(){
     const hash=location.hash;
     if(hash==='#map')choose('overview');

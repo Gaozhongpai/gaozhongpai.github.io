@@ -4,12 +4,14 @@ Two illustrated guides to research by [Zhongpai Gao](https://sites.google.com/si
 
 | Guide | Question | Try it |
 | --- | --- | --- |
-| [Arithmetic Tensor Geometry](https://gaozhongpai.github.io/ATG/) | How does weighting an arithmetic intersection change which zeros of an *L*-function a prime sum can detect? | [Explore the research map](https://gaozhongpai.github.io/ATG/#map) · [Compare weights](https://gaozhongpai.github.io/ATG/#framework) |
+| [Arithmetic Tensor Geometry](https://gaozhongpai.github.io/ATG/) | How does weighting an arithmetic intersection change which zeros of an *L*-function a prime sum can detect? | [Explore the research map](https://gaozhongpai.github.io/ATG/#map) · [Try the demo](https://gaozhongpai.github.io/ATG/#demo) |
 | [Tensor Geometry of Shared Representations](https://gaozhongpai.github.io/TensorGeometry/) | How much does a camera lose when two readers must use the same representation? | [Try the camera](https://gaozhongpai.github.io/TensorGeometry/#camera) · [Explore the width boundary](https://gaozhongpai.github.io/TensorGeometry/#width) |
 
 ## Arithmetic Tensor Geometry
 
-[![Two integer directions on the quadratic cone](ATG/cover.png)](https://gaozhongpai.github.io/ATG/#map)
+[![An illustration of the conjectured critical line](ATG/critical-line-card.png)](https://gaozhongpai.github.io/ATG/#map)
+
+[Change the cofactor weight](https://gaozhongpai.github.io/ATG/#demo) to see the predicted growth exponent, or [add eight split-prime coefficients](https://gaozhongpai.github.io/ATG/#signs) and see why the order of operations matters.
 
 The [research map](https://gaozhongpai.github.io/ATG/#map) connects [the unified paper](https://hexagonmath.org/2612.06656v4) to six companion papers. Select a node to see which result is used, how it enters the argument and where to read the source. The numbers [12]–[17] follow the v4 bibliography.
 
@@ -41,4 +43,4 @@ Open [the local research map](http://127.0.0.1:8000/ATG/#map) or [the local came
 
 GitHub Pages serves the root of the `main` branch. Push changes to `main` and check the [Pages deployment](https://github.com/Gaozhongpai/gaozhongpai.github.io/actions). Keep [`TG/`](TG/) as the short redirect to [`TensorGeometry/`](TensorGeometry/).
 
-The map labels and no-script summary live in [`ATG/index.html`](ATG/index.html). [`ATG/map.js`](ATG/map.js) contains the connections, explanations and source links. [`ATG/map.css`](ATG/map.css) controls the desktop and mobile layouts. When changing the paper version, check the bibliography numbers, theorem references and PDF page links together.
+The two demonstrations use [`ATG/lab.js`](ATG/lab.js) and [`ATG/lab.css`](ATG/lab.css). The map labels and no-script summary live in [`ATG/index.html`](ATG/index.html). [`ATG/map.js`](ATG/map.js) contains the connections, explanations and source links. [`ATG/map.css`](ATG/map.css) controls the desktop and mobile layouts. When changing the paper version, check the bibliography numbers, theorem references and PDF page links together.
