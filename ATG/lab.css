@@ -13,11 +13,32 @@
 @media(max-width:370px){
  .hero-switch button{gap:4px;padding-inline:6px}
  .hero-visual figcaption{font-size:12px}
+ #surface-motion{width:32px}
+ #surface-view{min-width:84px}
 }
 @media print{#hero-project{display:none}}
-.critical-art{mix-blend-mode:multiply}
+.surface-stage{position:relative;aspect-ratio:4/3;container-type:inline-size}
+.surface-stage img{mix-blend-mode:multiply}
+.surface-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y pinch-zoom}
+.surface-stage canvas:active{cursor:grabbing}
+.surface-stage canvas:focus-visible{outline-offset:0;border-radius:6px}
+.surface-stage canvas.plane{cursor:default;touch-action:auto}
+.model-key{position:absolute;top:5%;left:4%;color:#22469e;font:450 clamp(11px,3.65cqw,20px)/1.5 var(--serif);opacity:0;pointer-events:none}
+.surface-actions:not([hidden]){display:flex;align-items:center;gap:3px}
+.surface-actions>span{padding-right:4px}
+.surface-actions button{display:flex;align-items:center;justify-content:center;color:var(--blue);height:40px;font-weight:600}
+#surface-motion{width:38px;border-radius:50%}
+#surface-motion svg{width:18px;height:18px}
+#surface-motion:hover{background:#eaf0ff}
+#surface-motion:disabled{display:none}
+.surface-actions:has(#surface-motion:disabled){gap:18px}
+#surface-motion .play-icon,#surface-motion.paused .pause-icon{display:none}
+#surface-motion.paused .play-icon{display:block}
+#surface-view{gap:6px;min-width:92px}
+#surface-view:hover{text-decoration:underline;text-underline-offset:4px}
+@media print{.surface-actions:not([hidden]),#surface,.model-key{display:none}.surface-fallback[hidden]{display:inline}}
 .critical-art img{display:block;width:100%;height:auto}
-.critical-art figcaption span{font:450 18px/1.2 var(--serif);color:#b43c17;display:inline-block;margin-right:9px;padding-right:12px;border-right:1px solid #c4c9ce}
+.critical-art .critical-label{font:450 18px/1.2 var(--serif);color:#b43c17;display:inline-block;margin-right:9px;padding-right:12px;border-right:1px solid #c4c9ce}
 .headline .primary{gap:10px}
 .intro .lead{max-width:490px;text-wrap:pretty}
 .lab{padding-block:clamp(42px,4vw,64px)}
@@ -174,7 +195,7 @@
  .geometry-detail .cone figcaption{margin-inline:0;gap:4px}
  .geometry-detail .cone figcaption i{display:none}
  .critical-art figcaption{font-size:12px}
- .critical-art figcaption span{font-size:16px}
+ .critical-art .critical-label{font-size:16px}
  .headline .primary{padding-inline:15px}
  .lab,#problem .chapter,.atlas,#results,#papers{padding-block:34px}
  .lab h2{font-size:32px}

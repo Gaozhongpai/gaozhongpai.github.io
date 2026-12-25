@@ -20,8 +20,9 @@
 <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="map.css">
-<link rel="stylesheet" href="lab.css?v=hero">
+<link rel="stylesheet" href="lab.css?v=surface">
 <script defer src="guide.js?v=hero"></script>
+<script defer src="surface.js"></script>
 <script defer src="map.js"></script>
 <script defer src="lab.js"></script>
 </head>
@@ -63,8 +64,23 @@
     </button>
    </div>
    <figure class="critical-art" id="hero-surface">
-    <img src="critical-line.webp" alt="An artistic interpretation of Grand RH with blue waves meeting a vertical red line. The points are illustrative." width="1448" height="1086" fetchpriority="high">
-    <figcaption><span>Re(<i>s</i>) = ½</span> Grand RH · Illustration</figcaption>
+    <div class="surface-stage">
+     <img src="critical-line.webp" alt="An artistic interpretation of Grand RH with blue waves meeting a vertical red line. The points are illustrative." width="1448" height="1086" fetchpriority="high">
+     <canvas id="surface" title="Drag to rotate" hidden tabindex="0" role="img" aria-label="Illustrative polynomial surface. Five model zeros lie on the red critical line." aria-describedby="surface-help"></canvas>
+     <div class="model-key" aria-hidden="true"><i>P</i>(<i>w</i>) = <i>w</i>(<i>w</i>² + 1)(<i>w</i>² + 4)<br><i>w</i> = <i>s</i> − ½</div>
+    </div>
+    <figcaption>
+     <span class="critical-label">Re(<i>s</i>) = ½</span>
+     <span class="surface-fallback">Grand RH · Illustration</span>
+     <div class="surface-actions" hidden>
+      <span>Model</span>
+      <button type="button" id="surface-motion" aria-controls="surface" aria-label="Pause rotation" title="Pause rotation">
+       <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause-icon" d="M7 5v10m6-10v10" stroke-width="3"/><path class="play-icon" d="M6 4l10 6-10 6z" fill="currentColor"/></svg>
+      </button>
+      <button type="button" id="surface-view" aria-controls="surface"><svg aria-hidden="true"><use href="#turn"/></svg><span>View zeros</span></button>
+     </div>
+     <span id="surface-help" hidden>Drag or use the arrow keys to rotate. Space toggles rotation. Home resets the view. The surface shows the real part of P(w) = w(w² + 1)(w² + 4), scaled by a positive Gaussian, with w = s − ½. The red dots are zeros of this model polynomial.</span>
+    </figcaption>
    </figure>
    <figure id="hero-cone" hidden>
     <div class="plate"><svg id="hero-geometry" viewBox="0 0 560 446" role="img" aria-label="The quadratic cone"></svg></div>
