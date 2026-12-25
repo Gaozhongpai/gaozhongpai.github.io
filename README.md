@@ -37,7 +37,7 @@ Start with a two-pixel camera. Change its message budget, compare the costs of s
 
 The [width diagram](https://gaozhongpai.github.io/TensorGeometry/#width) tracks which assumptions Theorem 10 uses. Compare the rank and geometric proofs, then try the two puzzles in the submitted revision. [Fit any pair of readers](https://gaozhongpai.github.io/TensorGeometry/#conflict), then [balance all three](https://gaozhongpai.github.io/TensorGeometry/#balance) on one table with four channels each. The 3/8 optimum applies to the eight switches in this example. [Results 10A–10G](https://gaozhongpai.github.io/TensorGeometry/#allocation) explain what it costs to balance the losses. In [Theorem 15](https://gaozhongpai.github.io/TensorGeometry/#learning), try 75% to see how two readers value the same clue.
 
-The revision has a 16-page main argument, proof appendices A–H and a 33-page applications supplement. Page links still point to the public v1 PDF. Check the public revision and its actual PDF page numbers before changing these links.
+The author’s submitted v2 includes the [main paper](https://gaozhongpai.github.io/TensorGeometry/paper-v2.pdf) with a 16-page argument and proof appendices A–H, plus the [33-page applications supplement](https://gaozhongpai.github.io/TensorGeometry/applications-v2.pdf). Page links still point to the public v1 PDF. Check the public revision and its actual PDF page numbers before changing these links.
 
 [Paper on arXiv](https://arxiv.org/abs/2612.37997) · [References](https://gaozhongpai.github.io/TensorGeometry/#cite) · [Site files](TensorGeometry/)
 

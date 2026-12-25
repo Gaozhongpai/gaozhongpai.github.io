@@ -322,3 +322,12 @@ aside{padding-top:451px}
  .paper-guide>div{grid-template-columns:1fr;gap:4px}
  #width .presets{display:grid;grid-template-columns:1fr 1fr}
 }
+
+.author-copy{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 17px;margin-top:19px;font:620 15px/1.45 var(--sans)}
+.author-copy span{color:var(--rust)}
+@media(max-width:900px){
+ .author-copy{font-size:14px;gap:4px 13px;margin-top:14px}
+}
+@media(max-width:359px){
+ .author-copy{font-size:13px;column-gap:10px}
+}
