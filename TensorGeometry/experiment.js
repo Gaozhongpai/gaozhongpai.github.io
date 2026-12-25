@@ -17,45 +17,90 @@
 
   // Section 9. With c = 1/2, the three optimal codes at equal task weights
   // are a constant, agreement, and the number of bright lights.
-  const save = (size) => {
-    const groups = [[0,0,0,0],[1,0,0,1],[2,1,1,0]][size-1];
-    const mid = size === 1 ? [121] : size === 2 ? [164,78] : [190,121,52];
-    const values = [[1,1],[1,0],[0,1],[0,0]];
-    const truth = size === 1 ? ['50%'] : size === 2 ? ['No','Yes'] : ['Yes','No','Yes'];
-    const risks = [[1,1],[.2,.5],[.05,.05]][size-1];
-    const names = [
-      'One value fits every scene. The picture is always gray, and the chance of agreement is always one half. Neither reader gains from a separate code.',
-      'Two values store whether the lights match. The answer is perfect, but both bright and both dim get the same code. Their average picture is gray.',
-      'Three values store the number of bright lights. Both readers reach their separate optima. The picture still loses the difference between the lights.'
-    ];
-    const tone = (value) => value === .5 ? '#b9c1c4' : value ? '#ffc06a' : '#253f53';
-    let s = t(70,20,'Lights') + t(252,20,'Saved value') + t(416,20,'Picture') + t(529,20,'Match?');
-    values.forEach((pair,i)=>{
-      const y = 52 + i*46, dest = groups[i];
-      const hue = size>1 && dest !== 1 ? '#c26843' : blue;
-      s+=path('M109 '+y+'C170 '+y+' 166 '+mid[dest]+' 232 '+mid[dest],hue,2.3,'none','opacity=".72"');
-      pair.forEach((v,j)=>{
-        s+=dot(53+34*j,y,13,tone(v),v?'#e4a854':'#253f53',1);
-        if(v) s+=dot(49+34*j,y-4,4,'#ffdf9f','none');
+  // Compare a single message with two separately optimized messages.
+  // The number of possible values is a limit per message, never a sum.
+  let shared=true, alphabet=2;
+  const lights=[[1,1],[1,0],[0,1],[0,0]];
+  const tone = v=>v===.5?'#b9c1c4':v===1/3?'#8296a2':v?'#ffc06a':'#253f53';
+  const saved=[ [0,0,0,0], [1,0,0,1], [2,1,1,0] ];
+  const heights=[ [121], [164,78], [190,121,52] ];
+  function save(size) {
+    alphabet=size;
+    const i=size-1, mid=heights[i], groups=saved[i];
+    const truth=[['50%'],['No','Yes'],['Yes','No','Yes']][i];
+    const risks=[[1,1],[.2,.5],[.05,.05]][i];
+    const note=(shared ? [
+      'One possible value conveys nothing. One reader sees gray and the other gives a 50% chance of a match.',
+      'One message replaces two, each limited to two values. Bright and dim pairs now share a code. The picture turns gray, but the answer stays correct.',
+      'Counting bright lights lets both readers do as well as they could separately. The picture still loses which light was on.'
+    ] : [
+      'Even with a message each, one possible value tells the readers nothing.',
+      'One message singles out the brightest scene. The other records whether the lights match. The picture improves and the answer stays perfect.',
+      'One message counts the bright lights. The other records a match. Sharing the count would work just as well.'
+    ])[i];
+    const lamps=shared?70:285;
+    let s=t(lamps,20,'Lights');
+    lights.forEach((pair,j)=>{
+      pair.forEach((v,k)=>{
+        const x=lamps-17+34*k,y=52+j*46;
+        s+=dot(x,y,13,tone(v),v?'#e4a854':'#253f53',1);
+        if(v) s+=dot(x-4,y-4,4,'#ffdf9f','none');
       });
     });
-    mid.forEach((y,i)=>{
-      const hue = size>1 && i!==1 ? rust : blue;
-      s+=dot(252,y,19,hue,'none')+t(252,y+6.5,String(i),'code');
-      s+=seg(274,y,373,y,'#a7b5bb',1.7)+path('M367 '+(y-5)+'l6 5-6 5','#8a9ba2',1.7);
-      const pix = size === 3 ? i/2 : .5;
-      [0,1].forEach(j=>{
-        s+='<rect x="'+(389+28*j)+'" y="'+(y-13)+'" width="26" height="26" rx="4" fill="'+tone(pix)+'"/>';
+    const record=(pos,dir,codes,ys)=>{
+      const start=lamps+dir*38, end=pos-dir*21;
+      codes.forEach((index,j)=>{
+        const y=52+j*46, v=ys[index];
+        s+=path('M'+start+' '+y+'C'+(start+dir*46)+' '+y+' '+(end-dir*37)+' '+v+' '+end+' '+v,
+          ys.length>1 && index!==1?'#bf5d39':blue,2.3,'none','opacity=".78"');
       });
-      s+=t(529,y+5,truth[i],'large-tag');
-    });
-    $('#camera-svg').innerHTML = s;
-    $('#camera-svg').setAttribute('aria-label', names[size-1]);
-    ['priv','joint','gap'].forEach((id,i)=>put(id,fmt(i===2 ? risks[1]-risks[0] : risks[i])));
-    put('camera-caption',names[size-1]);
-    $$('[data-s]').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.s)===size)));
-  };
-  $$('[data-s]').forEach(b=>b.addEventListener('click',()=>save(+b.dataset.s)));
+      ys.forEach((y,j)=>{
+        s+=dot(pos,y,19,ys.length>1 && j!==1?rust:blue,'none')+t(pos,y+6.5,String(j),'code');
+      });
+    };
+    const arrow=(start,end,y)=>{
+      const step=end>start?-6:6;
+      s+=seg(start,y,end,y,'#99adb0',1.8)+path('M'+(end+step)+' '+(y-5)+'l'+(-step)+' 5 '+step+' 5','#849ca2',1.8);
+    };
+    const picture=(x,y,v)=>{
+      for(const delta of [-27,1]){
+        s+='<rect x="'+(x+delta)+'" y="'+(y-13)+'" width="26" height="26" rx="4" fill="'+tone(v)+'"/>';
+      }
+    };
+    if(shared) {
+      s+=t(252,20,'One message')+t(416,20,'Picture')+t(529,20,'Match?');
+      record(252,1,groups,mid);
+      mid.forEach((y,j)=>{
+        arrow(274,373,y);picture(416,y,size===3?j/2:.5);
+        s+=t(529,y+5,truth[j],'large-tag');
+      });
+    } else {
+      s+=t(44,20,'Picture')+t(146,20,'Code 1')+t(424,20,'Code 2')+t(526,20,'Match?');
+      record(146,-1,size===2?[1,0,0,0]:groups,mid);
+      mid.forEach((y,j)=>{
+        arrow(124,81,y);
+        picture(44,y,size===3?j/2:size===2?(j?1:1/3):.5);
+      });
+      const a=Math.min(i,1);
+      record(424,1,saved[a],heights[a]);
+      heights[a].forEach((y,j)=>{
+        arrow(446,487,y);
+        s+=t(526,y+5,a?['No','Yes'][j]:'50%','large-tag');
+      });
+    }
+    $('#camera-svg').innerHTML=s;
+    $('#camera-svg').setAttribute('aria-label',note);
+    $('.camera').dataset.mode=shared?'shared':'separate';
+    ['priv','joint','gap'].forEach((id,k)=>put(id,fmt(k===2?risks[1]-risks[0]:risks[k])));
+    put('camera-caption',note);
+    const cap=size===1?'one value':size+' values';
+    put('allowance',shared && size===2?'One message for both. Try Separate for a clearer picture.':
+      shared?'One message for both readers · up to '+cap:'Two messages · up to '+cap+' each');
+    $$('[data-s]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.s)===size));
+    $$('[data-mode-choice]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.modeChoice==='shared')===shared));
+  }
+  $$('[data-s]').forEach(b=>b.onclick=()=>save(+b.dataset.s));
+  $$('[data-mode-choice]').forEach(b=>b.onclick=()=>{shared=b.dataset.modeChoice==='shared';save(alphabet);});
   save(2);
 
   const h = .75 * Math.log2(3) - .5, tie = h/(h+.6);
@@ -174,6 +219,182 @@
     frontier();
   });
   frontier();
+
+  // A field is a pair of bits. The cost is for the explicit split recipe.
+  const names = ['A','B','C'], fields = 'abce', tiny = ['₁','₂'];
+  const bit = id => fields[Math.floor(id/2)] + tiny[id%2];
+  const wanted = task => [0, 1, 2*task+2, 2*task+3];
+  let bits, picked=-1, priorRow=[];
+  const slots = Array.from({length:8},(_,i)=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.addEventListener('click',()=>{
+      if(picked === i) picked=-1;
+      else if(picked === -1 || (picked<4)===(i<4)) picked=i;
+      else {
+        [bits[picked],bits[i]]=[bits[i],bits[picked]];
+        picked=-1;
+      }
+      renderBits();
+    });
+    $(i<4 ? '#rowbits' : '#colbits').append(btn);
+    return btn;
+  });
+  function renderBits() {
+    const row = bits.slice(0,4);
+    slots.forEach((btn,i)=>{
+      const id=bits[i];
+      btn.classList.toggle('partner',picked!==-1 && (picked<4)!==(i<4));
+      btn.textContent=bit(id);
+      btn.dataset.field=fields[Math.floor(id/2)];
+      btn.setAttribute('aria-pressed',picked===i);
+      btn.setAttribute('aria-label',(i<4?'Row bit ':'Column bit ')+fields[Math.floor(id/2)]+' '+(id%2+1));
+    });
+    put('bit-hint',picked===-1 ? 'Pick two bits on opposite lines to swap them.' :
+        bit(bits[picked])+' selected. Pick any outlined bit to swap.');
+    const counts = names.map((_,i)=>wanted(i).filter(b=>row.includes(b)).length);
+    const fits = names.filter((_,i)=>counts[i]<=1).join('');
+    $$('[data-pair]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.pair===fits));
+    const changed=id=>priorRow.length>0 && row.includes(id)!==priorRow.includes(id);
+    const moved=(n,i)=>priorRow.length>0 && wanted(i).filter(b=>priorRow.includes(b)).length!==n;
+    $('#bit-bills').innerHTML=counts.map((n,i)=>
+      '<div class="bill-row"><b>'+names[i]+'</b><div class="bill-bits">'+
+      wanted(i).map(id=>'<span class="'+(row.includes(id)?'cross':'placed')+(changed(id)?' updated':'')+'">'+bit(id)+'</span>').join('')+
+      '</div><div class="bill-amount '+(n<=1?'fits':'over')+(moved(n,i)?' updated':'')+'"><span>'+4**n+'</span> '+(n<=1?'fits':'over')+'</div></div>').join('');
+    priorRow=row;
+    put('bit-counts',counts.join(' + ')+' = '+counts.reduce((a,b)=>a+b)+' crossings. The budget allows 3.');
+    put('bits-caption',fits.length===2 ? 'Readers '+fits[0]+' and '+fits[1]+' fit. '+names.find(x=>!fits.includes(x))+
+       ' exceeds the limit. One hatched bit needs 4 products. Two need 16.' :
+       (fits.length===1?'Only '+fits+' fits. ':'No reader fits. ')+
+       'Each hatched bit multiplies the cost by four. Move both a bits into the column to help all three.');
+    if(fits.length<2 && !row.some(x=>x<2)) {
+      put('bits-caption','Only '+fits+' fits. Give a second reader one of its private bits back in the column.');
+    }
+  }
+  function fitPair(pair) {
+    const omitted = names.findIndex(x=>!pair.includes(x));
+    const row = [2,4,6,2*omitted+3];
+    bits = row.concat([0,1,3,5,7].filter(i=>!row.includes(i)));
+    picked=-1;
+    renderBits();
+  }
+  $$('[data-pair]').forEach(btn=>btn.onclick=()=>fitPair(btn.dataset.pair));
+  $('#bits-reset').onclick=()=>fitPair('AB');
+  fitPair('AB');
+
+  // The row begins with (b_1,c_1,e_1). Its last prefix bit nominates A
+  // or B. The shared layout can instead omit C on any of the eight strips.
+  let schedule=255;
+  const gridEl=$('#switch-grid');
+  const strips=Array.from({length:8},(_,i)=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='strip';
+    btn.addEventListener('click',()=>{schedule^=1<<i;renderSwitch();});
+    gridEl.append(btn);
+    return btn;
+  });
+  function renderSwitch(){
+    const loss=[0,0,0];
+    strips.forEach((btn,i)=>{
+      const omit = schedule&(1<<i) ? 2 : i%2;
+      loss[omit]++;
+      const label=i.toString(2).padStart(3,'0');
+      btn.setAttribute('aria-label','Strip '+label.split('').join(' ')+'. Skips '+names[omit]+'. Switch to skipping '+names[omit===2?i%2:2]+'.');
+      btn.dataset.skip=names[omit];
+      btn.innerHTML='<span>'+label+'</span>'+names.map((_,j)=>
+        '<b aria-hidden="true" class="'+(j===omit?'missed':'kept')+'">'+(j===omit?'×':'✓')+'</b>').join('');
+    });
+    $$('[data-schedule]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.schedule)===schedule));
+    names.forEach((name,j)=>{
+      const key=name.toLowerCase();
+      put('miss-'+key,loss[j]+'/8');
+      const bar=$('#bar-'+key);
+      bar.style.width=(12.5*loss[j])+'%';
+      bar.classList.toggle('beyond',loss[j]>3);
+    });
+    const worst=Math.max(...loss);
+    put('worst',worst+'/8');
+    const note=worst===3 ? 'Balanced. Eight skips among three readers force someone to miss at least three. Nobody misses more.' :
+      worst===8 ? 'A and B get every strip. C gets none. Switch a few strips to give C a turn.' :
+      'The hardest hit '+(loss.filter(x=>x===worst).length===1?'reader misses ':'readers each miss ')+worst+
+      ' strips. Can you get the worst loss down to 3/8?';
+    put('switch-caption',note);
+  }
+  $$('[data-schedule]').forEach(btn=>btn.onclick=()=>{schedule=Number(btn.dataset.schedule);renderSwitch();});
+  renderSwitch();
+
+  function signValue(){
+    const prob=Number($('#confidence').value), h=(prob-50)/50;
+    const gains=[h*h,Math.max(0,2*h-1)];
+    const percentage=v=>Number((v*100).toFixed(2))+'%';
+    const xx=p=>68+464*p, yy=a=>206-180*a;
+    let graph='';
+    [0,.5,1].forEach(v=>{
+      graph+=seg(xx(0),yy(v),xx(1),yy(v))+t(56,yy(v)+5,percentage(v),'','end');
+      graph+=t(xx(v),232,percentage(.5+.5*v));
+    });
+    function curve(fn) {
+      return Array.from({length:101},(_,i)=>(i===0?'M':'L')+xx(i/100)+' '+yy(fn(i/100))).join(' ');
+    }
+    graph+=seg(xx(h),yy(0),xx(h),yy(1),ink,1,'4 5');
+    graph+=path(curve(x=>x*x),blue,3.2);
+    graph+=path(curve(x=>Math.max(0,2*x-1)),rust,2.6,'none','stroke-dasharray="8 5"');
+    graph+=dot(xx(h),yy(gains[0]),7,blue)+dot(xx(h),yy(gains[1]),4.8,rust);
+    graph+=t(85,48,'Error saved','large-tag','start');
+    $('#sign-svg').innerHTML=graph;
+    $('#sign-svg').setAttribute('aria-label','At '+prob+'% confidence real predictions save '+percentage(gains[0])+', integer predictions save '+percentage(gains[1])+'.');
+    put('chance',prob+'%');put('real-gain',percentage(gains[0]));put('int-gain',percentage(gains[1]));
+    put('sign-caption',prob===50?'A fair guess saves nothing. Both readers predict zero.':
+        prob===100?'The sign is known. Both readers recover every product.':
+        'The real reader uses '+h.toFixed(2)+'. '+(prob<75?'The integer reader still does best by predicting zero.':
+         prob===75?'For the integer reader, zero and one tie.':'The integer reader rounds up to one.'));
+  }
+  $('#confidence').oninput=signValue;
+  $('#sign-reset').onclick=()=>{$('#confidence').value=90;signValue();};
+  signValue();
+
+  // Pointer and keyboard input use the same native sliders. On phones a
+  // vertical swipe still scrolls the page, and a tap chooses both widths.
+  function direct(svg, setValues) {
+    let down=null;
+    const pick = e => {
+      const m=svg.getScreenCTM();
+      if (!m) return;
+      const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+      setValues(pt.x,pt.y);
+    };
+    svg.addEventListener('pointerdown',e=>{
+      if (!e.isPrimary || e.button!==0) return;
+      down={x:e.clientX, y:e.clientY, id:e.pointerId};
+      svg.setPointerCapture(e.pointerId);
+      if (e.pointerType==='mouse') pick(e);
+    });
+    svg.addEventListener('pointermove',e=>{
+      if (e.pointerId!==down?.id) return;
+      if (e.pointerType!=='mouse' && Math.abs(e.clientX-down.x)<6) return;
+      pick(e);
+    });
+    svg.addEventListener('pointerup',e=>{
+      if(e.pointerId===down?.id) pick(e);
+      down=null;
+    });
+    svg.addEventListener('lostpointercapture',()=>{down=null;});
+  }
+  direct($('#weight-svg'),x=>{
+    const w=$('#weight');
+    w.value=(x-45)/498;
+    weight(Number(w.value));
+  });
+  direct($('#width-svg'),(x,y)=>{
+    alpha.value=(x-55)/230;
+    omega.value=(282-y)/211;
+    frontier();
+  });
+  direct($('#sign-svg'),x=>{
+    $('#confidence').value=50+50*(x-68)/464;
+    signValue();
+  });
 
   const links = $$('#outline a');
   function track() {

@@ -29,7 +29,9 @@ The paper gives critical-line criteria for two test cases. The [signed estimate]
 
 [![A four-state camera with two readers](TensorGeometry/cover.png)](https://gaozhongpai.github.io/TensorGeometry/)
 
-Start with a two-pixel camera. Change its message budget, compare the costs of shared and separate representations, then [rearrange a table of products](https://gaozhongpai.github.io/TensorGeometry/#layout). The [experiment](https://gaozhongpai.github.io/TensorGeometry/#test) connects this example to learning.
+Start with a two-pixel camera. Change its message budget, compare the costs of shared and separate representations, then [rearrange a table of products](https://gaozhongpai.github.io/TensorGeometry/#layout). The [learning curve](https://gaozhongpai.github.io/TensorGeometry/#learning) shows what changes when the reader has to estimate a sign.
+
+Two puzzles preview the revised paper. [Fit any pair of readers](https://gaozhongpai.github.io/TensorGeometry/#conflict), then [balance all three](https://gaozhongpai.github.io/TensorGeometry/#balance) on one table with four channels each. The 3/8 optimum applies to the eight switches in this example.
 
 [Paper on arXiv](https://arxiv.org/abs/2612.37997) · [References](https://gaozhongpai.github.io/TensorGeometry/#cite) · [Site files](TensorGeometry/)
 
