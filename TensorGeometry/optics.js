@@ -12,7 +12,7 @@
   const clamp=x=>Math.max(0,Math.min(1,x));
   const fade=(x,l,r)=>{const t=clamp((x-l)/(r-l));return t*t*(3-2*t);};
   const rgba=(c,a=1)=>'rgba('+c.join(',')+','+clamp(a)+')';
-  let model=null, scene=0, running=false, elapsed=0, total=0;
+  let model=null, scene=0, running=false, elapsed=0;
   let tick=0,previous=0,ready=false,visible=false,done=false,started=false,manual=false;
   const inputs=[], traces=new Map();
   function path(d) {
@@ -146,12 +146,12 @@
   function draw() {
     if(!ready || !model)return;
     ctx.clearRect(0,0,W,H);
-    if(!started || (done&&!manual))return;
+    if(!started)return;
     const q=model.rows[scene],p=routes(model.shared);
     const t=clamp(elapsed/period);
     const litA=q.verdict==='Yes'?1:q.verdict==='No'?0:.5;
     ctx.save();
-    if(!manual)ctx.globalAlpha=1-fade(t,.944,1);
+    if(!manual)ctx.globalAlpha=fade(t,0,.04)*(1-fade(t,.936,1));
     source(164,305,q.top,amber,t);source(163,565,q.bottom,cyan,t);
     streak(p[0],(t-.03)/.302,amber,q.top?1:.38);
     streak(p[1],(t-.03)/.302,cyan,q.bottom?1:.38);
@@ -178,18 +178,18 @@
   function announce() {
     const row=model.rows[scene];
     const color=row.pixel===1?'Bright':row.pixel===0?'Dark':row.pixel===.5?'Gray':'Dim';
-    const shown=started && (!done || manual);
+    const shown=started;
     const coding=model.shared?'Code '+row.image:'Codes '+row.image+' & '+row.answer;
     const feedback=shown?(elapsed<period*.30?'Reading…':elapsed<period*.78?coding:color+' · '+row.verdict):'Four scenes';
     if(answer.textContent!==feedback)answer.textContent=feedback;
   }
   function sync() {
-    const move=reduce.matches?'Next':running?'Pause':done?'Replay':started?'Resume':'Play';
+    const move=reduce.matches?'Next':running?'Pause':done?'Loop':started?'Resume':'Play';
     play.textContent=move;
     play.dataset.state=move.toLowerCase();
-    play.setAttribute('aria-label',move==='Next'?'Show the next light scene':move+' the light path');
+    play.setAttribute('aria-label',move==='Next'?'Show the next light scene':move+' the four light scenes');
     inputs.forEach((btn,j)=>{
-      const current=started && (!done || manual) && j===scene;
+      const current=started && j===scene;
       btn.setAttribute('aria-pressed',current);
       document.querySelector('[data-light-row="'+j+'"]')?.classList.toggle('current',current);
     });
@@ -203,8 +203,7 @@
     previous=ms;
     elapsed+=dt;
     if(elapsed>=period){
-      total--;
-      if(total===0){done=true;running=false;elapsed=period;}
+      if(manual){done=true;running=false;elapsed=period;}
       else{scene=(scene+1)%4;elapsed-=period;}
       sync();
     }
@@ -216,7 +215,7 @@
     if(running && visible && !document.hidden)tick=requestAnimationFrame(frame);
   }
   function begin(j,one) {
-    scene=j;started=true;manual=one;total=one?1:4;done=reduce.matches;
+    scene=j;started=true;manual=one;done=reduce.matches;
     elapsed=done?period:0;running=!done;
     sync();draw();schedule();
   }
@@ -232,7 +231,12 @@
   document.addEventListener('tg-camera',event=>{
     const initial=!model;
     model=event.detail;
-    if(!initial){begin(started?scene:0,true);return;}
+    if(!initial){
+      // A budget change never releases an explicit pause. A running loop
+      // repeats the current scene once under the new code, then continues.
+      if(started && !running){sync();draw();return;}
+      begin(started?scene:0,manual||reduce.matches);return;
+    }
     for(let j=0;j<4;j++){
       const btn=document.createElement('button'),r=model.rows[j];
       btn.type='button';
