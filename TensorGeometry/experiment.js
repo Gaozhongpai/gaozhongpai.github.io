@@ -223,7 +223,13 @@
     const verdict = on ? 'On the curve. Exact recovery is possible with suitable widths at these exponents.' :
       q<1 ? 'Inside the curve. The optimal mean loss tends to ½ as the grid grows.' :
       'Outside the curve. Suitable widths can recover both tables exactly.';
-    put('width-caption',fmt(Math.max(a-1,0))+'² + '+fmt(w)+'² = '+text4(q)+'. '+verdict);
+    // Compare hundredths exactly at the edge of the rank argument.
+    const simple = Math.round(a*100) + Math.round(w*100) < 200;
+    const method = simple ? 'Rank and counting suffice here.' :
+      !on && q<1 ? 'The loss bound assumes the geometric inequalities in (G).' :
+      'The general construction uses geometric Lemma V in (G).';
+    put('width-verdict',fmt(Math.max(a-1,0))+'² + '+fmt(w)+'² = '+text4(q)+'. '+verdict);
+    put('width-reason','α + ω = '+fmt(a+w)+(simple?' < 2. ':' ≥ 2. ')+method);
   }
   function text4(v){return String(Number(v.toFixed(4)));}
   alpha.oninput=omega.oninput=frontier;
@@ -363,6 +369,10 @@
         'The real reader uses '+h.toFixed(2)+'. '+(prob<75?'The integer reader still does best by predicting zero.':
          prob===75?'For the integer reader, zero and one tie.':'The integer reader rounds up to one.'));
   }
+  $$('[data-chance]').forEach(btn=>btn.onclick=()=>{
+    $('#confidence').value=btn.dataset.chance;
+    signValue();
+  });
   $('#confidence').oninput=signValue;
   $('#sign-reset').onclick=()=>{$('#confidence').value=90;signValue();};
   signValue();
@@ -409,6 +419,12 @@
     signValue();
   });
 
+  // A direct link to the proof guide should expose the proof steps.
+  function followProofLink(){
+    if(location.hash==='#allocation') $('#allocation').open=true;
+  }
+  window.addEventListener('hashchange',followProofLink);
+  followProofLink();
   const links = $$('#outline a');
   function track() {
     const now=links.filter(a=>$(a.hash).getBoundingClientRect().top <= window.innerHeight*.3);

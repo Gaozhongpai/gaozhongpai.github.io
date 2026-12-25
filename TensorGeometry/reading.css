@@ -121,8 +121,7 @@ footer{margin-top:48px;padding:30px 0 48px;border:0;border-top:1px solid var(--l
 @media print{.mast,aside,footer,button,input,.slider,.seg,.instruction,.presets,.pager{display:none!important}.folio{max-width:none}body{font-size:11pt}article{padding-top:0}h1{font-size:32pt}h2,h3{break-after:avoid}.sheet,details,table{break-inside:avoid}a{color:inherit}svg{max-height:240pt}.sheet{margin:10px 0}.scores strong{font-size:17pt}*{print-color-adjust:exact}}
 
 /* The new exercises share the original essay's type scale and controls. */
-.revision-link,.eyebrow{font:620 14px/1.45 var(--sans);letter-spacing:.005em}
-.revision-link{display:inline-block;text-decoration:none;color:var(--blue);margin:-8px 0 4px;border-bottom:1px solid #a3c3ce}
+.eyebrow{font:620 14px/1.45 var(--sans);letter-spacing:.005em}
 .eyebrow{color:var(--rust);margin:0 0 10px}
 .pair-picks,.gain-values,.strip-key{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--muted)}
 .pair-picks{margin:19px auto}
@@ -196,7 +195,7 @@ footer{margin-top:48px;padding:30px 0 48px;border:0;border-top:1px solid var(--l
  .switch-grid{gap:2px}.switch-grid span{font-size:10px}
  .gain-values span::before{width:11px}.fixed-width{font-size:12px}
 }
-@media print{.strip{display:grid!important}.word-bits button{display:block!important}.pair-picks,.revision-link{display:none}}
+@media print{.strip{display:grid!important}.word-bits button{display:block!important}.pair-picks,.reading-path{display:none}}
 
 #weight-svg,#sign-svg,#width-svg{touch-action:pan-y pinch-zoom;cursor:crosshair;user-select:none;-webkit-user-select:none}
 article{padding-top:clamp(28px,3vw,44px)}
@@ -302,3 +301,24 @@ aside{padding-top:451px}
  .trace-reading{width:84px}.play-ray{min-width:59px}
 }
 @media print{.light-control,#light-trace,.lamp-row{display:none}}
+
+/* Links connect the three questions to the working examples. */
+.reading-path{margin-top:32px}
+.reading-path p{font:650 13px/1.4 var(--sans);color:var(--muted);letter-spacing:.065em;text-transform:uppercase;margin-bottom:10px}
+.reading-path a,.paper-guide>div{display:grid;grid-template-columns:10rem 1fr;align-items:baseline;gap:14px;border-top:1px solid var(--line);padding:13px 0}
+.reading-path a{grid-template-columns:10rem 1fr auto;text-decoration:none;line-height:1.35}
+.reading-path a::after{content:'↓';font:500 18px var(--sans)}
+.reading-path a:last-child,.paper-guide>div:last-child{border-bottom:1px solid var(--line)}
+.reading-path span,.paper-guide dt{font:650 15px/1.45 var(--sans);color:var(--ink)}
+.paper-guide{margin:1.4em 0;font-size:.9em;line-height:1.48}
+.paper-guide dd{margin:0}
+#allocation{scroll-margin-top:32px}
+#width-reason{display:block;font-weight:600;color:var(--ink);margin-top:6px}
+.presets{flex-wrap:wrap}
+@media(max-width:620px){
+ .reading-path a{grid-template-columns:1fr auto;gap:4px 10px;font-size:18px}
+ .reading-path a::after{grid-column:2;grid-row:1/3;align-self:center}
+ .reading-path span{grid-column:1;font-size:14px}
+ .paper-guide>div{grid-template-columns:1fr;gap:4px}
+ #width .presets{display:grid;grid-template-columns:1fr 1fr}
+}
