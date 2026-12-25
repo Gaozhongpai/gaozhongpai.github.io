@@ -97,7 +97,7 @@
  <div class="eq"><i>Y</i> = ¼ (<i>U</i> + ½<i>V</i>, ½<i>U</i> + <i>V</i>).</div>
  <p>Each predicted pixel must be a straight-line function of the saved number. Divide the squared picture error by the expected squared intensity, 5/32. For the question use log loss in bits. A reader that always reports probability ½ pays one bit. Separate sends two messages, one per reader. Shared sends one for both. We hold the number of values per message fixed.</p>
  <p>With two values, a line passes through both group means. Isolate the brightest scene and those means are (3/8, 3/8) and (−1/8, −1/8). Their average squared norm, weighted by ¼ and ¾, is 3/32. The remaining fraction is 1 − 3/5 = 0.40.</p>
- <p>Three values can encode the sum. The best line runs along the diagonal of the picture plane. Its perpendicular direction holds 10% of the variance. The sum also tells us the answer, leaving (0.10 + 0)/2 = 0.05. <a href="https://arxiv.org/pdf/2612.37997v1#page=61">See v1, §9, pp. 61–63.</a></p>
+ <p>Three values can encode the sum. The best line runs along the diagonal of the picture plane. Its perpendicular direction holds 10% of the variance. The sum also tells us the answer, leaving (0.10 + 0)/2 = 0.05. <a href="./applications-v2.pdf#page=2">See the supplement, §9, pp. 2–4.</a></p>
 </details>
 <h3>What if we care more about the picture?</h3>
 <p>Drag across the plot until the camera changes what it remembers.</p>
@@ -132,7 +132,7 @@
 <details><summary>Reproduce the four-cell calculation</summary>
 <p>Use independent standard normal entries in both lists. Then different products have zero correlation and unit variance. Predicting zero gives normalized loss one. Each desired product has an input pair (<i>i</i>, <i>j</i>) and an output cell (<i>k</i>, <i>l</i>). Write a 1 at that position in a four-index array and put zeros elsewhere. This array is the tensor in the title.</p>
 <p>Group the four indices into two pairs. Put (<i>i</i>, <i>l</i>) on the rows of a matrix <i>M</i> and (<i>j</i>, <i>k</i>) on its columns. Each reader’s product rule is now a rank-one matrix. Its best normalized squared error is 1 − σ₁(<i>M</i>)²/4, where σ₁ is the largest singular value. The denominator counts the four ones. The figure computes this separately for each reader and each permutation.</p>
-<p>As a check, when one reader’s four ones form a solid two-by-two block, its largest squared singular value is 4. The other reader sees a permutation matrix whose largest squared singular value is 1. See <a href="https://arxiv.org/pdf/2612.37997v1#page=10">the channel definitions in v1, §3</a>.</p>
+<p>As a check, when one reader’s four ones form a solid two-by-two block, its largest squared singular value is 4. The other reader sees a permutation matrix whose largest squared singular value is 1. See <a href="./paper-v2.pdf#page=3">the two channel types in §2</a>.</p>
 </details>
 </section>
 
@@ -141,7 +141,7 @@
 <h2>How many channels are enough?</h2>
 <p>For a <i>d</i> × <i>d</i> table, give each reader two routes. It can use roughly <i>d</i><sup>α</sup> weighted patterns and <i>d</i><sup>ω</sup> row and column products. Tap the plot or drag the point across the curve.</p>
 <figure class="sheet">
- <div class="controls"><div><span class="figid">04</span><strong>The width boundary</strong></div><a href="https://arxiv.org/pdf/2612.37997v1#page=36">Theorem 10 · v1 ↗</a></div>
+ <div class="controls"><div><span class="figid">04</span><strong>The width boundary</strong></div><a href="./paper-v2.pdf#page=5">Theorem 10 · p. 5 ↗</a></div>
  <svg id="width-svg" role="img" viewBox="0 0 570 326" aria-label="Width exponent diagram with the transition from half loss to exact recovery"></svg>
  <div class="dual-sliders">
  <div class="slider"><label for="alpha">Pattern exponent α <output id="alpha-val" for="alpha">1.50</output></label><input type="range" id="alpha" min="0" max="2.1" step=".01" value="1.5"></div>
@@ -153,9 +153,9 @@
 <p>One reader can always fit its table while the other predicts zero. With equal weights and full inputs, that costs ½. Under the assumptions shown above, the best layout approaches this loss inside the curve as the table grows. The plot shows which proof applies at your point.</p>
 <details><summary>Read the boundary and its assumptions</summary>
 <div class="eq large">max(α − 1, 0)² + ω² = 1</div>
-<p>A pattern distributes a weighted sum of input products across the table. The product route multiplies a linear function of the first input for each column by a linear function of the second input for each row. The displayed exponents can vary by amounts that vanish as <i>d</i> grows. At the boundary the constants can matter. With one product, <a href="https://arxiv.org/pdf/2612.37997v1#page=57">Theorem 16 in v1</a> gives the minimum number of patterns as ⌈<i>d</i>(<i>d</i> − 1)/4⌉ per reader.</p>
+<p>A pattern distributes a weighted sum of input products across the table. The product route multiplies a linear function of the first input for each column by a linear function of the second input for each row. The displayed exponents can vary by amounts that vanish as <i>d</i> grows. At the boundary the constants can matter. With one product, <a href="./paper-v2.pdf#page=104">Theorem 16</a> gives the minimum number of patterns as ⌈<i>d</i>(<i>d</i> − 1)/4⌉ per reader.</p>
 <p>The two tasks attach opposite index pairs to the same cells. The proof assigns cells to one task or the other, then selects groups of entries where several pairs of indices determine one another. It only needs a large enough collection on which one reader must fail.</p>
-<p>When α + ω is below 2, the revised proof uses rank and conditional entropy. The wider result uses inequalities from OpenAI’s <a href="https://github.com/openai/math/tree/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026">Arithmetic Tensor Geometry</a> and <a href="https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026">Euclidean Geometry in the Asymptotic Spectrum of Tensors</a>. Those inequalities control the two ways of grouping indices at the same time. The lower bound uses alignment for real coefficients and parity for the integer model with modular corrections. The revision calls these inputs hypothesis (G). For the loss bound, it uses Lemmas I–III for real coefficients or I, II and IV for integers. The general construction for exact recovery uses V. See also <a href="https://arxiv.org/pdf/2612.37997v1#page=36">the earlier proof in v1</a>.</p>
+<p>When α + ω is below 2, the revised proof uses rank and conditional entropy. The wider result uses inequalities from OpenAI’s <a href="https://github.com/openai/math/tree/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026">Arithmetic Tensor Geometry</a> and <a href="https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026">Euclidean Geometry in the Asymptotic Spectrum of Tensors</a>. Those inequalities control the two ways of grouping indices at the same time. The lower bound uses alignment for real coefficients and parity for the integer model with modular corrections. The revision calls these inputs hypothesis (G). For the loss bound, it uses Lemmas I–III for real coefficients or I, II and IV for integers. The general construction for exact recovery uses V. See also <a href="./paper-v2.pdf#page=58">the geometric lemmas in Appendix E</a>.</p>
 <p>At (1.5, 0.7) the sum of squares is 0.74, but the exponents add to 2.2. This point needs (G). For real coefficients and counts capped at <i>d</i><sup>1.5</sup> and <i>d</i><sup>0.7</sup>, the proof gives a lower bound of (1 − 100<i>d</i><sup>−1/1650</sup>)/2 or zero, whichever is larger. At ordinary table sizes that estimate can still give a lower bound of zero.</p>
 </details>
 </section>
@@ -176,7 +176,7 @@
  <div id="bit-bills" aria-live="polite" aria-atomic="true"></div>
  <figcaption id="bits-caption">For this split A and B use four products each. C needs sixteen under the same rule.</figcaption>
 </figure>
-<p><strong>All 70 ways to split the bits miss at least one reader.</strong> Could a more complicated permutation help? Even with arbitrary permutations, the best mean loss tends to ⅓ as the tables grow. A rank bound and a counting argument suffice for this family.</p>
+<p><strong>All 70 ways to split the bits miss at least one reader.</strong> Could a more complicated permutation help? Even with arbitrary permutations, the best mean loss tends to ⅓ as the tables grow. The <a href="./paper-v2.pdf#page=8">three-reader argument</a> uses rank and counting.</p>
 <details><summary>See the three inequalities behind the conflict</summary>
 <p>Each letter stands for two bits. A uses <i>ab</i> for its first input, B uses <i>ac</i>, and C uses <i>ae</i>. The other four bits name the second input. A product associates the first input with the column and the second with the row.</p>
 <p>If <i>q</i> wanted bits sit in the row, the same number cross the other way. Guessing both strings takes 4<sup><i>q</i></sup> products. The display counts this construction. With four products, each reader can afford at most one crossing in each direction.</p>
@@ -220,9 +220,9 @@
 <p>This formula applies to fixed task types in the paper’s address model, with known signs and full information. The general construction allows subpolynomial width factors. The special family above needs none.</p>
 </details>
 <details id="allocation"><summary>Follow the proof from 10A to 10G</summary>
-<p><strong>10A and 10B.</strong> Imagine drawing a pair of readers at random. A lottery can give each reader a fair chance, but we have to build one table. Divide the table into strips in the same proportions. With enough strips one fixed layout approaches the lottery’s gains. This gives the smallest possible worst loss in the limit.</p>
-<p><strong>10C through 10E.</strong> To prove a conflict, it suffices to exhibit a small group of readers. The number of address fields bounds the size of that group. Counting the possible witnesses gives a finite bound. Finding the largest compatible group remains NP-hard as the number of fields grows.</p>
-<p><strong>10F and 10G.</strong> At a fixed size, rounding the proportions and identifying the strips can cost channels. Result 10F accounts for both costs. In the special family above, 10G uses bits the readers already have. The switches show how the construction stays within four channels.</p>
+<p><strong><a href="./paper-v2.pdf#page=76">10A</a> and <a href="./paper-v2.pdf#page=78">10B</a>.</strong> Imagine drawing a pair of readers at random. A lottery can give each reader a fair chance, but we have to build one table. Divide the table into strips in the same proportions. With enough strips one fixed layout approaches the lottery’s gains. This gives the smallest possible worst loss in the limit.</p>
+<p><strong><a href="./paper-v2.pdf#page=79">10C</a>, <a href="./paper-v2.pdf#page=80">10D</a> and <a href="./paper-v2.pdf#page=81">10E</a>.</strong> To prove a conflict, it suffices to exhibit a small group of readers. The number of address fields bounds the size of that group. Counting the possible witnesses gives a finite bound. Finding the largest compatible group remains NP-hard as the number of fields grows.</p>
+<p><strong><a href="./paper-v2.pdf#page=82">10F</a> and <a href="./paper-v2.pdf#page=84">10G</a>.</strong> At a fixed size, rounding the proportions and identifying the strips can cost channels. Result 10F accounts for both costs. In the special family above, 10G uses bits the readers already have. The switches show how the construction stays within four channels.</p>
 <p>For the general limiting bounds outside the rank range, the <a href="#width">same geometric assumptions</a> apply.</p>
 </details>
 </section>
@@ -239,14 +239,14 @@
  <div class="gain-values"><span>Real <b id="real-gain">64%</b></span><span>Integer <b id="int-gain">60%</b></span></div>
  <figcaption id="sign-caption" aria-live="polite"></figcaption>
 </figure>
-<p>At <strong>75%</strong>, a real reader can save a quarter of the error. An integer reader saves nothing. Theorem 15 uses the message to value each task, then chooses a common layout. A different message can change which tasks get served.</p>
+<p>At <strong>75%</strong>, a real reader can save a quarter of the error. An integer reader saves nothing. <a href="./paper-v2.pdf#page=12">Theorem 15</a> uses the message to value each task, then chooses a common layout. A different message can change which tasks get served.</p>
 <details><summary>How one message leads to two different gains</summary>
 <p>Consider three equally weighted tasks with all inputs visible. In this example A and B compete for space, while C can join either one. A message reveals A’s sign and makes each of B and C positive with probability ¾. Serve A and C, and predict zero for B.</p>
-<p>At the constructed widths, real readers save (1 + 0 + ¼)/3 = <strong>5/12</strong> of the original error. Integer readers save (1 + 0 + 0)/3 = <strong>1/3</strong>. These gains are conditional on that message. This example uses the two orders in <a href="#layout">the table and transpose problem</a> under (G).</p>
+<p>At the constructed widths, real readers save (1 + 0 + ¼)/3 = <strong>5/12</strong> of the original error. Integer readers save (1 + 0 + 0)/3 = <strong>1/3</strong>. These gains are <a href="./paper-v2.pdf#page=13">conditional on that message</a>. This example uses the two orders in <a href="#layout">the table and transpose problem</a> under (G).</p>
 </details>
 <details><summary>Recover the weights used in the proof</summary>
 <p>With probability <i>p</i> ≥ ½ of a positive sign, the conditional mean is <i>b</i> = 2<i>p</i> − 1. Using coefficient <i>c</i> saves 2<i>cb</i> − <i>c</i>² relative to predicting zero. A real reader chooses <i>c</i> = <i>b</i>. An integer reader chooses 0 or 1. For a perfectly readable product the gains are <i>b</i>² and max(0, 2<i>b</i> − 1). For an arbitrary integer layout the latter factor gives an upper bound on the fraction of the known-sign gain. If inputs are randomly hidden, the reader fixes its coefficients before the mask is drawn.</p>
-<p>For the two real readers at fixed widths, write <i>g</i>₁ and <i>g</i>₂ for the gains of one layout when the signs are known. The curve <i>h</i>(θ) = max<sub>layout</sub> (<i>g</i>₁ + θ<i>g</i>₂) suffices. Add squared conditional means in each group. Put the larger sum first, use the smaller divided by the larger as θ, then multiply the curve value by the larger sum. Two zero sums contribute zero. See <a href="https://arxiv.org/pdf/2612.37997v1#page=54">the real-reader calculation in v1</a>.</p>
+<p>For the two real readers at fixed widths, write <i>g</i>₁ and <i>g</i>₂ for the gains of one layout when the signs are known. The curve <i>h</i>(θ) = max<sub>layout</sub> (<i>g</i>₁ + θ<i>g</i>₂) suffices. Add squared conditional means in each group. Put the larger sum first, use the smaller divided by the larger as θ, then multiply the curve value by the larger sum. Two zero sums contribute zero. See <a href="./paper-v2.pdf#page=14">the calculation in §7</a>.</p>
 </details>
 </section>
 
@@ -263,14 +263,14 @@
 <section id="cite">
 <h2>Paper &amp; further reading</h2>
 <p class="ref"><a href="https://arxiv.org/abs/2612.37997"><strong>Tensor Geometry of Shared Representations: Information, Realizability, and Learning</strong></a><br>Zhongpai Gao · arXiv:2612.37997 · December 2026</p>
-<p class="ref">Read the author’s submitted v2 below. The three-reader puzzle and the balancing construction are new in this revision. Numbered arXiv page links still open <a href="https://arxiv.org/pdf/2612.37997v1">v1</a>.</p>
+<p class="ref">Page links open the author’s v2 PDFs on this site. The paper and supplement have separate page numbers.</p>
 <dl class="paper-guide">
  <div><dt><a href="./paper-v2.pdf" type="application/pdf">Paper PDF · 111 pp.</a></dt><dd>The first 16 pages go from <a href="#layout">four products</a> to the choice of a shared layout and how <a href="#learning">training changes that choice</a>.</dd></div>
- <div><dt>Appendices A–H</dt><dd>The full proofs follow the argument. Appendix E proves the width bounds, F covers <a href="#allocation">10A–10G</a>, and G treats learning.</dd></div>
+ <div><dt><a href="./paper-v2.pdf#page=2">Proof guide · p. 2</a></dt><dd>In Appendices A–H, jump to <a href="./paper-v2.pdf#page=45">the width bounds</a>, <a href="./paper-v2.pdf#page=76">fair sharing</a> or <a href="./paper-v2.pdf#page=89">learning with a shared decision</a>. See also the <a href="#allocation">interactive guide to 10A–10G</a>.</dd></div>
  <div><dt><a href="./applications-v2.pdf" type="application/pdf">Supplement · 33 pp.</a></dt><dd><em>Shared Decisions in Prediction</em> starts with the <a href="#camera">camera</a> and applies the same comparison to rendering, video questions and other prediction tasks.</dd></div>
 </dl>
 <details><summary>Applications and related work</summary>
-<p>In v1, see <a href="https://arxiv.org/pdf/2612.37997v1#page=64">rendering</a>, <a href="https://arxiv.org/pdf/2612.37997v1#page=72">video questions</a>, <a href="https://arxiv.org/pdf/2612.37997v1#page=78">distribution matching</a> and <a href="https://arxiv.org/pdf/2612.37997v1#page=90">resource decisions</a>.</p>
+<p>In the supplement, see <a href="./applications-v2.pdf#page=5">rendering</a>, <a href="./applications-v2.pdf#page=12">video questions</a>, <a href="./applications-v2.pdf#page=17">distribution matching</a> and <a href="./applications-v2.pdf#page=28">resource decisions</a>.</p>
 <p>Pengbin Feng’s <a href="https://arxiv.org/abs/2612.21913v1">Arithmetic Tensor Geometry and the Cost of Sharing Information</a> studies prescribed wiring. Here the readers choose a common layout. Muhammad Maaz’s <a href="https://www.mmaaz.ca/writings/tensorgeometry.html">An optimization view on tensor geometry</a> inspired the question in 10C of how few tasks can prove a conflict. The proof uses the constraints on the address bits.</p>
 </details>
 <details class="citation"><summary>Cite the paper</summary>
