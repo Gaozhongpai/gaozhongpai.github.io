@@ -11,6 +11,8 @@ Two illustrated guides to research by [Zhongpai Gao](https://sites.google.com/si
 
 [![An illustration of the conjectured critical line](ATG/critical-line-card.png)](https://gaozhongpai.github.io/ATG/#map)
 
+Switch from the Grand RH illustration to [the quadratic cone](https://gaozhongpai.github.io/ATG/#cone) and project the two marked directions onto [the unit circle](https://gaozhongpai.github.io/ATG/#circle).
+
 [Change the cofactor weight](https://gaozhongpai.github.io/ATG/#demo) to see the predicted growth exponent, or [add eight split-prime coefficients](https://gaozhongpai.github.io/ATG/#signs) and see why the order of operations matters.
 
 The [research map](https://gaozhongpai.github.io/ATG/#map) connects [the unified paper](https://hexagonmath.org/2612.06656v4) to six companion papers. Select a node to see which result is used, how it enters the argument and where to read the source. The numbers [12]–[17] follow the v4 bibliography.

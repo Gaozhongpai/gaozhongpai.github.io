@@ -1,11 +1,25 @@
 /* The opening illustration and the two experiments use the guide's type and colors. */
-.intro{padding-block:clamp(36px,4vw,64px)}
-.critical-art{margin-left:-2%;margin-right:-2%;mix-blend-mode:multiply;text-align:center}
+.intro{padding-block:clamp(24px,2.5vw,40px)}
+.hero-visual{margin-inline:-2%;min-width:0}
+.hero-switch{width:fit-content;margin:0 auto 8px}
+.hero-switch button{display:flex;align-items:center;gap:7px;min-height:36px}
+.hero-switch svg{width:1.3em;height:1.3em}
+.hero-visual .plate{aspect-ratio:4/3}
+.hero-visual .plate>svg{position:absolute;inset:0;height:100%}
+.hero-visual figcaption{display:flex;align-items:center;justify-content:center;margin-top:4px;min-height:40px;color:#596579;font:500 13px/1.4 var(--sans)}
+#hero-cone figcaption{gap:clamp(10px,2vw,24px)}
+#hero-project{display:flex;align-items:center;gap:5px;min-height:40px;color:var(--blue);font-weight:600}
+#hero-project:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:370px){
+ .hero-switch button{gap:4px;padding-inline:6px}
+ .hero-visual figcaption{font-size:12px}
+}
+@media print{#hero-project{display:none}}
+.critical-art{mix-blend-mode:multiply}
 .critical-art img{display:block;width:100%;height:auto}
-.critical-art figcaption{margin-top:8px;font:500 13px/1.4 var(--sans);color:#596579}
 .critical-art figcaption span{font:450 18px/1.2 var(--serif);color:#b43c17;display:inline-block;margin-right:9px;padding-right:12px;border-right:1px solid #c4c9ce}
 .headline .primary{gap:10px}
-.intro .lead{max-width:440px}
+.intro .lead{max-width:490px;text-wrap:pretty}
 .lab{padding-block:clamp(42px,4vw,64px)}
 .lab-intro,.lab-row,.slider-row,.chart-key,.sign-metrics{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .lab-intro{margin-bottom:28px;scroll-margin-top:22px}
@@ -123,7 +137,7 @@
  .lab h2{font-size:36px}
 }
 @media(max-width:850px){
- .critical-art{width:min(91%,480px);margin:auto}
+ .hero-visual{width:min(91%,480px);margin:auto}
  .intro{gap:21px;padding:37px 0 30px}
  .intro .lead{max-width:515px}
  .lab-intro{display:block;margin-bottom:19px}
@@ -156,7 +170,7 @@
  .sign-lab h3{font-size:23px}
 }
 @media(max-width:550px){
- .critical-art{width:96%}
+ .hero-visual{width:96%}
  .geometry-detail .cone figcaption{margin-inline:0;gap:4px}
  .geometry-detail .cone figcaption i{display:none}
  .critical-art figcaption{font-size:12px}

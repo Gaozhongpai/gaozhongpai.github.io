@@ -14,7 +14,6 @@
   const ellipse = (c,rx,ry,color,w,extra='') =>
     '<ellipse cx="'+c[0]+'" cy="'+c[1]+'" rx="'+rx+'" ry="'+ry+'" transform="rotate(-27 '+pt(c)+')" stroke="'+color+'" stroke-width="'+w+'" fill="none" '+extra+'/>';
   const dash = 'stroke-dasharray="5 5"';
-  const cone = $('#geometry');
   const pairs = [[11,1],[2,11]];
   function q([a,b]) { return [a*a+b*b,a*a-b*b,2*a*b]; }
   const Q = pairs.map(q);
@@ -26,12 +25,12 @@
     origin[1]+(axis*t+side*b)*dy+r*a*dx
   ];
   const rim = (t,u) => point(t,t*Math.cos(u),t*Math.sin(u));
-  function drawCone() {
-    let s='<defs><linearGradient id="wash" x1="0" y1="1" x2="1" y2=".2"><stop stop-color="#1647c7" stop-opacity=".36"/><stop offset=".8" stop-color="#5389ff" stop-opacity=".04"/></linearGradient></defs>';
+  function drawCone(wash) {
+    let s='<defs><linearGradient id="'+wash+'" x1="0" y1="1" x2="1" y2=".2"><stop stop-color="#1647c7" stop-opacity=".36"/><stop offset=".8" stop-color="#5389ff" stop-opacity=".04"/></linearGradient></defs>';
     const top = point(1), axisTip = point(1.53);
     const tangent = Math.asin(side / axis);
     const a = rim(1,-tangent), b = rim(1,PI+tangent);
-    s += '<path d="M'+pt(origin)+'L'+pt(a)+'A123 190 -27 1 0 '+pt(b)+'Z" fill="url(#wash)"/>';
+    s += '<path d="M'+pt(origin)+'L'+pt(a)+'A123 190 -27 1 0 '+pt(b)+'Z" fill="url(#'+wash+')"/>';
     s += line(point(-.12),axisTip,'#58719e',1.05,dash);
     s += line(point(1,-1.17),point(1,1.17),'#6c83a6',1,dash);
     s += line(point(1,0,-1.49),point(1,0,1.43),'#8495b0',1,dash);
@@ -82,17 +81,51 @@
     s+=text([507,248],'q₁ / q₀',ink,19)+text([322,28],'q₂ / q₀',ink,19);
     return s;
   }
-  cone.innerHTML=drawCone();
-  let flat=false;
-  $('#project').addEventListener('click',()=>{
-    flat=!flat;
-    cone.innerHTML=flat ? drawCircle() : drawCone();
-    cone.setAttribute('aria-label', flat ?
+  // Both figures use the same vectors, with independent controls and SVG paint servers.
+  function renderGeometry(prefix,flat) {
+    const svg = $('#'+prefix+'geometry');
+    svg.innerHTML=flat ? drawCircle() : drawCone(svg.id+'-wash');
+    svg.setAttribute('aria-label', flat ?
       'Directions normalized by q₀. The circle contains (120/122,22/122) and (−117/125,44/125).' :
       'The vectors (11, 1) and (2, 11) mapped to the cone q₀² = q₁² + q₂².');
-    $('#viewname').textContent=flat ? 'The unit circle' : 'The quadratic cone';
-    $('#project span').textContent=flat ? 'Back to cone' : 'Project to circle';
+    $('#'+prefix+'viewname').textContent=flat ? 'The unit circle' : 'The quadratic cone';
+    $('#'+prefix+'project span').textContent=flat ? 'Back to cone' : 'Project to circle';
+  }
+  let detailFlat=false;
+  renderGeometry('',detailFlat);
+  $('#project').addEventListener('click',()=>{
+    detailFlat=!detailFlat;
+    renderGeometry('',detailFlat);
   });
+
+  const choices=$$('[data-hero]');
+  let heroView='grand-rh';
+  function showHero(view) {
+    const surface=view==='grand-rh';
+    heroView=view;
+    if(!surface) renderGeometry('hero-',view==='circle');
+    $('#hero-surface').hidden=!surface;
+    $('#hero-cone').hidden=surface;
+    choices.forEach(button=>button.setAttribute('aria-pressed',
+      button.dataset.hero===(surface ? 'grand-rh' : 'cone')));
+  }
+  function selectHero(view) {
+    showHero(view);
+    if(view==='cone') $('.hero-visual').scrollIntoView({block:'nearest',behavior:'instant'});
+    history.replaceState(history.state,'',location.pathname+location.search+
+      (view==='grand-rh' ? '' : '#'+view));
+  }
+  choices.forEach(button=>button.addEventListener('click',()=>selectHero(button.dataset.hero)));
+  $('#hero-project').addEventListener('click',()=>selectHero(heroView==='cone' ? 'circle' : 'cone'));
+  function readHeroLink() {
+    const view=location.hash.slice(1);
+    if(view!=='cone' && view!=='circle') return;
+    showHero(view);
+    $('.hero-visual').scrollIntoView({block:'center',behavior:'instant'});
+  }
+  addEventListener('hashchange',readHeroLink);
+  readHeroLink();
+
   function lattice(el,vectors){
     const A = vectors[0], B = vectors[1];
     const map=([x,y])=>[27+x*8.55,170-y*8.55];
