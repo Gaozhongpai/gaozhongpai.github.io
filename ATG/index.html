@@ -19,7 +19,9 @@
 <link rel="preload" href="fonts/source-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="map.css">
 <script defer src="guide.js"></script>
+<script defer src="map.js"></script>
 </head>
 <body id="top">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -34,7 +36,7 @@
  <div class="wrap mast">
   <a class="brand" href="#top" aria-label="Arithmetic Tensor Geometry home"><img src="mark.svg" width="39" height="39" alt="">ATG</a>
   <nav id="nav" aria-label="Main">
-   <a href="#framework">Framework</a><a href="#results">Results</a><a href="#problem">Open problem</a><a href="#papers">Papers</a>
+   <a href="#map">Research map</a><a href="#framework">Framework</a><a href="#results">Results</a><a href="#problem">Open problem</a><a href="#papers">Papers</a>
   </nav>
   <a class="pdf" href="https://hexagonmath.org/pdf/2612.06656v4"><svg><use href="#doc"/></svg>Paper PDF<svg><use href="#out"/></svg></a>
   <button type="button" class="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
@@ -47,7 +49,7 @@
    <h1>Arithmetic<br>Tensor <em>Geometry</em></h1>
    <p class="lead">How can a sum over primes reveal the zeros of an <i>L</i>-function? The answer turns on how we weight an arithmetic intersection.</p>
    <div class="byline"><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a><span>December 2026</span></div>
-   <div class="actions"><a class="primary" href="#framework">Explore the framework <svg><use href="#down"/></svg></a><a class="text-link" href="https://hexagonmath.org/2612.06656v4">View on Hexagon <svg><use href="#out"/></svg></a></div>
+   <div class="actions"><a class="primary" href="#map">Explore the map <svg><use href="#down"/></svg></a><a class="text-link" href="https://hexagonmath.org/2612.06656v4">View on Hexagon <svg><use href="#out"/></svg></a></div>
   </div>
   <figure class="cone">
    <div class="plate"><svg id="geometry" viewBox="0 0 560 446" role="img" aria-label="The vectors (11, 1) and (2, 11) mapped to the cone q₀² = q₁² + q₂²."></svg>
@@ -57,6 +59,47 @@
    </figcaption>
   </figure>
  </div>
+ <section class="wrap atlas" id="map" aria-labelledby="map-title">
+  <div class="atlas-top">
+   <div><h2 id="map-title">Research map</h2>
+   <p>Select a paper or a problem to trace its connections to the unified framework.</p></div>
+   <button class="reset-map" data-js type="button"><svg><use href="#turn"/></svg>Show all</button>
+  </div>
+  <div class="atlas-box" data-js>
+   <div class="atlas-key" aria-label="How to read the connections">
+    <span class="used">Result used</span><span class="related-method">Related method</span><span class="scope">Special case</span><span class="implies">Conditional implication</span>
+   </div>
+   <div class="network" aria-label="Connections between papers, test cases and open problems" role="group">
+    <svg class="wires" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="column-head">Companion papers</div><div class="column-head">Unified framework</div><div class="column-head">Test cases</div><div class="column-head">Open problems</div>
+    <div class="sources">
+     <div class="analogues">
+      <button data-node="compression"><small>[12]</small>Spectral compression</button>
+      <button data-node="frobenius"><small>[13]</small>Frobenius sections</button>
+      <button data-node="factors"><small>[14]</small>Short factors</button>
+     </div>
+     <div class="inputs">
+      <button data-node="quartics"><small>[15]</small>Quartic norms</button>
+      <button data-node="density"><small>[16]</small>Power and height</button>
+      <button data-node="three"><small>[17]</small>Three-point tests</button>
+     </div>
+    </div>
+    <button class="core" data-node="unified"><img src="mark.svg" width="29" height="29" alt=""><span>Arithmetic <br>intersections</span><small>Unified paper · v4</small></button>
+    <button class="case maass" data-node="maass"><small>Level 1 · GL(2)</small>Hecke–Maass<span>over ℚ</span></button>
+    <button class="case hecke" data-node="hecke"><small>Induced level 8</small>Hecke character<span>over ℚ(√2)</span></button>
+    <button class="goal grand" data-node="grand"><small>All degrees</small>Grand RH</button>
+    <button class="goal weil" data-node="weil"><small>All dimensions</small>Unitary Weil</button>
+    <button class="transfer" data-node="induction" aria-label="Conditional implication from Grand RH to Unitary Weil via GL(1)">via GL(1)</button>
+   </div>
+   <div class="map-note" id="map-note" role="region" aria-live="polite" aria-atomic="true" aria-label="Selected connection"></div>
+  </div>
+  <p class="atlas-tip" data-js>Select a node again to restore the full map. Reference numbers match the <a href="https://hexagonmath.org/pdf/2612.06656v4#page=93">v4 bibliography</a>.</p>
+  <div class="static-map">
+   <p>The <a href="#papers">six companion papers</a> play different roles. Spectral compression, Frobenius sections and short factors offer comparisons. Quartic norms, power and height estimates, and three-point tests enter specific results in <a href="https://hexagonmath.org/pdf/2612.06656v4#page=20">the unified paper</a>.</p>
+   <p>The level-one form is a test case of Grand RH. The real quadratic character is both a one-dimensional Weil representation and an automorphic GL(1) example. Its induction gives a level-eight GL(2) form. Both examples still require the <a href="#problem">signed estimate</a>.</p>
+   <p>If Grand RH holds, its GL(1) case over every number field implies the critical-line assertion for unitary Weil representations by <a href="https://hexagonmath.org/pdf/2612.04836v3#page=560">induction of characters</a>.</p>
+  </div>
+ </section>
  <section id="framework" class="wrap chapter split">
   <div class="prose">
    <div class="eyebrow"><span>01</span> Framework</div>
@@ -171,8 +214,8 @@
    </div>
    <div class="related">
     <h3>Companion papers</h3>
-    <a href="https://hexagonmath.org/2612.04954v4">Formal Frobenius sections and truncated intersection lengths over number fields</a>
     <a href="https://hexagonmath.org/2612.05500v3">Spectral compression, lattice chains and slope obstructions</a>
+    <a href="https://hexagonmath.org/2612.04954v4">Formal Frobenius sections and truncated intersection lengths over number fields</a>
     <a href="https://hexagonmath.org/2612.05488v2">Short factors and the zeros of Hecke <i>L</i>-functions</a>
     <a href="https://hexagonmath.org/2612.06013v4">A bias in the largest prime factors of two quartic norms</a>
     <a href="https://hexagonmath.org/2612.06059v2">Zeros of real quadratic Hecke characters as power and height vary</a>
