@@ -74,49 +74,50 @@
     }
     s+=line([52,224],[505,224],ink,1,dash)+line([280,15],[280,427],ink,1,dash);
     const [x,y] = Q.map(([h,a,b])=>project(a/h,b/h));
+    s+='<g class="directions">';
     s+=line(x,y,orange,1.25,dash)+line(c,x,orange,1.8)+line(c,y,orange,1.8);
     s+=dot(c,4,ink)+dot(x,5.7,orange,'white')+dot(y,5.7,orange,'white');
+    s+='</g>';
     s+=text([x[0]+38,x[1]-11],'q(x) / 122',orange,19);
     s+=text([y[0]-37,y[1]-14],'q(y) / 125',orange,19);
     s+=text([507,248],'q₁ / q₀',ink,19)+text([322,28],'q₂ / q₀',ink,19);
     return s;
   }
-  // Both figures use the same vectors, with independent controls and SVG paint servers.
-  function renderGeometry(prefix,flat) {
-    const svg = $('#'+prefix+'geometry');
-    svg.innerHTML=flat ? drawCircle() : drawCone(svg.id+'-wash');
-    svg.setAttribute('aria-label', flat ?
-      'Directions normalized by q₀. The circle contains (120/122,22/122) and (−117/125,44/125).' :
-      'The vectors (11, 1) and (2, 11) mapped to the cone q₀² = q₁² + q₂².');
-    $('#'+prefix+'viewname').textContent=flat ? 'The unit circle' : 'The quadratic cone';
-    $('#'+prefix+'project span').textContent=flat ? 'Back to cone' : 'Project to circle';
-  }
+  // Keep the detailed derivation independent from the animated hero.
+  const detail=$('#geometry');
   let detailFlat=false;
-  renderGeometry('',detailFlat);
+  const descriptions=[
+    'The vectors (11, 1) and (2, 11) mapped to the cone q₀² = q₁² + q₂².',
+    'Directions normalized by q₀. The circle contains (120/122,22/122) and (−117/125,44/125).'
+  ];
+  detail.innerHTML=drawCone(detail.id+'-wash');
   $('#project').addEventListener('click',()=>{
     detailFlat=!detailFlat;
-    renderGeometry('',detailFlat);
+    detail.innerHTML=detailFlat ? drawCircle() : drawCone(detail.id+'-wash');
+    detail.setAttribute('aria-label',descriptions[Number(detailFlat)]);
+    $('#viewname').textContent=detailFlat ? 'The unit circle' : 'The quadratic cone';
+    $('#project span').textContent=detailFlat ? 'Back to cone' : 'Project to circle';
   });
 
+  const animatedCone=coneAnimation(Q,drawCircle,descriptions,flat=>setLink(flat?'circle':'cone'));
   const choices=$$('[data-hero]');
-  let heroView='grand-rh';
   function showHero(view) {
     const surface=view==='grand-rh';
-    heroView=view;
-    if(!surface) renderGeometry('hero-',view==='circle');
+    if(!surface) animatedCone.select(view==='circle',true);
     $('#hero-surface').hidden=!surface;
     $('#hero-cone').hidden=surface;
     choices.forEach(button=>button.setAttribute('aria-pressed',
       button.dataset.hero===(surface ? 'grand-rh' : 'cone')));
   }
-  function selectHero(view) {
-    showHero(view);
-    if(view==='cone') $('.hero-visual').scrollIntoView({block:'nearest',behavior:'instant'});
+  function setLink(view) {
     history.replaceState(history.state,'',location.pathname+location.search+
       (view==='grand-rh' ? '' : '#'+view));
   }
-  choices.forEach(button=>button.addEventListener('click',()=>selectHero(button.dataset.hero)));
-  $('#hero-project').addEventListener('click',()=>selectHero(heroView==='cone' ? 'circle' : 'cone'));
+  choices.forEach(button=>button.addEventListener('click',()=>{
+    showHero(button.dataset.hero);
+    setLink(button.dataset.hero);
+    $('.hero-visual').scrollIntoView({block:'nearest',behavior:'instant'});
+  }));
   function readHeroLink() {
     const view=location.hash.slice(1);
     if(view!=='cone' && view!=='circle') return;

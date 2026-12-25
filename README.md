@@ -13,7 +13,9 @@ Two illustrated guides to research by [Zhongpai Gao](https://sites.google.com/si
 
 Drag the [Grand RH surface](https://gaozhongpai.github.io/ATG/) to rotate it, then choose **View zeros** to see its five marked points in the complex plane. The mesh shows the real part of the model polynomial *P(w) = w(w² + 1)(w² + 4)* with *w = s − ½*, scaled by a positive Gaussian. The points are the roots of this polynomial. They illustrate the critical line without making a claim about zeros of an *L*-function.
 
-Switch to [the quadratic cone](https://gaozhongpai.github.io/ATG/#cone) and project the two marked directions onto [the unit circle](https://gaozhongpai.github.io/ATG/#circle).
+Switch to [the quadratic cone](https://gaozhongpai.github.io/ATG/#cone) and watch each marked vector travel along its ray to the section *q₀ = 1*. Choose **Project to circle** to hold the [unit circle](https://gaozhongpai.github.io/ATG/#circle) in view.
+
+Both animations loop through rotation, projection and return. Drag to pause and rotate, or focus the figure and use the arrow keys. Space toggles playback and Home resets the view. Reduced motion starts both figures paused.
 
 [Change the cofactor weight](https://gaozhongpai.github.io/ATG/#demo) to see the predicted growth exponent, or [add eight split-prime coefficients](https://gaozhongpai.github.io/ATG/#signs) and see why the order of operations matters.
 

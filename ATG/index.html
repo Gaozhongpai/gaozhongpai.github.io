@@ -20,9 +20,11 @@
 <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="map.css">
-<link rel="stylesheet" href="lab.css?v=surface">
-<script defer src="guide.js?v=hero"></script>
-<script defer src="surface.js"></script>
+<link rel="stylesheet" href="lab.css?v=loops">
+<script defer src="hero-motion.js"></script>
+<script defer src="cone.js"></script>
+<script defer src="guide.js?v=loops"></script>
+<script defer src="surface.js?v=loops"></script>
 <script defer src="map.js"></script>
 <script defer src="lab.js"></script>
 </head>
@@ -74,17 +76,21 @@
      <span class="surface-fallback">Grand RH · Illustration</span>
      <div class="surface-actions" hidden>
       <span>Model</span>
-      <button type="button" id="surface-motion" aria-controls="surface" aria-label="Pause rotation" title="Pause rotation">
+      <button type="button" class="motion" id="surface-motion" aria-controls="surface" aria-label="Pause animation" title="Pause animation">
        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause-icon" d="M7 5v10m6-10v10" stroke-width="3"/><path class="play-icon" d="M6 4l10 6-10 6z" fill="currentColor"/></svg>
       </button>
       <button type="button" id="surface-view" aria-controls="surface"><svg aria-hidden="true"><use href="#turn"/></svg><span>View zeros</span></button>
      </div>
-     <span id="surface-help" hidden>Drag or use the arrow keys to rotate. Space toggles rotation. Home resets the view. The surface shows the real part of P(w) = w(w² + 1)(w² + 4), scaled by a positive Gaussian, with w = s − ½. The red dots are zeros of this model polynomial.</span>
+     <span id="surface-help" hidden>Drag or use the arrow keys to rotate. Space toggles playback. Home resets the view. The surface shows the real part of P(w) = w(w² + 1)(w² + 4), scaled by a positive Gaussian, with w = s − ½. The red dots are zeros of this model polynomial.</span>
     </figcaption>
    </figure>
    <figure id="hero-cone" hidden>
-    <div class="plate"><svg id="hero-geometry" viewBox="0 0 560 446" role="img" aria-label="The quadratic cone"></svg></div>
-    <figcaption><span id="hero-viewname" aria-live="polite">The quadratic cone</span>
+    <div class="plate"><svg id="hero-geometry" tabindex="0" aria-describedby="cone-help" viewBox="0 0 560 446" role="img" aria-label="The quadratic cone"></svg></div>
+    <figcaption><span id="hero-viewname">The quadratic cone</span>
+     <button type="button" class="motion" id="cone-motion" aria-controls="hero-geometry" aria-label="Pause animation" title="Pause animation">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause-icon" d="M7 5v10m6-10v10" stroke-width="3"/><path class="play-icon" d="M6 4l10 6-10 6z" fill="currentColor"/></svg>
+     </button>
+     <span id="cone-help" hidden>Drag or use the arrow keys to rotate. Space toggles playback. Home resets the view. Dividing each marked vector by its first coordinate projects it onto the unit circle.</span>
      <button type="button" id="hero-project" aria-controls="hero-geometry"><svg aria-hidden="true"><use href="#turn"/></svg><span>Project to circle</span></button>
     </figcaption>
    </figure>
