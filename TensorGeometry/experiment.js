@@ -39,8 +39,15 @@
       'One message counts the bright lights. The other records a match. Sharing the count would work just as well.'
     ])[i];
     const lamps=shared?70:285;
+    const imageCodes=(!shared && size===2)?[1,0,0,0]:groups;
+    const answerCodes=shared?groups:saved[Math.min(i,1)];
+    const labels=shared?truth:size===1?['50%']:['No','Yes'];
+    const pixels=shared?(size===3?[0,.5,1]:size===2?[.5,.5]:[.5]):
+      (size===3?[0,.5,1]:size===2?[1/3,1]:[.5]);
+
     let s=t(lamps,20,'Lights');
     lights.forEach((pair,j)=>{
+      s+='<rect class="lamp-row" data-light-row="'+j+'" x="'+(lamps-40)+'" y="'+(31+j*46)+'" width="80" height="42" rx="21" fill="#f0f6f7" stroke="'+blue+'" stroke-width="1.8"/>';
       pair.forEach((v,k)=>{
         const x=lamps-17+34*k,y=52+j*46;
         s+=dot(x,y,13,tone(v),v?'#e4a854':'#253f53',1);
@@ -71,26 +78,32 @@
       s+=t(252,20,'One message')+t(416,20,'Picture')+t(529,20,'Match?');
       record(252,1,groups,mid);
       mid.forEach((y,j)=>{
-        arrow(274,373,y);picture(416,y,size===3?j/2:.5);
+        arrow(274,373,y);picture(416,y,pixels[j]);
         s+=t(529,y+5,truth[j],'large-tag');
       });
     } else {
       s+=t(44,20,'Picture')+t(146,20,'Code 1')+t(424,20,'Code 2')+t(526,20,'Match?');
-      record(146,-1,size===2?[1,0,0,0]:groups,mid);
+      record(146,-1,imageCodes,mid);
       mid.forEach((y,j)=>{
         arrow(124,81,y);
-        picture(44,y,size===3?j/2:size===2?(j?1:1/3):.5);
+        picture(44,y,pixels[j]);
       });
       const a=Math.min(i,1);
-      record(424,1,saved[a],heights[a]);
+      record(424,1,answerCodes,heights[a]);
       heights[a].forEach((y,j)=>{
         arrow(446,487,y);
-        s+=t(526,y+5,a?['No','Yes'][j]:'50%','large-tag');
+        s+=t(526,y+5,labels[j],'large-tag');
       });
     }
     $('#camera-svg').innerHTML=s;
     $('#camera-svg').setAttribute('aria-label',note);
     $('.camera').dataset.mode=shared?'shared':'separate';
+    // One source of truth for the optical illustration and Figure 1.
+    const rows=lights.map(([top,bottom],j)=>({
+      top,bottom,image:imageCodes[j],answer:answerCodes[j],
+      pixel:pixels[imageCodes[j]],verdict:labels[answerCodes[j]]
+    }));
+    document.dispatchEvent(new CustomEvent('tg-camera',{detail:{shared,rows}}));
     ['priv','joint','gap'].forEach((id,k)=>put(id,fmt(k===2?risks[1]-risks[0]:risks[k])));
     put('camera-caption',note);
     const cap=size===1?'one value':size+' values';

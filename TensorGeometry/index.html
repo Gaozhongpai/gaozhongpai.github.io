@@ -17,8 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=7">
-<script defer src="./experiment.js?rev=7"></script>
+<link rel="stylesheet" href="./reading.css?rev=8">
+<script defer src="./optics.js?rev=1"></script>
+<script defer src="./experiment.js?rev=8"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to the essay</a>
@@ -49,7 +50,17 @@
 <h1>What does it cost to share a representation?</h1>
 <p class="lead">One camera. Two readers. One wants a picture. The other asks if the lights match.</p>
 </div>
-<img class="hero-art" src="./shared-light.webp" width="1706" height="922" alt="Two beams meet inside a glass lattice and emerge as a picture and a pair of indicators." fetchpriority="high">
+<div class="optics" id="light">
+ <div class="optics-stage">
+  <img class="hero-art" src="./shared-light.webp" width="1706" height="922" alt="Two beams meet inside a glass lattice and emerge as a picture and a pair of indicators." fetchpriority="high">
+  <canvas id="light-trace" aria-hidden="true"></canvas>
+ </div>
+ <div class="light-control" hidden>
+  <button class="play-ray" id="trace-play" type="button" aria-label="Play the four light scenes">Play</button>
+  <div class="scenes" role="group" aria-label="Choose the input lights"></div>
+  <div class="trace-reading" id="light-answer" aria-label="Picture and match prediction">Four scenes</div>
+ </div>
+</div>
 </header>
 <noscript><style>.sheet{display:none}</style><p>Enable JavaScript for the seven figures. The expandable notes give the calculations.</p></noscript>
 <section id="camera">
