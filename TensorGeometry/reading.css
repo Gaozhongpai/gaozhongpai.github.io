@@ -364,3 +364,40 @@ aside{padding-top:451px}
  .series-title{font-size:19px}
 }
 @media(max-height:700px){#outline{top:16px}#outline a{padding-block:4px}}
+
+/* The branch labels group questions. Only T3 to T4 asserts proof dependence. */
+.theory-map{margin:2em 0 0;padding:24px 0 0;border-top:1px solid var(--line);font:500 15px/1.45 var(--sans);scroll-margin-top:2rem}
+.theory-map figcaption{font:570 26px/1.2 var(--book);color:var(--ink);letter-spacing:-.02em;text-align:center;margin-bottom:20px}
+.map-root,.branches a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border-radius:6px;position:relative}
+.map-root{background:var(--ink);color:white;padding:11px 16px;width:max-content;max-width:100%;margin:auto;gap:12px}
+.map-root:hover{background:var(--blue);color:white}
+.map-root strong,.map-root em{color:#a6e0e2}.map-root em{font:italic 22px var(--book)}
+.branches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;position:relative;padding-top:34px}
+.branches:before,.branches:after,.branches>div:before,.branches a+a:before{content:"";position:absolute;border-left:1.5px dashed #73929b;top:0;left:50%;height:17px}
+.branches:after{left:calc(12.5% - 4.5px);right:calc(12.5% - 4.5px);top:17px;height:0;border-left:0;border-top:1.5px dashed #73929b}
+.branches>div{position:relative;text-align:center}
+.branches>div:before{top:-17px}
+.branches span{display:block;font-size:13px;color:var(--muted);margin:3px 0 9px}
+.branches a{border:1px solid #bfd5dd;background:#f0f7f9;min-height:52px;font-size:14px;line-height:1.2;padding:6px;gap:6px}
+.branches a:hover,.branches a:focus-visible{background:var(--sky);border-color:var(--blue);color:var(--ink)}
+.branches a+a{margin-top:20px}.branches a+a:before{height:20px;top:-21px}
+.branches a.uses:before{border-left:2px solid var(--rust)}
+.branches a.uses{background:#fff4eb;border-color:#ebc5ae;color:var(--rust)}
+.branches a.uses:hover{background:var(--peach)}
+.theory-map .key{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:18px 0 8px}
+.theory-map .key span:before{content:"";display:inline-block;border-top:1.5px dashed #73929b;width:22px;vertical-align:middle;margin-right:7px}
+.theory-map .key span+span:before{border-top:2px solid var(--rust)}
+.theory-map p{max-width:60ch;margin:12px auto 0;font:400 15px/1.55 var(--sans);color:var(--muted)}
+.series-list li:target{background:#fff4eb;box-shadow:0 0 0 6px #fff4eb}
+@media(max-width:680px){
+ .branches{display:flex;flex-direction:column;padding:12px 0 0 18px;gap:12px;margin-left:8px;border-left:1.5px dashed #73929b}
+ .map-root{width:100%;font-size:14px;padding:10px 4px;gap:7px}
+ .branches:before,.branches:after{display:none}
+ .branches>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+ .branches>div:before{border:0;border-top:1.5px dashed #73929b;left:-18px;top:10px;width:14px;height:0}
+ .branches span{text-align:left;grid-column:1/-1;margin:0 0 5px}
+ .branches a{font-size:13px;padding:5px 2px;flex-direction:column;gap:3px;min-height:56px}
+ .branches a+a{margin:0}.branches a+a:before{top:50%;left:-17px;height:0;width:16px;border:0;border-top:1.5px dashed #73929b}
+ .branches a.uses:before{border-left:0;border-top:2px solid var(--rust)}
+ .theory-map .key{gap:10px;font-size:12px}
+}

@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=12">
+<link rel="stylesheet" href="./reading.css?rev=13">
 <script defer src="./optics.js?rev=3"></script>
 <script defer src="./experiment.js?rev=10"></script>
 <script defer src="./horizon.js"></script>
@@ -41,6 +41,7 @@
 <a href="#learning">Learning a sign</a>
 <a href="#steps">Predicting a run</a>
 <a href="#test">An experiment to try</a>
+<a href="#map">Theory map</a>
 <a href="#series">Seven papers</a>
 <a href="#cite">Paper &amp; references</a>
 </nav>
@@ -56,7 +57,7 @@
  <span>Author’s edition</span>
  <a href="./framework.pdf" type="application/pdf">TG<span> paper</span> PDF</a>
  <a href="./applications.pdf" type="application/pdf">Supplement<span> PDF</span></a>
- <a href="#series">Explore T1–T7 ↓</a>
+ <a href="#map">Explore T1–T7 ↓</a>
 </nav>
 </div>
 <div class="optics" id="light">
@@ -123,6 +124,29 @@
 <tbody><tr><td>One light</td><td>2</td><td>0.50</td><td>1</td></tr><tr><td>Agreement</td><td>1</td><td>1</td><td>0</td></tr><tr><td>One matching scene</td><td>2</td><td>0.40</td><td><i>h</i></td></tr><tr><td>One differing scene</td><td>2</td><td>14/15</td><td><i>h</i></td></tr></tbody></table>
 <p>After isolating one scene, the other group has three scenes. Exactly one of them shares the isolated scene’s answer. The expected log loss is <i>h</i> = ¾ log₂ 3 − ½ ≈ 0.689 bits. At picture weight <i>w</i>, the two best lines intersect when <i>w</i> = 0.4<i>w</i> + (1 − <i>w</i>)<i>h</i>.</p>
 </details>
+<figure class="theory-map" id="map" aria-labelledby="map-head">
+<figcaption id="map-head">One representation, seven questions</figcaption>
+<a class="map-root" href="./framework.pdf"><strong>TG</strong> What does sharing cost? <em>Γ</em></a>
+<div class="branches">
+<div><span>Information</span>
+<a href="#T1"><b>T1</b> What to share</a>
+<a href="#T2"><b>T2</b> What to observe</a>
+</div>
+<div><span>Architecture</span>
+<a href="#T3"><b>T3</b> Routing</a>
+<a class="uses" href="#T4"><b>T4</b> Precision</a>
+</div>
+<div><span>Distribution</span>
+<a href="#T5"><b>T5</b> Matching</a>
+</div>
+<div><span>Decisions</span>
+<a href="#T7"><b>T7</b> Measurement</a>
+<a href="#T6"><b>T6</b> Allocation</a>
+</div>
+</div>
+<div class="key"><span>Related questions</span><span>Proof input</span></div>
+<p>T4 uses T3’s real width bound when corrections are forbidden. With corrections, <a href="./T4.pdf#page=5">T4, Theorem 4.2</a> counts the channels shared across output lines.</p>
+</figure>
 </section>
 
 <section id="layout">
@@ -303,7 +327,7 @@
 </ul>
 <h3>Realizability · What can the model deliver?</h3><ul class="series-list">
 <li id="T3"><span>T3</span><div><a class="series-title" href="./T3.pdf" title="Tensor Geometry of Information Routing: Observation, Architecture, and Representation Complexity">Information routing</a><p>If we can see the inputs, can the wiring alone still make prediction expensive?</p></div><div class="series-files"><a href="./T3.pdf" aria-label="Read T3 PDF">PDF ↗</a></div></li>
-<li id="T4"><span>T4</span><div><a class="series-title" href="./T4.pdf" title="Arithmetic Tensor Geometry of Neural Representations: Precision, Stability, and Information Loss">Precision and recovery</a><p>Can integer corrections reduce the number of channels needed for exact recovery?</p></div><div class="series-files"><a href="./T4.pdf" aria-label="Read T4 PDF">PDF ↗</a></div></li>
+<li id="T4"><span>T4</span><div><a class="series-title" href="./T4.pdf" title="Arithmetic Tensor Geometry of Neural Representations: Precision, Stability, and Information Loss">Precision and recovery</a><p>At dimension 64, even free integer corrections leave only one possible saving. Exact Walsh recovery takes 63 or 64 channels.</p></div><div class="series-files"><a href="./T4.pdf" aria-label="Read T4 PDF">PDF ↗</a><a href="https://hexagonmath.org/2612.08701">Hexagon ↗</a></div></li>
 <li id="T5"><span>T5</span><div><a class="series-title" href="./T5.pdf" title="Tensor Geometry of Distributional Realizability: Matching, Stability, and the Cost of Sharing">Distributional realizability</a><p>How much can we lose by insisting on an exactly Gaussian representation?</p></div><div class="series-files"><a href="./T5.pdf" aria-label="Read T5 PDF">PDF ↗</a></div></li>
 </ul>
 <h3>Decisions · Where should we spend the budget?</h3><ul class="series-list">
