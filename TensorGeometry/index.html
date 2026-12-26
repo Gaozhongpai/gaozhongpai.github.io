@@ -272,7 +272,7 @@
  <p id="run-caption" aria-live="polite"></p>
 </div>
 <p>Each point in blue is one possible pair of normalized squared losses. The orange line measures distance from equal losses. The blue line reaches farther because sharing compares two decisions, a common choice and a private one. They can move in opposite directions.</p>
-<p>Here the feature matrix stays fixed during training and the scaled spectrum lies in [0, 1]. With all tests involving up to <i>h</i> features, a fixed small worst-case tolerance takes order √<i>T</i> for <i>T</i> steps. This counts the length of a test, not how many tests must be run. See <a href="./framework.pdf#page=120">Appendix J</a>.</p>
+<p>Here the feature matrix stays fixed during training and the scaled spectrum lies in [0, 1]. With all tests involving up to <i>h</i> features, a fixed small worst-case tolerance takes order √<i>T</i> for <i>T</i> steps. This counts the length of a test, not how many tests must be run. See the <a href="./framework.pdf#page=120">one-step proof</a>, then <a href="./T7.pdf#page=15">T7 on measurement</a> and <a href="./T6.pdf#page=104">T6 on choosing a run</a>.</p>
 </section>
 <section id="test">
 <h2>An experiment to try</h2>
@@ -286,26 +286,30 @@
 </section>
 <section id="series">
 <h2>One framework, seven papers</h2>
-<p>Start with <a href="./framework.pdf#page=2">TG’s proof guide</a>. Each paper below develops one question in depth. For finite training, read T7 before T6. T7 measures what is still unknown. T6 asks how to choose anyway.</p>
-<h3>Information</h3><ol class="series-list" start="1">
-<li id="T1"><span>T1</span><div><a class="series-title" href="./T1.pdf" title="Tensor Geometry of Multitask Representation: Rounding, Allocation and the Price of Sharing">Multitask representation</a><p>When can one projector serve all tasks without a loss from rounding?</p></div><div class="series-files"><a href="./T1.pdf" aria-label="Read T1 PDF">PDF ↗</a></div></li>
-<li id="T2"><span>T2</span><div><a class="series-title" href="./T2.pdf" title="Tensor Geometry of Shared Indices: Information, Realizability, and Optimal Representation">Shared indices</a><p>Can two targets agree on every low-order measurement yet require different observation budgets?</p></div><div class="series-files"><a href="./T2.pdf" aria-label="Read T2 PDF">PDF ↗</a></div></li>
-</ol><h3>Realizability</h3><ol class="series-list" start="3">
-<li id="T3"><span>T3</span><div><a class="series-title" href="./T3.pdf" title="Tensor Geometry of Information Routing: Observation, Architecture, and Representation Complexity">Information routing</a><p>How much width can the wiring alone cost, even after rearranging the outputs?</p></div><div class="series-files"><a href="./T3.pdf" aria-label="Read T3 PDF">PDF ↗</a></div></li>
-<li id="T4"><span>T4</span><div><a class="series-title" href="./T4.pdf" title="Arithmetic Tensor Geometry of Neural Representations: Precision, Stability, and Information Loss">Precision and recovery</a><p>When can integer corrections reduce the width needed for exact recovery?</p></div><div class="series-files"><a href="./T4.pdf" aria-label="Read T4 PDF">PDF ↗</a></div></li>
-<li id="T5"><span>T5</span><div><a class="series-title" href="./T5.pdf" title="Tensor Geometry of Distributional Realizability: Matching, Stability, and the Cost of Sharing">Distributional realizability</a><p>How much prediction accuracy can a prescribed output distribution cost?</p></div><div class="series-files"><a href="./T5.pdf" aria-label="Read T5 PDF">PDF ↗</a></div></li>
-</ol><h3>Learning &amp; decisions</h3><ol class="series-list" start="6">
-<li id="T6"><span>T6</span><div><a class="series-title" href="./T6.pdf" title="Tensor Geometry of Resource Allocation: Interactions, Uncertainty, and Optimal Decisions">Resource allocation</a><p>Which upgrade should we buy when the best choice is still uncertain?</p></div><div class="series-files"><a href="./T6.pdf" aria-label="Read T6 PDF">PDF ↗</a></div></li>
-<li id="T7"><span>T7</span><div><a class="series-title" href="./T7.pdf" title="Tensor Geometry of Measurement: Identifiability and the Cost of Sharing">Measurement</a><p>Which losses remain possible after every small feature set has been tested?</p></div><div class="series-files"><a href="./T7.pdf" aria-label="Read T7 PDF">PDF ↗</a></div></li>
-</ol>
-<p class="ref">T1 includes its technical appendices. T6 and T7 give the full decision and measurement results summarized in Appendix J. Cite the paper whose result you use.</p>
+<p>One choice must serve several tasks. <a href="./framework.pdf#page=5">Theorem 10</a> shows which requests can share a layout. <a href="./framework.pdf#page=12">Theorem 15</a> shows how training changes their importance. Choose a question below to go further.</p>
+<h3>Optimization · What should we share?</h3><ul class="series-list">
+<li id="T1"><span>T1</span><div><a class="series-title" href="./T1.pdf" title="Tensor Geometry of Multitask Representation: Rounding, Allocation and the Price of Sharing">Multitask representation</a><p>How can one shared projection serve all tasks when we know their tensors?</p></div><div class="series-files"><a href="./T1.pdf" aria-label="Read T1 PDF">PDF ↗</a></div></li>
+</ul>
+<h3>Identifiability · What can the data tell us?</h3><ul class="series-list">
+<li id="T2"><span>T2</span><div><a class="series-title" href="./T2.pdf" title="Tensor Geometry of Shared Indices: Information, Realizability, and Optimal Representation">Shared indices</a><p>If low-order interactions agree, can two targets need very different numbers of measurements?</p></div><div class="series-files"><a href="./T2.pdf" aria-label="Read T2 PDF">PDF ↗</a></div></li>
+<li id="T7"><span>T7</span><div><a class="series-title" href="./T7.pdf" title="Tensor Geometry of Measurement: Identifiability and the Cost of Sharing">Measurement</a><p>What can small experiments tell us about the cost of sharing features?</p></div><div class="series-files"><a href="./T7.pdf" aria-label="Read T7 PDF">PDF ↗</a></div></li>
+</ul>
+<h3>Realizability · What can the model deliver?</h3><ul class="series-list">
+<li id="T3"><span>T3</span><div><a class="series-title" href="./T3.pdf" title="Tensor Geometry of Information Routing: Observation, Architecture, and Representation Complexity">Information routing</a><p>If we can see the inputs, can the wiring alone still make prediction expensive?</p></div><div class="series-files"><a href="./T3.pdf" aria-label="Read T3 PDF">PDF ↗</a></div></li>
+<li id="T4"><span>T4</span><div><a class="series-title" href="./T4.pdf" title="Arithmetic Tensor Geometry of Neural Representations: Precision, Stability, and Information Loss">Precision and recovery</a><p>Can integer corrections reduce the number of channels needed for exact recovery?</p></div><div class="series-files"><a href="./T4.pdf" aria-label="Read T4 PDF">PDF ↗</a></div></li>
+<li id="T5"><span>T5</span><div><a class="series-title" href="./T5.pdf" title="Tensor Geometry of Distributional Realizability: Matching, Stability, and the Cost of Sharing">Distributional realizability</a><p>How much can we lose by insisting on an exactly Gaussian representation?</p></div><div class="series-files"><a href="./T5.pdf" aria-label="Read T5 PDF">PDF ↗</a></div></li>
+</ul>
+<h3>Decisions · Where should we spend the budget?</h3><ul class="series-list">
+<li id="T6"><span>T6</span><div><a class="series-title" href="./T6.pdf" title="Tensor Geometry of Resource Allocation: Interactions, Uncertainty, and Optimal Decisions">Resource allocation</a><p>If several upgrades look promising, which one minimizes worst-case regret?</p></div><div class="series-files"><a href="./T6.pdf" aria-label="Read T6 PDF">PDF ↗</a></div></li>
+</ul>
+<p class="ref">For training decisions, read <a href="#T7">T7</a> before <a href="#T6">T6</a>. Two upgrades can have the same uncertainty yet call for different decisions. T1 includes its technical appendices.</p>
 </section>
 <section id="cite">
 <h2>Paper &amp; further reading</h2>
 <p class="ref"><a href="https://arxiv.org/abs/2612.37997"><strong>Tensor Geometry of Shared Representations: Information, Realizability, and Learning</strong></a><br>Zhongpai Gao · arXiv:2612.37997 · December 2026</p>
 <p class="ref">Page links open the latest author PDFs on this site. The paper and supplement have separate page numbers.</p>
 <dl class="paper-guide">
- <div><dt><a href="./framework.pdf" type="application/pdf">Paper PDF · 127 pp.</a></dt><dd>The first 16 pages go from <a href="#layout">four products</a> to the choice of a shared layout and how <a href="#learning">training changes that choice</a>.</dd></div>
+ <div><dt><a href="./framework.pdf" type="application/pdf">Paper PDF · 125 pp.</a></dt><dd>The first 16 pages go from <a href="#layout">four products</a> to the choice of a shared layout and how <a href="#learning">training changes that choice</a>.</dd></div>
  <div><dt><a href="./framework.pdf#page=2">Proof guide · p. 2</a></dt><dd>In Appendices A–J, jump to <a href="./framework.pdf#page=45">the width bounds</a>, <a href="./framework.pdf#page=76">fair sharing</a> or <a href="./framework.pdf#page=89">learning with a shared decision</a>. See also the <a href="#allocation">interactive guide to 10A–10G</a>.</dd></div>
  <div><dt><a href="./applications.pdf" type="application/pdf">Supplement · 33 pp.</a></dt><dd><em>Shared Decisions in Prediction</em> starts with the <a href="#camera">camera</a> and applies the same comparison to rendering, video questions and other prediction tasks.</dd></div>
 </dl>
