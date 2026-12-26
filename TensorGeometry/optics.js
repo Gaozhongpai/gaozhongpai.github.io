@@ -8,6 +8,13 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   // Glass coordinates. Curves follow the filament bundles in the poster.
   const W=1706,H=922, period=2860;
+  // Keep the light in motion at its original speed. Hold the completed
+  // picture just before the fade, only during automatic playback.
+  const holdAt=period*.92, holdMs=1250;
+  function sceneTime() {
+    if(manual || elapsed<=holdAt) return elapsed;
+    return Math.max(holdAt,elapsed-holdMs);
+  }
   const amber=[251,160,35], cyan=[23,217,239], dark=[21,53,77], white=[255,255,249];
   const clamp=x=>Math.max(0,Math.min(1,x));
   const fade=(x,l,r)=>{const t=clamp((x-l)/(r-l));return t*t*(3-2*t);};
@@ -148,7 +155,7 @@
     ctx.clearRect(0,0,W,H);
     if(!started)return;
     const q=model.rows[scene],p=routes(model.shared);
-    const t=clamp(elapsed/period);
+    const t=clamp(sceneTime()/period);
     const litA=q.verdict==='Yes'?1:q.verdict==='No'?0:.5;
     ctx.save();
     if(!manual)ctx.globalAlpha=fade(t,0,.04)*(1-fade(t,.936,1));
@@ -180,7 +187,8 @@
     const color=row.pixel===1?'Bright':row.pixel===0?'Dark':row.pixel===.5?'Gray':'Dim';
     const shown=started;
     const coding=model.shared?'Code '+row.image:'Codes '+row.image+' & '+row.answer;
-    const feedback=shown?(elapsed<period*.30?'Reading…':elapsed<period*.78?coding:color+' · '+row.verdict):'Four scenes';
+    const t=sceneTime()/period;
+    const feedback=shown?(t<.30?'Reading…':t<.78?coding:color+' · '+row.verdict):'Four scenes';
     if(answer.textContent!==feedback)answer.textContent=feedback;
   }
   function sync() {
@@ -201,13 +209,15 @@
     const dt=previous?Math.min(68,ms-previous):0;
     if(previous && dt<1000/64){tick=requestAnimationFrame(frame);return;}
     previous=ms;
+    const previousTime=sceneTime();
     elapsed+=dt;
-    if(elapsed>=period){
+    const duration=manual?period:period+holdMs;
+    if(elapsed>=duration){
       if(manual){done=true;running=false;elapsed=period;}
-      else{scene=(scene+1)%4;elapsed-=period;}
+      else{scene=(scene+1)%4;elapsed-=duration;}
       sync();
     }
-    draw();announce();
+    if(sceneTime()!==previousTime){draw();announce();}
     if(running)tick=requestAnimationFrame(frame);
   }
   function schedule() {

@@ -17,9 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=11">
-<script defer src="./optics.js?rev=2"></script>
-<script defer src="./experiment.js?rev=9"></script>
+<link rel="stylesheet" href="./reading.css?rev=12">
+<script defer src="./optics.js?rev=3"></script>
+<script defer src="./experiment.js?rev=10"></script>
 <script defer src="./horizon.js"></script>
 </head>
 <body id="top">
@@ -54,8 +54,8 @@
 <p class="lead">One camera. Two readers. One wants a picture. The other asks if the lights match.</p>
 <nav class="author-copy" aria-label="Current author edition">
  <span>Author’s edition</span>
- <a href="./framework.pdf" type="application/pdf">Paper PDF</a>
- <a href="./applications.pdf" type="application/pdf">Supplement PDF</a>
+ <a href="./framework.pdf" type="application/pdf">TG<span> paper</span> PDF</a>
+ <a href="./applications.pdf" type="application/pdf">Supplement<span> PDF</span></a>
  <a href="#series">Explore T1–T7 ↓</a>
 </nav>
 </div>
@@ -78,15 +78,21 @@
  <div class="controls"><div class="seg mode-choice" role="group" aria-label="How is the camera shared?"><span class="figid">01</span>
   <button type="button" data-mode-choice="separate" aria-pressed="false">Separate</button><button type="button" data-mode-choice="shared" aria-pressed="true">Shared</button></div>
  <div class="seg" role="group" aria-label="Number of message values"><span>Values</span><button type="button" aria-pressed="false" data-s="1">1</button><button type="button" aria-pressed="true" data-s="2">2</button><button type="button" aria-pressed="false" data-s="3">3</button></div></div>
- <p id="allowance" aria-live="polite">One message for both. Try Separate for a clearer picture.</p>
+ <div class="scores" aria-live="polite" aria-atomic="true">
+  <div class="joint">Shared loss <i>E</i>*<strong id="joint">0.50</strong></div>
+  <span>−</span>
+  <div class="private">Separate loss <i>I</i>*<strong id="priv">0.20</strong></div>
+  <span>=</span>
+  <div class="gap">Sharing cost Γ<strong id="gap">0.30</strong></div>
+ </div>
+ <p id="allowance">Try 3 values. Does sharing still cost anything?</p>
  <svg id="camera-svg" role="img" viewBox="0 0 570 222" aria-label="Four scenes map to two saved values. The reader answers perfectly but reconstructs only gray."></svg>
- <div class="scores" aria-live="polite" aria-atomic="true"><div>Separate loss <i>I</i>*<strong id="priv">0.20</strong></div><div>Shared loss <i>E</i>*<strong id="joint">0.50</strong></div><div>Sharing cost Γ<strong id="gap">0.30</strong></div></div>
  <figcaption id="camera-caption">With two values, store whether the lights agree. The answer is perfect, but both bright and both dim get the same code. Their average picture is gray.</figcaption>
 </figure>
-<nav class="reading-path" aria-label="Explore the submitted revision">
- <p>Three questions from the revised paper</p>
+<nav class="reading-path" aria-label="Three questions from the paper">
+ <p>Three questions to explore</p>
+ <a href="#conflict"><span>Results 10A–10G</span>Three readers. Every pair fits. Why not all three?</a>
  <a href="#width"><span>Theorem 10</span>When does sharing cost half the signal?</a>
- <a href="#conflict"><span>Results 10A–10G</span>Why can every pair fit but the group fail?</a>
  <a href="#learning"><span>Theorem 15</span>What does a learner gain from a clue?</a>
 </nav>
 </section>
@@ -94,7 +100,7 @@
 <h2>What does the gap measure?</h2>
 <p>Each scene is equally likely. Average the picture and question losses. How much does that average rise when both readers must use one message?</p>
 <div class="identity" role="math" aria-label="Gamma equals E star minus I star"><span>Γ<small>cost of sharing</small></span> = <span><i>E</i>*<small>one code</small></span> − <span><i>I</i>*<small>separate codes</small></span></div>
-<p>With two values, sharing costs <strong>0.50 − 0.20 = 0.30</strong>. A third value closes the gap, even though the picture still has some error.</p>
+<p><strong>Zero sharing cost can mean two very different things.</strong> With just one possible value, neither reader learns anything. With three, one message works as well as two separate messages, even though the picture still has some error.</p>
 <details>
  <summary>How are the two losses calculated?</summary>
  <p>The scene has two lights, each independently bright or dim with equal probability. Write <i>U</i> and <i>V</i> as +1 or −1. Light spills from each source into the other pixel. Relative to gray, the two intensities are</p>
@@ -147,14 +153,15 @@
 <figure class="sheet">
  <div class="controls"><div><span class="figid">04</span><strong>The width boundary</strong></div><a href="./framework.pdf#page=5">Theorem 10 · p. 5 ↗</a></div>
  <svg id="width-svg" role="img" viewBox="0 0 570 326" aria-label="Width exponent diagram with the transition from half loss to exact recovery"></svg>
+ <p class="width-key"><span aria-hidden="true"></span>In the hatched area, the ½ limit assumes the geometric inequalities in (G).</p>
  <div class="dual-sliders">
  <div class="slider"><label for="alpha">Pattern exponent α <output id="alpha-val" for="alpha">1.50</output></label><input type="range" id="alpha" min="0" max="2.1" step=".01" value="1.5"></div>
  <div class="slider"><label for="omega">Product exponent ω <output id="omega-val" for="omega">0.70</output></label><input type="range" id="omega" min="0" max="1.2" step=".01" value=".7"></div>
  </div>
- <div class="presets"><button type="button" data-exps="1.2,.5">Rank proof</button><button type="button" data-exps="1.5,.7">Geometric proof</button><button type="button" data-exps="1.6,.8">On the curve</button><button type="button" data-exps="1.8,.8">Outside</button></div>
+ <div class="presets"><button type="button" data-exps="1.2,.5">Rank proof</button><button type="button" data-exps="1.5,.7">Geometry (G)</button><button type="button" data-exps="1.6,.8">On the curve</button><button type="button" data-exps="1.8,.8">Outside</button></div>
  <figcaption id="width-caption" aria-live="polite"><span id="width-verdict">At (1.5, 0.7), the sum is 0.74. Under hypothesis (G), the best mean loss approaches ½.</span><span id="width-reason">The proof here uses external geometric bounds.</span></figcaption>
 </figure>
-<p>One reader can always fit its table while the other predicts zero. With equal weights and full inputs, that costs ½. Under the assumptions shown above, the best layout approaches this loss inside the curve as the table grows. The plot shows which proof applies at your point.</p>
+<p>One reader can always fit its table while the other predicts zero. With equal weights and full inputs, that costs ½. Inside the curve, even the best shared layout approaches this loss as the table grows, subject to the assumptions above. On or beyond the curve, suitable widths allow both readers to fit. <a href="#learning">What changes when a reader can learn from a clue?</a></p>
 <details><summary>Read the boundary and its assumptions</summary>
 <div class="eq large">max(α − 1, 0)² + ω² = 1</div>
 <p>A pattern distributes a weighted sum of input products across the table. The product route multiplies a linear function of the first input for each column by a linear function of the second input for each row. The displayed exponents can vary by amounts that vanish as <i>d</i> grows. At the boundary the constants can matter. With one product, <a href="./framework.pdf#page=104">Theorem 16</a> gives the minimum number of patterns as ⌈<i>d</i>(<i>d</i> − 1)/4⌉ per reader.</p>
@@ -167,7 +174,7 @@
 <section id="conflict">
 <p class="eyebrow">Results 10A–10G · Joint predictions</p>
 <h2>Every pair fits. Why can’t all three?</h2>
-<p>Give each reader four product channels. They share a 16 × 16 table, but each wants different bits in the column. Choose a pair or swap two bits. Hatching marks a wanted bit in the row.</p>
+<p>Three readers share a 16 × 16 table. Each has four product channels and wants different bits in the column. Choose a pair or swap two bits. Hatching marks a wanted bit in the row.</p>
 <figure class="sheet bit-figure">
  <div class="controls"><div><span class="figid">05</span><strong>Eight bits, three readers</strong></div><button type="button" class="ink-button" id="bits-reset">Reset</button></div>
  <div class="pair-picks" role="group" aria-label="Fit a pair"><span>Fit</span>
@@ -180,7 +187,7 @@
  <div id="bit-bills" aria-live="polite" aria-atomic="true"></div>
  <figcaption id="bits-caption">For this split A and B use four products each. C needs sixteen under the same rule.</figcaption>
 </figure>
-<p><strong>All 70 ways to split the bits miss at least one reader.</strong> Could a more complicated permutation help? Even with arbitrary permutations, the best mean loss tends to ⅓ as the tables grow. The <a href="./framework.pdf#page=8">three-reader argument</a> uses rank and counting.</p>
+<p><strong>All 70 ways to split the bits miss at least one reader.</strong> Could a more complicated permutation help? For a <i>d</i> × <i>d</i> table, give each reader one pattern and √<i>d</i> product channels (four at <i>d</i> = 16). Even with arbitrary permutations, the best mean loss tends to ⅓ as the tables grow. The <a href="./framework.pdf#page=8">three-reader argument</a> uses rank and counting.</p>
 <details><summary>See the three inequalities behind the conflict</summary>
 <p>Each letter stands for two bits. A uses <i>ab</i> for its first input, B uses <i>ac</i>, and C uses <i>ae</i>. The other four bits name the second input. A product associates the first input with the column and the second with the row.</p>
 <p>If <i>q</i> wanted bits sit in the row, the same number cross the other way. Guessing both strings takes 4<sup><i>q</i></sup> products. The display counts this construction. With four products, each reader can afford at most one crossing in each direction.</p>
@@ -212,7 +219,7 @@
  </div>
  <figcaption id="switch-caption">A and B see every strip. Try giving C a turn.</figcaption>
 </figure>
-<p><strong>One skip per strip fixes the mean loss at ⅓.</strong> With eight strips the best worst loss is ⅜. Larger tables can approach ⅓ without extra channels.</p>
+<p><strong>One skip per strip fixes the mean loss at ⅓.</strong> With eight strips the best worst loss is ⅜. With the same √<i>d</i> channel budget, larger tables can bring the worst loss close to ⅓. <a href="#width">How many channels would two readers need for an exact fit?</a></p>
 <details><summary>How the same four channels work in every strip</summary>
 <p>Split each private pair into a first bit and a last bit. The three first bits, in A, B, C order, label a strip. The last digit of the strip label is C’s first bit. A zero nominates A to sit out and a one nominates B. Each switch either follows that nomination or skips C instead. This gives 256 schedules. Exactly 64 attain a worst loss of ⅜. This optimum is for these switches.</p>
 <p>The skipped reader’s last bit completes the row. The column holds both <i>a</i> bits and two slots. Normally A and B take those slots. If either sits out, C takes the vacant slot. Knowing the row tells us how to undo the assignment, so every address appears exactly once.</p>
@@ -264,9 +271,9 @@
  <desc id="run-desc">The blue region contains all indistinguishable pairs of losses. The short orange line measures the greatest vertical distance to the diagonal. The longer one measures the full chord.</desc>
  <path id="compatible" fill="#dfeff4" stroke="#11607b" stroke-width="2"/>
  <path d="M66 18V266H314" stroke="#546574" fill="none"/><path d="M66 266L314 18" stroke="#546574" stroke-dasharray="5 5" fill="none"/>
- <g fill="#233846" font-size="17"><text x="48" y="272">0</text><text x="48" y="26">1</text><text x="310" y="287">1</text><text x="190" y="304" text-anchor="middle">Loss on target A</text><text transform="translate(31 142) rotate(-90)" text-anchor="middle">Loss on target B</text></g>
+ <g class="run-axes" fill="#233846" font-size="17"><text x="48" y="272">0</text><text x="48" y="26">1</text><text x="310" y="287">1</text><text x="190" y="304" text-anchor="middle">Loss on target A</text><text transform="translate(31 142) rotate(-90)" text-anchor="middle">Loss on target B</text></g>
  <g stroke-linecap="round" fill="none"><path id="loss-line" stroke="#a54120" stroke-width="5"/><path id="cost-line" stroke="#11607b" stroke-width="5"/></g>
- <g font-size="18"><text x="345" y="72" fill="#a54120">Loss uncertainty</text><text x="345" y="115" font-size="36" fill="#a54120" id="loss-value">0.250</text>
+ <g class="run-keys" font-size="18"><text x="345" y="72" fill="#a54120">Loss uncertainty</text><text x="345" y="115" font-size="36" fill="#a54120" id="loss-value">0.250</text>
  <text x="345" y="171" fill="#11607b">Sharing uncertainty</text><text x="345" y="214" font-size="36" fill="#11607b" id="cost-value">0.472</text></g>
  </svg>
  <p id="run-caption" aria-live="polite"></p>
@@ -307,7 +314,7 @@
 <section id="cite">
 <h2>Paper &amp; further reading</h2>
 <p class="ref"><a href="https://arxiv.org/abs/2612.37997"><strong>Tensor Geometry of Shared Representations: Information, Realizability, and Learning</strong></a><br>Zhongpai Gao · arXiv:2612.37997 · December 2026</p>
-<p class="ref">Page links open the latest author PDFs on this site. The paper and supplement have separate page numbers.</p>
+<p class="ref">Theorem numbers and page links follow the author’s edition hosted here. The supplement has its own page numbers.</p>
 <dl class="paper-guide">
  <div><dt><a href="./framework.pdf" type="application/pdf">Paper PDF · 125 pp.</a></dt><dd>The first 16 pages go from <a href="#layout">four products</a> to the choice of a shared layout and how <a href="#learning">training changes that choice</a>.</dd></div>
  <div><dt><a href="./framework.pdf#page=2">Proof guide · p. 2</a></dt><dd>In Appendices A–J, jump to <a href="./framework.pdf#page=45">the width bounds</a>, <a href="./framework.pdf#page=76">fair sharing</a> or <a href="./framework.pdf#page=89">learning with a shared decision</a>. See also the <a href="#allocation">interactive guide to 10A–10G</a>.</dd></div>

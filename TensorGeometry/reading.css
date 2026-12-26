@@ -99,7 +99,7 @@ footer{margin-top:48px;padding:30px 0 48px;border:0;border-top:1px solid var(--l
 @media(max-width:1230px){aside{display:none}.mast,footer{margin-inline:var(--inset)}}
 @media(max-width:800px){body{font-size:19px}.folio{margin-inline:var(--inset)}article{padding-top:44px}h1{font-size:clamp(40px,7.7vw,57px)}.sheet{padding-inline:18px}}
 @media(max-width:570px){
- body{font-size:18px;line-height:1.57}.mast{padding:16px 0}.mast nav>a:first-child{display:none}
+ body{font-size:18px;line-height:1.57}.mast{padding:16px 0}.mast nav{gap:13px}
  .mast nav{font-size:13px}.brand{font-size:16px;gap:8px}.brand img{width:27px;height:27px}
  article{padding-top:34px}h1{letter-spacing:-.04em;font-size:clamp(38px,9.5vw,48px);margin-top:14px;margin-bottom:18px}
  .byline{font-size:14px}.lead{font-size:1.16em;margin-bottom:23px}
@@ -117,7 +117,7 @@ footer{margin-top:48px;padding:30px 0 48px;border:0;border-top:1px solid var(--l
  .pager button{width:46px;height:38px}
  section+section{margin-top:38px;padding-top:30px}h2{font-size:1.75em}.eq.large{font-size:1.18em}
 }
-@media(max-width:360px){.mast{margin-inline:12px}.brand{font-size:15px}.scores{font-size:11px}.figid{display:none}.identity{font-size:1.4em}.sheet{padding-inline:9px}}
+@media(max-width:360px){.mast{margin-inline:12px}.mast nav{gap:9px;font-size:12px}.brand{font-size:15px}.scores{font-size:11px}.figid{display:none}.identity{font-size:1.4em}.sheet{padding-inline:9px}}
 @media print{.mast,aside,footer,button,input,.slider,.seg,.instruction,.presets,.pager{display:none!important}.folio{max-width:none}body{font-size:11pt}article{padding-top:0}h1{font-size:32pt}h2,h3{break-after:avoid}.sheet,details,table{break-inside:avoid}a{color:inherit}svg{max-height:240pt}.sheet{margin:10px 0}.scores strong{font-size:17pt}*{print-color-adjust:exact}}
 
 /* The new exercises share the original essay's type scale and controls. */
@@ -202,11 +202,12 @@ article{padding-top:clamp(28px,3vw,44px)}
 .lead{margin-bottom:1em}
 #camera .sheet{margin-top:14px;margin-bottom:14px}
 .mode-choice button{width:auto;padding:0 14px;font-weight:570}
-#allowance{font-size:14px;color:var(--muted);margin:12px 0 0;text-align:center}
-.camera .scores>div{border-radius:4px;padding:7px 1px 3px}
-.camera .scores>div+div{border-color:transparent}
-.camera[data-mode=separate] .scores>div:nth-child(1),.camera[data-mode=shared] .scores>div:nth-child(2){background:#e9f3f6;color:#0f506b}
-.camera .scores div:nth-child(3){border-radius:0;border-left:1px solid var(--line);margin-left:4px}
+#allowance{font-size:15px;color:var(--blue);margin:0;text-align:center}
+.camera .scores{grid-template-columns:1fr 8% 1fr 8% 1fr;margin:16px 0 10px}
+.camera .scores>div{border-radius:5px;padding:7px 1px 3px}
+.camera .scores>span{align-self:end;font:500 1.65em/1.28 var(--book);padding-bottom:6px}
+.camera[data-mode=separate] .private,.camera[data-mode=shared] .joint{background:#e9f3f6;color:#0f506b}
+.camera .scores .gap{color:var(--rust);font-weight:650;background:#fff2e8}
 .camera figcaption{min-height:62px;margin-top:11px;padding-top:11px}
 .camera .controls{gap:9px}
 .word-bits button.partner{border:1.5px dashed var(--blue);background-color:#f6fbfe}
@@ -234,14 +235,15 @@ article{padding-top:clamp(28px,3vw,44px)}
  .camera .seg span{font-size:12px;margin-right:1px}
  #allowance{font-size:13px}
  .camera figcaption{min-height:76px}
- .camera .scores div:nth-child(3){margin-left:1px}
+ .camera .scores{margin:12px 0 8px}
  .camera .figid{display:none}
  .loss-target p{font-size:12px}
 }
 @media(max-width:369px){
- .camera .seg span{display:none}
- .camera .seg button{min-width:29px}
- .camera .mode-choice button{padding:0 7px}
+ .camera .seg span{font-size:11px}
+ .camera .scores{grid-template-columns:1fr 6% 1fr 6% 1fr}
+ .camera .seg button{width:29px}
+ .camera .mode-choice button{width:auto;padding:0 6px}
  #allowance{font-size:12px}
 }
 @media print{.loss-target .track i{transition:none}}
@@ -313,6 +315,9 @@ aside{padding-top:451px}
 .paper-guide{margin:1.4em 0;font-size:.9em;line-height:1.48}
 .paper-guide dd{margin:0}
 #allocation{scroll-margin-top:32px}
+.width-key{display:flex;gap:9px;align-items:center;margin:0 0 18px;color:var(--muted);font-size:14px}
+.width-key span{flex:none;width:25px;height:16px;border-radius:2px;background:repeating-linear-gradient(45deg,#fbebdf 0 4px,#bb7953 4px 5.5px)}
+#width .presets button[aria-pressed=true]{background:var(--ink);color:white}
 #width-reason{display:block;font-weight:600;color:var(--ink);margin-top:6px}
 .presets{flex-wrap:wrap}
 @media(max-width:620px){
@@ -324,12 +329,15 @@ aside{padding-top:451px}
 }
 
 .author-copy{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 17px;margin-top:19px;font:620 15px/1.45 var(--sans)}
-.author-copy span{color:var(--rust)}
+.author-copy>span{color:var(--rust)}
 @media(max-width:900px){
  .author-copy{font-size:14px;gap:4px 13px;margin-top:14px}
 }
+@media(max-width:700px){
+ .author-copy>span,.author-copy a span{display:none}
+}
 @media(max-width:359px){
- .author-copy{font-size:13px;column-gap:10px}
+ .author-copy{font-size:13px;column-gap:9px}
 }
 
 /* The finite-run experiment and the companion papers. */
@@ -350,6 +358,8 @@ aside{padding-top:451px}
 @media(max-width:560px){
  .series-list>li{grid-template-columns:26px minmax(0,1fr);gap:8px}
  .series-files{grid-column:2;flex-direction:row;gap:18px}
+ .runpanel .run-axes{font-size:22px}
+ .runpanel .run-keys{font-size:21px}
  .runpanel{padding:12px;margin-inline:-5px}.runcontrols{font-size:14px;gap:8px}
  .series-title{font-size:19px}
 }

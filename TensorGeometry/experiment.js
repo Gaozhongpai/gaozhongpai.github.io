@@ -19,12 +19,13 @@
   // are a constant, agreement, and the number of bright lights.
   // Compare a single message with two separately optimized messages.
   // The number of possible values is a limit per message, never a sum.
-  let shared=true, alphabet=2;
+  let shared=true, alphabet;
   const lights=[[1,1],[1,0],[0,1],[0,0]];
   const tone = v=>v===.5?'#b9c1c4':v===1/3?'#8296a2':v?'#ffc06a':'#253f53';
   const saved=[ [0,0,0,0], [1,0,0,1], [2,1,1,0] ];
   const heights=[ [121], [164,78], [190,121,52] ];
   function save(size) {
+    const previousSize=alphabet;
     alphabet=size;
     const i=size-1, mid=heights[i], groups=saved[i];
     const truth=[['50%'],['No','Yes'],['Yes','No','Yes']][i];
@@ -104,11 +105,19 @@
       pixel:pixels[imageCodes[j]],verdict:labels[answerCodes[j]]
     }));
     document.dispatchEvent(new CustomEvent('tg-camera',{detail:{shared,rows}}));
-    ['priv','joint','gap'].forEach((id,k)=>put(id,fmt(k===2?risks[1]-risks[0]:risks[k])));
+    // The switch changes the illustrated code, not the two optima.
+    const [privateLoss,sharedLoss]=risks;
+    if(size!==previousSize){
+      put('joint',fmt(sharedLoss));
+      put('priv',fmt(privateLoss));
+      put('gap',fmt(sharedLoss-privateLoss));
+    }
     put('camera-caption',note);
-    const cap=size===1?'one value':size+' values';
-    put('allowance',shared && size===2?'One message for both. Try Separate for a clearer picture.':
-      shared?'One message for both readers · up to '+cap:'Two messages · up to '+cap+' each');
+    put('allowance',[
+      'No extra cost. Neither reader learns anything.',
+      shared?'Try 3 values. Does sharing still cost anything?':'Two codes, same comparison. Try 3 values.',
+      'No extra cost. The picture still has some error.'
+    ][i]);
     $$('[data-s]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.s)===size));
     $$('[data-mode-choice]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.modeChoice==='shared')===shared));
   }
@@ -207,9 +216,15 @@
   function frontier() {
     const a=+alpha.value,w=+omega.value, q=Math.max(0,a-1)**2 + w*w;
     const x=z=>55+230*z, y=z=>282-211*z;
-    const arc='M55 '+y(1)+'H285 A230 211 0 0 1 515 282';
+    const quarter=' A230 211 0 0 1 '+x(2)+' '+y(0);
+    const arc='M55 '+y(1)+'H'+x(1)+quarter;
     let s='<rect x="55" y="'+y(1.2)+'" width="483" height="'+(211*1.2)+'" fill="#e5f2ef"/>';
     s+=path(arc+'H55Z','none',0,'#fbebdf');
+    // Closing the quarter-ellipse along its chord selects α + ω ≥ 2.
+    // Texture marks a change of proof inside the same half-loss region.
+    s+='<defs><pattern id="geometric-proof" width="9" height="9" patternUnits="userSpaceOnUse">'+
+      path('M-1 8L1 10M-1 -1L10 10M8 -1L10 1','#bb7953',1.45)+'</pattern></defs>';
+    s+=path('M'+x(1)+' '+y(1)+quarter+'Z','none',0,'url(#geometric-proof)');
     [0,.2,.4,.6,.8,1,1.2].forEach(v=>{s+=seg(55,y(v),538,y(v),'#ced9d7',.75)+t(42,y(v)+5,text(v),'','end');});
     [0,.5,1,1.5,2].forEach(v=>{s+=seg(x(v),y(0),x(v),y(1.2),'#ced9d7',.75)+t(x(v),308,text(v));});
     s+=t(14,18,'ω','large-tag')+t(550,308,'α','large-tag');
@@ -220,14 +235,18 @@
     s+=dot(x(a),y(w),8.2,on?ink:q<1?rust:blue,'white',2.5);
     $('#width-svg').innerHTML=s;
     put('alpha-val',fmt(a));put('omega-val',fmt(w));
+    $$('[data-exps]').forEach(btn=>{
+      const [pa,pw]=btn.dataset.exps.split(',').map(Number);
+      btn.setAttribute('aria-pressed',a===pa && w===pw);
+    });
     const verdict = on ? 'On the curve. Exact recovery is possible with suitable widths at these exponents.' :
       q<1 ? 'Inside the curve. The optimal mean loss tends to ½ as the grid grows.' :
       'Outside the curve. Suitable widths can recover both tables exactly.';
     // Compare hundredths exactly at the edge of the rank argument.
     const simple = Math.round(a*100) + Math.round(w*100) < 200;
-    const method = simple ? 'Rank and counting suffice here.' :
-      !on && q<1 ? 'The loss bound assumes the geometric inequalities in (G).' :
-      'The general construction uses geometric Lemma V in (G).';
+    const method = !on && q<1
+      ? (simple?'Rank and counting suffice here.':'The loss bound uses hypothesis (G).')
+      : (simple?'A full set of d products suffices.':'The general construction uses geometric Lemma V in (G).');
     put('width-verdict',fmt(Math.max(a-1,0))+'² + '+fmt(w)+'² = '+text4(q)+'. '+verdict);
     put('width-reason','α + ω = '+fmt(a+w)+(simple?' < 2. ':' ≥ 2. ')+method);
   }
