@@ -331,3 +331,26 @@ aside{padding-top:451px}
 @media(max-width:359px){
  .author-copy{font-size:13px;column-gap:10px}
 }
+
+/* The finite-run experiment and the companion papers. */
+.runpanel{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--warm);margin:26px 0}
+.runcontrols{display:flex;gap:16px;align-items:center;font:600 16px var(--sans)}
+.runcontrols label{white-space:nowrap}.runcontrols output{min-width:2ch;text-align:right}
+.runcontrols input{flex:1;min-width:48px}
+.runpanel svg{display:block;width:100%;max-width:610px;margin:18px auto;font-family:var(--sans);font-variant-numeric:tabular-nums}
+.runpanel p{font:500 16px/1.55 var(--sans);margin:12px 0 0;color:var(--muted)}
+.series-list{padding:0;margin:0;list-style:none;border-top:1px solid var(--line)}
+.series-list>li{display:grid;grid-template-columns:40px 1fr auto;gap:16px;padding:20px 0;margin:0;border-bottom:1px solid var(--line);scroll-margin-top:32px}
+.series-list>li>span{font:700 16px/1.8 var(--sans);color:var(--rust)}
+.series-title{font:600 21px/1.28 var(--book);text-decoration:none}
+.series-title:hover{text-decoration:underline}
+.series-list p{font:400 16px/1.5 var(--sans);margin:4px 0 0;color:var(--muted)}
+.series-files{display:flex;flex-direction:column;gap:10px;font:600 15px/1.8 var(--sans)}
+#series h3{font:650 14px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.1em;margin:32px 0 10px}
+@media(max-width:560px){
+ .series-list>li{grid-template-columns:26px minmax(0,1fr);gap:8px}
+ .series-files{grid-column:2;flex-direction:row;gap:18px}
+ .runpanel{padding:12px;margin-inline:-5px}.runcontrols{font-size:14px;gap:8px}
+ .series-title{font-size:19px}
+}
+@media(max-height:700px){#outline{top:16px}#outline a{padding-block:4px}}
