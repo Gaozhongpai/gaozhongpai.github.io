@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffefa">
 <title>Tensor Geometry of Shared Representations · Zhongpai Gao</title>
-<meta name="description" content="Seven interactive examples from Zhongpai Gao’s Tensor Geometry. Try a two-pixel camera, fit any two of three readers, then spread the loss across one table.">
+<meta name="description" content="Can a camera use one bit for two tasks? Build a code, compare the losses and explore the mathematics of shared representations with Zhongpai Gao.">
 <link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/">
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
 <meta property="og:title" content="Tensor Geometry of Shared Representations">
-<meta property="og:description" content="Every pair of readers can fit. Why can all three fail? Explore the cost of sharing in seven interactive models.">
+<meta property="og:description" content="Two tasks. One shared bit. Play the camera challenge and explore the cost of sharing a representation.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/shared-light.webp">
 <meta property="og:image:alt" content="Two rays cross in a glass lattice and lead to a mosaic and two indicators.">
@@ -17,47 +17,28 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=14">
+<link rel="stylesheet" href="./reading.css?rev=16">
 <script defer src="./optics.js?rev=3"></script>
 <script defer src="./experiment.js?rev=10"></script>
 <script defer src="./horizon.js"></script>
+<script defer src="./challenge.js"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to the essay</a>
 <header class="mast">
  <a href="#top" class="brand"><img src="./mark.svg" width="32" height="32" alt="">Tensor Geometry</a>
- <nav aria-label="Paper"><a href="#cite">Cite</a><a class="paper-link" href="https://arxiv.org/abs/2612.37997">Read on arXiv <span aria-hidden="true">↗</span></a></nav>
+ <nav aria-label="Paper"><a class="mast-map" href="#map"><span>Theory map</span><b>Map</b></a><a href="#cite">Cite</a><a class="paper-link" href="https://arxiv.org/abs/2612.37997">Read on arXiv <span aria-hidden="true">↗</span></a></nav>
 </header>
-<div class="folio">
-<aside aria-label="On this page">
-<nav id="outline" aria-label="Sections">
-<p>In this essay</p>
-<a href="#camera">A tiny camera</a>
-<a href="#cost">The cost of sharing</a>
-<a href="#layout">A common layout</a>
-<a href="#width">The width boundary</a>
-<a href="#conflict">Three readers</a>
-<a href="#balance">Balancing the loss</a>
-<a href="#learning">Learning a sign</a>
-<a href="#steps">Predicting a run</a>
-<a href="#test">An experiment to try</a>
-<a href="#map">Theory map</a>
-<a href="#series">Seven papers</a>
-<a href="#cite">Paper &amp; references</a>
-</nav>
-</aside>
 <main id="article">
-<article>
 <header class="opening">
 <div class="headline">
 <div class="byline"><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a> <span>December 2026</span></div>
-<h1>What does it cost to share a representation?</h1>
-<p class="lead">One camera. Two readers. One wants a picture. The other asks if the lights match.</p>
-<nav class="author-copy" aria-label="Current author edition">
- <span>Author’s edition</span>
- <a href="./framework.pdf" type="application/pdf">TG<span> paper</span> PDF</a>
- <a href="./applications.pdf" type="application/pdf">Supplement<span> PDF</span></a>
- <a href="#map">Explore T1–T7 ↓</a>
+<h1>Two tasks.<br>One <em>shared</em> bit.</h1>
+<p class="lead">A camera sees two lights. Can one bit tell us both what the scene looks like and whether the lights match?</p>
+<nav class="author-copy" aria-label="Explore Tensor Geometry">
+ <a class="start" href="#camera">Explore <span aria-hidden="true">↓</span></a>
+ <a href="./framework.pdf" type="application/pdf">TG paper <span>PDF</span></a>
+ <a href="./applications.pdf" type="application/pdf">Supplement</a>
 </nav>
 </div>
 <div class="optics" id="light">
@@ -72,9 +53,68 @@
  </div>
 </div>
 </header>
-<noscript><style>.sheet{display:none}</style><p>Enable JavaScript for the seven figures. The expandable notes give the calculations.</p></noscript>
+<section id="challenge" aria-labelledby="game-title" hidden>
+ <div class="bench">
+  <div class="bench-top">
+   <div><h2 id="game-title">Design your own code</h2>
+   <p>Flip a bit to change which scenes share a message. Can you get the loss down to <strong>0.50</strong>?</p></div>
+   <button type="button" id="restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.6 5M3 3v6h6"/></svg>Reset</button>
+  </div>
+  <div class="bench-grid">
+   <div class="circuit">
+    <div class="signals">
+     <div class="bench-label"><span>Lights</span><span>Bit</span></div>
+     <div id="bit-inputs"></div>
+    </div>
+    <div class="wires" aria-hidden="true">
+     <svg id="connections" viewBox="0 0 200 200" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="decoding">
+     <div class="bench-label"><span>Code</span><span>Picture</span><span>Match?</span></div>
+     <div class="decoder" data-value="0"><b>0</b><span class="tiles"><i></i><i></i></span><output></output></div>
+     <div class="decoder" data-value="1"><b>1</b><span class="tiles"><i></i><i></i></span><output></output></div>
+    </div>
+   </div>
+   <div class="scoreboard">
+    <div class="total"><h3>Average loss</h3><output id="code-loss"></output></div>
+    <div class="gauge"><span>Picture error</span><div><i></i></div><output id="distortion"></output></div>
+    <div class="gauge"><span>Match loss</span><div><i></i></div><output id="uncertainty"></output></div>
+    <p id="result-note" role="status" aria-atomic="true"></p>
+    <div class="bench-links">
+     <button type="button" id="give-hint">Hint</button>
+     <button type="button" id="reveal">Show solution</button>
+     <button type="button" id="share-code">Copy link</button>
+     <input aria-label="Link to your code" type="text" id="manual-link" readonly hidden>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="bench-foot"><span>The picture shows the average scene for each code. “Match?” gives the chance that the lights agree.</span> <a href="#scoring">How it’s scored ↓</a></div>
+</section>
+<div class="folio">
+<aside aria-label="On this page">
+<nav id="outline" aria-label="Sections">
+<p>In this essay</p>
+<a href="#challenge">One-bit challenge</a>
+<a href="#camera">A tiny camera</a>
+<a href="#cost">The cost of sharing</a>
+<a href="#map">Theory map</a>
+<a href="#layout">A common layout</a>
+<a href="#width">The width boundary</a>
+<a href="#conflict">Three readers</a>
+<a href="#balance">Balancing the loss</a>
+<a href="#learning">Learning a sign</a>
+<a href="#steps">Predicting a run</a>
+<a href="#test">An experiment to try</a>
+<a href="#series">Seven papers</a>
+<a href="#cite">Paper &amp; references</a>
+</nav>
+</aside>
+<article>
+<noscript><style>.sheet,.start{display:none!important}</style><p>Enable JavaScript for the seven figures. The expandable notes give the calculations.</p></noscript>
 <section id="camera">
-<h2 class="sr">A tiny camera</h2>
+<h2>What does sharing cost?</h2>
+<p>The best shared bit gets the match right every time, but it turns the picture gray. Give each reader a bit of its own and the picture improves. The difference in their average loss is the <strong>cost of sharing, Γ</strong>.</p>
 <figure class="sheet camera">
  <div class="controls"><div class="seg mode-choice" role="group" aria-label="How is the camera shared?"><span class="figid">01</span>
   <button type="button" data-mode-choice="separate" aria-pressed="false">Separate</button><button type="button" data-mode-choice="shared" aria-pressed="true">Shared</button></div>
@@ -98,11 +138,11 @@
 </nav>
 </section>
 <section id="cost">
-<h2>What does the gap measure?</h2>
+<h2>Why can the gap disappear?</h2>
 <p>Each scene is equally likely. Average the picture and question losses. How much does that average rise when both readers must use one message?</p>
 <div class="identity" role="math" aria-label="Gamma equals E star minus I star"><span>Γ<small>cost of sharing</small></span> = <span><i>E</i>*<small>one code</small></span> − <span><i>I</i>*<small>separate codes</small></span></div>
 <p><strong>Zero sharing cost can mean two very different things.</strong> With just one possible value, neither reader learns anything. With three, one message works as well as two separate messages, even though the picture still has some error.</p>
-<details>
+<details id="scoring">
  <summary>How are the two losses calculated?</summary>
  <p>The scene has two lights, each independently bright or dim with equal probability. Write <i>U</i> and <i>V</i> as +1 or −1. Light spills from each source into the other pixel. Relative to gray, the two intensities are</p>
  <div class="eq"><i>Y</i> = ¼ (<i>U</i> + ½<i>V</i>, ½<i>U</i> + <i>V</i>).</div>
@@ -110,7 +150,7 @@
  <p>With two values, a line passes through both group means. Isolate the brightest scene and those means are (3/8, 3/8) and (−1/8, −1/8). Their average squared norm, weighted by ¼ and ¾, is 3/32. The remaining fraction is 1 − 3/5 = 0.40.</p>
  <p>Three values can encode the sum. The best line runs along the diagonal of the picture plane. Its perpendicular direction holds 10% of the variance. The sum also tells us the answer, leaving (0.10 + 0)/2 = 0.05. <a href="./applications.pdf#page=2">See the supplement, §9, pp. 2–4.</a></p>
 </details>
-<h3>What if we care more about the picture?</h3>
+<h3 id="weights">What if we care more about the picture?</h3>
 <p>Drag across the plot until the camera changes what it remembers.</p>
 <figure class="sheet">
  <div class="controls"><div><span class="figid">02</span><strong>The best use of one bit</strong></div><button type="button" id="tie" class="ink-button">Find the switch</button></div>
@@ -126,6 +166,7 @@
 </details>
 <figure class="theory-map" id="map" aria-labelledby="map-head">
 <figcaption id="map-head">One representation, seven questions</figcaption>
+<div id="map-intro" hidden>Choose a paper to explore its question.</div>
 <a class="map-root" href="./framework.pdf"><strong>TG</strong> What does sharing cost? <em>Γ</em></a>
 <div class="branches">
 <div><span>Information</span>
@@ -145,7 +186,12 @@
 </div>
 </div>
 <div class="key"><span>Related questions</span><span>Proof input</span></div>
-<p>T4 uses T3’s real width bound when corrections are forbidden. With corrections, <a href="./T4.pdf#page=5">T4, Theorem 4.2</a> counts the channels shared across output lines.</p>
+<div id="paper-preview" aria-live="polite" aria-atomic="true" hidden>
+ <b id="paper-id"></b>
+ <div><strong id="paper-question"></strong><p id="paper-answer"></p>
+ <div class="paper-actions"><a id="related"></a><a id="open-paper"></a></div></div>
+</div>
+<p id="map-fallback">T4 uses T3’s real width bound when corrections are forbidden. With corrections, <a href="./T4.pdf#page=5">T4, Theorem 4.2</a> counts the channels shared across output lines.</p>
 </figure>
 </section>
 
@@ -363,8 +409,8 @@
 </details>
 </section>
 </article>
-</main>
 </div>
+</main>
 <footer><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
