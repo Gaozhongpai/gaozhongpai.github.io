@@ -382,8 +382,6 @@ aside{padding-top:451px}
 .branches a:hover,.branches a:focus-visible{background:var(--sky);border-color:var(--blue);color:var(--ink)}
 .branches a+a{margin-top:20px}.branches a+a:before{height:20px;top:-21px}
 .branches a.uses:before{border-left:2px solid var(--rust)}
-.branches a.uses{background:#fff4eb;border-color:#ebc5ae;color:var(--rust)}
-.branches a.uses:hover{background:var(--peach)}
 .theory-map .key{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:18px 0 8px}
 .theory-map .key span:before{content:"";display:inline-block;border-top:1.5px dashed #73929b;width:22px;vertical-align:middle;margin-right:7px}
 .theory-map .key span+span:before{border-top:2px solid var(--rust)}
