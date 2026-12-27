@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/">
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
 <meta property="og:title" content="Tensor Geometry of Shared Representations">
-<meta property="og:description" content="Two tasks. One shared bit. Play the camera challenge and explore the cost of sharing a representation.">
+<meta property="og:description" content="What does sharing cost? Send a single bit to two tasks and see what information gets lost.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/shared-light.webp">
 <meta property="og:image:alt" content="Two rays cross in a glass lattice and lead to a mosaic and two indicators.">
@@ -17,11 +17,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=16">
+<link rel="stylesheet" href="./reading.css?rev=17">
 <script defer src="./optics.js?rev=3"></script>
 <script defer src="./experiment.js?rev=10"></script>
 <script defer src="./horizon.js"></script>
-<script defer src="./challenge.js"></script>
+<script defer src="./challenge.js?rev=2"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to the essay</a>
@@ -33,8 +33,8 @@
 <header class="opening">
 <div class="headline">
 <div class="byline"><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a> <span>December 2026</span></div>
-<h1>Two tasks.<br>One <em>shared</em> bit.</h1>
-<p class="lead">A camera sees two lights. Can one bit tell us both what the scene looks like and whether the lights match?</p>
+<h1>What does<br><em>sharing</em> cost?</h1>
+<p class="lead">AI models often use one summary of an image for many tasks. Can the same summary help a model redraw the image and answer questions about it?</p>
 <nav class="author-copy" aria-label="Explore Tensor Geometry">
  <a class="start" href="#camera">Explore <span aria-hidden="true">↓</span></a>
  <a href="./framework.pdf" type="application/pdf">TG paper <span>PDF</span></a>
@@ -56,40 +56,61 @@
 <section id="challenge" aria-labelledby="game-title" hidden>
  <div class="bench">
   <div class="bench-top">
-   <div><h2 id="game-title">Design your own code</h2>
-   <p>Flip a bit to change which scenes share a message. Can you get the loss down to <strong>0.50</strong>?</p></div>
+   <div><h2 id="game-title">One camera. Two tasks.</h2>
+   <p>Each light can be bright or dim. Set a rule for your camera. For each scene, choose <strong>one bit to send</strong>, either 0 or 1. Your friend knows the rule but can’t see the lights.</p></div>
    <button type="button" id="restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.6 5M3 3v6h6"/></svg>Reset</button>
   </div>
   <div class="bench-grid">
    <div class="circuit">
-    <div class="signals">
-     <div class="bench-label"><span>Lights</span><span>Bit</span></div>
-     <div id="bit-inputs"></div>
+    <div class="source">
+     <h3>Input<small>Pick a scene</small></h3>
+     <div id="scene-inputs" role="group" aria-label="Choose the brightness of the left and right lights"></div>
     </div>
-    <div class="wires" aria-hidden="true">
-     <svg id="connections" viewBox="0 0 200 200" preserveAspectRatio="none"></svg>
+    <div class="encoding">
+     <h3>Encoder<small>Set 0 or 1</small></h3>
+     <div id="bit-inputs" role="group" aria-label="Your rule for which bit to send for each scene"></div>
+    </div>
+    <div class="channel">
+     <h3>1 bit sent<small>For both tasks</small></h3>
+     <div class="wires">
+      <svg id="connections" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <output id="sent-bit" aria-label="Bit sent"></output>
+     </div>
     </div>
     <div class="decoding">
-     <div class="bench-label"><span>Code</span><span>Picture</span><span>Match?</span></div>
-     <div class="decoder" data-value="0"><b>0</b><span class="tiles"><i></i><i></i></span><output></output></div>
-     <div class="decoder" data-value="1"><b>1</b><span class="tiles"><i></i><i></i></span><output></output></div>
+     <h3>Receiver<small>Your friend sees only the bit</small></h3>
+     <div class="tasks" aria-live="polite" aria-atomic="true">
+      <div class="task">
+       <div><span>Task 1</span><h4>Rebuild the image</h4><p id="picture-note"></p></div>
+       <span class="tiles" role="img"><i></i><i></i></span>
+      </div>
+      <div class="task">
+       <div><span>Task 2</span><h4>Are the two lights equally bright?</h4><p id="chance-note"></p></div>
+       <output id="chance" aria-label="Probability of equal brightness"></output>
+      </div>
+     </div>
     </div>
    </div>
    <div class="scoreboard">
-    <div class="total"><h3>Average loss</h3><output id="code-loss"></output></div>
-    <div class="gauge"><span>Picture error</span><div><i></i></div><output id="distortion"></output></div>
-    <div class="gauge"><span>Match loss</span><div><i></i></div><output id="uncertainty"></output></div>
-    <p id="result-note" role="status" aria-atomic="true"></p>
-    <div class="bench-links">
-     <button type="button" id="give-hint">Hint</button>
-     <button type="button" id="reveal">Show solution</button>
-     <button type="button" id="share-code">Copy link</button>
-     <input aria-label="Link to your code" type="text" id="manual-link" readonly hidden>
+    <div class="score-numbers">
+     <div class="total"><h3>Average loss <small>Across all four scenes</small></h3><output id="code-loss"></output></div>
+     <div class="gauge"><span>Picture error</span><div><i></i></div><output id="distortion"></output></div>
+     <div class="gauge"><span>Answer loss</span><div><i></i></div><output id="uncertainty"></output></div>
+    </div>
+    <div class="score-copy">
+     <h3>Can you get the loss down to <strong>0.50</strong>?</h3>
+     <p id="result-note" role="status" aria-atomic="true"></p>
+     <div class="bench-links">
+      <button type="button" id="give-hint">Hint</button>
+      <button type="button" id="reveal">Show solution</button>
+      <button type="button" id="share-code">Copy link</button>
+      <input aria-label="Link to your code" type="text" id="manual-link" readonly hidden>
+     </div>
     </div>
    </div>
   </div>
  </div>
- <div class="bench-foot"><span>The picture shows the average scene for each code. “Match?” gives the chance that the lights agree.</span> <a href="#scoring">How it’s scored ↓</a></div>
+ <div class="bench-foot"><span>Each square represents one pixel. The percentage is the chance that the two lights are equally bright.</span> <a href="#scoring">How it’s scored ↓</a></div>
 </section>
 <div class="folio">
 <aside aria-label="On this page">
@@ -113,8 +134,8 @@
 <article>
 <noscript><style>.sheet,.start{display:none!important}</style><p>Enable JavaScript for the seven figures. The expandable notes give the calculations.</p></noscript>
 <section id="camera">
-<h2>What does sharing cost?</h2>
-<p>The best shared bit gets the match right every time, but it turns the picture gray. Give each reader a bit of its own and the picture improves. The difference in their average loss is the <strong>cost of sharing, Γ</strong>.</p>
+<h2>What if each task gets its own bit?</h2>
+<p>The best shared bit says whether the two lights are equally bright. That answers the second question perfectly, but the reconstructed picture is always gray. Give each task its own bit and the picture improves. The drop in average loss is the <strong>cost of sharing, Γ</strong>.</p>
 <figure class="sheet camera">
  <div class="controls"><div class="seg mode-choice" role="group" aria-label="How is the camera shared?"><span class="figid">01</span>
   <button type="button" data-mode-choice="separate" aria-pressed="false">Separate</button><button type="button" data-mode-choice="shared" aria-pressed="true">Shared</button></div>

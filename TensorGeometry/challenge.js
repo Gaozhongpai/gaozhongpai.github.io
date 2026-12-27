@@ -3,7 +3,7 @@
 (() => {
   const startLink=document.querySelector('.start');
   startLink.href='#challenge';
-  startLink.firstChild.textContent='Try the challenge ';
+  startLink.firstChild.textContent='Try it yourself ';
   document.querySelector('[href="#scoring"]').onclick=()=>document.getElementById('scoring').open=true;
   const lab = document.querySelector('#challenge');
   const get = id => document.getElementById(id);
@@ -14,27 +14,93 @@
   const entropy = p => p===0 || p===1 ? 0 : -p*Math.log2(p)-(1-p)*Math.log2(1-p);
   const start = '1100';
   let bits = start;
-  const inputs = scenes.map((row,i) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.innerHTML = '<span class="bulbs" aria-hidden="true">'+row.map(on =>
-      '<i class="'+(on ? 'on':'')+'"></i>').join('')+'</span><b></b>';
-    button.addEventListener('click', () => {
+  let selected=0;
+  const vertical=matchMedia('(max-width:700px)');
+  const sceneNames=scenes.map(row=>row.map(on=>on?'Bright':'Dim').join(' · '));
+  const cameras=scenes.map((row,i)=>{
+    const camera=document.createElement('button');
+    camera.type='button';
+    camera.innerHTML='<span class="bulbs" aria-hidden="true">'+row.map(on =>
+      '<i class="'+(on ? 'on':'')+'"></i>').join('')+'</span><span>'+sceneNames[i]+'</span>';
+    camera.onclick=()=>{
+      selected=i;
+      transmit(losses().groups);
+      clearLink();
+    };
+    get('scene-inputs').append(camera);
+    return camera;
+  });
+  const inputs=scenes.map((_,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.innerHTML='<b></b>';
+    button.onclick=()=>{
+      selected=i;
       update(bits.slice(0,i)+(1-Number(bits[i]))+bits.slice(i+1));
-    });
+    };
     get('bit-inputs').append(button);
     return button;
   });
+  function clearLink() {
+    get('share-code').textContent='Copy link';
+    get('manual-link').hidden=true;
+  }
+  // One actual transmission. The other inputs are alternative scenes.
+  function connect() {
+    const svg=get('connections');
+    const point=(x,y)=>vertical.matches?y+' '+x:x+' '+y;
+    svg.setAttribute('viewBox','0 0 100 100');
+    const curves=(y,z,x,end)=>{
+      const mid=(x+end)/2;
+      return 'M'+point(x,y)+' C'+point(mid,y)+' '+point(mid,z)+' '+point(end,z);
+    };
+    const path=(d,c)=>'<path class="'+c+'" d="'+d+'" pathLength="1"/>';
+    let lines='';
+    for (let j=0;j<4;j++) {
+      const d=curves(12.5+25*j,50,0,50);
+      lines+=j===selected?path(d,'live')+path(d,'flash'):path(d,'idle');
+    }
+    for(const y of [25,75]){
+      const d=curves(50,y,50,100);
+      lines+=path(d,'live')+path(d,'flash out');
+    }
+    svg.innerHTML=lines;
+  }
+  vertical.addEventListener('change',connect);
+  function transmit(groups) {
+    cameras.forEach((btn,i)=>{
+      btn.setAttribute('aria-pressed',String(i===selected));
+      inputs[i].classList.toggle('sending',i===selected);
+    });
+    const bit=bits[selected];
+    const group=groups[bit];
+    const count=group.ids.length;
+    lab.querySelector('.channel').dataset.value=bit;
+    get('sent-bit').value=bit;
+    connect();
+    const patch=lab.querySelector('.tiles');
+    const levels=group.mean.map(x=>50+x*12.5);
+    patch.querySelectorAll('i').forEach((pixel,k)=>{
+      pixel.style.background='hsl(0 0% '+levels[k]+'%)';
+    });
+    patch.setAttribute('aria-label','Left and right pixel brightness '+levels.map(x=>Math.round(x)+'%').join(' and '));
+    get('picture-note').textContent=count===1?'Only one scene sends '+bit+'.':'Average of the '+count+' scenes that send '+bit+'.';
+    get('chance').value=Math.round(group.chance*100)+'%';
+    get('chance-note').textContent=group.chance===1?'Yes. Both bright or both dim.':
+      group.chance===0?'No. One bright and one dim.':
+      'Yes in '+group.equal+' of '+count+' possible scenes.';
+  }
   function losses() {
     let distortion=0, uncertainty=0;
     const groups = ['0','1'].map(bit => {
       const ids = scenes.map((_,i)=>i).filter(i=>bits[i]===bit);
       if (!ids.length) return null;
       const mean = [0,1].map(k=>ids.reduce((s,i)=>s+pixels[i][k],0)/ids.length);
-      const chance = ids.filter(i=>scenes[i][0]===scenes[i][1]).length/ids.length;
+      const equal = ids.filter(i=>scenes[i][0]===scenes[i][1]).length;
+      const chance = equal/ids.length;
       for (const i of ids) for (const k of [0,1]) distortion+=(pixels[i][k]-mean[k])**2;
       uncertainty+=ids.length/4*entropy(chance);
-      return {mean, chance};
+      return {ids, mean, chance, equal};
     });
     return {groups,distortion:distortion/energy,uncertainty};
   }
@@ -49,43 +115,27 @@
     const score=(distortion+uncertainty)/2;
     const solved=score===0.5;
     lab.classList.toggle('solved',solved);
-    let paths='';
     inputs.forEach((button,i)=>{
       const bit=bits[i];
       button.dataset.value=bit;
       button.querySelector('b').textContent=bit;
-      button.setAttribute('aria-label',scenes[i].map(x=>x?'Bright':'Dim').join(', ')+'. Bit '+bit+'. Flip bit');
-      const y=25+50*i, end=bit==='0'?50:150;
-      const d='M0 '+y+' C94 '+y+' 106 '+end+' 200 '+end;
-      paths+='<g data-value="'+bit+'"><path d="'+d+'"/><path class="flash" pathLength="1" d="'+d+'"/></g>';
+      button.setAttribute('aria-label',sceneNames[i]+'. Sends '+bit+'. Flip bit');
     });
-    get('connections').innerHTML=paths;
-    lab.querySelectorAll('.decoder').forEach((row,i)=>{
-      const group=groups[i];
-      row.classList.toggle('unused',!group);
-      row.querySelectorAll('i').forEach((pixel,k)=>{
-        pixel.style.background=group?'hsl(204 7% '+(50+group.mean[k]*12.5)+'%)':'transparent';
-      });
-      const patch=row.querySelector('.tiles');
-      patch.setAttribute('role','img');
-      patch.setAttribute('aria-label',group?'Pixel intensities '+group.mean.map(x=>Math.round(50+x*12.5)+'%').join(', '):'Unused code');
-      row.querySelector('output').value=group?Math.round(group.chance*100)+'%':'—';
-    });
+    transmit(groups);
     displayLoss('distortion',distortion);
     displayLoss('uncertainty',uncertainty);
     get('code-loss').value=score.toFixed(2);
-    get('result-note').textContent=solved?'You found the minimum. Perfect matches, but both pictures are gray.':
-      !groups.every(Boolean)?'All scenes send the same bit. Neither reader learns anything.':
-      uncertainty===1?'You saved one light. Whether the lights match is still a coin toss.':
-      'One scene has its own code. The other three share a picture and a match probability.';
+    get('result-note').textContent=solved?'You found the minimum. The answer is always right, but every picture is gray.':
+      !groups.every(Boolean)?'All scenes send the same bit. Your friend learns nothing about the lights.':
+      uncertainty===1?'Your bit reveals one light. The other is still a mystery. Try changing which scenes send 1.':
+      'Your friend can identify one scene exactly. The other three all look the same to them.';
     get('give-hint').hidden=solved;
     get('reveal').hidden=solved;
     get('compare-code').hidden=!solved;
-    get('share-code').textContent='Copy link';
-    get('manual-link').hidden=true;
+    clearLink();
   }
   const compare=document.createElement('a');
-  compare.id='compare-code';compare.href='#camera';compare.textContent='Try separate codes ↓';
+  compare.id='compare-code';compare.href='#camera';compare.textContent='Give each task a bit ↓';
   compare.onclick=()=>{
     document.querySelector('#camera [data-s="2"]').click();
     document.querySelector('#camera [data-mode-choice="separate"]').click();
@@ -94,11 +144,13 @@
   get('give-hint').onclick=()=>{
     get('result-note').textContent='Try giving both bright and both dim the same bit. Give the two mixed scenes the other bit.';
   };
-  get('restart').onclick=()=>update(start);
-  get('reveal').onclick=()=>{update('1001');compare.focus({preventScroll:true});};
+  get('restart').onclick=()=>{selected=0;update(start);};
+  get('reveal').onclick=()=>{selected=0;update('1001');compare.focus({preventScroll:true});};
   get('share-code').onclick=async()=>{
     const link=new URL(location.href);
-    link.search='';link.searchParams.set('bits',bits);link.hash='challenge';
+    link.search='';link.searchParams.set('bits',bits);
+    if(selected)link.searchParams.set('scene',selected);
+    link.hash='challenge';
     try {
       await navigator.clipboard.writeText(link.href);
       get('share-code').textContent='Link copied';
@@ -107,7 +159,9 @@
       input.hidden=false;input.value=link.href;input.select();
     }
   };
-  const preset=new URLSearchParams(location.search).get('bits');
+  const params=new URLSearchParams(location.search);
+  const preset=params.get('bits');
+  if (/^[0-3]$/.test(params.get('scene'))) selected=Number(params.get('scene'));
   update(/^[01]{4}$/.test(preset)?preset:start);
   lab.hidden=false;
 })();
