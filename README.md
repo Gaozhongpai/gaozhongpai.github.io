@@ -19,13 +19,13 @@ Both animations loop through rotation, projection and return. Drag to pause and 
 
 [Change the cofactor weight](https://gaozhongpai.github.io/ATG/#demo) to see the predicted growth exponent, or [add eight split-prime coefficients](https://gaozhongpai.github.io/ATG/#signs) and see why the order of operations matters.
 
-The [research map](https://gaozhongpai.github.io/ATG/#map) connects [the unified paper](https://hexagonmath.org/2612.06656v4) to six companion papers. Select a node to see which result is used, how it enters the argument and where to read the source. The numbers [12]–[17] follow the v4 bibliography.
+The [research map](https://gaozhongpai.github.io/ATG/#map) connects [the unified paper](https://gaozhongpai.github.io/ATG/paper-v5.pdf) (102 pages, v5 submitted to [Hexagon](https://hexagonmath.org/2612.06656) on 27 December 2026) to six companion papers. Select a node to see how each result enters the argument. The numbers [13]–[18] follow the [v5 bibliography](https://gaozhongpai.github.io/ATG/paper-v5.pdf#page=101).
 
 - [Grand RH](https://gaozhongpai.github.io/ATG/#map/grand) includes the level-one Hecke–Maass example and the dihedral example.
 - [Unitary Weil](https://gaozhongpai.github.io/ATG/#map/weil) includes the [real quadratic character](https://gaozhongpai.github.io/ATG/#map/hecke) that gives the dihedral form.
 - [The conditional implication](https://gaozhongpai.github.io/ATG/#map/induction) uses GL(1) over all number fields and induction of characters.
 
-The paper gives critical-line criteria for two test cases. The [signed estimate](https://gaozhongpai.github.io/ATG/#problem) needed to prove either case remains open.
+In both examples, [Theorem 4](https://gaozhongpai.github.io/ATG/paper-v5.pdf#page=55) uses smaller Hecke indices to approximate moving averages on the original primes. The precision detects only exponents above 0.99. Assuming Dirichlet ERH, [Corollary 18.4](https://gaozhongpai.github.io/ATG/paper-v5.pdf#page=59) also allows prescribed character sums to vanish exactly. The recovery error is controlled. The [signed estimate](https://gaozhongpai.github.io/ATG/#problem) for the critical line remains open.
 
 [Main results](https://gaozhongpai.github.io/ATG/#results) · [Companion papers and citation](https://gaozhongpai.github.io/ATG/#papers) · [Site files](ATG/)
 

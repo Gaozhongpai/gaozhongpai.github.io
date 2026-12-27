@@ -6,53 +6,53 @@
   const note = root.querySelector('#map-note');
   const reset = root.querySelector('.reset-map');
   const buttons = Object.fromEntries([...graph.querySelectorAll('[data-node]')].map(b=>[b.dataset.node,b]));
-  const pdf = 'https://hexagonmath.org/pdf/2612.06656v4#page=';
+  const pdf = 'paper-v5.pdf#page=';
   const bibliography = [...document.querySelectorAll('.related a')];
   const study = (id,role,description,section,page,more) => {
     const paper = bibliography.find(a=>a.pathname.endsWith('/'+id));
     return {role,title:paper.textContent,description,
       links:[['Open companion',paper.href],[section,pdf+page]],more};
   };
-  // References [12] to [17] are numbered as in the public v4 bibliography.
+  // References [13] to [18] are numbered as in the v5 bibliography.
   const info = {
     overview:{
       role:'Reading the map',title:'One criterion, two test cases',
-      description:'Both examples belong to Grand RH. The real quadratic character also belongs to Unitary Weil. The missing signed bound is open in both cases.',
+      description:'Both examples belong to Grand RH. The real quadratic character also belongs to Unitary Weil. The critical-line estimate remains open in both cases.',
       links:[['Read the criterion',pdf+50],['See the open estimate','#problem']],
       more:['induction','How the goals relate']
     },
-    compression:study('2612.05500v3','[12] · Related method',
+    compression:study('2612.05500v3','[13] · Related method',
       'One chosen projection can keep a signed sum. Bounding every projection at once can replace its terms by absolute values. Section 5.3 compares this loss with the effect of changing prime weights in the unified paper.',
-      'Comparison · p. 20',20,['unified','See the signed criterion']),
-    frobenius:study('2612.04954v4','[13] · Related method',
+      'Comparison · p. 20',20,['unified','See the unified paper']),
+    frobenius:study('2612.04954v4','[14] · Related method',
       'The one-value case of Theorem B counts how long two sections agree modulo successive powers of a prime. The unified paper proves the elementary identity directly for its norm inputs. It does not require the full Frobenius construction.',
-      'Local identity · p. 26',26,['compression','Compare projections']),
-    factors:study('2612.05488v2','[14] · Related method',
+      'Local identity · p. 25',25,['compression','Compare projections']),
+    factors:study('2612.05488v2','[15] · Related method',
       'Theorem A detects zeros from the negative part of a convolution over ideals with a short factor. The unified paper asks a related question for marked intersections. Squaring the cofactor lets the new sum retain the zeros.',
       'Earlier tests · p. 20',20,['quartics','Compare quartic norms']),
-    quartics:study('2612.06013v4','[15] · Result used',
+    quartics:study('2612.06013v4','[16] · Result used',
       'Corollary 8.3 uses the transfer from Theorem A of this paper to recover the known block estimate for an imaginary extension. The unified paper also treats a real extension, where a logarithmic singularity changes the argument.',
       'Corollary 8.3 · p. 29',29,['density','Vary the character power']),
-    density:study('2612.06059v2','[16] · Result with an extra hypothesis',
-      'Proposition 13.1 combines Theorem A on zero density with the half-plane assumption (H) for longer intervals. The first power can remain exceptional. The three main theorems of the unified paper do not assume (H).',
-      'Proposition 13.1 · p. 41',41,['three','Compare adjacent samples']),
-    three:study('2612.06685v2','[17] · Result used',
+    density:study('2612.06059v2','[17] · Result with an extra hypothesis',
+      'Proposition 13.1 combines Theorem A on zero density with the half-plane assumption (H) for longer intervals. The first power can remain exceptional. The four main theorems of the unified paper do not assume (H).',
+      'Proposition 13.1 · p. 40',40,['three','Compare adjacent samples']),
+    three:study('2612.06685v2','[18] · Result used',
       'Theorem B supplies the growth rate of the adjacent samples in Theorem 3. Proposition 2.1 also excludes real zeros to the right of ½ for the chosen real quadratic character. This lets Theorem 2 use the other sign in that case.',
       'Theorem 3 · p. 19',19,['hecke','See the real quadratic case']),
     unified:{
-      role:'Unified paper · v4',title:'Arithmetic tensor geometry and arithmetic intersections',
-      description:'A prime dividing a determinant gives an intersection. Weighting by the squared cofactor preserves the poles that detect zeros. The same one-sided test works for two forms. References [15]–[17] enter specific results, while [12]–[14] give comparisons.',
-      links:[['Main theorems',pdf+2],['Signed criterion',pdf+50],['Work through the example','#framework']]
+      role:'Unified paper · v5',title:'Arithmetic tensor geometry and arithmetic intersections',
+      description:'The squared cofactor retains the zero exponent in both examples. Theorem 4 approximates short averages from smaller indices. Its error only allows detection above 0.99. Assuming Dirichlet ERH, Corollary 18.4 also removes prescribed character sums at this precision.',
+      links:[['Theorem 4',pdf+55],['Corollary 18.4',pdf+59],['All four results','#results'],['Work through the example','#framework']]
     },
     maass:{
       role:'Test case · Grand RH',title:'One level-one Hecke–Maass form',
-      description:'Fix a weight-zero cusp eigenform for SL(2, ℤ) of either parity. Its standard L-function belongs to GL(2) over ℚ. The paper gives a criterion for this form at all heights. It does not identify the form with a unitary Weil representation.',
-      links:[['The two forms',pdf+1],['Missing bound','#problem']],more:['grand','See Grand RH']
+      description:'Fix a weight-zero cusp eigenform for SL(2, ℤ). An upper bound of X^(0.98 + o(1)) for the recovered signed pair energy on the blocks in §19 would rule out zeros with Re s > 0.99 at every height. Theorem 4 bounds the recovery error. The energy estimate remains open.',
+      links:[['The two forms',pdf+1],['Open estimate · §19',pdf+59],['Critical-line test','#problem']],more:['grand','See Grand RH']
     },
     hecke:{
       role:'Test case · Both problems',title:'Two descriptions of one L-function',
-      description:'The first angular character ξ of ℚ(√2) is a one-dimensional unitary Weil character and an automorphic GL(1) example. Induction gives a level-eight dihedral GL(2) form over ℚ with the same L-function. This is why the case belongs to both problems.',
-      links:[['Character and induction',pdf+2],['Signed criterion',pdf+50]],more:['weil','See Unitary Weil']
+      description:'The angular character ξ of ℚ(√2) is a one-dimensional unitary Weil character and an automorphic GL(1) example. Induction gives a level-eight dihedral GL(2) form over ℚ with the same L-function. Under hypothesis (H), Theorem 4 eventually selects no directions here. The critical-line problem remains open.',
+      links:[['Character and induction',pdf+2],['Signed criterion',pdf+50],['Why the list empties',pdf+59]],more:['weil','See Unitary Weil']
     },
     grand:{
       role:'Open problem · Automorphic forms',title:'Grand Riemann hypothesis',
