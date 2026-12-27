@@ -19,7 +19,7 @@ Both animations loop through rotation, projection and return. Drag to pause and 
 
 [Change the cofactor weight](https://gaozhongpai.github.io/ATG/#demo) to see the predicted growth exponent, or [add eight split-prime coefficients](https://gaozhongpai.github.io/ATG/#signs) and see why the order of operations matters.
 
-The [research map](https://gaozhongpai.github.io/ATG/#map) connects [the unified paper](https://gaozhongpai.github.io/ATG/paper-v5.pdf) (102 pages, v5 submitted to [Hexagon](https://hexagonmath.org/2612.06656) on 27 December 2026) to six companion papers. Select a node to see how each result enters the argument. The numbers [13]–[18] follow the [v5 bibliography](https://gaozhongpai.github.io/ATG/paper-v5.pdf#page=101).
+The [research map](https://gaozhongpai.github.io/ATG/#map) connects [the unified paper](https://hexagonmath.org/2612.06656) to six companion papers. The [latest PDF](https://hexagonmath.org/pdf/2612.06656) follows the public Hexagon record. Page links in this guide refer to the [102-page author’s copy](https://gaozhongpai.github.io/ATG/paper-v5.pdf). Select a node to see how each result enters the argument. The numbers [13]–[18] follow the [v5 bibliography](https://gaozhongpai.github.io/ATG/paper-v5.pdf#page=101).
 
 - [Grand RH](https://gaozhongpai.github.io/ATG/#map/grand) includes the level-one Hecke–Maass example and the dihedral example.
 - [Unitary Weil](https://gaozhongpai.github.io/ATG/#map/weil) includes the [real quadratic character](https://gaozhongpai.github.io/ATG/#map/hecke) that gives the dihedral form.
