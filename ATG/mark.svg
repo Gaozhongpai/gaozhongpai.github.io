@@ -1,12 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
-  <g fill="#2049c2">
-    <path d="M33 3C15 4 4 16 16 29C-10 17 7 0 33 3Z"/>
-    <path d="M22 29L15 24 17.8 22 22 25 26.2 22 29 24Z"/>
-    <circle cx="22" cy="32.5" r="2"/>
-  </g>
-  <g fill="#008a80" transform="rotate(180 22 22)">
-    <path d="M33 3C15 4 4 16 16 29C-10 17 7 0 33 3Z"/>
-    <path d="M22 29L15 24 17.8 22 22 25 26.2 22 29 24Z"/>
-    <circle cx="22" cy="32.5" r="2"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+<defs>
+<linearGradient id="atgWave0" x1="50" y1="2" x2="98" y2="85" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4230DB"/><stop offset="0.25" stop-color="#3151ff"/><stop offset="0.5" stop-color="#009bf8"/><stop offset="0.75" stop-color="#00dabb"/><stop offset="1" stop-color="#00a3bd"/></linearGradient>
+<linearGradient id="atgWave1" x1="50" y1="2" x2="98" y2="85" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00c1c0"/><stop offset="0.25" stop-color="#0084fb"/><stop offset="0.5" stop-color="#322bee"/><stop offset="0.75" stop-color="#8720fa"/><stop offset="1" stop-color="#ef33b7"/></linearGradient>
+<linearGradient id="atgWave2" x1="50" y1="2" x2="98" y2="85" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f62fbf"/><stop offset="0.25" stop-color="#9923ff"/><stop offset="0.5" stop-color="#4141ff"/><stop offset="0.75" stop-color="#008ffe"/><stop offset="1" stop-color="#12e7ff"/></linearGradient>
+<linearGradient id="atgFold" x1="50" y1="2" x2="98" y2="85" gradientUnits="userSpaceOnUse"><stop stop-color="#120046" stop-opacity=".64"/><stop offset=".54" stop-color="#1e0388" stop-opacity=".28"/><stop offset="1" stop-color="#060752" stop-opacity=".08"/></linearGradient>
+<linearGradient id="atgAxis" x1="50" y1="39" x2="50" y2="69" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0ee6db"/><stop offset="0.333333" stop-color="#008cee"/><stop offset="0.666667" stop-color="#5334fa"/><stop offset="1" stop-color="#cc37ff"/></linearGradient>
+<style>@media(max-width:32px){.atg-strand{display:none}}</style>
+</defs>
+<g transform="rotate(0 50 57.333333)">
+  <path fill="url(#atgWave0)" d="M50 2C74 26 89 55 98 85C68 72 48 49 50 2Z"/>
+  <path fill="url(#atgFold)" d="M50 2C68.184 30.226 74.883 66.997 98 85C68 72 48 49 50 2Z"/>
+  <path fill="white" opacity=".14" d="M50 2C74 26 89 55 98 85C86.273 57.367 73.892 25.838 50 2Z"/>
+  <path class="atg-strand" d="M50 2C73.872 25.828 85.973 57.627 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C73.502 25.898 83.037 60.163 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C72.672 26.428 80.273 62.527 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C71.208 27.592 77.747 64.653 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C69 29.5 75.5 66.5 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C66.008 32.192 73.547 68.053 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C62.272 35.628 71.873 69.327 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C57.902 39.698 70.437 70.363 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C53.072 44.228 69.173 71.227 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+</g>
+<g transform="rotate(120 50 57.333333)">
+  <path fill="url(#atgWave1)" d="M50 2C74 26 89 55 98 85C68 72 48 49 50 2Z"/>
+  <path fill="url(#atgFold)" d="M50 2C68.184 30.226 74.883 66.997 98 85C68 72 48 49 50 2Z"/>
+  <path fill="white" opacity=".14" d="M50 2C74 26 89 55 98 85C86.273 57.367 73.892 25.838 50 2Z"/>
+  <path class="atg-strand" d="M50 2C73.872 25.828 85.973 57.627 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C73.502 25.898 83.037 60.163 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C72.672 26.428 80.273 62.527 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C71.208 27.592 77.747 64.653 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C69 29.5 75.5 66.5 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C66.008 32.192 73.547 68.053 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C62.272 35.628 71.873 69.327 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C57.902 39.698 70.437 70.363 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C53.072 44.228 69.173 71.227 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+</g>
+<g transform="rotate(240 50 57.333333)">
+  <path fill="url(#atgWave2)" d="M50 2C74 26 89 55 98 85C68 72 48 49 50 2Z"/>
+  <path fill="url(#atgFold)" d="M50 2C68.184 30.226 74.883 66.997 98 85C68 72 48 49 50 2Z"/>
+  <path fill="white" opacity=".14" d="M50 2C74 26 89 55 98 85C86.273 57.367 73.892 25.838 50 2Z"/>
+  <path class="atg-strand" d="M50 2C73.872 25.828 85.973 57.627 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C73.502 25.898 83.037 60.163 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C72.672 26.428 80.273 62.527 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C71.208 27.592 77.747 64.653 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C69 29.5 75.5 66.5 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C66.008 32.192 73.547 68.053 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C62.272 35.628 71.873 69.327 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C57.902 39.698 70.437 70.363 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+  <path class="atg-strand" d="M50 2C53.072 44.228 69.173 71.227 98 85" stroke="#fff" opacity="0.37" stroke-width="0.265"/>
+</g>
+<circle cx="50" cy="55" r="5.3" fill="url(#atgAxis)"/>
 </svg>
