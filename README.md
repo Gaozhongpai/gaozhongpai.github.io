@@ -19,13 +19,13 @@ Both animations loop through rotation, projection and return. Drag to pause and 
 
 [Change the cofactor weight](https://gaozhongpai.github.io/ATG/#demo) to see the predicted growth exponent, or [add eight split-prime coefficients](https://gaozhongpai.github.io/ATG/#signs) and see why the order of operations matters.
 
-The [research map](https://gaozhongpai.github.io/ATG/#map) connects [the unified paper](https://hexagonmath.org/2612.06656) to six companion papers. The [latest PDF](https://hexagonmath.org/pdf/2612.06656) follows the public Hexagon record. Page links in this guide refer to the [102-page author’s copy](https://gaozhongpai.github.io/ATG/paper-v5.pdf). Select a node to see how each result enters the argument. The numbers [13]–[18] follow the [v5 bibliography](https://gaozhongpai.github.io/ATG/paper-v5.pdf#page=101).
+The [research map](https://gaozhongpai.github.io/ATG/#map) connects [the unified paper](https://hexagonmath.org/2612.06656) to six companion papers. The [latest PDF](https://hexagonmath.org/pdf/2612.06656) follows the public Hexagon record. Page links in this guide refer to the [106-page author’s copy](https://gaozhongpai.github.io/ATG/paper-v6.pdf). Select a node to see how each result enters the argument. The numbers [13]–[18] follow the [v6 bibliography](https://gaozhongpai.github.io/ATG/paper-v6.pdf#page=105).
 
 - [Grand RH](https://gaozhongpai.github.io/ATG/#map/grand) includes the level-one Hecke–Maass example and the dihedral example.
 - [Unitary Weil](https://gaozhongpai.github.io/ATG/#map/weil) includes the [real quadratic character](https://gaozhongpai.github.io/ATG/#map/hecke) that gives the dihedral form.
 - [The conditional implication](https://gaozhongpai.github.io/ATG/#map/induction) uses GL(1) over all number fields and induction of characters.
 
-In both examples, [Theorem 4](https://gaozhongpai.github.io/ATG/paper-v5.pdf#page=55) uses smaller Hecke indices to approximate moving averages on the original primes. The precision detects only exponents above 0.99. Assuming Dirichlet ERH, [Corollary 18.4](https://gaozhongpai.github.io/ATG/paper-v5.pdf#page=59) also allows prescribed character sums to vanish exactly. The recovery error is controlled. The [signed estimate](https://gaozhongpai.github.io/ATG/#problem) for the critical line remains open.
+[Proposition 2.3](https://gaozhongpai.github.io/ATG/paper-v6.pdf#page=7) explains the two weights in the demo. For both forms, [Theorem 4](https://gaozhongpai.github.io/ATG/paper-v6.pdf#page=56) uses odd Hecke coefficients through √X, the prime positions and fixed data to fit one vector for every window length and shift. At length ⌊X³⁄⁴⌋, the ℓ² error in moving averages is O(X<sup>5/12 + o(1)</sup>). A separate fit uses fewer directions at that length. [Section 19](https://gaozhongpai.github.io/ATG/paper-v6.pdf#page=62) explains why controlling the error leaves the signed sum itself open.
 
 [Main results](https://gaozhongpai.github.io/ATG/#results) · [Companion papers and citation](https://gaozhongpai.github.io/ATG/#papers) · [Site files](ATG/)
 

@@ -20,6 +20,9 @@
     const weights=['Equal','Squared'];
     powerButtons.forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.power)===power)));
     $('#leftweight').textContent=String(7**power);
+    $('#kernel-choice').textContent=squared ?
+      'On an even cofactor such as 2, the square gives 4.' :
+      'On an even cofactor such as 2, the parity rule gives 0.';
     $('.lab-board').classList.toggle('equal',!squared);
     $('#beta-value').value=fixed(b);
     beta.setAttribute('aria-valuetext',fixed(b)+(b===.5?' on the critical line':''));
