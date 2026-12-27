@@ -45,6 +45,7 @@ nav a[aria-current]:after{content:"";position:absolute;bottom:-8px;left:1px;righ
 h1,h2,h3{font-family:var(--serif);font-weight:450;text-wrap:balance}
 h1{font-size:clamp(54px,6.12vw,86px);line-height:1.033;letter-spacing:-.062em;margin:25px 0 24px;white-space:nowrap;text-wrap:nowrap}
 h1 em{color:var(--blue);font-weight:440;letter-spacing:-.065em}
+h1 span{display:block;margin-top:.32em;font-size:.51em;line-height:1.16;letter-spacing:-.038em}
 .lead{max-width:490px;width:92%;font-size:clamp(19px,1.54vw,22px);line-height:1.51;color:#414f63;letter-spacing:-.018em}
 .byline{margin:21px 0 34px;gap:13px;font-size:15px;color:var(--muted)}
 .byline a{font-weight:600;color:var(--ink)}
