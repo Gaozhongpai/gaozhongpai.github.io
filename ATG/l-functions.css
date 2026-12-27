@@ -13,7 +13,7 @@
 #lf-view [data-track="1"]{--family:#066c66}
 #lf-view [data-track="2"]{--family:#245aa8}
 #lf-view [data-track="3"]{--family:#7847a3}
-#lf-view [data-track="4"]{--family:#9d5615}
+#lf-view [data-track="4"]{--family:#48671c}
 #lf-view [data-track="5"]{--family:#a53460}
 .lf-index{display:grid;grid-template-columns:.6fr repeat(5,1fr);gap:8px;margin:0 0 12px}
 .lf-index button{color:var(--family,var(--ink));display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:9px 1px;line-height:1.45;font-size:.96rem;font-weight:650;border-radius:8px;background:color-mix(in srgb,currentColor 6%,var(--bg));border-color:color-mix(in srgb,currentColor 24%,var(--bg))}

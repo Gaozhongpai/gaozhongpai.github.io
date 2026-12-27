@@ -27,7 +27,7 @@
   let phase=0, yaw=0, elevation=.49;
   let width=0, height=0;
   let gradient;
-  const ink='#214bbf', red='#d84b1e';
+  const red='#d84b1e';
   function line(x,y,u,v,color,weight) {
     ctx.beginPath();
     ctx.moveTo(x,y);
@@ -149,11 +149,13 @@
     width=canvas.width=Math.round(canvas.clientWidth*dpr);
     height=canvas.height=Math.round(canvas.clientHeight*dpr);
     ctx.setTransform(width/560,0,0,height/420,width/2,height/2);
-    gradient=ctx.createRadialGradient(0,0,105,0,0,283);
-    gradient.addColorStop(0,ink);
-    gradient.addColorStop(.48,'rgba(33,75,191,.96)');
-    gradient.addColorStop(.8,'rgba(33,75,191,.54)');
-    gradient.addColorStop(1,'rgba(33,75,191,0)');
+    // Keep the blue core and soften the violet crests into the paper.
+    gradient=ctx.createRadialGradient(0,0,38,0,0,283);
+    gradient.addColorStop(0,'#144ed5');
+    gradient.addColorStop(.38,'#2848d2');
+    gradient.addColorStop(.64,'rgba(84,53,203,.94)');
+    gradient.addColorStop(.85,'rgba(96,64,207,.53)');
+    gradient.addColorStop(1,'rgba(96,64,207,0)');
     animation.request();
   }).observe(canvas);
   canvas.hidden=false;
