@@ -27,6 +27,8 @@
 <script defer src="surface.js?v=loops"></script>
 <script defer src="map.js"></script>
 <script defer src="lab.js"></script>
+<link rel="stylesheet" href="l-functions.css">
+<script defer src="l-functions.js"></script>
 </head>
 <body id="top">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -41,7 +43,7 @@
  <div class="wrap mast">
   <a class="brand" href="#top" aria-label="Arithmetic Tensor Geometry home"><img src="mark.svg" width="39" height="39" alt="">ATG</a>
   <nav id="nav" aria-label="Main">
-   <a href="#framework">Live demo</a><a href="#map">Research map</a><a href="#results">Results</a><a href="#problem">Open problem</a><a href="#papers">Papers</a>
+   <a href="#framework">Live demo</a><a href="#map">Research map</a><a href="#l-functions">L-functions</a><a href="#results">Results</a><a href="#problem">Open problem</a><a href="#papers">Papers</a>
   </nav>
   <a class="pdf" href="https://hexagonmath.org/pdf/2612.06656v4"><svg><use href="#doc"/></svg>Paper PDF<svg><use href="#out"/></svg></a>
   <button type="button" class="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
@@ -223,6 +225,44 @@
    <p>The <a href="#papers">six companion papers</a> play different roles. Spectral compression, Frobenius sections and short factors offer comparisons. Quartic norms, power and height estimates, and three-point tests enter specific results in <a href="https://hexagonmath.org/pdf/2612.06656v4#page=20">the unified paper</a>.</p>
    <p>The level-one form is a test case of Grand RH. The real quadratic character is both a one-dimensional Weil representation and an automorphic GL(1) example. Its induction gives a level-eight GL(2) form. Both examples still require the <a href="#problem">signed estimate</a>.</p>
    <p>If Grand RH holds, its GL(1) case over every number field implies the critical-line assertion for unitary Weil representations by <a href="https://hexagonmath.org/pdf/2612.04836v3#page=560">induction of characters</a>.</p>
+  </div>
+ </section>
+ <section id="l-functions" class="wrap" aria-labelledby="lf-title">
+  <div class="lf-top">
+   <h2 id="lf-title">L-function families</h2>
+   <button type="button" id="lf-lang" lang="zh" hidden>中文</button>
+  </div>
+  <p id="lf-intro">The level-one Maass form and the character over ℚ(√2) both need the <a href="#problem">signed estimate</a>. Neither is covered by Theorem 9.17.</p>
+  <div id="lf-view" hidden>
+   <div class="lf-index" role="group"></div>
+   <div class="lf-layout">
+    <div class="lf-figure">
+     <div class="lf-legend">
+      <span></span><span></span><span></span>
+      <button id="lf-show" type="button" aria-pressed="false"></button>
+     </div>
+     <div id="lf-chart" role="group" aria-labelledby="lf-title">
+        <svg id="lf-svg" aria-hidden="true">
+          <defs>
+            <marker id="lf-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2 5Z" fill="var(--net-muted)"/></marker>
+            <marker id="lf-match" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--net-blue)"/></marker>
+            <marker id="lf-imply" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--net-indigo)"/></marker>
+            <marker id="lf-operation" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--net-link)"/></marker>
+            <marker id="lf-selected" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--color)"/></marker>
+          </defs>
+          <g id="lf-paths"></g>
+        </svg>
+        <span id="lf-power" class="lf-operation"></span>
+        <span id="lf-split" class="lf-operation"></span>
+        <div class="lf-conditional"><span></span><span></span></div>
+     </div>
+     <p class="lf-caption"></p>
+    </div>
+    <aside id="lf-detail" tabindex="-1" aria-labelledby="lf-heading">
+     <div id="lf-card" aria-live="polite" aria-atomic="true"></div>
+     <button class="lf-back" type="button" id="lf-back"></button>
+    </aside>
+   </div>
   </div>
  </section>
  <section id="results" class="wrap chapter split">
