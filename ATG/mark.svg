@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
-  <g stroke="none">
-    <path fill="#2049c2" d="M33 3C15 4 4 16 16 29C-10 17 7 0 33 3Z"/>
-    <path transform="rotate(180 22 22)" fill="#008a80" d="M33 3C15 4 4 16 16 29C-10 17 7 0 33 3Z"/>
-    <circle cx="22" cy="13" r="2.55" fill="#008a80"/>
-    <circle cx="22" cy="22" r="3.2" fill="none" stroke="#183978" stroke-width="2.1"/>
-    <circle cx="22" cy="31" r="2.55" fill="#2049c2"/>
+  <g fill="#2049c2">
+    <path d="M33 3C15 4 4 16 16 29C-10 17 7 0 33 3Z"/>
+    <path d="M22 29L15 24 17.8 22 22 25 26.2 22 29 24Z"/>
+    <circle cx="22" cy="32.5" r="2"/>
+  </g>
+  <g fill="#008a80" transform="rotate(180 22 22)">
+    <path d="M33 3C15 4 4 16 16 29C-10 17 7 0 33 3Z"/>
+    <path d="M22 29L15 24 17.8 22 22 25 26.2 22 29 24Z"/>
+    <circle cx="22" cy="32.5" r="2"/>
   </g>
 </svg>
