@@ -450,7 +450,7 @@
     graph+=t(85,48,'Error saved','large-tag','start');
     $('#sign-svg').innerHTML=graph;
     $('#sign-svg').setAttribute('aria-label','At '+prob+'% confidence real predictions save '+percentage(gains[0])+', integer predictions save '+percentage(gains[1])+'.');
-    put('chance',prob+'%');put('real-gain',percentage(gains[0]));put('int-gain',percentage(gains[1]));
+    put('sign-probability',prob+'%');put('real-gain',percentage(gains[0]));put('int-gain',percentage(gains[1]));
     put('sign-caption',prob===50?'A fair guess saves nothing. Both readers predict zero.':
         prob===100?'The sign is known. Both readers recover every product.':
         'The real reader uses '+h.toFixed(2)+'. '+(prob<75?'The integer reader still does best by predicting zero.':
@@ -605,14 +605,30 @@
   // A direct link to the proof guide should expose the proof steps.
   function followProofLink(){
     if(location.hash==='#allocation') $('#allocation').open=true;
+    if(/^#T[1-7]$/.test(location.hash) && !$('#directory').open){
+      $('#directory').open=true;
+      $(location.hash).scrollIntoView({block:'start'});
+    }
   }
   window.addEventListener('hashchange',followProofLink);
   followProofLink();
   const links = $$('#outline a');
+  const menu=$('#jump');
+  links.forEach(a=>menu.add(new Option(a.textContent,a.hash)));
+  menu.onchange=()=>{
+    const target=$(menu.value);
+    if(!target)return;
+    if(location.hash===menu.value) target.scrollIntoView({block:'start'});
+    else location.hash=menu.value;
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+  };
+  $('#pocket-nav').hidden=false;
   function track() {
     const now=links.filter(a=>$(a.hash).getBoundingClientRect().top <= window.innerHeight*.3);
     const end=window.innerHeight+window.scrollY >= document.documentElement.scrollHeight-4;
     const cur = end ? links.at(-1) : now.at(-1) || links[0];
+    if(document.activeElement!==menu)menu.value=cur.hash;
     links.forEach(a=>{
       if (a===cur) a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');

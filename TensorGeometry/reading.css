@@ -712,3 +712,42 @@ article{padding-top:54px}
 .camera .all-scenes .mode-choice{justify-content:center}
 .camera .all-scenes #camera-svg{margin:12px 0}
 .camera .all-scenes p{margin:0}
+
+/* Connect the editable camera to the optimal one-bit comparison. */
+.bench .lens-note{margin:12px 0 0;font-size:14px;color:#bcd3df;max-width:85ch}
+#my-loss{margin:14px 0 0;color:var(--text);font:480 15px/1.45 var(--sans);font-variant-numeric:tabular-nums}
+#my-loss dl{margin:12px 0}
+#my-loss dl>div{display:grid;grid-template-columns:12px 1fr auto;align-items:baseline;gap:9px;padding:4px 0}
+#my-loss dl>div:before{content:"";display:block;width:10px;height:10px;border-radius:3px}
+#my-loss dd{margin:0;font-weight:650}
+.loss-stack{display:flex;height:12px;border-radius:4px;overflow:hidden}
+.loss-stack i{flex:0 1 0}
+.loss-stack i:first-child{flex-grow:20}
+.loss-stack i:nth-child(2){flex-grow:30}
+.loss-stack i:first-child,#my-loss dl>div:first-child:before{background:#11607b}
+.loss-stack i:nth-child(2),#my-loss dl>div:nth-child(2):before{background:#c05d36}
+#avoidable-bar,#my-loss dl>div:last-child:before{background:#91a6ae}
+#my-note{padding-bottom:12px;margin-bottom:0}
+#pocket-nav{display:none}
+#directory{padding:0 14px;background:var(--paper);border:1px solid var(--line);border-radius:9px}
+#directory[open]{padding-bottom:12px}
+#directory .ref{margin-bottom:0}
+#outline{max-height:calc(100vh - 45px);overflow:auto}
+@media screen and (max-width:1230px){
+ #pocket-nav:not([hidden]){display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:var(--paper);margin:28px 0 0;padding:5px 0;border-block:1px solid var(--line);font:560 14px/1.2 var(--sans);color:var(--muted)}
+ #jump{font:620 16px/1.25 var(--sans);color:var(--blue);min-width:0;flex:1;border:none;background:transparent;padding:9px 4px;cursor:pointer}
+ #pocket-nav a{font-size:21px;text-decoration:none;width:40px;text-align:center;line-height:38px}
+ .folio article{padding-top:26px}
+ .folio :is(section,figure,details,h3,li[id],#scoring,#weights,#map,#allocation){scroll-margin-top:64px}
+ #my-loss{margin-top:10px}
+}
+@media(max-width:540px){
+ .twin-routes{grid-template-columns:1fr}
+ .twin-routes>div{display:grid;grid-template-columns:minmax(96px,35%) 1fr;grid-template-rows:1fr auto 1fr;align-items:center;padding:4px}
+ .twin-routes svg{grid-area:1/2/4/3;margin:0}
+ .twin-routes h3{align-self:end}
+ .twin-routes p{padding:5px 0}
+ .route-change{align-self:start}
+ .six-lab .digit{font-size:22px}
+ .bench .lens-note{font-size:13px}
+}

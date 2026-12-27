@@ -17,11 +17,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=19">
+<link rel="stylesheet" href="./reading.css?rev=20">
 <script defer src="./optics.js?rev=3"></script>
-<script defer src="./experiment.js?rev=12"></script>
+<script defer src="./experiment.js?rev=13"></script>
 <script defer src="./horizon.js"></script>
-<script defer src="./challenge.js?rev=3"></script>
+<script defer src="./challenge.js?rev=4"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to the essay</a>
@@ -34,7 +34,7 @@
 <div class="headline">
 <div class="byline"><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a> <span>December 2026</span></div>
 <h1>What does<br><em>sharing</em> cost?</h1>
-<p class="lead">AI models often use one summary of an image for many tasks. Can the same summary help a model redraw the image and answer questions about it?</p>
+<p class="lead">An AI can use one image summary for many tasks. How much accuracy does it lose compared with giving each task its own summary? We call that gap <em>Γ</em>.</p>
 <nav class="author-copy" aria-label="Explore Tensor Geometry">
  <a class="start" href="#camera">Explore <span aria-hidden="true">↓</span></a>
  <a href="./framework.pdf" type="application/pdf">TG paper <span>PDF</span></a>
@@ -57,7 +57,7 @@
  <div class="bench">
   <div class="bench-top">
    <div><h2 id="game-title">One camera. Two tasks.</h2>
-   <p>Each light can be bright or dim. Set a rule for your camera. For each scene, choose <strong>one bit to send</strong>, either 0 or 1. Your friend knows the rule but can’t see the lights.</p></div>
+   <p>You see two lights. Your friend must redraw the photo and guess whether the lights are equally bright. Choose <strong>one bit per scene</strong>, 0 or 1. Your friend knows the rule but sees only the bit.</p></div>
    <button type="button" id="restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.6 5M3 3v6h6"/></svg>Reset</button>
   </div>
   <div class="bench-grid">
@@ -91,9 +91,10 @@
      </div>
     </div>
    </div>
+   <p class="lens-note">Each square is one pixel. The camera blurs the lights together because each light also reaches the neighboring pixel at half strength.</p>
    <div class="scoreboard">
     <div class="score-numbers">
-     <div class="total"><h3>Average loss <small>Across all four scenes</small></h3><output id="code-loss"></output></div>
+     <div class="total"><h3>Your loss <small>Across all four scenes</small></h3><output id="code-loss"></output></div>
      <div class="gauge"><span>Picture error</span><div><i></i></div><output id="distortion"></output></div>
      <div class="gauge"><span>Answer loss</span><div><i></i></div><output id="uncertainty"></output></div>
     </div>
@@ -110,25 +111,37 @@
    </div>
   </div>
  </div>
- <div class="bench-foot"><span>Each square represents one pixel. The percentage is the chance that the two lights are equally bright.</span> <a href="#scoring">How it’s scored ↓</a></div>
+ <div class="bench-foot"><span>Lower is better. Zero means perfect. A loss of 1 is what you get with no information.</span> <a href="#scoring">How it’s scored ↓</a></div>
+ <details id="my-loss">
+  <summary>What makes up my loss of <span id="my-total">0.75</span>?</summary>
+  <div class="loss-stack" aria-hidden="true"><i></i><i></i><i id="avoidable-bar"></i></div>
+  <dl>
+   <div><dt>Best with separate bits</dt><dd>0.20</dd></div>
+   <div><dt>Extra loss from sharing one bit, Γ</dt><dd>+ 0.30</dd></div>
+   <div><dt>Loss you can still remove by changing your rule</dt><dd>+ <span id="avoidable">0.25</span></dd></div>
+  </dl>
+  <p id="my-note"></p>
+ </details>
 </section>
 <div class="folio">
+<nav id="pocket-nav" aria-label="Jump to a section" hidden>
+ <label for="jump">Explore</label><select id="jump"></select><a href="#top" aria-label="Back to top">↑</a>
+</nav>
 <aside aria-label="On this page">
 <nav id="outline" aria-label="Sections">
 <p>In this essay</p>
 <a href="#challenge">One-bit challenge</a>
 <a href="#camera">Separate vs. shared</a>
-<a href="#cost">The cost of sharing</a>
-<a href="#map">Theory map</a>
+<a href="#cost">Why Γ can vanish</a>
 <a href="#layout">A common layout</a>
-<a href="#spectrum">Six-site geometry</a>
 <a href="#width">The width boundary</a>
+<a href="#spectrum">Six-site geometry</a>
 <a href="#conflict">Three readers</a>
 <a href="#balance">Balancing the loss</a>
 <a href="#learning">Learning a sign</a>
 <a href="#steps">Predicting a run</a>
 <a href="#test">An experiment to try</a>
-<a href="#series">Seven papers</a>
+<a href="#series">Map &amp; papers</a>
 <a href="#cite">Paper &amp; references</a>
 </nav>
 </aside>
@@ -136,7 +149,8 @@
 <noscript><style>.sheet,.start{display:none!important}</style><p>Enable JavaScript for the interactive figures. The expandable notes give the calculations.</p></noscript>
 <section id="camera">
 <h2>How much does sharing cost?</h2>
-<p>Imagine two friends. One redraws the image. The other judges whether the lights are equally bright. Compare their best results with separate messages and with one shared message. Each task counts for half the loss. Lower is better.</p>
+<p>Imagine two friends. One redraws the photo. The other judges whether the lights are equally bright. Send each friend a separate message, then try a single shared message. Keep the <strong>capacity per message</strong> fixed. With two possible values, you send two bits in the separate case and one bit in the shared case.</p>
+<p>We compare the best rules for each setup. Both tasks count equally. We score the image by squared pixel error and the answer by log loss, which penalizes confident wrong answers.</p>
 <figure class="camera" aria-label="Separate and shared messages compared">
  <div class="budget">
   <div><span class="figid">01</span><strong>Values per message</strong></div>
@@ -175,13 +189,7 @@
   <p id="camera-caption"></p>
  </details>
 </figure>
-<nav class="reading-path" aria-label="Questions from the paper">
- <p>Questions to explore</p>
- <a href="#conflict"><span>Results 10A–10G</span>Three readers. Every pair fits. Why not all three?</a>
- <a href="#spectrum"><span>Tensor geometry</span>Can one angle work for both routes?</a>
- <a href="#width"><span>Theorem 10</span>When does sharing cost half the signal?</a>
- <a href="#learning"><span>Theorem 15</span>What does a learner gain from a clue?</a>
-</nav>
+
 </section>
 <section id="cost">
 <h2>Why does Γ fall from 0.30 to zero?</h2>
@@ -194,7 +202,7 @@
 <tr><th scope="row">1</th><td>Gray</td><td>No</td></tr>
 <tr><th scope="row">2</th><td>Bright</td><td>Yes</td></tr>
 </tbody></table>
-<p>The count still hides <em>which</em> light is bright when exactly one is on. With this camera’s straight-line reconstruction rule, even a separate picture message cannot beat the resulting image error of 0.10. Both setups now average (0.10 + 0) / 2 = 0.05.</p>
+<p>Because of the blur, overall brightness accounts for 90% of the image variation. The remaining 10% tells us <em>which</em> light is brighter, a detail the count loses. With this camera’s straight-line reconstruction rule, even a separate picture message cannot beat the resulting image error of 0.10. Both setups now average (0.10 + 0) / 2 = 0.05.</p>
 <p><strong>Zero sharing cost means no extra loss from sharing.</strong> It can happen when one message serves both tasks well, or when neither task can learn anything, as with just one possible value.</p>
 <details id="scoring">
  <summary>How are the two losses calculated?</summary>
@@ -212,46 +220,26 @@
  <div class="slider"><label for="weight">Picture weight <output for="weight" id="weight-val">50%</output></label><input id="weight" type="range" min="0" max="1" step="any" value=".5"></div>
  <figcaption id="weight-caption" aria-live="polite">At equal weights, saving the answer wins. The gap between the curves is the cost of sharing.</figcaption>
 </figure>
-<p>Near 53.4%, the best code switches from saving the answer to singling out one scene. The sharing cost peaks there.</p>
-<details><summary>Check all seven codes</summary>
+<p>At <strong>53.4%</strong> the best rule switches. Below that weight, save whether the lights agree. Above it, single out the brightest or dimmest scene. The sharing cost peaks at the switch.</p>
+<details><summary>Why 53.4%? Check all seven ways to split the scenes</summary>
+<p>Swapping the labels 0 and 1 changes nothing. Excluding the rule that sends the same bit every time leaves seven different ways to split the four scenes into two groups.</p>
 <table><caption>Expected loss for each way to use a bit</caption><thead><tr><th scope="col">What the bit records</th><th scope="col">Count</th><th scope="col">Picture</th><th scope="col">Answer</th></tr></thead>
 <tbody><tr><td>One light</td><td>2</td><td>0.50</td><td>1</td></tr><tr><td>Agreement</td><td>1</td><td>1</td><td>0</td></tr><tr><td>One matching scene</td><td>2</td><td>0.40</td><td><i>h</i></td></tr><tr><td>One differing scene</td><td>2</td><td>14/15</td><td><i>h</i></td></tr></tbody></table>
-<p>After isolating one scene, the other group has three scenes. Exactly one of them shares the isolated scene’s answer. The expected log loss is <i>h</i> = ¾ log₂ 3 − ½ ≈ 0.689 bits. At picture weight <i>w</i>, the two best lines intersect when <i>w</i> = 0.4<i>w</i> + (1 − <i>w</i>)<i>h</i>.</p>
+<p>After isolating one scene, the other group has three scenes. One gives the same answer as the isolated scene and two give the other answer. The receiver assigns probabilities ⅓ and ⅔. Averaging the negative base-two log probability of the correct answer over all four scenes gives <i>h</i> = ¾ log₂ 3 − ½ ≈ 0.689 bits. The two rules tie when <i>w</i> = 0.4<i>w</i> + (1 − <i>w</i>)<i>h</i>. Solving gives <i>w</i> = <i>h</i> / (0.6 + <i>h</i>) ≈ 0.53442.</p>
 </details>
-<figure class="theory-map" id="map" aria-labelledby="map-head">
-<figcaption id="map-head">One representation, seven questions</figcaption>
-<div id="map-intro" hidden>Choose a paper to explore its question.</div>
-<a class="map-root" href="./framework.pdf"><strong>TG</strong> What does sharing cost? <em>Γ</em></a>
-<div class="branches">
-<div><span>Information</span>
-<a href="#T1"><b>T1</b> What to share</a>
-<a href="#T2"><b>T2</b> What to observe</a>
-</div>
-<div><span>Architecture</span>
-<a href="#T3"><b>T3</b> Routing</a>
-<a class="uses" href="#T4"><b>T4</b> Precision</a>
-</div>
-<div><span>Distribution</span>
-<a href="#T5"><b>T5</b> Matching</a>
-</div>
-<div><span>Decisions</span>
-<a href="#T7"><b>T7</b> Measurement</a>
-<a href="#T6"><b>T6</b> Allocation</a>
-</div>
-</div>
-<div class="key"><span>Related questions</span><span>Proof input</span></div>
-<div id="paper-preview" aria-live="polite" aria-atomic="true" hidden>
- <b id="paper-id"></b>
- <div><strong id="paper-question"></strong><p id="paper-answer"></p>
- <div class="paper-actions"><a id="related"></a><a id="open-paper"></a></div></div>
-</div>
-<p id="map-fallback">T4 uses T3’s real width bound when corrections are forbidden. With corrections, <a href="./T4.pdf#page=5">T4, Theorem 4.2</a> counts the channels shared across output lines.</p>
-</figure>
+<nav class="reading-path" aria-label="Choose a reading path">
+ <p>Where to go next</p>
+ <a href="#layout"><span>Try a puzzle</span>Can sharing just the wiring cause a loss?</a>
+ <a href="#width"><span>Theorem 10</span>How many channels do two tasks need?</a>
+ <a href="#spectrum"><span>Inside the proof</span>Why does a circle appear in the answer?</a>
+ <a href="#learning"><span>Theorem 15</span>What changes when the model can learn?</a>
+</nav>
 </section>
 
 <section id="layout">
-<h2>Same information, different addresses</h2>
-<p>One reader wants a table of products. The other wants its transpose. Each multiplies a column feature by a row feature. They can fit different coefficients but must agree on the addresses.</p>
+<h2>What if both tasks see everything?</h2>
+<p>In the camera, a single bit left information out. Here both tasks have all the inputs. They share only a <strong>layout</strong>, the rule that assigns each output to a cell. We still measure Γ by subtracting the best separate loss from the best shared loss. Can the layout alone create a gap?</p>
+<p>One reader wants a table of products. The other wants its transpose, with rows and columns exchanged. Each reader multiplies a row feature by a column feature. A swap in one table also moves the corresponding cells in the other.</p>
 <figure class="sheet" id="puzzle">
  <div class="controls"><div><span class="figid">03</span><strong>Four products, one layout</strong></div><button type="button" class="ink-button" id="restore">Reset</button></div>
  <p class="instruction">Choose any two cells to swap their addresses in both tables.</p>
@@ -262,7 +250,7 @@
  <div class="pager"><button id="back" type="button" aria-label="Previous layout">←</button><span id="order">Layout 1 of 24</span><button id="next" type="button" aria-label="Next layout">→</button></div>
  <figcaption id="puzzle-caption" aria-live="polite">One reader gets an exact fit. The other loses three quarters of its signal. Their mean loss is 0.375.</figcaption>
 </figure>
-<p>Alone, each reader can fit perfectly. Together, <strong>8 layouts reach 0.375</strong> mean loss. The other 16 give 0.625.</p>
+<p>Alone, each reader can fit perfectly. Together, the best 8 of the 24 layouts give a mean loss of 0.375. The others give 0.625. With all inputs visible, <strong>Γ = 0.375 − 0 = 0.375</strong>.</p>
 <details><summary>Reproduce the four-cell calculation</summary>
 <p>Use independent standard normal entries in both lists. Then different products have zero correlation and unit variance. Predicting zero gives normalized loss one. Each desired product has an input pair (<i>i</i>, <i>j</i>) and an output cell (<i>k</i>, <i>l</i>). Write a 1 at that position in a four-index array and put zeros elsewhere. This array is the tensor in the title.</p>
 <p>Group the four indices into two pairs. Put (<i>i</i>, <i>l</i>) on the rows of a matrix <i>M</i> and (<i>j</i>, <i>k</i>) on its columns. Each reader’s product rule is now a rank-one matrix. Its best normalized squared error is 1 − σ₁(<i>M</i>)²/4, where σ₁ is the largest singular value. The denominator counts the four ones. The figure computes this separately for each reader and each permutation.</p>
@@ -270,10 +258,36 @@
 </details>
 </section>
 
+<section id="width">
+<p class="eyebrow">Theorem 10 · Two readers</p>
+<h2>How many channels are enough?</h2>
+<p>Give each reader more ways to fill a table. A <strong>channel</strong> supplies one pattern or one row and column product. The number of channels is the <strong>width</strong>.</p>
+<p>For a table with <i>d</i> rows and columns, the two widths grow roughly as <i>d</i><sup>α</sup> and <i>d</i><sup>ω</sup>. Drag the point to see when both readers can recover their tables exactly.</p>
+<figure class="sheet">
+ <div class="controls"><div><span class="figid">04</span><strong>The width boundary</strong></div><a href="./framework.pdf#page=5">Theorem 10 · p. 5 ↗</a></div>
+ <svg id="width-svg" role="img" viewBox="0 0 570 326" aria-label="Width exponent diagram with the transition from half loss to exact recovery"></svg>
+ <p class="width-key"><span aria-hidden="true"></span>The ½ limit is for large tables. In the hatched area it requires the geometric inequalities in (G).</p>
+ <div class="dual-sliders">
+ <div class="slider"><label for="alpha">Pattern exponent α <output id="alpha-val" for="alpha">1.50</output></label><input type="range" id="alpha" min="0" max="2.1" step=".01" value="1.5"></div>
+ <div class="slider"><label for="omega">Product exponent ω <output id="omega-val" for="omega">0.70</output></label><input type="range" id="omega" min="0" max="1.2" step=".01" value=".7"></div>
+ </div>
+ <div class="presets"><button type="button" data-exps="1.2,.5">Rank proof</button><button type="button" data-exps="1.5,.7">Geometry (G)</button><button type="button" data-exps="1.6,.8">On the curve</button><button type="button" data-exps="1.8,.8">Outside</button></div>
+ <figcaption id="width-caption" aria-live="polite"><span id="width-verdict">At (1.5, 0.7), the sum is 0.74. Under hypothesis (G), the best mean loss approaches ½.</span><span id="width-reason">The proof here uses external geometric bounds.</span></figcaption>
+</figure>
+<p>One reader can always fit its table while the other predicts zero. With equal weights and full inputs, that costs ½. Inside the curve, even the best shared layout approaches this loss as the table grows, subject to the assumptions above. On or beyond the curve, suitable widths allow both readers to fit. <a href="#learning">What changes when a reader can learn from a clue?</a></p>
+<details><summary>Read the boundary and its assumptions</summary>
+<div class="eq large">max(α − 1, 0)² + ω² = 1</div>
+<p>A pattern distributes a weighted sum of input products across the table. The product route multiplies a linear function of the first input for each column by a linear function of the second input for each row. The displayed exponents can vary by amounts that vanish as <i>d</i> grows. At the boundary the constants can matter. With one product, <a href="./framework.pdf#page=104">Theorem 16</a> gives the minimum number of patterns as ⌈<i>d</i>(<i>d</i> − 1)/4⌉ per reader.</p>
+<p>The two tasks attach opposite index pairs to the same cells. The proof assigns cells to one task or the other, then selects groups of entries where several pairs of indices determine one another. It only needs a large enough collection on which one reader must fail.</p>
+<p>When α + ω is below 2, the revised proof uses rank and conditional entropy. The wider result uses inequalities from OpenAI’s <a href="https://github.com/openai/math/tree/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026">Arithmetic Tensor Geometry</a> and <a href="https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026">Euclidean Geometry in the Asymptotic Spectrum of Tensors</a>. Those inequalities control the two ways of grouping indices at the same time. The lower bound uses alignment for real coefficients and parity for the integer model with modular corrections. The revision calls these inputs hypothesis (G). For the loss bound, it uses Lemmas I–III for real coefficients or I, II and IV for integers. The general construction for exact recovery uses V. See also <a href="./framework.pdf#page=58">the geometric lemmas in Appendix E</a>.</p>
+<p>At (1.5, 0.7) the sum of squares is 0.74, but the exponents add to 2.2. This point needs (G). For real coefficients and counts capped at <i>d</i><sup>1.5</sup> and <i>d</i><sup>0.7</sup>, the proof gives a lower bound of (1 − 100<i>d</i><sup>−1/1650</sup>)/2 or zero, whichever is larger. At ordinary table sizes that estimate can still give a lower bound of zero.</p>
+</details>
+</section>
+
 <section id="spectrum">
-<p class="eyebrow">Tensor geometry · Theorem 10 · Spectral points</p>
-<h2>Can one angle work for both routes?</h2>
-<p>To draw a table and its transpose, the model can use two kinds of channels. One groups inputs together and outputs together. The other pairs each input with an output. <strong>Both must use the same layout.</strong></p>
+<p class="eyebrow">Inside the proof · Tensor geometry and spectral points</p>
+<h2>Why is the boundary curved?</h2>
+<p>The two routes favor different angles. Inside the curve, one angle can lower both costs. On the curve, that advantage disappears. <a href="#conflict">Skip to the three-reader experiment ↓</a></p>
 <p>Our proof splits each index into two pieces and places the pieces at six sites. Look at the far left. In the first diagram, two pieces travel together on one thick wire. In the second, one goes up and the other goes down.</p>
 <p>Each wire costs its length times the number of bits it carries. Drag a blue corner to change the angle in both diagrams. Can you lower both costs as the orange nodes start to move apart?</p>
 <figure class="sheet six-lab">
@@ -281,12 +295,12 @@
  <div class="twin-routes">
   <div>
    <h3>Patterns</h3><p>Left vs. right</p>
-   <svg id="pattern-route" viewBox="0 0 320 270" role="img" aria-label="Pattern route. The left node gets both input indices and the right node gets both output indices."></svg>
+   <svg id="pattern-route" viewBox="-10 -4 340 278" role="img" aria-label="Pattern route. The left node gets both input indices and the right node gets both output indices."></svg>
    <div class="route-change" id="pattern-change"></div>
   </div>
   <div>
    <h3>Products</h3><p>Top vs. bottom</p>
-   <svg id="product-route" viewBox="0 0 320 270" role="img" aria-label="Product route. The upper node gets i and l, the lower node gets j and k. Each side site sends one digit to each node."></svg>
+   <svg id="product-route" viewBox="-10 -4 340 278" role="img" aria-label="Product route. The upper node gets i and l, the lower node gets j and k. Each side site sends one digit to each node."></svg>
    <div class="route-change" id="product-change"></div>
   </div>
  </div>
@@ -301,7 +315,7 @@
   <div class="slider"><label for="product-width">Product width ω <output id="product-value" for="product-width"></output></label><input type="range" min="0" max="1.2" step=".01" id="product-width" value=".7"></div>
  </div>
  <div class="angle-actions"><button class="ink-button" id="geo-reset" type="button">Reset example</button><button class="ink-button" id="geo-edge" type="button">Try the boundary</button></div>
- <figcaption>The numbers are the initial slopes at the width limits, in normalized units. Negative means cheaper. The same α and ω control <a href="#width">the width plot below</a>. They describe how the numbers of channels grow with the table size.</figcaption>
+ <figcaption>The numbers are the initial slopes at the width limits, in normalized units. Negative means cheaper. Changing α or ω here also updates <a href="#width">the width plot above</a>.</figcaption>
 </figure>
 <p><strong>Why the angle matters.</strong> At 30° in the starting example, moving left and right helps the pattern route, but moving up and down hurts the product route. At 75° the roles reverse. At 55° both improve. This is how a circle enters the proof.</p>
 <details id="angle-math"><summary>Where do the two slopes and the circle come from?</summary>
@@ -329,32 +343,7 @@
  <p>Here Z is the relabeled sum of the two routes before integer corrections. For each subset A of at least two sites, divide log₂ <i>f</i>(D<sub>A</sub>(2)) by half the perimeter of its convex hull. The largest ratio is <i>t</i><sub>f</sub>. The table computes a bound valid for all these tests, without choosing one particular <i>f</i>. We round the coefficient in the inequality up.</p>
  <p>The wire bound uses the geometric results cited in <a href="./framework.pdf#page=58">Imported Lemma I</a>. The rest of the proof compares this bound with what the target requires.</p>
 </details>
-<p><strong>From wires to prediction.</strong> The proof uses spectral points to bound what the two routes can produce. If the target requires a higher score, local linear maps cannot close the gap. Additional estimates control approximation error. Under the hypotheses of <a href="./framework.pdf#page=5">Theorem 10</a>, inside the curve the two equally weighted tasks have optimal loss <i>E</i>* = Γ approaching ½ as the table grows. The wire saving Λ and the prediction loss Γ have different units.</p>
-</section>
-
-<section id="width">
-<p class="eyebrow">Theorem 10 · Two readers</p>
-<h2>How many channels are enough?</h2>
-<p>For a <i>d</i> × <i>d</i> table, give each reader two routes. It can use roughly <i>d</i><sup>α</sup> weighted patterns and <i>d</i><sup>ω</sup> row and column products. Tap the plot or drag the point across the curve.</p>
-<figure class="sheet">
- <div class="controls"><div><span class="figid">04</span><strong>The width boundary</strong></div><a href="./framework.pdf#page=5">Theorem 10 · p. 5 ↗</a></div>
- <svg id="width-svg" role="img" viewBox="0 0 570 326" aria-label="Width exponent diagram with the transition from half loss to exact recovery"></svg>
- <p class="width-key"><span aria-hidden="true"></span>In the hatched area, the ½ limit assumes the geometric inequalities in (G).</p>
- <div class="dual-sliders">
- <div class="slider"><label for="alpha">Pattern exponent α <output id="alpha-val" for="alpha">1.50</output></label><input type="range" id="alpha" min="0" max="2.1" step=".01" value="1.5"></div>
- <div class="slider"><label for="omega">Product exponent ω <output id="omega-val" for="omega">0.70</output></label><input type="range" id="omega" min="0" max="1.2" step=".01" value=".7"></div>
- </div>
- <div class="presets"><button type="button" data-exps="1.2,.5">Rank proof</button><button type="button" data-exps="1.5,.7">Geometry (G)</button><button type="button" data-exps="1.6,.8">On the curve</button><button type="button" data-exps="1.8,.8">Outside</button></div>
- <figcaption id="width-caption" aria-live="polite"><span id="width-verdict">At (1.5, 0.7), the sum is 0.74. Under hypothesis (G), the best mean loss approaches ½.</span><span id="width-reason">The proof here uses external geometric bounds.</span></figcaption>
-</figure>
-<p>One reader can always fit its table while the other predicts zero. With equal weights and full inputs, that costs ½. Inside the curve, even the best shared layout approaches this loss as the table grows, subject to the assumptions above. On or beyond the curve, suitable widths allow both readers to fit. <a href="#learning">What changes when a reader can learn from a clue?</a></p>
-<details><summary>Read the boundary and its assumptions</summary>
-<div class="eq large">max(α − 1, 0)² + ω² = 1</div>
-<p>A pattern distributes a weighted sum of input products across the table. The product route multiplies a linear function of the first input for each column by a linear function of the second input for each row. The displayed exponents can vary by amounts that vanish as <i>d</i> grows. At the boundary the constants can matter. With one product, <a href="./framework.pdf#page=104">Theorem 16</a> gives the minimum number of patterns as ⌈<i>d</i>(<i>d</i> − 1)/4⌉ per reader.</p>
-<p>The two tasks attach opposite index pairs to the same cells. The proof assigns cells to one task or the other, then selects groups of entries where several pairs of indices determine one another. It only needs a large enough collection on which one reader must fail.</p>
-<p>When α + ω is below 2, the revised proof uses rank and conditional entropy. The wider result uses inequalities from OpenAI’s <a href="https://github.com/openai/math/tree/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026">Arithmetic Tensor Geometry</a> and <a href="https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026">Euclidean Geometry in the Asymptotic Spectrum of Tensors</a>. Those inequalities control the two ways of grouping indices at the same time. The lower bound uses alignment for real coefficients and parity for the integer model with modular corrections. The revision calls these inputs hypothesis (G). For the loss bound, it uses Lemmas I–III for real coefficients or I, II and IV for integers. The general construction for exact recovery uses V. See also <a href="./framework.pdf#page=58">the geometric lemmas in Appendix E</a>.</p>
-<p>At (1.5, 0.7) the sum of squares is 0.74, but the exponents add to 2.2. This point needs (G). For real coefficients and counts capped at <i>d</i><sup>1.5</sup> and <i>d</i><sup>0.7</sup>, the proof gives a lower bound of (1 − 100<i>d</i><sup>−1/1650</sup>)/2 or zero, whichever is larger. At ordinary table sizes that estimate can still give a lower bound of zero.</p>
-</details>
+<p><strong>From wires to prediction.</strong> The proof uses spectral points to bound what the two routes can produce. If the target requires a higher score, local linear maps cannot close the gap. Additional estimates control approximation error. Under the hypotheses of <a href="./framework.pdf#page=5">Theorem 10</a>, inside the curve the two equally weighted tasks have optimal loss <i>E</i>* = Γ approaching ½ as the table grows. The wire saving Λ measures the reduction in the diagram’s cost. Γ measures the extra prediction loss from sharing a layout.</p>
 </section>
 
 <section id="conflict">
@@ -431,7 +420,7 @@
 <figure class="sheet sign-figure">
  <div class="controls"><div><span class="figid">07</span><strong>Prediction after training</strong></div><button type="button" id="sign-reset" class="ink-button">Reset</button></div>
  <svg role="img" id="sign-svg" viewBox="0 0 570 248" aria-label="Saved squared error for real and integer predictions"></svg>
- <div class="slider"><label for="confidence">Chance of a positive sign <output id="chance" for="confidence">90%</output></label><input id="confidence" type="range" min="50" max="100" step="1" value="90"></div>
+ <div class="slider"><label for="confidence">Chance of a positive sign <output id="sign-probability" for="confidence">90%</output></label><input id="confidence" type="range" min="50" max="100" step="1" value="90"></div>
  <div class="presets"><button type="button" data-chance="50">No clue</button><button type="button" data-chance="75">75% chance</button><button type="button" data-chance="100">Certain</button></div>
  <div class="gain-values"><span>Real <b id="real-gain">64%</b></span><span>Integer <b id="int-gain">60%</b></span></div>
  <figcaption id="sign-caption" aria-live="polite"></figcaption>
@@ -478,8 +467,38 @@
 <p>These runs measure achieved performance. A gap can also come from incomplete training. Use matched optimization effort and repeated fits.</p>
 </section>
 <section id="series">
-<h2>One framework, seven papers</h2>
+<h2>Explore the paper series</h2>
 <p>One choice must serve several tasks. <a href="./framework.pdf#page=5">Theorem 10</a> shows which requests can share a layout. <a href="./framework.pdf#page=12">Theorem 15</a> shows how training changes their importance. Choose a question below to go further.</p>
+<figure class="theory-map" id="map" aria-labelledby="map-head">
+<figcaption id="map-head">One representation, seven questions</figcaption>
+<div id="map-intro" hidden>Choose a paper to explore its question.</div>
+<a class="map-root" href="./framework.pdf"><strong>TG</strong> What does sharing cost? <em>Γ</em></a>
+<div class="branches">
+<div><span>Information</span>
+<a href="#T1"><b>T1</b> What to share</a>
+<a href="#T2"><b>T2</b> What to observe</a>
+</div>
+<div><span>Architecture</span>
+<a href="#T3"><b>T3</b> Routing</a>
+<a class="uses" href="#T4"><b>T4</b> Precision</a>
+</div>
+<div><span>Distribution</span>
+<a href="#T5"><b>T5</b> Matching</a>
+</div>
+<div><span>Decisions</span>
+<a href="#T7"><b>T7</b> Measurement</a>
+<a href="#T6"><b>T6</b> Allocation</a>
+</div>
+</div>
+<div class="key"><span>Related questions</span><span>Proof input</span></div>
+<div id="paper-preview" aria-live="polite" aria-atomic="true" hidden>
+ <b id="paper-id"></b>
+ <div><strong id="paper-question"></strong><p id="paper-answer"></p>
+ <div class="paper-actions"><a id="related"></a><a id="open-paper"></a></div></div>
+</div>
+<p id="map-fallback">T4 uses T3’s real width bound when corrections are forbidden. With corrections, <a href="./T4.pdf#page=5">T4, Theorem 4.2</a> counts the channels shared across output lines.</p>
+</figure>
+<details id="directory"><summary>Browse all seven titles and PDFs</summary>
 <h3>Optimization · What should we share?</h3><ul class="series-list">
 <li id="T1"><span>T1</span><div><a class="series-title" href="./T1.pdf" title="Tensor Geometry of Multitask Representation: Rounding, Allocation and the Price of Sharing">Multitask representation</a><p>How can one shared projection serve all tasks when we know their tensors?</p></div><div class="series-files"><a href="./T1.pdf" aria-label="Read T1 PDF">PDF ↗</a></div></li>
 </ul>
@@ -496,6 +515,7 @@
 <li id="T6"><span>T6</span><div><a class="series-title" href="./T6.pdf" title="Tensor Geometry of Resource Allocation: Interactions, Uncertainty, and Optimal Decisions">Resource allocation</a><p>If several upgrades look promising, which one minimizes worst-case regret?</p></div><div class="series-files"><a href="./T6.pdf" aria-label="Read T6 PDF">PDF ↗</a></div></li>
 </ul>
 <p class="ref">For training decisions, read <a href="#T7">T7</a> before <a href="#T6">T6</a>. Two upgrades can have the same uncertainty yet call for different decisions. T1 includes its technical appendices.</p>
+</details>
 </section>
 <section id="cite">
 <h2>Paper &amp; further reading</h2>

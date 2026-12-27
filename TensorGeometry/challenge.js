@@ -125,6 +125,14 @@
     displayLoss('distortion',distortion);
     displayLoss('uncertainty',uncertainty);
     get('code-loss').value=score.toFixed(2);
+    // Both task weights are 1/2 and the message is always binary here.
+    const excess=score-.50;
+    get('my-total').textContent=score.toFixed(2);
+    get('avoidable').textContent=excess.toFixed(2);
+    get('avoidable-bar').style.flexGrow=String(100*excess);
+    get('my-note').textContent=solved?
+      'You have the best shared bit. Changing the rule cannot lower this loss any further.':
+      'A better rule can lower your loss to 0.50. Only the gap between 0.50 and 0.20 is the cost of sharing.';
     get('result-note').textContent=solved?'You found the minimum. The answer is always right, but every picture is gray.':
       !groups.every(Boolean)?'All scenes send the same bit. Your friend learns nothing about the lights.':
       uncertainty===1?'Your bit reveals one light. The other is still a mystery. Try changing which scenes send 1.':
@@ -184,7 +192,7 @@
       './T4.pdf#page=5', 'See Theorem 4.2'],
     T5: ['Does a Gaussian distribution guarantee a useful code?',
       'Two codes can follow the same distribution and keep different information. The question is what each task can recover from the code.',
-      '#series', 'Browse related papers'],
+      '#T5', 'See the paper listing'],
     T6: ['Which upgrade is worth paying for?',
       'Compare what you might lose by choosing the wrong upgrade. The same uncertainty in two loss estimates can lead to different decisions.',
       '#test', 'Plan a capacity test'],
