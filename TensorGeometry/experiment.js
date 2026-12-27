@@ -24,12 +24,90 @@
   const tone = v=>v===.5?'#b9c1c4':v===1/3?'#8296a2':v?'#ffc06a':'#253f53';
   const saved=[ [0,0,0,0], [1,0,0,1], [2,1,1,0] ];
   const heights=[ [121], [164,78], [190,121,52] ];
+  // Decode by taking conditional means. For these optimal codes the pixel
+  // means are affine in the message even with three different values.
+  const scenes=lights.map(([a,b])=>[4*a+2*b-3,2*a+4*b-3]);
+  const energy=scenes.flat().reduce((s,x)=>s+x*x,0);
+  function evaluate(imageCodes,answerCodes){
+    let picture=0,answer=0;
+    const rows=scenes.map((pixels,j)=>{
+      const image=imageCodes[j], reply=answerCodes[j];
+      const images=scenes.filter((_,k)=>imageCodes[k]===image);
+      const replies=lights.filter((_,k)=>answerCodes[k]===reply);
+      const avg=pixels.map((_,k)=>images.reduce((s,v)=>s+v[k],0)/images.length);
+      const prob=replies.filter(([a,b])=>a===b).length/replies.length;
+      const correct=lights[j][0]===lights[j][1]?prob:1-prob;
+      picture+=pixels.reduce((s,x,k)=>s+(x-avg[k])**2,0)/energy;
+      answer-=Math.log2(correct)/lights.length;
+      return {image,reply,level:50+12.5*avg[0],verdict:prob===1?'Yes':prob===0?'No':'50%'};
+    });
+    return {rows,picture,answer,loss:(picture+answer)/2};
+  }
+  let sample=0;
+  const lampsFor=j=>'<span class="light-pair" aria-hidden="true">'+
+    lights[j].map(v=>'<i class="'+(v?'lit':'')+'"></i>').join('')+'</span>';
+  const lightNames=lights.map(row=>row.map(v=>v?'bright':'dim').join(', '));
+  const inputs=lights.map((_,j)=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.setAttribute('aria-label',lightNames[j]);
+    btn.innerHTML=lampsFor(j);
+    btn.onclick=()=>{sample=j;compareCameras();};
+    $('#pair-scenes').append(btn);
+    return btn;
+  });
+  function wire(split) {
+    const line='M50 0V30',fork='M50 0C50 18 25 9 25 30 M50 0C50 18 75 9 75 30';
+    return '<svg class="wire" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="'+
+      (split==='fork'?fork:split==='two'?'M25 0V30 M75 0V30':line)+'"/></svg>';
+  }
+  function drawRoute(selector,model,common) {
+    const card=$(selector);
+    const row=model.rows[sample];
+    const imageRule=['Fixed','Both bright?','Bright count'][alphabet-1];
+    const answerRule=alphabet===1?'Fixed':'Equal?';
+    const node=(label,value)=>'<div><span>'+label+'</span><b>'+value+'</b></div>';
+    const message=common?node(alphabet===2?answerRule:imageRule,row.image):
+      node(imageRule,row.image)+node(answerRule,row.reply);
+    card.querySelector('.trace').innerHTML=
+      '<div class="lamp-case" role="img" aria-label="'+lightNames[sample]+'">'+lampsFor(sample)+'</div>'+
+      wire(common?'one':'fork')+'<div class="sent">'+message+'</div>'+wire(common?'fork':'two')+
+      '<div class="decoded"><div><span>Image</span><div class="preview-pixels" role="img" aria-label="Both pixels at '+row.level+'% brightness" style="--level:'+row.level+'%"><i></i><i></i></div></div>'+
+      '<div><span>Equal?</span><b>'+row.verdict+'</b></div></div>'+
+      '<div class="errors"><span>Loss '+fmt(model.picture)+'</span><span>Loss '+fmt(model.answer)+'</span></div>';
+    card.querySelector('.terms').textContent='('+fmt(model.picture)+' + '+fmt(model.answer)+') / 2';
+    card.querySelector('.average strong').textContent=fmt(model.loss);
+  }
+  function compareCameras(){
+    const values=saved[alphabet-1];
+    const separate=evaluate(alphabet===2?[1,0,0,0]:values,saved[Math.min(alphabet-1,1)]);
+    const joint=evaluate(values,values);
+    inputs.forEach((button,j)=>button.setAttribute('aria-pressed',String(sample===j)));
+    drawRoute('.camera .private',separate,false);
+    drawRoute('.camera .joint',joint,true);
+    const gap=joint.loss-separate.loss;
+    $('#difference').firstChild.nodeValue=fmt(joint.loss)+' − '+fmt(separate.loss)+' = ';
+    put('gap',fmt(gap));
+    put('allowance',[
+      'Every message is 0. There is no way to tell scenes apart.',
+      'Each message is one bit, either 0 or 1. Try moving from 2 to 3 values.',
+      'Each message can now be 0, 1 or 2. That’s enough to count the bright lights.'
+    ][alphabet-1]);
+    put('code-meaning',[
+      'The fixed 0 carries no information.',
+      'For each question, 1 means yes and 0 means no.',
+      'The shared message counts bright lights. A count of 1 means the two lights differ.'
+    ][alphabet-1]);
+    put('why-gap',[
+      'Both setups guess gray and give a 50% chance of equal brightness. They do equally badly.',
+      'Sharing keeps the answer perfect but raises image error from 0.40 to 1.00. The two tasks count equally, so the extra loss is 0.60 / 2 = 0.30.',
+      'The count gives the best image and the right answer. With 0 or 2 bright lights the answer is yes. With 1 it’s no. Both setups still lose 0.05, so sharing adds nothing.'
+    ][alphabet-1]);
+  }
   function save(size) {
-    const previousSize=alphabet;
     alphabet=size;
     const i=size-1, mid=heights[i], groups=saved[i];
     const truth=[['50%'],['No','Yes'],['Yes','No','Yes']][i];
-    const risks=[[1,1],[.2,.5],[.05,.05]][i];
     const note=(shared ? [
       'One possible value conveys nothing. One reader sees gray and the other gives a 50% chance of a match.',
       'One message replaces two, each limited to two values. Bright and dim pairs now share a code. The picture turns gray, but the answer stays correct.',
@@ -105,19 +183,8 @@
       pixel:pixels[imageCodes[j]],verdict:labels[answerCodes[j]]
     }));
     document.dispatchEvent(new CustomEvent('tg-camera',{detail:{shared,rows}}));
-    // The switch changes the illustrated code, not the two optima.
-    const [privateLoss,sharedLoss]=risks;
-    if(size!==previousSize){
-      put('joint',fmt(sharedLoss));
-      put('priv',fmt(privateLoss));
-      put('gap',fmt(sharedLoss-privateLoss));
-    }
+    compareCameras();
     put('camera-caption',note);
-    put('allowance',[
-      'No extra cost. Neither reader learns anything.',
-      shared?'Try 3 values. Does sharing still cost anything?':'Two codes, same comparison. Try 3 values.',
-      'No extra cost. The picture still has some error.'
-    ][i]);
     $$('[data-s]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.s)===size));
     $$('[data-mode-choice]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.modeChoice==='shared')===shared));
   }
@@ -437,6 +504,46 @@
     $('#confidence').value=50+50*(x-68)/464;
     signValue();
   });
+
+  // For each placement, the spectral point is normalized on all three sites.
+  // The normalized score and the geometric weight have different scales.
+  const spread=$('#spread');
+  let q=2;
+  function geometry() {
+    const h=Number(spread.value);
+    const x=49+212*h;
+    const side=Math.hypot(.5,h);
+    const delta=.5+side;
+    const bits=Math.log2(q);
+    const cost=delta*bits;
+    $('#hull').setAttribute('d','M49 32L'+x+' 138L49 244Z');
+    $('#site-c').setAttribute('transform','translate('+x+',138)');
+    for(const [key,y] of [['side-a',74],['side-b',212]]) {
+      const label=$('#'+key);
+      label.setAttribute('x',(x+49)/2+24);
+      label.setAttribute('y',y);
+      label.textContent=fmt(side);
+    }
+    put('half',fmt(delta));
+    put('offset',fmt(h));
+    put('label-count',q+' ('+bits+(bits===1?' bit)':' bits)'));
+    put('geo-equation','Δ × '+bits+' ≈ '+fmt(cost));
+    $('#geo-bar').style.width=100*cost/(3*(.5+Math.hypot(.5,1)))+'%';
+    put('geo-insight',h===0?'C lies on AB. The half-perimeter equals the length of the wire.':
+      'Adding C increases the weight by '+(cost-bits<.005?'less than 0.01':fmt(cost-bits))+' over the AB wire alone.');
+    put('ab-weight',fmt(bits));
+    put('ab-score',fmt(q**(1/delta)));
+    put('abc-weight',fmt(cost));
+    put('abc-score',fmt(q));
+    $('#sites-plot').setAttribute('aria-label','AB is one unit long. AC and BC are each '+fmt(side)+'. Geometric weight '+fmt(cost)+'.');
+    $$('[data-labels]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.labels)===q));
+  }
+  $$('[data-labels]').forEach(b=>b.onclick=()=>{q=Number(b.dataset.labels);geometry();});
+  spread.oninput=geometry;
+  $('#on-wire').onclick=()=>{spread.value=0;geometry();};
+  $('#unit-triangle').onclick=()=>{spread.value=Math.sqrt(3)/2;geometry();};
+  direct($('#sites-plot'),x=>{spread.value=(x-49)/212;geometry();});
+  geometry();
 
   // A direct link to the proof guide should expose the proof steps.
   function followProofLink(){

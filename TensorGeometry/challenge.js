@@ -135,10 +135,10 @@
     clearLink();
   }
   const compare=document.createElement('a');
-  compare.id='compare-code';compare.href='#camera';compare.textContent='Give each task a bit ↓';
+  compare.id='compare-code';compare.href='#camera';compare.textContent='Compare both setups ↓';
   compare.onclick=()=>{
     document.querySelector('#camera [data-s="2"]').click();
-    document.querySelector('#camera [data-mode-choice="separate"]').click();
+    document.querySelectorAll('#pair-scenes button')[selected].click();
   };
   get('share-code').before(compare);
   get('give-hint').onclick=()=>{
