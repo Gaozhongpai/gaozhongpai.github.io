@@ -17,9 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=18">
+<link rel="stylesheet" href="./reading.css?rev=19">
 <script defer src="./optics.js?rev=3"></script>
-<script defer src="./experiment.js?rev=11"></script>
+<script defer src="./experiment.js?rev=12"></script>
 <script defer src="./horizon.js"></script>
 <script defer src="./challenge.js?rev=3"></script>
 </head>
@@ -121,7 +121,7 @@
 <a href="#cost">The cost of sharing</a>
 <a href="#map">Theory map</a>
 <a href="#layout">A common layout</a>
-<a href="#spectrum">Spectral points</a>
+<a href="#spectrum">Six-site geometry</a>
 <a href="#width">The width boundary</a>
 <a href="#conflict">Three readers</a>
 <a href="#balance">Balancing the loss</a>
@@ -178,7 +178,7 @@
 <nav class="reading-path" aria-label="Questions from the paper">
  <p>Questions to explore</p>
  <a href="#conflict"><span>Results 10A–10G</span>Three readers. Every pair fits. Why not all three?</a>
- <a href="#spectrum"><span>Spectral points</span>What changes when a third site needs the same index?</a>
+ <a href="#spectrum"><span>Tensor geometry</span>Can one angle work for both routes?</a>
  <a href="#width"><span>Theorem 10</span>When does sharing cost half the signal?</a>
  <a href="#learning"><span>Theorem 15</span>What does a learner gain from a clue?</a>
 </nav>
@@ -271,55 +271,65 @@
 </section>
 
 <section id="spectrum">
-<p class="eyebrow">Tensor geometry · Spectral points</p>
-<h2>What does it take to share one index?</h2>
-<p>Suppose two parts of a model, A and B, both use the same number to look up a feature. Now C needs that number too. We can draw the three parts as sites on a plane and measure how far the same information has to reach.</p>
-<p>A <strong>spectral point φ</strong> is a rule for scoring tensors. Its score cannot increase when each site applies its own linear map. The three dots mark the sites. Drag C to change the test and watch the scores in the table.</p>
-<figure class="sheet spectral-lab">
- <div class="controls"><strong>Drag C to move the third site</strong>
-  <div class="seg" role="group" aria-label="Number of possible values of the shared index"><span>Values</span><button type="button" data-labels="2" aria-pressed="true">2</button><button type="button" data-labels="4" aria-pressed="false">4</button><button type="button" data-labels="8" aria-pressed="false">8</button></div>
- </div>
- <div class="geometry">
-  <svg id="sites-plot" viewBox="0 0 308 276" role="img" aria-label="Three sites sharing one label. Move C with the slider below.">
-   <defs>
-    <pattern id="site-grid" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#719faf" opacity=".3"/></pattern>
-    <linearGradient id="sail" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#63e7e7" stop-opacity=".06"/><stop offset="1" stop-color="#63e7e7" stop-opacity=".38"/></linearGradient>
-   </defs>
-   <rect width="308" height="276" fill="url(#site-grid)"/>
-   <path d="M49 138H276" stroke="#afc9d5" stroke-dasharray="3 5"/>
-   <path id="hull" fill="url(#sail)" stroke="#ffbd70" stroke-width="2"/>
-   <path d="M49 32V244" stroke="#66dfed" stroke-width="4"/>
-   <text x="22" y="144">1</text>
-   <circle cx="49" cy="32" r="16" fill="#70e2ed"/><text class="site" x="49" y="38">A</text>
-   <circle cx="49" cy="244" r="16" fill="#70e2ed"/><text class="site" x="49" y="250">B</text>
-   <text id="side-a"></text><text id="side-b"></text>
-   <g id="site-c"><circle r="23" fill="#ffbd7033" stroke="#ffc481"/><circle r="16" fill="#ffc481"/><text class="site" y="6">C</text></g>
-  </svg>
-  <div class="geometry-data">
-   <div>Possible values <b id="label-count"></b></div>
-   <div>Half the perimeter Δ <b id="half"></b></div>
-   <div class="geo-cost"><strong>Geometric weight H</strong><span id="geo-equation"></span>
-    <div class="cost-strip"><i id="geo-bar"></i></div>
-   </div>
-   <p id="geo-insight"></p>
+<p class="eyebrow">Tensor geometry · Theorem 10 · Spectral points</p>
+<h2>Can one angle work for both routes?</h2>
+<p>To draw a table and its transpose, the model can use two kinds of channels. One groups inputs together and outputs together. The other pairs each input with an output. <strong>Both must use the same layout.</strong></p>
+<p>Our proof splits each index into two pieces and places the pieces at six sites. Look at the far left. In the first diagram, two pieces travel together on one thick wire. In the second, one goes up and the other goes down.</p>
+<p>Each wire costs its length times the number of bits it carries. Drag a blue corner to change the angle in both diagrams. Can you lower both costs as the orange nodes start to move apart?</p>
+<figure class="sheet six-lab">
+ <div class="controls"><strong>Six sites, two ways to connect them</strong><a href="./framework.pdf#page=58">TG · Fig. 4 ↗</a></div>
+ <div class="twin-routes">
+  <div>
+   <h3>Patterns</h3><p>Left vs. right</p>
+   <svg id="pattern-route" viewBox="0 0 320 270" role="img" aria-label="Pattern route. The left node gets both input indices and the right node gets both output indices."></svg>
+   <div class="route-change" id="pattern-change"></div>
+  </div>
+  <div>
+   <h3>Products</h3><p>Top vs. bottom</p>
+   <svg id="product-route" viewBox="0 0 320 270" role="img" aria-label="Product route. The upper node gets i and l, the lower node gets j and k. Each side site sends one digit to each node."></svg>
+   <div class="route-change" id="product-change"></div>
   </div>
  </div>
- <div class="slider"><label for="spread">Distance from C to the AB wire <output id="offset" for="spread"></output></label>
-  <input type="range" id="spread" min="0" max="1" step="any" value="0.8660254037844386">
+ <div class="site-key"><span>Index sites</span><span>Channel between nodes</span></div>
+ <div class="slider"><label for="angle">Angle from the horizontal <output id="angle-value" for="angle"></output></label>
+  <input type="range" min="0.1" max="89.9" step="any" id="angle" value="55">
  </div>
- <div class="presets"><button type="button" id="on-wire">On the wire</button><button type="button" id="unit-triangle">Equilateral triangle</button></div>
- <table class="geo-readings"><caption>Two tensors at the same three sites · rounded to two decimals</caption><thead><tr><th scope="col">Label shared by</th><th scope="col">Weight H</th><th scope="col">Score φ</th></tr></thead>
- <tbody><tr><th scope="row">A and B</th><td id="ab-weight"></td><td id="ab-score"></td></tr>
- <tr><th scope="row">A, B and C</th><td id="abc-weight"></td><td id="abc-score"></td></tr></tbody></table>
- <figcaption>For a shared label with <i>q</i> values, multiply half the perimeter by log₂ <i>q</i>. A binary label on a unit wire weighs 1. On a unit equilateral triangle it weighs 1.50.</figcaption>
+ <div class="angle-actions"><button class="ink-button" id="angle-left" type="button">30°</button><button class="ink-button" id="angle-right" type="button">75°</button><button class="ink-button" id="angle-fit" type="button">Find a common angle</button></div>
+ <div id="angle-result" aria-live="polite" aria-atomic="true"><strong id="angle-status"></strong><p id="angle-note"></p></div>
+ <div class="dual-sliders">
+  <div class="slider"><label for="pattern-width">Pattern width α <output id="pattern-value" for="pattern-width"></output></label><input type="range" min="0" max="2.1" step=".01" id="pattern-width" value="1.5"></div>
+  <div class="slider"><label for="product-width">Product width ω <output id="product-value" for="product-width"></output></label><input type="range" min="0" max="1.2" step=".01" id="product-width" value=".7"></div>
+ </div>
+ <div class="angle-actions"><button class="ink-button" id="geo-reset" type="button">Reset example</button><button class="ink-button" id="geo-edge" type="button">Try the boundary</button></div>
+ <figcaption>The numbers are the initial slopes at the width limits, in normalized units. Negative means cheaper. The same α and ω control <a href="#width">the width plot below</a>. They describe how the numbers of channels grow with the table size.</figcaption>
 </figure>
-<details id="spectral-score"><summary>How does the spectral point φ score these tensors?</summary>
- <p>Fix the three sites and use an ordinary spectral system on the whole Euclidean plane. A label shared on sites <i>S</i> has tensor <i>D</i><sub>S</sub>(<i>q</i>). Its entries are 1 when all those indices agree and 0 otherwise. Unused sites have dimension one.</p>
- <p>Write Δ for half the perimeter of ABC. In this normalization <i>H</i> = Δ log₂ φ. A score φ adds on direct sums and multiplies on tensor products. The table above shows the scores for two choices of sites sharing the label.</p>
- <p>The AB wire has length 1, so its score is <i>q</i><sup>1/Δ</sup>. The full label scores <i>q</i>. When C is off the wire, the first score is smaller. That rules out obtaining the full label from the wire by local linear maps. Equal scores alone cannot prove a construction exists.</p>
- <p><a href="https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf">OpenAI, Arithmetic Tensor Geometry, §3 and Theorem 4.2</a></p>
+<p><strong>Why the angle matters.</strong> At 30° in the starting example, moving left and right helps the pattern route, but moving up and down hurts the product route. At 75° the roles reverse. At 55° both improve. This is how a circle enters the proof.</p>
+<details id="angle-math"><summary>Where do the two slopes and the circle come from?</summary>
+ <p>Write <i>i, j</i> for the inputs and <i>k, l</i> for the output row and column. Split each index into two digits. The side sites hold <i>i</i>₀, <i>j</i>₀ and <i>k</i>₀, <i>l</i>₀. The other sites hold one digit each. The pattern route groups <i>ij | kl</i>. The product route groups <i>il | jk</i>.</p>
+ <p>For two opposite tasks with equal width limits, test the balanced split <i>u</i> = ½. With <i>c</i> = cos θ and <i>s</i> = sin θ, the moving sites sit at (±<i>c</i>, ±<i>s</i>). Moving the central nodes away from the origin shortens some wires, but lengthens the channel between them.</p>
+ <p>Differentiate <a href="./framework.pdf#page=59">equation (25)</a> at the origin. After division by 2 log₂ <i>d</i>, the leading upper bounds on the two slopes are</p>
+ <div class="eq">α − 1 − cos θ &nbsp; and &nbsp; ω − sin θ.</div>
+ <p>The thick horizontal wires carry two digits apiece. They account for the extra −1 in the first slope. Both bounds are strictly negative for some angle exactly when</p>
+ <div class="eq">max(α − 1, 0)² + ω² &lt; 1.</div>
+ <p>At equality there is no strict saving from this test. The paper uses a separate construction for exact recovery with suitable widths.</p>
 </details>
-<p><strong>How this enters the paper.</strong> Γ measures extra prediction loss. The geometric weight measures shared indices in a tensor diagram. In <a href="./framework.pdf#page=58">Appendix E.6</a> we place six sites, bound the two routes separately and compare their capacity with what the target requires. Turning that comparison into an error bound also needs the hypotheses below.</p>
+<details id="spectral-score">
+ <summary>How do spectral points turn these wires into a bound?</summary>
+ <p>Consider one concrete diagram with <i>d</i> = 2<sup>2000</sup>. Each digit carries 1,000 bits. The two central nodes sit 0.10 units from the center, as drawn. Use log₂ <i>U</i>₀ = 2000α and log₂ <i>W</i> = 2000ω. These large numbers illustrate the proof’s accounting.</p>
+ <table class="wire-costs"><caption>Equation (25) at the selected angle and widths</caption>
+ <tbody><tr><th scope="row">Send everything from the center</th><td>8000</td></tr>
+ <tr><th scope="row">Pattern cost C<sub>A</sub></th><td id="pattern-cost"></td></tr>
+ <tr><th scope="row">Product cost C<sub>B</sub></th><td id="product-cost"></td></tr>
+ <tr><th scope="row">Cost of combining routes σ</th><td id="join-cost"></td></tr>
+ <tr><th scope="row">Bound max(C<sub>A</sub>, C<sub>B</sub>) + σ</th><td id="combined-cost"></td></tr>
+ <tr><th scope="row">Saving Λ at this step</th><td id="route-saving"></td></tr></tbody></table>
+ <p id="step-note"></p>
+ <p>Each <strong>spectral point <i>f</i></strong> scores a tensor in a way that cannot increase under local linear maps. The same diagram must pass every such test. In <a href="./framework.pdf#page=59">TG §E.6</a> we normalize each test by its highest score per unit of geometry on a shared binary label.</p>
+ <div class="eq">log₂ <i>f</i>(Z) ≤ <i>t</i><sub>f</sub> <span id="terminal-bound"></span></div>
+ <p>Here Z is the relabeled sum of the two routes before integer corrections. For each subset A of at least two sites, divide log₂ <i>f</i>(D<sub>A</sub>(2)) by half the perimeter of its convex hull. The largest ratio is <i>t</i><sub>f</sub>. The table computes a bound valid for all these tests, without choosing one particular <i>f</i>. We round the coefficient in the inequality up.</p>
+ <p>The wire bound uses the geometric results cited in <a href="./framework.pdf#page=58">Imported Lemma I</a>. The rest of the proof compares this bound with what the target requires.</p>
+</details>
+<p><strong>From wires to prediction.</strong> The proof uses spectral points to bound what the two routes can produce. If the target requires a higher score, local linear maps cannot close the gap. Additional estimates control approximation error. Under the hypotheses of <a href="./framework.pdf#page=5">Theorem 10</a>, inside the curve the two equally weighted tasks have optimal loss <i>E</i>* = Γ approaching ½ as the table grows. The wire saving Λ and the prediction loss Γ have different units.</p>
 </section>
 
 <section id="width">

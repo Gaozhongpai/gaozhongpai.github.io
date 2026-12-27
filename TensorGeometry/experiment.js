@@ -281,6 +281,7 @@
 
   const alpha=$('#alpha'),omega=$('#omega');
   function frontier() {
+    geometry();
     const a=+alpha.value,w=+omega.value, q=Math.max(0,a-1)**2 + w*w;
     const x=z=>55+230*z, y=z=>282-211*z;
     const quarter=' A230 211 0 0 1 '+x(2)+' '+y(0);
@@ -505,45 +506,101 @@
     signValue();
   });
 
-  // For each placement, the spectral point is normalized on all three sites.
-  // The normalized score and the geometric weight have different scales.
-  const spread=$('#spread');
-  let q=2;
-  function geometry() {
-    const h=Number(spread.value);
-    const x=49+212*h;
-    const side=Math.hypot(.5,h);
-    const delta=.5+side;
-    const bits=Math.log2(q);
-    const cost=delta*bits;
-    $('#hull').setAttribute('d','M49 32L'+x+' 138L49 244Z');
-    $('#site-c').setAttribute('transform','translate('+x+',138)');
-    for(const [key,y] of [['side-a',74],['side-b',212]]) {
-      const label=$('#'+key);
-      label.setAttribute('x',(x+49)/2+24);
-      label.setAttribute('y',y);
-      label.textContent=fmt(side);
+  // Figure 4, §E.6. The same six terminals are used by both diagrams.
+  // Positions and costs use a displacement of 0.10 of the unit radius.
+  function drawSites(id,vertical,c,s) {
+    const r=103,step=r/10;
+    const nodes=vertical?[[0,-step],[0,step]]:[[-step,0],[step,0]];
+    const sites=[[-r,0,'i₀, j₀'],[r,0,'k₀, l₀'],
+      [-r*c,-r*s,'i₁'],[r*c,-r*s,'l₁'],[-r*c,r*s,'j₁'],[r*c,r*s,'k₁']];
+    const stroke=(from,to,cls)=>'<line class="'+cls+'" x1="'+from[0]+'" y1="'+from[1]+'" x2="'+to[0]+'" y2="'+to[1]+'"/>';
+    let svg='<g transform="translate(160 135)"><circle class="rim" r="'+r+'"/>';
+    svg+=stroke([-r,0],[r,0],'axis')+stroke([0,0],sites[3],'axis');
+    sites.forEach((site,j)=>{
+      if(vertical&&j<2) {
+        for(const node of nodes)svg+=stroke(site,node,'strand');
+      }else{
+        const target=vertical?Number(j>=4):j%2;
+        svg+=stroke(site,nodes[target],j<2?'strand double':'strand');
+      }
+    });
+    svg+=stroke(...nodes,'bridge');
+    if (s>.12) {
+      svg+='<path d="M37 0 A37 37 0 0 0 '+(37*c)+' '+(-37*s)+'" class="angle-arc"/>';
     }
-    put('half',fmt(delta));
-    put('offset',fmt(h));
-    put('label-count',q+' ('+bits+(bits===1?' bit)':' bits)'));
-    put('geo-equation','Δ × '+bits+' ≈ '+fmt(cost));
-    $('#geo-bar').style.width=100*cost/(3*(.5+Math.hypot(.5,1)))+'%';
-    put('geo-insight',h===0?'C lies on AB. The half-perimeter equals the length of the wire.':
-      'Adding C increases the weight by '+(cost-bits<.005?'less than 0.01':fmt(cost-bits))+' over the AB wire alone.');
-    put('ab-weight',fmt(bits));
-    put('ab-score',fmt(q**(1/delta)));
-    put('abc-weight',fmt(cost));
-    put('abc-score',fmt(q));
-    $('#sites-plot').setAttribute('aria-label','AB is one unit long. AC and BC are each '+fmt(side)+'. Geometric weight '+fmt(cost)+'.');
-    $$('[data-labels]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.labels)===q));
+    for (const [x,y] of nodes) svg+=dot(x,y,5.6,'#ffbf70','#102c3e',1.8);
+    sites.forEach(([x,y,label],j)=>{
+      svg+=dot(x,y,5.5,'#75e3ef','#102c3e',1.8);
+      const dx=j<2?Math.sign(x)*30:Math.sign(x)*11,dy=j<2?5:Math.sign(y)*17+5;
+      svg+=t(x+dx,y+dy,label,'digit');
+    });
+    $('#'+id).innerHTML=svg+'</g>';
   }
-  $$('[data-labels]').forEach(b=>b.onclick=()=>{q=Number(b.dataset.labels);geometry();});
-  spread.oninput=geometry;
-  $('#on-wire').onclick=()=>{spread.value=0;geometry();};
-  $('#unit-triangle').onclick=()=>{spread.value=Math.sqrt(3)/2;geometry();};
-  direct($('#sites-plot'),x=>{spread.value=(x-49)/212;geometry();});
-  geometry();
+  function angleWindow(a,w) {
+    const left=Math.asin(Math.min(1,w))*180/Math.PI;
+    const right=Math.acos(Math.min(1,Math.max(0,a-1)))*180/Math.PI;
+    return {left,right,possible:Math.max(a-1,0)**2+w*w<1-1e-10};
+  }
+  function geometry() {
+    const a=+alpha.value,w=+omega.value,theta=+$('#angle').value;
+    const c=Math.cos(theta*Math.PI/180),s=Math.sin(theta*Math.PI/180);
+    const da=a-1-c, db=w-s;
+    const lowers=x=>x < -1e-10;
+    const describe=(id,x)=>{
+      const label=Math.abs(x)<1e-10?'Flat':lowers(x)?'Falls':'Rises';
+      const v=Math.abs(x)<.0005?Math.abs(x).toPrecision(2):Math.abs(x).toFixed(3);
+      $('#'+id).dataset.lower=String(lowers(x));
+      put(id,label+'  '+(label==='Flat'?'0':(lowers(x)?'−':'+')+v));
+    };
+    drawSites('pattern-route',false,c,s);
+    drawSites('product-route',true,c,s);
+    describe('pattern-change',da);describe('product-change',db);
+    put('angle-value',text4(theta)+'°');
+    $('#pattern-width').value=a;$('#product-width').value=w;
+    put('pattern-value',fmt(a));put('product-value',fmt(w));
+    const {left,right,possible}=angleWindow(a,w);
+    const ok=lowers(da)&&lowers(db);
+    const radius=Math.max(0,a-1)**2+w*w;
+    const edge=Math.abs(radius-1)<1e-10;
+    $('#angle-fit').disabled=!possible;
+    $('#angle-result').dataset.lower=String(ok);
+    put('angle-status',ok?'Both costs fall at the same angle.':!possible?
+      'No angle lowers both costs.':lowers(da)?'Increase the angle to help the product route.':'Decrease the angle to help the pattern route.');
+    const range=possible?'Both fall for angles strictly between '+Number(left.toFixed(3))+'° and '+Number(right.toFixed(3))+'° (endpoints rounded).':
+      edge?'The two widths sit on the boundary.':'The two widths lie outside the curve.';
+    put('angle-note',range+' The width test gives '+text4(radius)+(edge?' = 1.':possible?' < 1.':' > 1.'));
+    // Eq. (25) for L0 = L1 = 1000, x = y = 0.10, log2 d = 2000.
+    const ca=4000*(.9+Math.sqrt(1.01-.2*c))+400*a;
+    const cb=4000*(Math.sqrt(1.01)+Math.sqrt(1.01-.2*s))+400*w;
+    const sigma=Math.min(6,4*Math.sqrt(2-2*c)+2*c);
+    const bound=Math.max(ca,cb)+sigma;
+    const saving=8000-bound;
+    put('pattern-cost',fmt(ca));put('product-cost',fmt(cb));put('join-cost',fmt(sigma));
+    put('combined-cost',fmt(bound));put('route-saving',Math.abs(saving)<.005?saving.toPrecision(2):fmt(saving));
+    // Round up when displaying a number on the right of a proved inequality.
+    put('terminal-bound','× '+fmt(Math.ceil(100*bound)/100));
+    put('step-note',saving>0?'The bound beats the central placement even after paying for the sum.':
+      ok?'The initial slopes are negative, but this finite step and the cost of combining the routes use up the saving.':
+      'This placement gives no saving over the center. The comparison is an upper bound on wire cost.');
+  }
+  $('#angle').oninput=geometry;
+  $('#pattern-width').oninput=e=>{alpha.value=e.target.value;frontier();};
+  $('#product-width').oninput=e=>{omega.value=e.target.value;frontier();};
+  $('#angle-left').onclick=()=>{$('#angle').value=30;geometry();};
+  $('#angle-right').onclick=()=>{$('#angle').value=75;geometry();};
+  $('#angle-fit').onclick=()=>{
+    const {left,right}=angleWindow(+alpha.value,+omega.value);
+    $('#angle').value=(left+right)/2;geometry();
+  };
+  $('#geo-reset').onclick=()=>{alpha.value=1.5;omega.value=.7;$('#angle').value=55;frontier();};
+  $('#geo-edge').onclick=()=>{alpha.value=1.6;omega.value=.8;$('#angle').value=Math.atan2(.8,.6)*180/Math.PI;frontier();};
+  for(const id of ['#pattern-route','#product-route']) {
+    direct($(id),(x,y)=>{
+      if(Math.hypot(x-160,y-135)<20)return;
+      $('#angle').value=Math.atan2(Math.abs(y-135),Math.abs(x-160))*180/Math.PI;
+      geometry();
+    });
+  }
 
   // A direct link to the proof guide should expose the proof steps.
   function followProofLink(){
