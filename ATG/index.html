@@ -20,13 +20,13 @@
 <link rel="preload" href="fonts/source-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=landscape">
-<link rel="stylesheet" href="map.css">
+<link rel="stylesheet" href="map.css?v=7">
 <link rel="stylesheet" href="lab.css?v=loops">
 <script defer src="hero-motion.js"></script>
 <script defer src="cone.js"></script>
 <script defer src="guide.js?v=loops"></script>
 <script defer src="surface.js?v=indigo"></script>
-<script defer src="map.js?v=6"></script>
+<script defer src="map.js?v=7"></script>
 <script defer src="lab.js?v=6"></script>
 <link rel="stylesheet" href="l-functions.css?v=fern">
 <script defer src="l-functions.js?v=5"></script>
@@ -153,7 +153,7 @@
   <noscript><p>Equal weights give both areas the same weight of 1. The squared weights are 49 and 1. For the full sum, only the squared weight recovers the exponent 2β − 1.</p></noscript>
   <div class="lab-details">
    <details class="derivation"><summary>What does the graph measure?</summary>
-    <div><p>The two areas illustrate the weights. The graph uses <a href="paper-v6.pdf#page=2">Theorem 1</a> for the complete signed sum. Each straight line shows an asymptotic exponent under the selected hypothesis. No zeros or finite prime sums are plotted here.</p>
+    <div><p>The two areas illustrate the weights. The graph uses <a href="paper-v7.pdf#page=2">Theorem 1</a> for the complete signed sum. Each straight line shows an asymptotic exponent under the selected hypothesis. No zeros or finite prime sums are plotted here.</p>
     <p>Let β = β<sub>f</sub> be the supremum of the real parts of the nontrivial zeros. It need not be attained. For a block starting at <i>N</i>, the score is 1 plus the maximum of ‖<i>B</i><sub>j</sub>(<i>M</i>, ·)‖²<sub>v</sub> / <i>M</i> over the paper’s geometric grid from <i>N</i> to <i>N</i>(log <i>N</i>)².</p>
     <p>The limiting ratio of log score to log <i>N</i> is 0 for equal weights and 2β − 1 for squared weights. Exponent zero alone allows growth slower than every positive power. A separate estimate bounds the equal-weight score.</p></div>
    </details>
@@ -169,12 +169,12 @@
   </figure><div><p>For a vector <i>x</i> = (<i>a</i>, <i>b</i>), set <i>q</i>(<i>x</i>) = (<i>a</i>² + <i>b</i>², <i>a</i>² − <i>b</i>², 2<i>ab</i>). These coordinates satisfy <i>q</i>₀² = <i>q</i>₁² + <i>q</i>₂². Dividing the last two by the first puts each direction on the unit circle in Fig. 1.</p>
    <p>For the first pair, <i>q</i>(<i>x</i>) = (122, 120, 22) and <i>q</i>(<i>y</i>) = (125, −117, 44). One positive product and two negative ones recover twice the square of the determinant.</p>
    <div class="math">122 · 125 − 120 · (−117) − 22 · 44 = 2 · 119²</div>
-   <p>Divide by 2 · 17² to get 49. The same identity works across a whole residue class, so the matrix of squared weights has rank at most three. <a href="paper-v6.pdf#page=7">See the identity in §2</a>.</p></div></div>
+   <p>Divide by 2 · 17² to get 49. The same identity works across a whole residue class, so the matrix of squared weights has rank at most three. <a href="paper-v7.pdf#page=7">See the identity in §2</a>.</p></div></div>
   </details>
    <details class="derivation"><summary>Why these two weights?</summary>
     <div><p>Both cofactors here are odd. The equal weight gives each a 1. The squared weight gives 49 and 1. <span id="kernel-choice" data-js>On an even cofactor such as 2, the square gives 4.</span></p>
     <p>Fix a prime <i>p</i> ≥ 5 and take all primitive columns in one projective class modulo <i>p</i>. For each pair, apply a function <i>u</i> to the absolute determinant divided by <i>p</i>. Require <i>u</i>(0) = 0 and <i>u</i>(1) = 1.</p>
-    <p><a href="paper-v6.pdf#page=7">Proposition 2.3</a> gives exactly two choices that keep every finite matrix of these values at rank three or less. One squares the cofactor. The other gives 1 for odd cofactors and 0 for even ones. This classification needs the even determinants too.</p></div>
+    <p><a href="paper-v7.pdf#page=7">Proposition 2.3</a> gives exactly two choices that keep every finite matrix of these values at rank three or less. One squares the cofactor. The other gives 1 for odd cofactors and 0 for even ones. This classification needs the even determinants too.</p></div>
    </details>
    <details class="derivation"><summary>How does the weight change the formula?</summary>
     <div><p>A lattice of index <i>n</i> has a basis parallelogram of area <i>n</i>. A marked point of order eight keeps track of the Hecke action. After normalization, summing over the marked lattices for <i>n</i> = <i>pm</i> gives <i>λ</i>(<i>p</i>)<i>λ</i>(<i>m</i>) in this range.</p>
@@ -184,40 +184,44 @@
     <p>In the Mellin transform, weighting by <i>m</i><sup>j</sup> replaces <i>m</i><sup>−<i>s</i></sup> by <i>m</i><sup>−(<i>s</i>−<i>j</i>)</sup>. The resulting multiplier, with higher prime powers and the cofactor cutoff treated separately, is</p>
     <div class="math">− <span class="frac"><span><i>F</i>′(<i>s</i>)</span><span><i>F</i>(<i>s</i>)</span></span> <i>F</i><sub>odd</sub>(<i>s</i> − <i>j</i>).</div>
     <p>At a nontrivial zero, the logarithmic derivative has a pole. For <i>j</i> = 0 the factor <i>F</i><sub>odd</sub>(<i>s</i>) cancels it. For <i>j</i> = 2 the shifted factor is nonzero there, so the pole remains.</p>
-    <p>The geometric version also accounts for the common divisor <i>c</i> of the basis entries. After dividing out this content, the primitive determinant is <i>n</i>/<i>c</i>². Multiplying the squared kernel by <i>c</i>⁴ restores the weight (<i>n</i>/<i>p</i>)². <a href="paper-v6.pdf#page=8">See equation (2.6)</a>.</p></div>
+    <p>The geometric version also accounts for the common divisor <i>c</i> of the basis entries. After dividing out this content, the primitive determinant is <i>n</i>/<i>c</i>². Multiplying the squared kernel by <i>c</i>⁴ restores the weight (<i>n</i>/<i>p</i>)². <a href="paper-v7.pdf#page=8">See equation (2.6)</a>.</p></div>
    </details>
   </div>
  </section>
  <section class="wrap atlas" id="map" aria-labelledby="map-title">
   <div class="atlas-top">
    <div><h2 id="map-title">Research map</h2>
-   <p>Choose a path or select a paper.</p></div>
+   <p>Select a paper or trace a path to an open problem.</p></div>
    <div class="switch routes" aria-label="Focus the map" role="group" data-js>
     <button class="reset-map" type="button" aria-pressed="true">Overview</button>
+    <button type="button" data-route="cm" aria-pressed="false">CM path</button>
     <button type="button" data-route="grand" aria-pressed="false">Grand RH</button>
     <button type="button" data-route="weil" aria-pressed="false">Unitary Weil</button>
    </div>
   </div>
   <div class="atlas-box" data-js>
    <div class="atlas-key" aria-label="How to read the connections">
-    <span class="used">Result used</span><span class="related-method">Related method</span><span class="scope">Special case</span><span class="implies">Conditional implication</span>
+    <span class="used">Result used</span><span class="related-method">Related method</span><span class="scope">Special case</span><span class="missing">Open estimate</span><span class="implies">Conditional implication</span>
    </div>
    <div class="network" aria-label="Connections between papers, test cases and open problems" role="group">
     <svg class="wires" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div class="column-head">Companion papers</div><div class="column-head">Unified framework</div><div class="column-head">Test cases</div><div class="column-head">Open problems</div>
+    <button class="case cm-source" data-node="cm"><small>[14] · Level 1</small>CM intersections</button>
+    <button class="case cm-recovery" data-node="recovery"><small>Corollary 18.6</small>Prime weights</button>
+    <button class="goal cm-energy" data-node="energy"><small>§19 · Open</small>Signed energy</button>
     <div class="sources">
      <div class="analogues">
-      <button data-node="compression"><small>[13]</small>Spectral compression</button>
-      <button data-node="frobenius"><small>[14]</small>Frobenius sections</button>
-      <button data-node="factors"><small>[15]</small>Short factors</button>
+      <button data-node="compression"><small>[15]</small>Spectral compression</button>
+      <button data-node="frobenius"><small>[16]</small>Frobenius sections</button>
+      <button data-node="factors"><small>[17]</small>Short factors</button>
      </div>
      <div class="inputs">
-      <button data-node="quartics"><small>[16]</small>Quartic norms</button>
-      <button data-node="density"><small>[17]</small>Power and height</button>
-      <button data-node="three"><small>[18]</small>Three-point tests</button>
+      <button data-node="quartics"><small>[18]</small>Quartic norms</button>
+      <button data-node="density"><small>[19]</small>Power and height</button>
+      <button data-node="three"><small>[20]</small>Three-point tests</button>
      </div>
     </div>
-    <button class="core" data-node="unified"><img src="mark.svg?v=ice" width="29" height="29" alt=""><span>Arithmetic <br>intersections</span><small>Unified paper · v6</small></button>
+    <button class="core" data-node="unified"><img src="mark.svg?v=ice" width="29" height="29" alt=""><span>Arithmetic <br>intersections</span><small>Unified paper · v7</small></button>
     <button class="case maass" data-node="maass"><small>Level 1 · GL(2)</small>Hecke–Maass<span>over ℚ</span></button>
     <button class="case hecke" data-node="hecke"><small>Induced level 8</small>Hecke character<span>over ℚ(√2)</span></button>
     <button class="goal grand" data-node="grand"><small>All degrees</small>Grand RH</button>
@@ -226,9 +230,10 @@
    </div>
    <div class="map-note" id="map-note" role="region" aria-live="polite" aria-atomic="true" aria-label="Selected connection"></div>
   </div>
-  <p class="atlas-tip" data-js>Numbers refer to the <a href="paper-v6.pdf#page=105">v6 bibliography</a>.</p>
+  <p class="atlas-tip" data-js>Numbers [14]–[20] follow the <a href="paper-v7.pdf#page=108">v7 bibliography</a>.</p>
   <div class="static-map">
-   <p>The <a href="#papers">six companion papers</a> play different roles. Spectral compression, Frobenius sections and short factors offer comparisons. Quartic norms, power and height estimates, and three-point tests enter specific results in <a href="paper-v6.pdf#page=21">the unified paper</a>.</p>
+   <p>The <a href="#papers">seven companion papers</a> have different roles. Spectral compression, Frobenius sections and short factors give comparisons. Quartic norms, power and height estimates, and three-point tests enter specific proofs.</p>
+   <p>At level one, <a href="https://hexagonmath.org/2612.10537v1">two CM points</a> give an arithmetic table. <a href="paper-v7.pdf#page=62">Corollary 18.6</a> uses it to recover prime weights. Bounding their <a href="paper-v7.pdf#page=63">signed energy</a> remains open.</p>
    <p>The level-one form is a test case of Grand RH. The real quadratic character is both a one-dimensional Weil representation and an automorphic GL(1) example. Its induction gives a level-eight GL(2) form. Both examples still require the <a href="#problem">signed estimate</a>.</p>
    <p>If Grand RH holds, its GL(1) case over every number field implies the critical-line assertion for unitary Weil representations by <a href="https://hexagonmath.org/pdf/2612.04836v3#page=560">induction of characters</a>.</p>
   </div>
@@ -274,34 +279,43 @@
  <section id="results" class="wrap chapter split">
   <div class="prose">
    <div class="eyebrow"><span>02</span> Results</div>
-   <h2>Four results</h2>
-   <p>Theorems 1, 2 and 4 apply to both forms. Theorem 3 uses split primes in ℚ(√2).</p>
+   <h2>Main results</h2>
+   <p>Theorems 1, 2 and 4 apply to both forms. Theorem 3 uses split primes in ℚ(√2). The CM construction applies at level one.</p>
   </div>
   <div class="results">
    <details><summary><span>Theorem 1</span>The square retains the zero exponent</summary>
     <div><p>In the sum <i>B</i>₀ the cofactor weight is one for every term. Its weighted norm in the height variable is at most a constant times √<i>M</i> at scale <i>M</i>, regardless of the zeros.</p>
     <p>In <i>B</i>₂ each term carries the squared cofactor. Over a block of scales, the maximum of its squared norm divided by <i>M</i> has growth exponent <strong>2<i>β</i><sub>f</sub> − 1</strong>. A zero to the right of ½ would force positive growth.</p>
-    <a class="text-link" href="paper-v6.pdf#page=2">Theorem 1 · p. 2 <svg><use href="#out"/></svg></a></div>
+    <a class="text-link" href="paper-v7.pdf#page=2">Theorem 1 · p. 2 <svg><use href="#out"/></svg></a></div>
    </details>
    <details><summary><span>Theorem 2</span>One sign recovers the same information</summary>
     <div><p>Set the height variable to zero. At each scale, add every signed term, normalize the sum, then take its negative part. As the log scale moves from <i>T</i> − log <i>T</i> to <i>T</i> + log <i>T</i>, the integrated negative part, plus one, has exponential growth rate <strong><i>β</i><sub>f</sub> − ½</strong>.</p>
     <p>For the two smooth sums a prescribed grid of samples gives the same rate. Each sample still uses the complete sum.</p>
-    <a class="text-link" href="paper-v6.pdf#page=3">Theorem 2 · p. 3 <svg><use href="#out"/></svg></a>
-    <a class="text-link" href="paper-v6.pdf#page=18">Corollary 4.5 · p. 18 <svg><use href="#out"/></svg></a></div>
+    <a class="text-link" href="paper-v7.pdf#page=3">Theorem 2 · p. 3 <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v7.pdf#page=18">Corollary 4.5 · p. 18 <svg><use href="#out"/></svg></a></div>
    </details>
    <details><summary><span>Theorem 3</span>One scale costs precision</summary>
     <div><p>For the real quadratic example, restrict the primes to two opposite angular windows. The paper compares the resulting observation with a triangular prime sum and adjacent samples of an explicit formula.</p>
     <p>The linear comparison has error <i>X</i><sup>33/100 + o(1)</sup>. It distinguishes growth above this threshold and leaves smaller exponents unresolved.</p>
-    <a class="text-link" href="paper-v6.pdf#page=20">Theorem 3 · p. 20 <svg><use href="#out"/></svg></a></div>
+    <a class="text-link" href="paper-v7.pdf#page=20">Theorem 3 · p. 20 <svg><use href="#out"/></svg></a></div>
    </details>
    <details><summary><span>Theorem 4</span>One set of weights for every window</summary>
     <div><p>Keep the primes in (<i>X</i>/2, <i>X</i>]. Given their positions, the fixed cutoffs, the central character and odd Hecke coefficients through √<i>X</i>, we can assign new weights to those same primes.</p>
     <p><strong>All lengths.</strong> Fit the weights once. Slide two windows of any lengths across the primes. For their signed sum over distinct prime pairs, the longer window controls the error. The fit also bounds the error in the sum over any interval by <i>O</i>(<i>X</i><sup>13/16 + o(1)</sup>).</p>
     <p>At length ⌊<i>X</i><sup>3/4</sup>⌋, the ℓ² error in the moving averages is <i>O</i>(<i>X</i><sup>5/12 + o(1)</sup>). For the signed pair sum the error is <i>O</i>(<i>X</i><sup>11/12 + o(1)</sup>), uniformly in the shift.</p>
     <p><strong>Fewer directions.</strong> At that one length a separate fit uses at most <i>X</i><sup>1/150 + o(1)</sup> directions for κ = 1/100. Its unshifted pair sum has error <i>O</i>(<i>X</i><sup>49/50 + o(1)</sup>). Assuming Dirichlet ERH, this fit can also make selected character sums vanish exactly.</p>
-    <p><strong>Still open.</strong> The estimates control the change in the signed sum. Bounding the recovered sum itself for the level-one form remains open.</p>
-    <a class="text-link" href="paper-v6.pdf#page=56">Theorem 4 · p. 56 <svg><use href="#out"/></svg></a>
-    <a class="text-link" href="paper-v6.pdf#page=62">Corollaries 18.4–18.5 and §19 · p. 62 <svg><use href="#out"/></svg></a></div>
+    <p><strong>Long windows.</strong> If every window has length at least ⌊<i>X</i><sup>3/4</sup>⌋, Corollary 19.3 uses one space of dimension <i>X</i><sup>1/3 + o(1)</sup> with the same moving-average error.</p>
+    <a class="text-link" href="paper-v7.pdf#page=56">Theorem 4 · p. 56 <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v7.pdf#page=62">Corollaries 18.4–18.5 · p. 62 <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v7.pdf#page=66">Corollary 19.3 · p. 66 <svg><use href="#out"/></svg></a></div>
+   </details>
+   <details><summary><span>Corollary 18.6 · Level 1</span>What can two CM points recover?</summary>
+    <div><p>Choose two complex multiplication (CM) points in ℚ(√−7) at which the form takes different values. Use the prime positions, the coefficients through √<i>X</i> away from the exceptional primes, and a table of binary norm sums through <i>X</i><sup>157/40</sup>.</p>
+    <p>Two applications of the recovery theorem give a total absolute error in the prime weights of <i>O</i>(<i>X</i><sup>7/16 + o(1)</sup>). The signed pair energy changes by at most that order for every pair of window lengths and every shift.</p>
+    <p><strong>What remains open?</strong> The recovered weights may still reinforce each other. Theorem 19.2 counts directions of large energy. It leaves open how strongly the Hecke weights point along them.</p>
+    <a class="text-link" href="#map/cm">Trace the CM path <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v7.pdf#page=62">Corollary 18.6 · pp. 62–63 <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v7.pdf#page=65">Theorem 19.2 · p. 65 <svg><use href="#out"/></svg></a></div>
    </details>
   </div>
  </section>
@@ -313,7 +327,7 @@
     <p>Remove the positive terms and the sum can change sign.</p>
     <div class="condition"><div class="bound" role="math" aria-label="A two of t sub j is at least negative e to the little o of T"><i>A</i>₂(<i>t</i><sub>j</sub>) ≥ −<i>e</i><sup>o(<i>T</i>)</sup></div>
     <p>For either form, the critical-line claim is equivalent to this bound on every sample along some sequence of grids with <i>T</i> → ∞. It remains open.</p>
-    <a class="text-link" href="paper-v6.pdf#page=51">Corollary 16.1 · p. 51 <svg><use href="#out"/></svg></a></div>
+    <a class="text-link" href="paper-v7.pdf#page=51">Corollary 16.1 · p. 51 <svg><use href="#out"/></svg></a></div>
    </div>
    <figure class="sign-lab" data-js id="signs">
     <div class="lab-row"><h3>Eight split primes</h3>
@@ -330,7 +344,7 @@
    <details class="derivation"><summary>Check the coefficients and the open bound</summary>
     <div><p>For each split prime, write <i>p</i> = <i>a</i>² − 2<i>b</i>² with <i>a</i> &gt; √2<i>b</i> &gt; 0. The coefficient <i>λ</i>(<i>p</i>) = 2 cos(τ log |(<i>a</i> + <i>b</i>√2)/(<i>a</i> − <i>b</i>√2)|), with τ = π/log(1 + √2), includes both conjugate ideals. Inert primes contribute zero. The negative part of <i>x</i> is max(0, −<i>x</i>).</p>
     <p>The example compares taking the negative part after adding with adding the negative parts. In the actual criterion, use <i>t</i><sub>j</sub> = <i>T</i> + <i>jT</i><sup>−25/24</sup> for integer <i>j</i> and |<i>t</i><sub>j</sub> − <i>T</i>| ≤ log <i>T</i>. The bound must hold uniformly in <i>j</i>.</p>
-    <p>The normalized value is <i>A</i>₂(<i>t</i>) = <i>σ</i><sub>f</sub> <i>e</i><sup>−<i>t</i>/2</sup> <i>B</i>₂(<i>e</i><sup><i>t</i></sup>, 0). The sign <i>σ</i><sub>f</sub> is the root number in level one and its opposite in level eight. <a href="paper-v6.pdf#page=3">See Theorem 2</a>.</p></div>
+    <p>The normalized value is <i>A</i>₂(<i>t</i>) = <i>σ</i><sub>f</sub> <i>e</i><sup>−<i>t</i>/2</sup> <i>B</i>₂(<i>e</i><sup><i>t</i></sup>, 0). The sign <i>σ</i><sub>f</sub> is the root number in level one and its opposite in level eight. <a href="paper-v7.pdf#page=3">See Theorem 2</a>.</p></div>
    </details>
   </div>
  </section>
@@ -340,9 +354,9 @@
    <div class="prose">
     <h2>Read the paper</h2>
     <p class="publication">Arithmetic Tensor Geometry and Arithmetic Intersections<br><em>How prime sums detect zeros of Hecke–Maass <i>L</i>-functions</em></p>
-    <p class="meta">Zhongpai Gao · Hexagon 2612.06656 · v6</p>
+    <p class="meta">Zhongpai Gao · Hexagon 2612.06656</p>
     <div class="actions"><a class="primary" href="https://hexagonmath.org/pdf/2612.06656">Latest PDF <svg><use href="#out"/></svg></a><a class="text-link" href="https://hexagonmath.org/2612.06656">Hexagon record <svg><use href="#out"/></svg></a></div>
-    <p class="context">Page references in this guide use the <a href="paper-v6.pdf">106-page author’s copy (v6)</a>.</p>
+    <p class="context">This guide follows the <a href="paper-v7.pdf">109-page author’s copy (v7)</a>. “Latest PDF” opens the latest public version on Hexagon.</p>
     <details class="cite"><summary>Cite the paper</summary>
     <div><pre id="citation">@misc{gao2026intersections,
   title = {Arithmetic Tensor Geometry and Arithmetic Intersections: How prime sums detect zeros of {Hecke--Maass} {$L$}-functions},
@@ -356,11 +370,12 @@
    </div>
    <div class="related">
     <h3>Companion papers</h3>
+    <a href="https://hexagonmath.org/2612.10537v1">CM intersections and stable recovery of Hecke–Maass eigenvalues</a>
     <a href="https://hexagonmath.org/2612.05500v3">Spectral compression, lattice chains and slope obstructions</a>
     <a href="https://hexagonmath.org/2612.04954v4">Formal Frobenius sections and truncated intersection lengths over number fields</a>
     <a href="https://hexagonmath.org/2612.05488v2">Short factors and the zeros of Hecke <i>L</i>-functions</a>
     <a href="https://hexagonmath.org/2612.06013v4">A bias in the largest prime factors of two quartic norms</a>
-    <a href="https://hexagonmath.org/2612.06059v2">Zeros of real quadratic Hecke characters as power and height vary</a>
+    <a href="https://hexagonmath.org/2612.06059v3">Zeros of real quadratic Hecke characters as power and height vary</a>
     <a href="https://hexagonmath.org/2612.06685v2">Negative eigenvalue growth and three-point tests for Hecke zeros</a>
    </div>
   </div>
@@ -368,7 +383,7 @@
 </main>
 <footer><div class="wrap"><div><a href="#top" class="brand"><img src="mark.svg?v=ice" width="30" height="30" alt="">ATG</a><a href="#top" class="text-link">Back to top <svg><use href="#down"/></svg></a></div>
  <p>Guide to <a href="https://hexagonmath.org/2612.06656">Hexagon 2612.06656</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
- <p>The v6 manuscript was primarily AI-generated. Zhongpai Gao checked and understood the main conclusions, limitations and parts of the proofs.</p>
+ <p>The unified paper (v7) and the CM paper were primarily AI-generated. Zhongpai Gao checked and understood the main conclusions and limitations of both. He did not check the new proofs in v7 or the proofs in the CM paper.</p>
 </div></footer>
 </body>
 </html>
