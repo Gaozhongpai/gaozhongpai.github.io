@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffefa">
+<title>What does a video model forget? · Tensor Geometry</title>
+<meta name="description" content="A synthetic video experiment. Measure the cost of sharing from pairs of clips and compare three training objectives over twelve matched runs.">
+<link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/prediction.html">
+<link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
+<meta property="og:title" content="What does a video model forget? · Tensor Geometry">
+<meta property="og:description" content="A synthetic video experiment. Measure the cost of sharing from pairs of clips and compare three training objectives over twelve matched runs.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
+<meta property="og:image:alt" content="Tensor Geometry of Shared Representations. Three input ribbons meet in a shared diamond and branch into two outputs.">
+<meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/prediction.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
+<link rel="stylesheet" href="./reading.css?rev=28">
+<link rel="stylesheet" href="./models.css?rev=28">
+<link rel="stylesheet" href="./paired.css?rev=28">
+<link rel="stylesheet" href="./guide.css?rev=28">
+<script defer src="./paired.js?rev=28"></script>
+<script defer src="./guide.js?rev=28"></script>
+<noscript><style>#paired .pc-signs,#paired .pc-tabs,#pc-runs,#paired .pc-tap,#paired .pc-readout,#paired .pc-summary,#paired .pc-chart,#paired .pc-legend{display:none}</style></noscript>
+<noscript><style>.sheet,.start,#jump,.runpanel{display:none!important}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#article">Skip to content</a>
+<header class="mast">
+ <a href="./" class="brand"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture>Tensor Geometry</a>
+ <nav aria-label="Main"><a href="./#experiments">Experiments</a><a class="mast-map" href="./#map"><span>Theory map</span><b>Map</b></a></nav>
+</header>
+<main id="article">
+<div class="folio">
+<nav id="pocket-nav" aria-label="Jump to a section" hidden>
+ <label for="jump">Explore</label><select id="jump"></select><a href="#top" aria-label="Back to top">↑</a>
+</nav>
+<aside aria-label="On this page">
+<nav id="outline" aria-label="Sections">
+<p>In this experiment</p>
+<a href="#paired">A two-pixel clip</a>
+<a href="#two-models">The cost of sharing</a>
+<a href="#pairs-only">Measure from pairs</a>
+<a href="#retrain">Training results</a>
+</nav>
+</aside>
+<article>
+<noscript><p>Enable JavaScript for the interactive figures. The notes below explain the calculations.</p></noscript>
+<section id="paired" aria-labelledby="paired-heading">
+<div class="section-tag"><span class="pc-mark">P-C</span> Synthetic video experiment</div>
+<h1 id="paired-heading">What does a video model forget?</h1>
+<p>A tiny camera records two pixels. Each gets brighter or darker three times. A model compresses those six changes into two numbers. Can we still predict what happens in the next clip?</p>
+<div class="pc-signs">
+ <div class="pc-intro">A brighter pixel gives +1, a darker one −1. The simulator secretly splits the six changes into two groups of three. Multiply each group to get A and B. <span>Try flipping a sign.</span></div>
+ <div class="pc-triples" aria-label="An example clip" role="group">
+  <div data-triple="A"><b>A</b><button type="button">+</button><button type="button">+</button><button type="button">−</button><span>=</span><strong>−1</strong></div>
+  <div data-triple="B"><b>B</b><button type="button">+</button><button type="button">−</button><button type="button">−</button><span>=</span><strong>+1</strong></div>
+ </div>
+ <div class="pc-answer" aria-live="polite" aria-atomic="true"><span>Sign of B <b id="pc-b">+1</b></span><span>Do they agree? <b id="pc-match">No</b></span></div>
+</div>
+<noscript><p>Each of two hidden groups contains three brightness changes. A change is +1 or −1. Multiply the signs in each group to get A and B.</p></noscript>
+<h2 id="two-models">One model or two?</h2>
+<p>We want to predict B and agreement in the next clip. We can store A and B, or store A and their agreement (+1 for yes, −1 for no). Each prediction uses a weighted sum of the two noisy numbers plus a constant. We average the two squared errors. Lower is better.</p>
+<figure class="pc-menu">
+ <table aria-label="Mean squared prediction errors of the two encoders">
+  <thead><tr><th scope="col">Stored clues</th><th scope="col">Sign of B</th><th scope="col">Agreement</th><th scope="col">Mean</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">A, B</th><td><b>0.5863</b></td><td>1</td><td class="pc-common"><strong>0.7931</strong></td></tr>
+   <tr><th scope="row">A, agreement</th><td>1</td><td><b>0.6968</b></td><td>0.8484</td></tr>
+  </tbody>
+ </table>
+ <div class="pc-formula">
+  <div>Best shared<strong>0.7931</strong></div><span>−</span>
+  <div>Best separate<strong>0.6415</strong></div><span>=</span>
+  <div>Cost Γ<strong>0.1516</strong></div>
+ </div>
+ <figcaption>Pick the row with the lowest mean, or take the best entry in each task column. Sharing keeps the same score on B but raises the error on agreement from 0.6968 to 1. Half that increase is Γ.</figcaption>
+</figure>
+<details><summary>Why does the missing clue cost 1?</summary>
+<p>Multiplying the two signs would reveal agreement. Our readers can only use weighted sums, so that shortcut is unavailable. In this model, the missing product has zero correlation with both stored signals. A loss of 1 is what you get by predicting zero every time.</p>
+<p>Each sign is equally likely to be positive or negative. Across clips, the correlations of A and B are 0.86 and 0.66. Their flips are independent, so the agreement correlation is 0.5676. The codes are (A, vB) and (AB, vA), with v² = 189/160. Each coordinate has independent noise of standard deviation 0.25. For example, the loss on B is 1 − 0.66²v²/(v² + 0.25²).</p>
+<p>The example above changes one clip. The table averages over the whole simulator. Γ here compares just these two encoders.</p>
+</details>
+<h2 id="pairs-only">Can we measure the cost from pairs alone?</h2>
+<p>Each clip has 64 possible patterns. That makes 4,096 possible pairs of consecutive clips. Even with 8,192 pairs, over 1,800 combinations went unseen in every trial. We can still compare the two encoders because both face the same uncertainty about the future.</p>
+<figure class="pc-lab" id="pc-samples">
+ <div class="pc-top"><strong>Pairs per trial</strong><div class="pc-tabs" role="group" aria-label="Number of pairs used to check each trial">
+  <button type="button" data-pairs="0" aria-pressed="true">8,192</button>
+  <button type="button" data-pairs="1" aria-pressed="false">32,768</button>
+ </div></div>
+ <div class="pc-chart" role="img" aria-label="Intervals for the cost of sharing across 32 trials" id="pc-chart">
+  <span class="pc-upper">0.22</span><span class="pc-lower">0</span>
+  <div class="pc-bars" id="pc-bars"></div>
+  <div class="pc-true"><span>0.1516</span></div>
+ </div>
+ <div class="pc-legend"><span>One interval per trial</span><span>Estimate</span><span>True Γ</span></div>
+ <div class="pc-summary" aria-live="polite" aria-atomic="true"><span>Median estimate <b id="pc-estimate">0.15153</b></span><span>Median interval width <b id="pc-span">0.1692</b></span></div>
+ <figcaption>All 32 intervals contain the true cost and exclude zero at both sample sizes. Four times as many pairs roughly halve the typical interval width. Each interval has a 95% confidence guarantee for its own trial.</figcaption>
+</figure>
+<details><summary>What replaces the table of 4,096 probabilities?</summary>
+<p>First we look for the two hidden groups of three changes using 8,192 separate pairs. We measure 21 correlations across time, one for each of the 20 triples and one for the product of all six signs. In all 32 trials, the three strongest correlations picked out the two hidden triples and their product.</p>
+<p>We then freeze the questions and encoders. On fresh pairs we estimate the moments needed to fit each reader. A simultaneous bound on these squared errors gives the interval for Γ. It uses the known range of the simulator’s signals and noise scale. The larger sample includes the smaller one.</p>
+<p>This calculation estimates a difference of weighted losses. Learning how much even an ideal predictor could infer from the entire first clip can require repeated copies of that clip with independently drawn futures. See <a href="./T8.pdf#page=12">T8, Theorem 9</a> for the paired estimation idea.</p>
+</details>
+
+<h2 id="retrain">Would another training run help?</h2>
+<p>Now we train networks to compress the clip. We add A as a third question. The score measures how much the compression hurts the hardest combination of all three questions. Lower is better.</p>
+<p>A <strong>fixed prediction head</strong> trains the model to recover the two strongest signals. A <strong>spectral penalty</strong> puts pressure on the combination the model predicts worst. Try adding that penalty, then try using it on its own.</p>
+<figure class="pc-lab" id="pc-recipe">
+ <div class="pc-top"><strong>Compare with fixed</strong><div class="pc-tabs" role="group" aria-label="Training loss added to the common baseline">
+  <button type="button" data-recipe="2" aria-pressed="true">Fixed + spectral</button>
+  <button type="button" data-recipe="1" aria-pressed="false">Spectral only</button>
+ </div></div>
+ <div class="pc-means">
+  <div>Fixed mean<strong id="pc-anchor">0.32217562</strong></div>
+  <div><span id="pc-rival">Combined mean</span><strong id="pc-alt">0.32217393</strong></div>
+ </div>
+ <div class="pc-verdict" id="pc-verdict">7 better · 4 worse · 1 unclear</div>
+ <p class="pc-tap">Choose a run to compare the sample verdict with the simulator.</p>
+ <div id="pc-runs" role="group" aria-label="Twelve matched training runs"></div>
+ <div class="pc-readout" aria-live="polite" aria-atomic="true">
+  <p><b id="pc-selection">Run 6</b><span id="pc-observed"></span></p>
+  <p id="pc-explain"></p>
+ </div>
+ <figcaption id="pc-conclusion">Adding a spectral penalty to the fixed head cut the mean score by just 0.0000017. The spectral term alone did worse in 11 of 12 runs.</figcaption>
+</figure>
+<details><summary>How we checked the 36 networks</summary>
+<p>For each of 12 seeds we trained three networks with the same starting weights and batches. Each network used two hidden layers of 64 units and a two-number output. All variants used the same alignment and Gaussian matching losses and 500 Adam updates. The buttons change which prediction loss we added.</p>
+<p>Each run used 8,192 clip pairs to estimate the 21 correlations. The simulator used correlations (0.86, 0.66) for discovery and evaluation and (0.90, 0.58) for the training batches. For each fitted encoder we refit the best affine reader with noise standard deviation 0.25. We subtract the best error given the full first clip, then maximize over linear combinations whose squared weights sum to one.</p>
+<p>For each comparison, the two networks must face the same unknown correlations. We check the sign of the improvement across a joint 95% confidence region for these 12 runs. We also know the simulator’s actual correlations, so we can check the true ordering separately. Three orthogonal prediction directions must pass through two numbers. At least one combination is invisible to every linear reader, so the score is at least 0.5676² = 0.32216976.</p>
+<p>For the fitted networks, the mean reduction from adding the penalty lies between 0.0000004 and 0.0000033 at joint confidence of at least 95%. An earlier pilot using a full transition table gave the opposite sign. These synthetic results do not establish a benefit on new runs or on natural video.</p>
+</details>
+<p class="ref">The first experiment measures <a href="./framework.pdf#page=20">the price of sharing</a> between two tasks. The second measures the change in the worst prediction error after retraining. Both use synthetic clips.</p>
+</section>
+</article>
+</div>
+<nav class="next-guide" aria-label="More experiments">
+ <a href="./#experiments">← All experiments</a>
+ <a href="./frames.html">Choose a frame <span aria-hidden="true">→</span></a>
+</nav>
+</main>
+<footer><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a>
+<a class="flow-link" href="./flow.svg?v=amber" aria-label="View the animated Tensor Geometry logo" title="View the animated logo"><img src="./icon.svg?v=amber" width="32" height="32" alt=""></a>
+<a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

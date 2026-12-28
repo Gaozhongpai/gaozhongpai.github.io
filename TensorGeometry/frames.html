@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffefa">
+<title>Which video frame would you keep? · Tensor Geometry</title>
+<meta name="description" content="Give two classifiers one video frame. Find out why one of them has to guess.">
+<link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/frames.html">
+<link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
+<meta property="og:title" content="Which video frame would you keep? · Tensor Geometry">
+<meta property="og:description" content="Give two classifiers one video frame. Find out why one of them has to guess.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
+<meta property="og:image:alt" content="Tensor Geometry of Shared Representations. Three input ribbons meet in a shared diamond and branch into two outputs.">
+<meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/frames.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
+<link rel="stylesheet" href="./reading.css?rev=28">
+<link rel="stylesheet" href="./models.css?rev=28">
+<link rel="stylesheet" href="./guide.css?rev=28">
+<script defer src="./frames.js?rev=28"></script>
+<script defer src="./guide.js?rev=28"></script>
+<noscript><style>.frame-options{display:none}</style></noscript>
+<noscript><style>.sheet,.start,#jump,.runpanel{display:none!important}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#article">Skip to content</a>
+<header class="mast">
+ <a href="./" class="brand"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture>Tensor Geometry</a>
+ <nav aria-label="Main"><a href="./#experiments">Experiments</a><a class="mast-map" href="./#map"><span>Theory map</span><b>Map</b></a></nav>
+</header>
+<main id="article">
+<div class="folio">
+
+<article>
+<noscript><p>Enable JavaScript for the interactive figures. The notes below explain the calculations.</p></noscript>
+<section id="frames" aria-labelledby="frames-title">
+ <div class="section-tag"><a href="./framework.pdf">TG</a><span>Frame selection</span></div>
+ <h1 id="frames-title">Which video frame would you keep?</h1>
+ <p>In a two-frame video each frame shows a red or blue card. Each color is equally likely, and the first tells you nothing about the second. One classifier needs the first color. Another needs the second. Before the clip starts, decide which frame each classifier will see.</p>
+ <figure id="frame-test">
+  <div class="frame-film" aria-hidden="true">
+    <div data-card="1" data-kept="true"><i></i>Frame 1</div>
+    <div data-card="2" data-kept="false"><i></i>Frame 2</div>
+  </div>
+  <div class="frame-options" role="group" aria-label="How the classifiers get their inputs">
+   <button type="button" data-frame="0" aria-pressed="false">Each gets its own</button>
+   <button type="button" data-frame="1" aria-pressed="true">Both get frame 1</button>
+   <button type="button" data-frame="2" aria-pressed="false">Both get frame 2</button>
+  </div>
+  <div class="frame-layout" aria-live="polite" aria-atomic="true">
+   <div><b>First color</b><span id="first-answer">Seen · 0% error</span></div>
+   <div><b>Second color</b><span id="second-answer" class="guess">Guess · 50% error</span></div>
+   <div><b>Mean error</b><strong id="frame-price">25%</strong></div>
+  </div>
+  <figcaption>Each classifier can be perfect on its own. With a shared frame one has to guess, so sharing costs (0% + 50%) / 2 = <strong>25 percentage points</strong>.</figcaption>
+ </figure>
+ <p>The frame choice is fixed before the colors are drawn. If one classifier always misses its frame, the best it can do is guess. With equally weighted tasks, that costs one error in four on average.</p>
+ <p>What changes if the model can design its own message? Try the <a href="./one-bit.html#challenge">one-bit camera</a> or <a href="./prediction.html#paired">predict the next clip</a>.</p>
+</section>
+</article>
+</div>
+<nav class="next-guide" aria-label="More experiments">
+ <a href="./#experiments">← All experiments</a>
+ <a href="./one-bit.html">Design a one-bit message <span aria-hidden="true">→</span></a>
+</nav>
+</main>
+<footer><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a>
+<a class="flow-link" href="./flow.svg?v=amber" aria-label="View the animated Tensor Geometry logo" title="View the animated logo"><img src="./icon.svg?v=amber" width="32" height="32" alt=""></a>
+<a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

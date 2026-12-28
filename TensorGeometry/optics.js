@@ -5,6 +5,10 @@
   if(!ctx) return;
   const stage=$('.optics'), poster=$('.hero-art'), controls=$('.light-control');
   const play=$('#trace-play'), answer=$('#light-answer');
+  // The home illustration follows the three pairs of predictions in the lab.
+  // The camera exercise keeps the original four light scenes and its own code.
+  const digits=Boolean(document.getElementById('digits'));
+  const count=digits?3:4;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   // Glass coordinates. Curves follow the filament bundles in the poster.
   const W=1706,H=922, period=2860;
@@ -98,6 +102,11 @@
     ctx.font='650 52px Details, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillStyle='#fff';ctx.fillText(String(code),x,y+2);ctx.restore();
   }
+  // Seven rows of bitmap ink on the original glass mosaic.
+  const glyphs={
+    7:['00000000','01111110','00000110','00001100','00011000','00110000','00110000','00000000'],
+    2:['00000000','00111100','01100110','00000110','00011100','00110000','01111110','00000000']
+  };
   function picture(pixel,t) {
     const tint=pixel===1?[255,197,94]:pixel===0?[34,60,78]:pixel===.5?[179,193,200]:[123,146,162];
     // Preserve the perspective and the thin glass seams across the 8x8 face.
@@ -109,7 +118,8 @@
       ctx.beginPath();ctx.moveTo(...point(i+.04,j+.04));
       ctx.lineTo(...point(i+.96,j+.04));ctx.lineTo(...point(i+.96,j+.96));
       ctx.lineTo(...point(i+.04,j+.96));ctx.closePath();
-      ctx.fillStyle=rgba(tint,.93*k);ctx.fill();
+      const tile=digits?(glyphs[pixel][j][i]==='0'?[21,74,95]:[255,240,183]):tint;
+      ctx.fillStyle=rgba(tile,.93*k);ctx.fill();
       ctx.fillStyle=rgba(white,.66*Math.sin(Math.PI*k));ctx.fill();
     }
     const u=fade(t,.7,.85);
@@ -156,7 +166,8 @@
     if(!started)return;
     const q=model.rows[scene],p=routes(model.shared);
     const t=clamp(sceneTime()/period);
-    const litA=q.verdict==='Yes'?1:q.verdict==='No'?0:.5;
+    const litA=digits?Number(q.verdict==='Red'):q.verdict==='Yes'?1:q.verdict==='No'?0:.5;
+    const red=digits?[250,73,51]:amber,blue=digits?[28,156,254]:cyan;
     ctx.save();
     if(!manual)ctx.globalAlpha=fade(t,0,.04)*(1-fade(t,.936,1));
     source(164,305,q.top,amber,t);source(163,565,q.bottom,cyan,t);
@@ -170,9 +181,9 @@
       token(780,407,q.image,amber,t);token(800,526,q.answer,cyan,t);
     }
     streak(p[2],(t-.484)/.236,amber);
-    streak(p[3],(t-.484)/.304,cyan,litA);
-    streak(p[4],(t-.484)/.304,cyan,1-litA);
-    picture(q.pixel,t);lens(1391,649,amber,litA,t);lens(1509,649,cyan,1-litA,t);
+    streak(p[3],(t-.484)/.304,digits?red:cyan,litA);
+    streak(p[4],(t-.484)/.304,blue,1-litA);
+    picture(q.pixel,t);lens(1391,649,red,litA,t);lens(1509,649,blue,1-litA,t);
     ctx.restore();
   }
   function fit() {
@@ -184,6 +195,12 @@
   }
   function announce() {
     const row=model.rows[scene];
+    if(digits){
+      const t=sceneTime()/period;
+      const feedback=started?(t<.30?'Input · '+row.label:t<.78?'Model '+row.image:'Output · '+row.verdict+' '+row.pixel):'Three images';
+      if(answer.textContent!==feedback)answer.textContent=feedback;
+      return;
+    }
     const color=row.pixel===1?'Bright':row.pixel===0?'Dark':row.pixel===.5?'Gray':'Dim';
     const shown=started;
     const coding=model.shared?'Code '+row.image:'Codes '+row.image+' & '+row.answer;
@@ -195,7 +212,8 @@
     const move=reduce.matches?'Next':running?'Pause':done?'Loop':started?'Resume':'Play';
     play.textContent=move;
     play.dataset.state=move.toLowerCase();
-    play.setAttribute('aria-label',move==='Next'?'Show the next light scene':move+' the four light scenes');
+    const subject=digits?'test image':'light scene';
+    play.setAttribute('aria-label',move==='Next'?'Show the next '+subject:move+' the '+subject+'s');
     inputs.forEach((btn,j)=>{
       const current=started && j===scene;
       btn.setAttribute('aria-pressed',current);
@@ -214,7 +232,7 @@
     const duration=manual?period:period+holdMs;
     if(elapsed>=duration){
       if(manual){done=true;running=false;elapsed=period;}
-      else{scene=(scene+1)%4;elapsed-=duration;}
+      else{scene=(scene+1)%count;elapsed-=duration;}
       sync();
     }
     if(sceneTime()!==previousTime){draw();announce();}
@@ -234,28 +252,35 @@
     else schedule();
   }
   play.addEventListener('click',()=>{
-    if(reduce.matches)begin(started?(scene+1)%4:0,true);
+    if(reduce.matches)begin(started?(scene+1)%count:0,true);
     else if(done||!started)begin(0,false);
     else{running=!running;sync();schedule();}
   });
-  document.addEventListener('tg-camera',event=>{
+  document.addEventListener(digits?'tg-model':'tg-camera',event=>{
     const initial=!model;
     model=event.detail;
     if(!initial){
       // A budget change never releases an explicit pause. A running loop
       // repeats the current scene once under the new code, then continues.
-      if(started && !running){sync();draw();return;}
+      if(!started){sync();draw();return;}
+      if(!running || digits){sync();draw();return;}
       begin(started?scene:0,manual||reduce.matches);return;
     }
-    for(let j=0;j<4;j++){
+    for(let j=0;j<count;j++){
       const btn=document.createElement('button'),r=model.rows[j];
       btn.type='button';
-      btn.setAttribute('aria-label','First light '+(r.top?'on':'off')+', second light '+(r.bottom?'on':'off'));
-      btn.innerHTML=[r.top,r.bottom].map(v=>'<i class="'+(v?'bright':'')+'"></i>').join('');
+      if(digits){
+        btn.setAttribute('aria-label','Show '+r.label);
+        btn.className=r.bottom?'blue-ink':'red-ink';
+        btn.textContent=r.top?'7':'2';
+      }else{
+        btn.setAttribute('aria-label','First light '+(r.top?'on':'off')+', second light '+(r.bottom?'on':'off'));
+        btn.innerHTML=[r.top,r.bottom].map(v=>'<i class="'+(v?'bright':'')+'"></i>').join('');
+      }
       btn.addEventListener('click',()=>begin(j,true));inputs.push(btn);$('.scenes').append(btn);
     }
     controls.hidden=false;fit();sync();
-    new ResizeObserver(()=>fit()).observe(poster);
+    new ResizeObserver(()=>{fit();view();}).observe(poster);
     new IntersectionObserver(([r])=>{visible=r.isIntersecting;view();},{threshold:.12}).observe(stage);
     document.addEventListener('visibilitychange',view);
     poster.addEventListener('load',()=>{fit();view();});

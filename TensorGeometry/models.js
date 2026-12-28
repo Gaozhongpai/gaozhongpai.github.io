@@ -8,6 +8,7 @@
   const result = lab.querySelector('#digit-result');
   const predictions = lab.querySelector('#digit-predictions tbody');
   const flip = lab.querySelector('#switch-lineup');
+  const best = set => Math.min(...colorMisses[set].map((misses,i) => i + misses));
   let group = 'A', chosen = 0;
 
   function evaluate(index) {
@@ -34,15 +35,23 @@
       cell.replaceChildren(String(answer), mark);
       cell.setAttribute('aria-label', answer + (hit ? ', correct' : ', incorrect'));
     }));
+    const optimum = best(group);
     result.textContent = name + (wrong === 0 ? ' gets all 6 answers right.' :
-      ' gets ' + wrong + ' of 6 answers wrong.');
-    result.dataset.best = String(wrong === (group === 'A' ? 0 : 2));
+      ' misses ' + wrong + ' of 6. ' + (wrong === optimum ? 'Tied for best in ' + group + '.' :
+        'Best in ' + group + ' misses ' + optimum + '.'));
+    result.dataset.best = String(wrong === optimum);
+    const rows = inputs.map(([digit, color], i) => ({
+      label:color + ' ' + digit, top:digit===7, bottom:color==='Blue', image:name,
+      pixel:answers[i][0], verdict:answers[i][1]
+    }));
+    document.dispatchEvent(new CustomEvent('tg-model', { detail: { shared:true, rows } }));
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && predictions.animate) {
       predictions.animate([{ opacity: .48 }, { opacity: 1 }], { duration: 180 });
     }
   }
 
   function changeCase(next) {
+    if (next !== group) chosen = 0;
     group = next;
     cases.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.case === group)));
     choices.forEach((button, i) => {
@@ -52,14 +61,19 @@
       digit.textContent = i;
       color.textContent = misses;
       sum.textContent = total + ' / 6';
-      button.setAttribute('aria-label', name.textContent + ', digit errors ' + i +
-        ', color errors ' + misses + ', total ' + total + ' of 6');
-      button.classList.toggle('is-best', total === (group === 'A' ? 0 : 2));
+      // Keep the four visible columns in the accessible reading order.
+      for (const [cell, label] of [[digit, 'Digit errors'], [color, 'Color errors'], [sum, 'Total errors']]) {
+        const prefix = document.createElement('span');
+        prefix.className = 'sr';
+        prefix.textContent = ', ' + label + ' ';
+        cell.prepend(prefix);
+      }
+      button.classList.toggle('is-best', total === best(group));
     });
     const isA = group === 'A';
     lab.querySelector('#lineup-note').textContent = isA
-      ? 'A1 wins both tasks. What happens if a different model wins on color?'
-      : 'B1 reads all the digits. B3 gets every color. The best single model still misses two answers.';
+      ? 'A1 is perfect at both tasks. Can a single model in B do that too?'
+      : 'B1 reads every digit. B3 gets every color. Try B2 to see the trade-off.';
     flip.firstChild.textContent = isA ? 'Try B ' : 'Back to A ';
     show();
   }
@@ -71,36 +85,7 @@
   flip.addEventListener('click', () => changeCase(group === 'A' ? 'B' : 'A'));
   changeCase(group);
 
-  const options = document.querySelectorAll('[data-frame]');
-  options.forEach(button => button.addEventListener('click', () => {
-    const frame = Number(button.dataset.frame);
-    options.forEach(node => node.setAttribute('aria-pressed', String(button === node)));
-    ['first-answer', 'second-answer'].forEach((id, i) => {
-      const target = document.getElementById(id);
-      const seen = frame === 0 || frame === i + 1;
-      target.textContent = seen ? 'Seen · 0% error' : 'Guess · 50% error';
-      target.classList.toggle('guess', !seen);
-    });
-    document.getElementById('frame-price').textContent = frame ? '25%' : '0%';
-  }));
 })();
-
-document.getElementById('copy-gst').addEventListener('click', async (event) => {
-  const button = event.currentTarget;
-  const citation = document.getElementById('bib-gst');
-  try {
-    await navigator.clipboard.writeText(citation.textContent);
-    button.textContent = 'Copied';
-  } catch {
-    const selection = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(citation);
-    selection.removeAllRanges();
-    selection.addRange(range);
-    button.textContent = 'Text selected · copy to clipboard';
-  }
-  setTimeout(() => { button.textContent = 'Copy BibTeX'; }, 2500);
-});
 
 // Ranking each column independently removes the link between the scores.
 (() => {
@@ -115,6 +100,6 @@ document.getElementById('copy-gst').addEventListener('click', async (event) => {
     document.querySelector('.pair-note').hidden = blind;
     document.getElementById('plot-caption').textContent = blind
       ? 'Rank the four models separately on each task. Count errors out of three.'
-      : 'Each dot is one model. Lower and farther left is better.';
+      : 'Each dot is one model. Rings mark the lowest totals.';
   }));
 })();

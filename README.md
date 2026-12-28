@@ -5,7 +5,7 @@ Two illustrated guides to research by [Zhongpai Gao](https://sites.google.com/si
 | Guide | Question | Try it |
 | --- | --- | --- |
 | [Arithmetic Tensor Geometry](https://gaozhongpai.github.io/ATG/) | How does weighting an arithmetic intersection change which zeros of an *L*-function a prime sum can detect? | [Explore the research map](https://gaozhongpai.github.io/ATG/#map) · [Try the demo](https://gaozhongpai.github.io/ATG/#demo) |
-| [Tensor Geometry of Shared Representations](https://gaozhongpai.github.io/TensorGeometry/) | How much does a camera lose when two readers must use the same representation? | [Try the camera](https://gaozhongpai.github.io/TensorGeometry/#camera) · [Explore the width boundary](https://gaozhongpai.github.io/TensorGeometry/#width) |
+| [Tensor Geometry of Shared Representations](https://gaozhongpai.github.io/TensorGeometry/) | What does sharing cost when one model must read a digit and name its color? | [Try the models](https://gaozhongpai.github.io/TensorGeometry/#digits) · [Explore the theory map](https://gaozhongpai.github.io/TensorGeometry/#map) |
 
 ## Arithmetic Tensor Geometry
 
@@ -33,15 +33,22 @@ Follow the [CM path](https://gaozhongpai.github.io/ATG/#map/cm) from [two comple
 
 ## Tensor Geometry of Shared Representations
 
-[![A four-state camera with two readers](TensorGeometry/cover.png)](https://gaozhongpai.github.io/TensorGeometry/)
+[![Two signals pass through a shared representation](TensorGeometry/cover.png)](https://gaozhongpai.github.io/TensorGeometry/)
 
-Start with a two-pixel camera. Change its message budget, compare the costs of shared and separate representations, then [rearrange a table of products](https://gaozhongpai.github.io/TensorGeometry/#layout). The [learning curve](https://gaozhongpai.github.io/TensorGeometry/#learning) shows what changes when the reader has to estimate a sign.
+[Choose a model](https://gaozhongpai.github.io/TensorGeometry/#digits) to make six predictions on three images. Compare its mistakes with the best shared and separate choices to find [the cost of sharing, Γ](https://gaozhongpai.github.io/TensorGeometry/#gamma). [Hide the model names](https://gaozhongpai.github.io/TensorGeometry/#gst) to see how much that comparison depends on pairing the scores correctly.
 
-The [width diagram](https://gaozhongpai.github.io/TensorGeometry/#width) tracks which assumptions Theorem 10 uses. Compare the rank and geometric proofs, then try the two puzzles in the submitted revision. [Fit any pair of readers](https://gaozhongpai.github.io/TensorGeometry/#conflict), then [balance all three](https://gaozhongpai.github.io/TensorGeometry/#balance) on one table with four channels each. The 3/8 optimum applies to the eight switches in this example. [Results 10A–10G](https://gaozhongpai.github.io/TensorGeometry/#allocation) explain what it costs to balance the losses. In [Theorem 15](https://gaozhongpai.github.io/TensorGeometry/#learning), try 75% to see how two readers value the same clue.
+The [theory map](https://gaozhongpai.github.io/TensorGeometry/#map) connects [TG](TensorGeometry/framework.pdf) and its [applications supplement](TensorGeometry/applications.pdf) to [GST](TensorGeometry/GST.pdf) and [T1–T8](https://gaozhongpai.github.io/TensorGeometry/#papers). The site uses the author's PDFs for page links.
 
-The author’s submitted v2 includes the [main paper](https://gaozhongpai.github.io/TensorGeometry/paper-v2.pdf) with a 16-page argument and proof appendices A–H, plus the [33-page applications supplement](https://gaozhongpai.github.io/TensorGeometry/applications-v2.pdf). Page links open the PDFs hosted here. The paper and supplement are numbered separately. Start with the [proof guide](https://gaozhongpai.github.io/TensorGeometry/paper-v2.pdf#page=2) or [the camera calculation](https://gaozhongpai.github.io/TensorGeometry/applications-v2.pdf#page=2).
+Six [interactive experiments](https://gaozhongpai.github.io/TensorGeometry/#experiments) explore other choices.
 
-[Paper on arXiv](https://arxiv.org/abs/2612.37997) · [References](https://gaozhongpai.github.io/TensorGeometry/#cite) · [Site files](TensorGeometry/)
+- [Frame selection](https://gaozhongpai.github.io/TensorGeometry/frames.html) compares two classifiers with and without a shared frame.
+- [The one-bit camera](https://gaozhongpai.github.io/TensorGeometry/one-bit.html) lets you design and share a code.
+- [Routing](https://gaozhongpai.github.io/TensorGeometry/routing.html) connects the product-table puzzle to the width boundary in Theorem 10.
+- [Three readers](https://gaozhongpai.github.io/TensorGeometry/conflict.html) explores pairwise feasibility and the cost of serving everyone.
+- [Training](https://gaozhongpai.github.io/TensorGeometry/training.html) links a clue about a sign to Theorem 15 and compares short tests with longer runs.
+- [Synthetic video](https://gaozhongpai.github.io/TensorGeometry/prediction.html) measures Γ from pairs of clips and compares three training objectives.
+
+[Paper on arXiv](https://arxiv.org/abs/2612.37997) · [Citations and reading guide](https://gaozhongpai.github.io/TensorGeometry/#cite) · [Site files](TensorGeometry/)
 
 ## Preview and publish
 
@@ -51,8 +58,10 @@ The guides use static HTML, CSS, JavaScript and local fonts. From the repository
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local research map](http://127.0.0.1:8000/ATG/#map) or [the local camera example](http://127.0.0.1:8000/TensorGeometry/#camera). No build step is required.
+Open [the local research map](http://127.0.0.1:8000/ATG/#map) or [the local digit and color experiment](http://127.0.0.1:8000/TensorGeometry/#digits). No build step is required.
 
 GitHub Pages serves the root of the `main` branch. Push changes to `main` and check the [Pages deployment](https://github.com/Gaozhongpai/gaozhongpai.github.io/actions). Keep [`TG/`](TG/) as the short redirect to [`TensorGeometry/`](TensorGeometry/).
 
-The two demonstrations use [`ATG/lab.js`](ATG/lab.js) and [`ATG/lab.css`](ATG/lab.css). The map labels and no-script summary live in [`ATG/index.html`](ATG/index.html). [`ATG/map.js`](ATG/map.js) contains the connections, explanations and source links. [`ATG/map.css`](ATG/map.css) controls the desktop and mobile layouts. When changing the paper version, check the bibliography numbers, theorem references and PDF page links together.
+The two ATG demonstrations use [`ATG/lab.js`](ATG/lab.js) and [`ATG/lab.css`](ATG/lab.css). The map labels and no-script summary live in [`ATG/index.html`](ATG/index.html). [`ATG/map.js`](ATG/map.js) contains the connections, explanations and source links. [`ATG/map.css`](ATG/map.css) controls the desktop and mobile layouts. When changing the paper version, check the bibliography numbers, theorem references and PDF page links together.
+
+The Tensor Geometry home page keeps old section links working, including links with a saved camera code. When moving an experiment, check the fragment redirects in [index.html](TensorGeometry/index.html), the gallery and the paper previews in [papers.js](TensorGeometry/papers.js).

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffefa">
+<title>Can the wiring alone cost us accuracy? · Tensor Geometry</title>
+<meta name="description" content="Swap entries in two product tables. See why the same wiring can help one task and hurt another, then trace the geometry behind Theorem 10.">
+<link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/routing.html">
+<link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
+<meta property="og:title" content="Can the wiring alone cost us accuracy? · Tensor Geometry">
+<meta property="og:description" content="Swap entries in two product tables. See why the same wiring can help one task and hurt another, then trace the geometry behind Theorem 10.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
+<meta property="og:image:alt" content="Tensor Geometry of Shared Representations. Three input ribbons meet in a shared diamond and branch into two outputs.">
+<meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/routing.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
+<link rel="stylesheet" href="./reading.css?rev=28">
+<link rel="stylesheet" href="./models.css?rev=28">
+<link rel="stylesheet" href="./guide.css?rev=28">
+<script defer src="./experiment.js?rev=28"></script>
+<script defer src="./routing.js?rev=28"></script>
+<script defer src="./guide.js?rev=28"></script>
+<noscript><style>.sheet,.start,#jump,.runpanel{display:none!important}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#article">Skip to content</a>
+<header class="mast">
+ <a href="./" class="brand"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture>Tensor Geometry</a>
+ <nav aria-label="Main"><a href="./#experiments">Experiments</a><a class="mast-map" href="./#map"><span>Theory map</span><b>Map</b></a></nav>
+</header>
+<main id="article">
+<div class="folio">
+<nav id="pocket-nav" aria-label="Jump to a section" hidden>
+ <label for="jump">Explore</label><select id="jump"></select><a href="#top" aria-label="Back to top">↑</a>
+</nav>
+<aside aria-label="On this page">
+<nav id="outline" aria-label="Sections">
+<p>In this experiment</p>
+<a href="#layout">One shared layout</a>
+<a href="#width">The width boundary</a>
+<a href="#spectrum">Six-site geometry</a>
+</nav>
+</aside>
+<article>
+<noscript><p>Enable JavaScript for the interactive figures. The notes below explain the calculations.</p></noscript>
+<section id="layout">
+<div class="section-tag"><a href="./framework.pdf#page=3">TG</a> Routing</div>
+<h1>Can the wiring alone cost us accuracy?</h1>
+<p>Both tasks see every input. They share only a <strong>layout</strong>, the rule that assigns each output to a cell. We still measure Γ by subtracting the best separate loss from the best shared loss. Can the layout alone create a gap?</p>
+<p>One reader wants a table of products. The other wants its transpose, with rows and columns exchanged. Each reader multiplies a row feature by a column feature. A swap in one table also moves the corresponding cells in the other.</p>
+<figure class="sheet" id="puzzle">
+ <div class="controls"><div><strong>Four products, one layout</strong></div><button type="button" class="ink-button" id="restore">Reset</button></div>
+ <p class="instruction">Choose any two cells to swap their addresses in both tables.</p>
+ <div class="tables">
+  <div><p class="table-name">Table</p><div id="table-a" class="grid2"></div><div class="loss">Loss <output id="loss-a">0.00</output></div></div>
+  <div><p class="table-name">Transpose</p><div id="table-b" class="grid2"></div><div class="loss">Loss <output id="loss-b">0.75</output></div></div>
+ </div>
+ <div class="pager"><button id="back" type="button" aria-label="Previous layout">←</button><span id="order">Layout 1 of 24</span><button id="next" type="button" aria-label="Next layout">→</button></div>
+ <figcaption id="puzzle-caption" aria-live="polite">One reader gets an exact fit. The other loses three quarters of its signal. Their mean loss is 0.375.</figcaption>
+</figure>
+<p>Alone, each reader can fit perfectly. Together, the best 8 of the 24 layouts give a mean loss of 0.375. The others give 0.625. With all inputs visible, <strong>Γ = 0.375 − 0 = 0.375</strong>.</p>
+<details><summary>Reproduce the four-cell calculation</summary>
+<p>Use independent standard normal entries in both lists. Then different products have zero correlation and unit variance. Predicting zero gives normalized loss one. Each desired product has an input pair (<i>i</i>, <i>j</i>) and an output cell (<i>k</i>, <i>l</i>). Write a 1 at that position in a four-index array and put zeros elsewhere. This array is the tensor in the title.</p>
+<p>Group the four indices into two pairs. Put (<i>i</i>, <i>l</i>) on the rows of a matrix <i>M</i> and (<i>j</i>, <i>k</i>) on its columns. Each reader’s product rule is now a rank-one matrix. Its best normalized squared error is 1 − σ₁(<i>M</i>)²/4, where σ₁ is the largest singular value. The denominator counts the four ones. The figure computes this separately for each reader and each permutation.</p>
+<p>As a check, when one reader’s four ones form a solid two-by-two block, its largest squared singular value is 4. The other reader sees a permutation matrix whose largest squared singular value is 1. See <a href="./framework.pdf#page=3">the two channel types in §2</a>.</p>
+</details>
+</section>
+
+<section id="width">
+<p class="eyebrow">Theorem 10 · Two readers</p>
+<h2>How many channels are enough?</h2>
+<p>Give each reader more ways to fill a table. A <strong>channel</strong> supplies one pattern or one row and column product. The number of channels is the <strong>width</strong>.</p>
+<p>For a table with <i>d</i> rows and columns, the two widths grow roughly as <i>d</i><sup>α</sup> and <i>d</i><sup>ω</sup>. Drag the point to see when both readers can recover their tables exactly.</p>
+<figure class="sheet">
+ <div class="controls"><div><strong>The width boundary</strong></div><a href="./framework.pdf#page=5">Theorem 10 · p. 5 ↗</a></div>
+ <svg id="width-svg" role="img" viewBox="0 0 570 326" aria-label="Width exponent diagram with the transition from half loss to exact recovery"></svg>
+ <p class="width-key"><span aria-hidden="true"></span>The ½ limit is for large tables. In the hatched area it requires the geometric inequalities in (G).</p>
+ <div class="dual-sliders">
+ <div class="slider"><div class="range-head"><label for="alpha">Pattern exponent α</label><output id="alpha-val" for="alpha">1.50</output></div><input type="range" id="alpha" min="0" max="2.1" step=".01" value="1.5"></div>
+ <div class="slider"><div class="range-head"><label for="omega">Product exponent ω</label><output id="omega-val" for="omega">0.70</output></div><input type="range" id="omega" min="0" max="1.2" step=".01" value=".7"></div>
+ </div>
+ <div class="presets"><button type="button" data-exps="1.2,.5">Rank proof</button><button type="button" data-exps="1.5,.7">Geometry (G)</button><button type="button" data-exps="1.6,.8">On the curve</button><button type="button" data-exps="1.8,.8">Outside</button></div>
+ <figcaption id="width-caption" aria-live="polite"><span id="width-verdict">At (1.5, 0.7), the sum is 0.74. Under hypothesis (G), the best mean loss approaches ½.</span><span id="width-reason">The proof here uses external geometric bounds.</span></figcaption>
+</figure>
+<p>One reader can always fit its table while the other predicts zero. With equal weights and full inputs, that costs ½. Inside the curve, even the best shared layout approaches this loss as the table grows, subject to the assumptions above. On or beyond the curve, suitable widths allow both readers to fit. <a href="./training.html#learning">What changes when a reader can learn from a clue?</a></p>
+<details class="finite-case"><summary>What happens at 64, 128 and 256 labels?</summary>
+<p>Take the point (1.5, 0.7). Each reader gets at most ⌊<i>d</i><sup>1.5</sup>⌋ patterns and ⌊<i>d</i><sup>0.7</sup>⌋ products. With all inputs and signs known, real coefficients and equal weights, the two tasks have zero private error. A single layout for both tasks gives these bounds.</p>
+<table><thead><tr><th scope="col">Labels</th><th scope="col">Patterns</th><th scope="col">Products</th><th scope="col">Γ</th></tr></thead><tbody>
+<tr><th scope="row">64</th><td>512</td><td>18</td><td>0</td></tr>
+<tr><th scope="row">128</th><td>1,448</td><td>29</td><td>&lt; 1/50,000</td></tr>
+<tr><th scope="row">256</th><td>4,096</td><td>48</td><td>0</td></tr>
+</tbody></table>
+<p>At 128 the upper bound leaves open whether zero is possible. The constructions hold independently of (G). <a href="./framework.pdf#page=8">TG §3A, pp. 8–10</a> explains why these sizes differ. The <a href="./framework.pdf#page=114">integer calculation</a> checks the small error.</p>
+</details>
+<details><summary>Read the boundary and its assumptions</summary>
+<div class="eq large">max(α − 1, 0)² + ω² = 1</div>
+<p>A pattern distributes a weighted sum of input products across the table. The product route multiplies a linear function of the first input for each column by a linear function of the second input for each row. The displayed exponents can vary by amounts that vanish as <i>d</i> grows. At the boundary the constants can matter. With one product, <a href="./framework.pdf#page=107">Theorem 16</a> gives the minimum number of patterns as ⌈<i>d</i>(<i>d</i> − 1)/4⌉ per reader.</p>
+<p>The two tasks attach opposite index pairs to the same cells. The proof assigns cells to one task or the other, then selects groups of entries where several pairs of indices determine one another. It only needs a large enough collection on which one reader must fail.</p>
+<p>When α + ω is below 2, the revised proof uses rank and conditional entropy. The wider result uses inequalities from OpenAI’s <a href="https://github.com/openai/math/tree/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026">Arithmetic Tensor Geometry</a> and <a href="https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026">Euclidean Geometry in the Asymptotic Spectrum of Tensors</a>. Those inequalities control the two ways of grouping indices at the same time. The lower bound uses alignment for real coefficients and parity for the integer model with modular corrections. The revision calls these inputs hypothesis (G). For the loss bound, it uses Lemmas I–III for real coefficients or I, II and IV for integers. The general construction for exact recovery uses V. See also <a href="./framework.pdf#page=61">the geometric lemmas in Appendix E</a>.</p>
+<p>At (1.5, 0.7) the sum of squares is 0.74, but the exponents add to 2.2. This point needs (G). For real coefficients and counts capped at <i>d</i><sup>1.5</sup> and <i>d</i><sup>0.7</sup>, the proof gives a lower bound of (1 − 100<i>d</i><sup>−1/1650</sup>)/2 or zero, whichever is larger. At ordinary table sizes that estimate can still give a lower bound of zero.</p>
+</details>
+</section>
+
+<section id="spectrum">
+<p class="eyebrow">Inside the proof · Tensor geometry and spectral points</p>
+<h2>Why is the boundary curved?</h2>
+<p>The two routes favor different angles. Inside the curve, one angle can lower both costs. On the curve, that advantage disappears. <a href="./conflict.html#conflict">Try the three-reader experiment →</a></p>
+<p>Our proof splits each index into two pieces and places the pieces at six sites. Look at the far left. In the first diagram, two pieces travel together on one thick wire. In the second, one goes up and the other goes down.</p>
+<p>Each wire costs its length times the number of bits it carries. Drag a blue corner to change the angle in both diagrams. Can you lower both costs as the orange nodes start to move apart?</p>
+<figure class="sheet six-lab">
+ <div class="controls"><strong>Six sites, two ways to connect them</strong><a href="./framework.pdf#page=61">TG · Fig. 4 ↗</a></div>
+ <div class="twin-routes">
+  <div>
+   <h3>Patterns</h3><p>Left vs. right</p>
+   <svg id="pattern-route" viewBox="-10 -4 340 278" role="img" aria-label="Pattern route. The left node gets both input indices and the right node gets both output indices."></svg>
+   <div class="route-change" id="pattern-change"></div>
+  </div>
+  <div>
+   <h3>Products</h3><p>Top vs. bottom</p>
+   <svg id="product-route" viewBox="-10 -4 340 278" role="img" aria-label="Product route. The upper node gets i and l, the lower node gets j and k. Each side site sends one digit to each node."></svg>
+   <div class="route-change" id="product-change"></div>
+  </div>
+ </div>
+ <div class="site-key"><span>Index sites</span><span>Channel between nodes</span></div>
+ <div class="slider"><div class="range-head"><label for="angle">Angle from the horizontal</label><output id="angle-value" for="angle"></output></div>
+  <input type="range" min="0.1" max="89.9" step="any" id="angle" value="55">
+ </div>
+ <div class="angle-actions"><button class="ink-button" id="angle-left" type="button">30°</button><button class="ink-button" id="angle-right" type="button">75°</button><button class="ink-button" id="angle-fit" type="button">Find a common angle</button></div>
+ <div id="angle-result" aria-live="polite" aria-atomic="true"><strong id="angle-status"></strong><p id="angle-note"></p></div>
+ <div class="dual-sliders">
+  <div class="slider"><div class="range-head"><label for="pattern-width">Pattern width α</label><output id="pattern-value" for="pattern-width"></output></div><input type="range" min="0" max="2.1" step=".01" id="pattern-width" value="1.5"></div>
+  <div class="slider"><div class="range-head"><label for="product-width">Product width ω</label><output id="product-value" for="product-width"></output></div><input type="range" min="0" max="1.2" step=".01" id="product-width" value=".7"></div>
+ </div>
+ <div class="angle-actions"><button class="ink-button" id="geo-reset" type="button">Reset example</button><button class="ink-button" id="geo-edge" type="button">Try the boundary</button></div>
+ <figcaption>The numbers are the initial slopes at the width limits, in normalized units. Negative means cheaper. Changing α or ω here also updates <a href="#width">the width plot above</a>.</figcaption>
+</figure>
+<p><strong>Why the angle matters.</strong> At 30° in the starting example, moving left and right helps the pattern route, but moving up and down hurts the product route. At 75° the roles reverse. At 55° both improve. This is how a circle enters the proof.</p>
+<details id="angle-math"><summary>Where do the two slopes and the circle come from?</summary>
+ <p>Write <i>i, j</i> for the inputs and <i>k, l</i> for the output row and column. Split each index into two digits. The side sites hold <i>i</i>₀, <i>j</i>₀ and <i>k</i>₀, <i>l</i>₀. The other sites hold one digit each. The pattern route groups <i>ij | kl</i>. The product route groups <i>il | jk</i>.</p>
+ <p>For two opposite tasks with equal width limits, test the balanced split <i>u</i> = ½. With <i>c</i> = cos θ and <i>s</i> = sin θ, the moving sites sit at (±<i>c</i>, ±<i>s</i>). Moving the central nodes away from the origin shortens some wires, but lengthens the channel between them.</p>
+ <p>Differentiate <a href="./framework.pdf#page=62">equation (25)</a> at the origin. After division by 2 log₂ <i>d</i>, the leading upper bounds on the two slopes are</p>
+ <div class="eq">α − 1 − cos θ &nbsp; and &nbsp; ω − sin θ.</div>
+ <p>The thick horizontal wires carry two digits apiece. They account for the extra −1 in the first slope. Both bounds are strictly negative for some angle exactly when</p>
+ <div class="eq">max(α − 1, 0)² + ω² &lt; 1.</div>
+ <p>At equality there is no strict saving from this test. The paper uses a separate construction for exact recovery with suitable widths.</p>
+</details>
+<details id="spectral-score">
+ <summary>How do spectral points turn these wires into a bound?</summary>
+ <p>Consider one concrete diagram with <i>d</i> = 2<sup>2000</sup>. Each digit carries 1,000 bits. The two central nodes sit 0.10 units from the center, as drawn. Use log₂ <i>U</i>₀ = 2000α and log₂ <i>W</i> = 2000ω. These large numbers illustrate the proof’s accounting.</p>
+ <table class="wire-costs"><caption>Equation (25) at the selected angle and widths</caption>
+ <tbody><tr><th scope="row">Send everything from the center</th><td>8000</td></tr>
+ <tr><th scope="row">Pattern cost C<sub>A</sub></th><td id="pattern-cost"></td></tr>
+ <tr><th scope="row">Product cost C<sub>B</sub></th><td id="product-cost"></td></tr>
+ <tr><th scope="row">Cost of combining routes σ</th><td id="join-cost"></td></tr>
+ <tr><th scope="row">Bound max(C<sub>A</sub>, C<sub>B</sub>) + σ</th><td id="combined-cost"></td></tr>
+ <tr><th scope="row">Saving Λ at this step</th><td id="route-saving"></td></tr></tbody></table>
+ <p id="step-note"></p>
+ <p>Each <strong>spectral point <i>f</i></strong> scores a tensor in a way that cannot increase under local linear maps. The same diagram must pass every such test. In <a href="./framework.pdf#page=62">TG §E.6</a> we normalize each test by its highest score per unit of geometry on a shared binary label.</p>
+ <div class="eq">log₂ <i>f</i>(Z) ≤ <i>t</i><sub>f</sub> <span id="terminal-bound"></span></div>
+ <p>Here Z is the relabeled sum of the two routes before integer corrections. For each subset A of at least two sites, divide log₂ <i>f</i>(D<sub>A</sub>(2)) by half the perimeter of its convex hull. The largest ratio is <i>t</i><sub>f</sub>. The table computes a bound valid for all these tests, without choosing one particular <i>f</i>. We round the coefficient in the inequality up.</p>
+ <p>The wire bound uses the geometric results cited in <a href="./framework.pdf#page=61">Imported Lemma I</a>. The rest of the proof compares this bound with what the target requires.</p>
+</details>
+<p><strong>From wires to prediction.</strong> The proof uses spectral points to bound what the two routes can produce. If the target requires a higher score, local linear maps cannot close the gap. Additional estimates control approximation error. Under the hypotheses of <a href="./framework.pdf#page=5">Theorem 10</a>, inside the curve the two equally weighted tasks have optimal loss <i>E</i>* = Γ approaching ½ as the table grows. The wire saving Λ measures the reduction in the diagram’s cost. Γ measures the extra prediction loss from sharing a layout.</p>
+</section>
+</article>
+</div>
+<nav class="next-guide" aria-label="More experiments">
+ <a href="./#experiments">← All experiments</a>
+ <a href="./conflict.html">Fit three readers <span aria-hidden="true">→</span></a>
+</nav>
+</main>
+<footer><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a>
+<a class="flow-link" href="./flow.svg?v=amber" aria-label="View the animated Tensor Geometry logo" title="View the animated logo"><img src="./icon.svg?v=amber" width="32" height="32" alt=""></a>
+<a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

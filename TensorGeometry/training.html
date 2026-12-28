@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffefa">
+<title>How much is a learned sign worth? · Tensor Geometry</title>
+<meta name="description" content="Compare what real and integer coefficients can learn from a clue, then see what short tests can tell us about a long training run.">
+<link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/training.html">
+<link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
+<meta property="og:title" content="How much is a learned sign worth? · Tensor Geometry">
+<meta property="og:description" content="Compare what real and integer coefficients can learn from a clue, then see what short tests can tell us about a long training run.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
+<meta property="og:image:alt" content="Tensor Geometry of Shared Representations. Three input ribbons meet in a shared diamond and branch into two outputs.">
+<meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/training.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
+<link rel="stylesheet" href="./reading.css?rev=28">
+<link rel="stylesheet" href="./models.css?rev=28">
+<link rel="stylesheet" href="./guide.css?rev=28">
+<script defer src="./experiment.js?rev=28"></script>
+<script defer src="./learning.js?rev=28"></script>
+<script defer src="./horizon.js?rev=28"></script>
+<script defer src="./guide.js?rev=28"></script>
+<noscript><style>.sheet,.start,#jump,.runpanel{display:none!important}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#article">Skip to content</a>
+<header class="mast">
+ <a href="./" class="brand"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture>Tensor Geometry</a>
+ <nav aria-label="Main"><a href="./#experiments">Experiments</a><a class="mast-map" href="./#map"><span>Theory map</span><b>Map</b></a></nav>
+</header>
+<main id="article">
+<div class="folio">
+<nav id="pocket-nav" aria-label="Jump to a section" hidden>
+ <label for="jump">Explore</label><select id="jump"></select><a href="#top" aria-label="Back to top">↑</a>
+</nav>
+<aside aria-label="On this page">
+<nav id="outline" aria-label="Sections">
+<p>In this experiment</p>
+<a href="#learning">Learning a sign</a>
+<a href="#steps">Predicting a run</a>
+<a href="#test">A test to try</a>
+</nav>
+</aside>
+<article>
+<noscript><p>Enable JavaScript for the interactive figures. The notes below explain the calculations.</p></noscript>
+<section id="learning">
+<div class="section-tag"><a href="./framework.pdf#page=15">TG</a> Theorem 15 · Learning</div>
+<h1>How much is a learned sign worth?</h1>
+<p>A model knows the product of two numbers. Should it add that product to its prediction or subtract it? Training gives a clue about the sign. Move the slider to see how a real coefficient and an integer coefficient use that clue.</p>
+<figure class="sheet sign-figure">
+ <div class="controls"><div><strong>Prediction after training</strong></div><button type="button" id="sign-reset" class="ink-button">Reset</button></div>
+ <svg role="img" id="sign-svg" viewBox="0 0 570 248" aria-label="Saved squared error for real and integer predictions"></svg>
+ <div class="slider"><div class="range-head"><label for="confidence">Chance of a positive sign</label><output id="sign-probability" for="confidence">90%</output></div><input id="confidence" type="range" min="50" max="100" step="1" value="90"></div>
+ <div class="presets"><button type="button" data-chance="50">No clue</button><button type="button" data-chance="75">75% chance</button><button type="button" data-chance="100">Certain</button></div>
+ <div class="gain-values"><span>Real <b id="real-gain">64%</b></span><span>Integer <b id="int-gain">60%</b></span></div>
+ <figcaption id="sign-caption" aria-live="polite"></figcaption>
+</figure>
+<p>At <strong>75%</strong>, a real reader can save a quarter of the error. An integer reader saves nothing. <a href="./framework.pdf#page=15">Theorem 15</a> uses the message to value each task, then chooses a common layout. A different message can change which tasks get served.</p>
+<details><summary>How one message leads to two different gains</summary>
+<p>Consider three equally weighted tasks with all inputs visible. In this example A and B compete for space, while C can join either one. A message reveals A’s sign and makes each of B and C positive with probability ¾. Serve A and C, and predict zero for B.</p>
+<p>At the constructed widths, real readers save (1 + 0 + ¼)/3 = <strong>5/12</strong> of the original error. Integer readers save (1 + 0 + 0)/3 = <strong>1/3</strong>. These gains are <a href="./framework.pdf#page=16">conditional on that message</a>. This example uses the two orders in <a href="./routing.html#layout">the table and transpose problem</a> under (G).</p>
+</details>
+<details><summary>Recover the weights used in the proof</summary>
+<p>With probability <i>p</i> ≥ ½ of a positive sign, the conditional mean is <i>b</i> = 2<i>p</i> − 1. Using coefficient <i>c</i> saves 2<i>cb</i> − <i>c</i>² relative to predicting zero. A real reader chooses <i>c</i> = <i>b</i>. An integer reader chooses 0 or 1. For a perfectly readable product the gains are <i>b</i>² and max(0, 2<i>b</i> − 1). For an arbitrary integer layout the latter factor gives an upper bound on the fraction of the known-sign gain. If inputs are randomly hidden, the reader fixes its coefficients before the mask is drawn.</p>
+<p>For the two real readers at fixed widths, write <i>g</i>₁ and <i>g</i>₂ for the gains of one layout when the signs are known. The curve <i>h</i>(θ) = max<sub>layout</sub> (<i>g</i>₁ + θ<i>g</i>₂) suffices. Add squared conditional means in each group. Put the larger sum first, use the smaller divided by the larger as θ, then multiply the curve value by the larger sum. Two zero sums contribute zero. See <a href="./framework.pdf#page=17">the calculation in §7</a>.</p>
+</details>
+</section>
+
+<section id="steps">
+<h2>Can a short test predict a long training run?</h2>
+<p>You can test each feature separately before paying for a full run. Two possible targets pass exactly the same tests. How far apart can their final losses be?</p>
+<div class="runpanel">
+ <div class="runcontrols"><label for="horizon">Gradient steps</label><input type="range" min="1" max="16" step="1" value="1" id="horizon"><output id="steps-value" for="horizon">1</output></div>
+ <svg viewBox="0 0 560 318" role="img" aria-labelledby="run-title run-desc">
+ <title id="run-title">Which losses can look identical on single-feature tests?</title>
+ <desc id="run-desc">The blue region contains all indistinguishable pairs of losses. The short orange line measures the greatest vertical distance to the diagonal. The longer one measures the full chord.</desc>
+ <path id="compatible" fill="#dfeff4" stroke="#11607b" stroke-width="2"/>
+ <path d="M66 18V266H314" stroke="#546574" fill="none"/><path d="M66 266L314 18" stroke="#546574" stroke-dasharray="5 5" fill="none"/>
+ <g class="run-axes" fill="#233846" font-size="17"><text x="48" y="272">0</text><text x="48" y="26">1</text><text x="310" y="287">1</text><text x="190" y="304" text-anchor="middle">Loss on target A</text><text transform="translate(31 142) rotate(-90)" text-anchor="middle">Loss on target B</text></g>
+ <g stroke-linecap="round" fill="none"><path id="loss-line" stroke="#a54120" stroke-width="5"/><path id="cost-line" stroke="#11607b" stroke-width="5"/></g>
+ <g class="run-keys" font-size="18"><text x="345" y="72" fill="#a54120">Loss uncertainty</text><text x="345" y="115" font-size="36" fill="#a54120" id="loss-value">0.250</text>
+ <text x="345" y="171" fill="#11607b">Sharing uncertainty</text><text x="345" y="214" font-size="36" fill="#11607b" id="cost-value">0.472</text></g>
+ </svg>
+ <p id="run-caption" aria-live="polite"></p>
+</div>
+<p>Each point in blue is one possible pair of normalized squared losses. The orange line measures distance from equal losses. The blue line reaches farther because sharing compares two decisions, a common choice and a private one. They can move in opposite directions.</p>
+<p>Here the feature matrix stays fixed during training and the scaled spectrum lies in [0, 1]. With all tests involving up to <i>h</i> features, a fixed small worst-case tolerance takes order √<i>T</i> for <i>T</i> steps. This counts the length of a test, not how many tests must be run. See the <a href="./framework.pdf#page=133">one-step proof</a>, then <a href="./T7.pdf#page=15">T7 on measurement</a> and <a href="./T6.pdf#page=104">T6 on choosing a run</a>.</p>
+</section>
+<section id="test">
+<h2>An experiment to try</h2>
+<p>To test a real video model, ask it to reconstruct a clip and answer a question about it. Hold the data and the types of decoder fixed.</p>
+<ol class="experiment-list">
+<li><strong>01 · Separate</strong>Fit one encoder per task. Record the two losses.</li>
+<li><strong>02 · Shared</strong>Fit a common encoder. Compare both the mean and the worst loss.</li>
+<li><strong>03 · More capacity</strong>Raise the budget. Does the gap shrink, or does every model improve?</li>
+</ol>
+<p>These runs measure achieved performance. A gap can also come from incomplete training. Use matched optimization effort and repeated fits.</p>
+</section>
+</article>
+</div>
+<nav class="next-guide" aria-label="More experiments">
+ <a href="./#experiments">← All experiments</a>
+ <a href="./prediction.html">Predict the next clip <span aria-hidden="true">→</span></a>
+</nav>
+</main>
+<footer><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a>
+<a class="flow-link" href="./flow.svg?v=amber" aria-label="View the animated Tensor Geometry logo" title="View the animated logo"><img src="./icon.svg?v=amber" width="32" height="32" alt=""></a>
+<a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

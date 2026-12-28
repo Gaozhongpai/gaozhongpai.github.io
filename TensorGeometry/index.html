@@ -1,11 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffefa">
 <title>Tensor Geometry of Shared Representations · Zhongpai Gao</title>
-<meta name="description" content="Can one model read a digit and name its color? Test eight tiny models, measure the cost of sharing and explore the research with Zhongpai Gao.">
+<meta name="description" content="Try reading digits and recognizing ink colors with one model. Measure the cost of sharing and see what separate error scores can hide.">
 <link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/">
 <link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
 <meta property="og:title" content="Tensor Geometry of Shared Representations">
@@ -15,47 +15,73 @@
 <meta property="og:image:alt" content="Tensor Geometry of Shared Representations. Three input ribbons meet in a shared diamond and branch into two outputs.">
 <meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+/* Preserve the original essay's section links and shared game settings. */
+(() => {
+  const routes = [
+    ['frames.html', 'frames frames-title frame-test first-answer second-answer frame-price'],
+    ['one-bit.html', 'challenge game-title restart scene-inputs bit-inputs connections sent-bit picture-note chance-note chance code-loss distortion uncertainty result-note give-hint reveal share-code manual-link my-loss my-total avoidable-bar avoidable my-note camera allowance pair-scenes priv joint code-meaning difference gap why-gap camera-svg camera-caption cost scoring weights tie weight-svg weight-val weight weight-caption compare-code'],
+    ['routing.html', 'layout puzzle restore table-a loss-a table-b loss-b back order next puzzle-caption width width-svg alpha-val alpha omega-val omega width-caption width-verdict width-reason spectrum pattern-route pattern-change product-route product-change angle-value angle angle-left angle-right angle-fit angle-result angle-status angle-note pattern-value pattern-width product-value product-width geo-reset geo-edge angle-math spectral-score pattern-cost product-cost join-cost combined-cost route-saving step-note terminal-bound'],
+    ['conflict.html', 'conflict bits-reset rowbits colbits bit-hint bit-bills bits-caption bit-counts balance switch-grid bar-a miss-a bar-b miss-b bar-c miss-c worst switch-caption allocation'],
+    ['training.html', 'learning sign-reset sign-svg sign-probability confidence real-gain int-gain sign-caption steps horizon steps-value run-title run-desc compatible loss-line cost-line loss-value cost-value run-caption test'],
+    ['prediction.html', 'paired paired-heading pc-b pc-match pc-samples pc-chart pc-bars pc-estimate pc-span retrain pc-recipe pc-anchor pc-rival pc-alt pc-verdict pc-runs pc-selection pc-observed pc-explain pc-conclusion'],
+  ];
+  function follow() {
+    const id = location.hash.slice(1);
+    if (!id) return;
+    if (['outline', 'jump', 'pocket-nav'].includes(id)) {
+      location.replace('#experiments');
+      return;
+    }
+    for (const [page, ids] of routes) {
+      if (!ids.split(' ').includes(id)) continue;
+      location.replace('./' + page + location.search + location.hash);
+      return;
+    }
+  }
+  follow();
+  window.addEventListener('hashchange', follow);
+})();
+</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=21">
-<link rel="stylesheet" href="./models.css?rev=1">
-<link rel="stylesheet" href="./paired.css?rev=1">
-<script defer src="./paired.js?rev=1"></script>
-<script defer src="./optics.js?rev=3"></script>
-<script defer src="./experiment.js?rev=14"></script>
-<script defer src="./horizon.js"></script>
-<script defer src="./challenge.js?rev=5"></script>
-<script defer src="./models.js?rev=1"></script>
-<noscript><style>#paired .pc-signs,#paired .pc-tabs,#pc-runs,#paired .pc-tap,#paired .pc-readout,#paired .pc-summary,#paired .pc-chart,#paired .pc-legend{display:none}#digits,.frame-options,.start{display:none!important}</style></noscript>
+<link rel="stylesheet" href="./reading.css?rev=28">
+<link rel="stylesheet" href="./models.css?rev=28">
+<link rel="stylesheet" href="./landing.css?rev=28">
+<script defer src="./optics.js?rev=28"></script>
+<script defer src="./models.js?rev=28"></script>
+<script defer src="./papers.js?rev=28"></script>
+<script defer src="./guide.js?rev=28"></script>
+<noscript><style>.digit-bench,.start,.report-controls,.gamma-tabs,.citation button{display:none!important}</style></noscript>
 </head>
 <body id="top">
-<a class="skip" href="#article">Skip to the essay</a>
+<a class="skip" href="#article">Skip to content</a>
 <header class="mast">
  <a href="#top" class="brand"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture>Tensor Geometry</a>
- <nav aria-label="Paper"><a class="mast-map" href="#map"><span>Theory map</span><b>Map</b></a><a href="#cite">Cite</a><a class="paper-link" href="https://arxiv.org/abs/2612.37997">Read on arXiv <span aria-hidden="true">↗</span></a></nav>
+ <nav aria-label="Main"><a class="mast-map" href="#map"><span>Theory map</span><b>Map</b></a><a href="#experiments">Experiments</a><a href="#cite">Cite</a><a class="paper-link" href="https://arxiv.org/abs/2612.37997">arXiv <span aria-hidden="true">↗</span></a></nav>
 </header>
 <main id="article">
 <header class="opening">
 <div class="headline">
 <div class="byline"><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a> <span>December 2026</span></div>
-<h1>What does<br><em>sharing</em> cost?</h1>
+<h1>What does <br><em>sharing</em> cost?</h1>
 <p class="lead">Your phone reads a digit and names its ink color. How many more mistakes will it make if one model has to do both jobs?</p>
 <nav class="author-copy" aria-label="Explore Tensor Geometry">
  <a class="start" href="#digits">Try it yourself <span aria-hidden="true">↓</span></a>
  <a href="./framework.pdf" type="application/pdf">TG paper <span>PDF</span></a>
  <a href="./GST.pdf" type="application/pdf">GST paper <span>PDF</span></a>
- <a class="series-jump" href="#papers" aria-label="Browse eight papers, T1 to T8">T1–T8 <span aria-hidden="true">↓</span></a>
+ <a class="series-jump" href="#papers" aria-label="T1–T8, browse eight papers">T1–T8 <span aria-hidden="true">↓</span></a>
 </nav>
 </div>
 <div class="optics" id="light">
  <div class="optics-stage">
-  <img class="hero-art" src="./shared-light.webp" width="1706" height="922" alt="Two beams meet inside a glass lattice and emerge as a picture and a pair of indicators." fetchpriority="high">
+  <img class="hero-art" src="./shared-light.webp" width="1706" height="922" alt="Two light paths pass through a shared glass cube. Its outputs show the predicted digit and ink color." fetchpriority="high">
   <canvas id="light-trace" aria-hidden="true"></canvas>
  </div>
  <div class="light-control" hidden>
-  <button class="play-ray" id="trace-play" type="button" aria-label="Play the four light scenes">Play</button>
-  <div class="scenes" role="group" aria-label="Choose the input lights"></div>
-  <div class="trace-reading" id="light-answer" aria-label="Picture and match prediction">Four scenes</div>
+  <button class="play-ray" id="trace-play" type="button" aria-label="Play the three test images">Play</button>
+  <div class="scenes" role="group" aria-label="Choose a test image"></div>
+  <div class="trace-reading" id="light-answer">Three images</div>
  </div>
 </div>
 </header>
@@ -63,9 +89,9 @@
  <div class="digit-bench">
   <div class="digit-head">
    <div>
-    <span class="chapter-mark">Try the experiment</span>
-    <h2 id="digits-title">One model, six answers</h2>
-    <p>Your phone can run just one of four models. Pick one to see its two predictions for each of the three images.</p>
+    <span class="chapter-mark">Three images · Six answers</span>
+    <h2 id="digits-title">One model, two tasks</h2>
+    <p>Try two sets of four models. The digit scores stay the same in A and B. Switch sets to see who gets the colors right.</p>
    </div>
    <div class="case-switch" role="group" aria-label="Choose which four models are available">
     <button type="button" data-case="A" aria-pressed="true">A <span>Same winner</span></button>
@@ -89,7 +115,7 @@
     <div id="digit-result" aria-live="polite" aria-atomic="true">A1 gets all 6 answers right.</div>
    </div>
    <div class="lineup">
-    <div class="lineup-heading"><b>Choose a model</b><span>Wrong answers</span></div>
+    <div class="lineup-heading"><b>Choose a model</b><span>Mistakes per task</span></div>
     <div class="score-head" aria-hidden="true"><span>Model</span><span>Digit</span><span>Color</span><span>Total</span></div>
     <div id="models" role="group" aria-label="Choose a single model. The columns count errors.">
      <button type="button" data-model="0" aria-pressed="true"><b>A1</b><span>0</span><span>0</span><strong>0 / 6</strong></button>
@@ -100,26 +126,55 @@
    </div>
   </div>
   <div class="digit-foot">
-   <p id="lineup-note">In A, one model wins both tasks. In B, a different model wins on color.</p>
+   <p id="lineup-note" aria-live="polite">A1 wins both tasks. Now try B.</p>
    <button id="switch-lineup" type="button">Try B <span aria-hidden="true">→</span></button>
   </div>
  </div>
 </section>
-<section id="gst" class="path-text" aria-labelledby="gst-head">
- <div class="section-tag"><a href="./GST.pdf#page=2">GST</a><span>Geometric Spectral Theory</span></div>
- <h2 id="gst-head">Why compare two groups?</h2>
- <p>Imagine a report that ranks the four models on each task but hides their names. For digits the error counts are <strong>0, 1, 2, 3</strong>. For color they are also <strong>0, 1, 2, 3</strong>. Did the same model come first twice?</p>
- <p>A and B are two ways to match those scores to models. The digit scores stay put. The color scores move to different models. In A, <strong>A1</strong> gets every answer right. In B, <strong>B1</strong> reads every digit and <strong>B3</strong> gets every color. Install just one model from B and at least two of its six answers will be wrong.</p>
- <figure class="loss-pairs" aria-labelledby="plot-caption">
-  <div class="report-controls" role="group" aria-label="Information in the score report" hidden>
-   <button type="button" data-report="blind" aria-pressed="false">Scores only</button>
-   <button type="button" data-report="paired" aria-pressed="true">Matched to models</button>
+<noscript><p>In this example, four models each try to read three digits and name their colors. Enable JavaScript to test their six answers or compare the scores below.</p></noscript>
+<section id="gamma" class="chapter" aria-labelledby="gamma-title">
+ <div class="section-tag"><a href="./framework.pdf#page=20">TG</a> Tensor Geometry</div>
+ <h2 id="gamma-title">How many mistakes are unavoidable?</h2>
+ <p>Pick the best model for each task. Now pick the best single model for both. The extra error is the <strong>cost of sharing, Γ</strong> (gamma).</p>
+ <div class="cost-pair">
+  <div class="scorecard">
+   <h3><b>A</b> Same winner</h3>
+   <dl>
+    <div><dt>Separate <small>A1 for each task</small></dt><dd>0 / 6</dd></div>
+    <div><dt>Shared <small>A1 does both</small></dt><dd>0 / 6</dd></div>
+   </dl>
+   <div class="bill"><span>Sharing cost</span><strong>Γ = 0/6 − 0/6 = 0</strong></div>
   </div>
-  <figcaption id="plot-caption" aria-live="polite">Each dot is one model. Lower and farther left is better.</figcaption>
+  <div class="scorecard">
+   <h3><b>B</b> Different winners</h3>
+   <dl>
+    <div><dt>Separate <small>B1 and B3</small></dt><dd>0 / 6</dd></div>
+    <div><dt>Shared <small>B1, B2 or B3</small></dt><dd>2 / 6</dd></div>
+   </dl>
+   <div class="bill"><span>Sharing cost</span><strong>Γ = 2/6 − 0/6 = 1/3</strong></div>
+  </div>
+ </div>
+ <p class="insight">B1 misses two colors. B3 misses two digits. B2 misses one of each.</p>
+ <details><summary>The general formula for Γ</summary>
+  <p>Count each wrong answer as one and divide by six. For each model, that is the average of its two error rates. Minimize that average to get the best shared error. For the separate error, minimize each rate first and then average.</p>
+ <div class="price-line"><span><em>Γ</em>Sharing cost</span><i>=</i><span><em>E*</em>Best shared error</span><i>−</i><span><em>I*</em>Best separate error</span></div>
+  <p>Here the phone chooses from four fixed models in each set. The separate choice can reuse the same model twice. That makes the separate error at most the shared error, so Γ is always nonnegative. A poor choice of model can add more mistakes on top of Γ.</p>
+ </details>
+</section>
+<section id="gst" class="chapter" aria-labelledby="gst-head">
+ <div class="section-tag"><a href="./GST.pdf#page=2">GST</a><span>Geometric Spectral Theory</span></div>
+ <h2 id="gst-head">What do scores hide?</h2>
+ <p>Sort the error counts for either task. Both sets give <strong>0, 1, 2, 3</strong>. Did the same model earn both zeros?</p>
+ <figure class="loss-pairs" aria-labelledby="plot-caption">
+  <figcaption id="plot-caption" aria-live="polite">Each dot is one model. Rings mark the lowest totals.</figcaption>
+  <div class="report-controls" role="group" aria-label="Information in the score report" hidden>
+   <button type="button" data-report="blind" aria-pressed="false">Hide names</button>
+   <button type="button" data-report="paired" aria-pressed="true">Pair by model</button>
+  </div>
   <div class="anonymous-scores" hidden>
    <table>
     <caption class="sr">Errors ranked separately, without model names</caption>
-    <thead><tr><th scope="col">Errors</th><th scope="col">Group A</th><th scope="col">Group B</th></tr></thead>
+    <thead><tr><th scope="col">Errors</th><th scope="col">Set A</th><th scope="col">Set B</th></tr></thead>
     <tbody><tr><th scope="row">Digit</th><td>0 1 2 3</td><td>0 1 2 3</td></tr>
     <tr><th scope="row">Color</th><td>0 1 2 3</td><td>0 1 2 3</td></tr></tbody>
    </table>
@@ -127,7 +182,7 @@
   </div>
   <div class="plot-pair">
    <div class="dot-panel"><h3>A · Same winner</h3>
-<svg role="img" viewBox="0 0 288 224" aria-label="A1 has 0 digit errors and 0 color errors. A2 has 1 digit errors and 3 color errors. A3 has 2 digit errors and 2 color errors. A4 has 3 digit errors and 1 color errors.">
+<svg role="img" viewBox="0 0 288 224" aria-label="A1 has 0 digit errors and 0 color errors. A2 has 1 digit error and 3 color errors. A3 has 2 digit errors and 2 color errors. A4 has 3 digit errors and 1 color error.">
 <g stroke="#d6e1e4" fill="none"><path d="M59 172L239 172"/><path d="M59 172L59 40"/><path d="M59 128L239 128"/><path d="M119 172L119 40"/><path d="M59 84L239 84"/><path d="M179 172L179 40"/><path d="M59 40L239 40"/><path d="M239 172L239 40"/></g><g text-anchor="middle"><text x="149" y="216">Digit errors</text><text transform="translate(15 106) rotate(-90)">Color errors</text><text x="59" y="195">0</text><text x="36" y="176">0</text><text x="119" y="195">1</text><text x="36" y="132">1</text><text x="179" y="195">2</text><text x="36" y="88">2</text><text x="239" y="195">3</text><text x="36" y="44">3</text></g>
 <circle cx="59" cy="172" r="12" fill="#09715f" opacity=".14"/><circle cx="59" cy="172" r="6" fill="#09715f"/><text class="point-label" x="68" y="163">A1</text>
 <circle cx="119" cy="40" r="4.5" fill="#526978"/><text class="point-label" x="128" y="31">A2</text>
@@ -135,7 +190,7 @@
 <circle cx="239" cy="128" r="4.5" fill="#526978"/><text class="point-label" x="248" y="119">A4</text>
 </svg><div class="gamma">Γ = 0</div></div>
    <div class="dot-panel"><h3>B · Different winners</h3>
-<svg role="img" viewBox="0 0 288 224" aria-label="B1 has 0 digit errors and 2 color errors. B2 has 1 digit errors and 1 color errors. B3 has 2 digit errors and 0 color errors. B4 has 3 digit errors and 3 color errors.">
+<svg role="img" viewBox="0 0 288 224" aria-label="B1 has 0 digit errors and 2 color errors. B2 has 1 digit error and 1 color error. B3 has 2 digit errors and 0 color errors. B4 has 3 digit errors and 3 color errors.">
 <g stroke="#d6e1e4" fill="none"><path d="M59 172L239 172"/><path d="M59 172L59 40"/><path d="M59 128L239 128"/><path d="M119 172L119 40"/><path d="M59 84L239 84"/><path d="M179 172L179 40"/><path d="M59 40L239 40"/><path d="M239 172L239 40"/></g><g text-anchor="middle"><text x="149" y="216">Digit errors</text><text transform="translate(15 106) rotate(-90)">Color errors</text><text x="59" y="195">0</text><text x="36" y="176">0</text><text x="119" y="195">1</text><text x="36" y="132">1</text><text x="179" y="195">2</text><text x="36" y="88">2</text><text x="239" y="195">3</text><text x="36" y="44">3</text></g>
 <path d="M59 84L179 172" stroke="#ce927d" stroke-dasharray="3 4" stroke-width="1.8"/><circle cx="59" cy="84" r="12" fill="#aa4424" opacity=".14"/><circle cx="59" cy="84" r="6" fill="#aa4424"/><text class="point-label" x="68" y="75">B1</text>
 <circle cx="119" cy="128" r="12" fill="#aa4424" opacity=".14"/><circle cx="119" cy="128" r="6" fill="#aa4424"/><text class="point-label" x="128" y="119">B2</text>
@@ -143,557 +198,25 @@
 <circle cx="239" cy="40" r="4.5" fill="#526978"/><text class="point-label" x="248" y="31">B4</text>
 </svg><div class="gamma">Γ = 1/3</div></div>
   </div>
-  <p class="pair-note">With a separate choice for each task, both groups make zero mistakes. Sharing adds <strong>0</strong> in A and <strong>2/6 = 1/3</strong> in B.</p>
+  <p class="pair-note">A1 sits at zero on both axes. The dashed line joins three models in B, each with two errors.</p>
  </figure>
- <p><a href="./framework.pdf#page=20">Tensor Geometry (TG)</a> calls this extra error the <strong>cost of sharing, Γ</strong>. Compare the best single model with the best pair of specialists, one for each task.</p>
- <div class="price-line"><span><em>Γ</em>Sharing cost</span><i>=</i><span><em>E*</em>Best shared error</span><i>−</i><span><em>I*</em>Best separate error</span></div>
- <p><a href="./GST.pdf">Geometric Spectral Theory (GST)</a> asks how much of that cost we can infer from a report. Even if the report also gives the correlation between the two error rates, A and B still look identical. For four equally likely models, <strong>1/3 is the largest possible hidden gap</strong> under these conditions.</p>
+ <p>Even the correlation between the scores is the same. <a href="./GST.pdf#page=9">GST, Theorem 6</a> shows that <strong>1/3 is the largest gap</strong> this report can hide for four equally likely models and two equally weighted tasks with losses between 0 and 1.</p>
  <details class="gst-details">
-  <summary>Check the arithmetic and the sharp bound</summary>
+  <summary>Why the gap is exactly 1/3</summary>
   <p>Pick a model uniformly. Divide each error count by three to get the digit and color error rates <i>X</i> and <i>Y</i>. In each group the average of each rate is 1/2. Both second moments are 7/18. The mean product is the same, too.</p>
   <div class="dot-sum"><span>A</span><span>(0 × 0 + 1 × 3 + 2 × 2 + 3 × 1) / 36</span><b>= 5/18</b>
   <span>B</span><span>(0 × 2 + 1 × 1 + 2 × 0 + 3 × 3) / 36</span><b>= 5/18</b></div>
-  <p>Each error rate divides by three. Averaging their product over four models gives a denominator of 3 × 3 × 4 = 36. The mean and variance of the average loss therefore agree. Its <em>minimum</em> still differs. For losses in [0, 1], equal task weights, identical task histograms and identical joint moments through degree two, <a href="./GST.pdf#page=9">GST, Theorem 6</a> proves the upper bound. These two groups attain it.</p>
+  <p>Each error rate divides by three. Averaging their product over four models gives a denominator of 3 × 3 × 4 = 36. So the two correlations agree as well. Both equal 1/5. The mean and variance of the average loss therefore agree. Its <em>minimum</em> still differs. For losses in [0, 1], equal task weights, identical task histograms and identical joint moments through degree two, <a href="./GST.pdf#page=9">GST, Theorem 6</a> proves the upper bound when each group has four equally likely models. These two groups attain it.</p>
   <p>These are constructed examples. Each group fixes four encoders and the same two classifiers. When sharing, the phone uses one of those four encoders as given. Retraining it or combining two encoders would change the question. <a href="./GST.pdf#page=2">Build the eight encoders</a> or <a href="./GST.pdf#page=11">try three video tasks</a>.</p>
  </details>
 </section>
-<section id="frames" class="path-text" aria-labelledby="frames-title">
- <div class="section-tag"><a href="./framework.pdf">TG</a><span>Shared representations</span></div>
- <h2 id="frames-title">Which video frame would you keep?</h2>
- <p>In a two-frame video each frame shows a red or blue card. Each color is equally likely, and the first tells you nothing about the second. One classifier needs the first color. Another needs the second. Before the clip starts, decide which frame each classifier will see.</p>
- <figure id="frame-test">
-  <div class="frame-options" role="group" aria-label="How the classifiers get their inputs">
-   <button type="button" data-frame="0" aria-pressed="false">Each gets its own</button>
-   <button type="button" data-frame="1" aria-pressed="true">Both get frame 1</button>
-   <button type="button" data-frame="2" aria-pressed="false">Both get frame 2</button>
-  </div>
-  <div class="frame-layout" aria-live="polite" aria-atomic="true">
-   <div><b>First color</b><span id="first-answer">Seen · 0% error</span></div>
-   <div><b>Second color</b><span id="second-answer" class="guess">Guess · 50% error</span></div>
-   <div><b>Mean error</b><strong id="frame-price">25%</strong></div>
-  </div>
-  <figcaption>Each classifier can be perfect on its own. With a shared frame one has to guess, so sharing costs (0% + 50%) / 2 = <strong>25 percentage points</strong>.</figcaption>
- </figure>
- <p>Here the video model can only select a frame. What if we let the model <em>design</em> its own message? In the next experiment you control the encoder. Or jump to <a href="#paired">a model that predicts the next clip</a>.</p>
-</section>
-<section id="challenge" aria-labelledby="game-title" hidden>
- <div class="bench">
-  <div class="bench-top">
-   <div><h2 id="game-title">Can one bit do both jobs?</h2>
-   <p>You see two lights. Your friend must redraw the photo and guess whether the lights are equally bright. Choose <strong>one bit per scene</strong>, 0 or 1. Your friend knows the rule but sees only the bit.</p></div>
-   <button type="button" id="restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.6 5M3 3v6h6"/></svg>Reset</button>
-  </div>
-  <div class="bench-grid">
-   <div class="circuit">
-    <div class="source">
-     <h3>Input<small>Pick a scene</small></h3>
-     <div id="scene-inputs" role="group" aria-label="Choose the brightness of the left and right lights"></div>
-    </div>
-    <div class="encoding">
-     <h3>Encoder<small>Set 0 or 1</small></h3>
-     <div id="bit-inputs" role="group" aria-label="Your rule for which bit to send for each scene"></div>
-    </div>
-    <div class="channel">
-     <h3>1 bit sent<small>For both tasks</small></h3>
-     <div class="wires">
-      <svg id="connections" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <output id="sent-bit" aria-label="Bit sent"></output>
-     </div>
-    </div>
-    <div class="decoding">
-     <h3>Receiver<small>Your friend sees only the bit</small></h3>
-     <div class="tasks" aria-live="polite" aria-atomic="true">
-      <div class="task">
-       <div><span>Task 1</span><h4>Rebuild the image</h4><p id="picture-note"></p></div>
-       <span class="tiles" role="img"><i></i><i></i></span>
-      </div>
-      <div class="task">
-       <div><span>Task 2</span><h4>Are the two lights equally bright?</h4><p id="chance-note"></p></div>
-       <output id="chance" aria-label="Probability of equal brightness"></output>
-      </div>
-     </div>
-    </div>
-   </div>
-   <p class="lens-note">Each square is one pixel. The camera blurs the lights together because each light also reaches the neighboring pixel at half strength.</p>
-   <div class="scoreboard">
-    <div class="score-numbers">
-     <div class="total"><h3>Your loss <small>Across all four scenes</small></h3><output id="code-loss"></output></div>
-     <div class="gauge"><span>Picture error</span><div><i></i></div><output id="distortion"></output></div>
-     <div class="gauge"><span>Answer loss</span><div><i></i></div><output id="uncertainty"></output></div>
-    </div>
-    <div class="score-copy">
-     <h3>Can you get the loss down to <strong>0.50</strong>?</h3>
-     <p id="result-note" role="status" aria-atomic="true"></p>
-     <div class="bench-links">
-      <button type="button" id="give-hint">Hint</button>
-      <button type="button" id="reveal">Show solution</button>
-      <button type="button" id="share-code">Copy link</button>
-      <input aria-label="Link to your code" type="text" id="manual-link" readonly hidden>
-     </div>
-    </div>
-   </div>
-  </div>
- </div>
- <div class="bench-foot"><span>Lower is better. Zero means perfect. A loss of 1 is what you get with no information.</span> <a href="#scoring">How it’s scored ↓</a></div>
- <details id="my-loss">
-  <summary>What makes up my loss of <span id="my-total">0.75</span>?</summary>
-  <div class="loss-stack" aria-hidden="true"><i></i><i></i><i id="avoidable-bar"></i></div>
-  <dl>
-   <div><dt>Best with separate bits</dt><dd>0.20</dd></div>
-   <div><dt>Extra loss from sharing one bit, Γ</dt><dd>+ 0.30</dd></div>
-   <div><dt>Loss you can still remove by changing your rule</dt><dd>+ <span id="avoidable">0.25</span></dd></div>
-  </dl>
-  <p id="my-note"></p>
- </details>
-</section>
-<div class="folio">
-<nav id="pocket-nav" aria-label="Jump to a section" hidden>
- <label for="jump">Explore</label><select id="jump"></select><a href="#top" aria-label="Back to top">↑</a>
-</nav>
-<aside aria-label="On this page">
-<nav id="outline" aria-label="Sections">
-<p>In this essay</p>
-<a href="#digits">Six predictions</a>
-<a href="#gst">Why two groups?</a>
-<a href="#frames">Choose a frame</a>
-<a href="#challenge">One-bit challenge</a>
-<a href="#camera">Separate vs. shared</a>
-<a href="#cost">Why Γ can vanish</a>
-<a href="#layout">A common layout</a>
-<a href="#width">The width boundary</a>
-<a href="#spectrum">Six-site geometry</a>
-<a href="#conflict">Three readers</a>
-<a href="#balance">Balancing the loss</a>
-<a href="#learning">Learning a sign</a>
-<a href="#steps">Predicting a run</a>
-<a href="#paired">Video experiment</a>
-<a href="#test">An experiment to try</a>
-<a href="#series">Map &amp; papers</a>
-<a href="#cite">Paper &amp; references</a>
-</nav>
-</aside>
-<article>
-<noscript><style>.sheet,.start{display:none!important}</style><p>Enable JavaScript for the interactive figures. The expandable notes give the calculations.</p></noscript>
-<section id="camera">
-<h2>How much does sharing cost?</h2>
-<p>The camera has two prediction tasks. One reconstructs the two pixels. The other estimates the probability that the lights match. Give each task its own message, then try one shared message. Keep the <strong>capacity per message</strong> fixed. With two possible values, you send two bits in the separate case and one bit in the shared case.</p>
-<p>We compare the best rules for each setup. Both tasks count equally. We score the image by squared pixel error and the answer by log loss, which penalizes confident wrong answers.</p>
-<figure class="camera" aria-label="Separate and shared messages compared">
- <div class="budget">
-  <div><span class="figid">01</span><strong>Values per message</strong></div>
-  <div class="seg" role="group" aria-label="Maximum number of values per message">
-   <button type="button" aria-pressed="false" data-s="1">1</button>
-   <button type="button" aria-pressed="true" data-s="2">2</button>
-   <button type="button" aria-pressed="false" data-s="3">3</button>
-  </div>
- </div>
- <p id="allowance">Each message is one bit. It can be 0 or 1.</p>
- <div class="pair-input">
-  <span>Pick a scene</span>
-  <div id="pair-scenes" role="group" aria-label="Input for both cameras"></div>
- </div>
- <div class="pair-flows">
-  <div class="route private">
-   <h3>Separate</h3><p>One message per task</p>
-   <div class="trace"></div>
-   <div class="average"><span>Separate Loss <i>I</i>*</span><div class="terms"></div><strong id="priv">0.20</strong></div>
-  </div>
-  <div class="route joint">
-   <h3>Shared</h3><p>One message for both</p>
-   <div class="trace"></div>
-   <div class="average"><span>Shared Loss <i>E</i>*</span><div class="terms"></div><strong id="joint">0.50</strong></div>
-  </div>
- </div>
- <p class="average-note"><span id="code-meaning"></span> The outputs follow your scene. Losses average all four scenes equally.</p>
- <div class="deduction" aria-live="polite" aria-atomic="true">
-  <div class="subtract"><span>Sharing Cost Γ<small>Shared Loss − Separate Loss</small></span><span id="difference">0.50 − 0.20 = <strong id="gap">0.30</strong></span></div>
-  <p id="why-gap"></p>
- </div>
- <details class="all-scenes sheet">
-  <summary>Trace all four scenes at once</summary>
-  <div class="seg mode-choice" role="group" aria-label="Which camera to animate in the illustration"><button type="button" data-mode-choice="separate" aria-pressed="false">Separate</button><button type="button" data-mode-choice="shared" aria-pressed="true">Shared</button></div>
-  <svg id="camera-svg" role="img" viewBox="0 0 570 222" aria-label="All four scenes"></svg>
-  <p id="camera-caption"></p>
- </details>
-</figure>
-
-</section>
-<section id="cost">
-<h2>Why does Γ fall from 0.30 to zero?</h2>
-<p>With one bit, the best shared message says <strong>same or different</strong>. Two bright lights and two dim lights both give the answer “same.” Their pictures average to gray.</p>
-<p>Allow a third value and the camera can send <strong>the number of bright lights</strong>. That one number now serves both tasks.</p>
-<table class="count-key">
-<thead><tr><th scope="col">Bright lights</th><th scope="col">Image</th><th scope="col">Equally bright?</th></tr></thead>
-<tbody>
-<tr><th scope="row">0</th><td>Dark</td><td>Yes</td></tr>
-<tr><th scope="row">1</th><td>Gray</td><td>No</td></tr>
-<tr><th scope="row">2</th><td>Bright</td><td>Yes</td></tr>
-</tbody></table>
-<p>Because of the blur, overall brightness accounts for 90% of the image variation. The remaining 10% tells us <em>which</em> light is brighter, a detail the count loses. With this camera’s straight-line reconstruction rule, even a separate picture message cannot beat the resulting image error of 0.10. Both setups now average (0.10 + 0) / 2 = 0.05.</p>
-<p><strong>Zero sharing cost means no extra loss from sharing.</strong> It can happen when one message serves both tasks well, or when neither task can learn anything, as with just one possible value.</p>
-<details id="scoring">
- <summary>How are the two losses calculated?</summary>
- <p>The scene has two lights, each independently bright or dim with equal probability. Write <i>U</i> and <i>V</i> as +1 or −1. Light spills from each source into the other pixel. Relative to gray, the two intensities are</p>
- <div class="eq"><i>Y</i> = ¼ (<i>U</i> + ½<i>V</i>, ½<i>U</i> + <i>V</i>).</div>
- <p>Each predicted pixel must be a straight-line function of the saved number. Divide the squared picture error by the expected squared intensity, 5/32. For the question use log loss in bits. A reader that always reports probability ½ pays one bit. Separate sends two messages, one per reader. Shared sends one for both. We hold the number of values per message fixed.</p>
- <p>With two values, a line passes through both group means. Isolate the brightest scene and those means are (3/8, 3/8) and (−1/8, −1/8). Their average squared norm, weighted by ¼ and ¾, is 3/32. The remaining fraction is 1 − 3/5 = 0.40.</p>
- <p>Three values can encode the sum. The best line runs along the diagonal of the picture plane. Its perpendicular direction holds 10% of the variance. The sum also tells us the answer, leaving (0.10 + 0)/2 = 0.05. <a href="./applications.pdf#page=2">See the supplement, §9, pp. 2–4.</a></p>
-</details>
-<h3 id="weights">What if we care more about the picture?</h3>
-<p>Drag across the plot until the camera changes what it remembers.</p>
-<figure class="sheet">
- <div class="controls"><div><span class="figid">02</span><strong>The best use of one bit</strong></div><button type="button" id="tie" class="ink-button">Find the switch</button></div>
- <svg id="weight-svg" role="img" viewBox="0 0 570 255" aria-label="Shared and separate loss as picture weight changes"></svg>
- <div class="slider"><label for="weight">Picture weight <output for="weight" id="weight-val">50%</output></label><input id="weight" type="range" min="0" max="1" step="any" value=".5"></div>
- <figcaption id="weight-caption" aria-live="polite">At equal weights, saving the answer wins. The gap between the curves is the cost of sharing.</figcaption>
-</figure>
-<p>At <strong>53.4%</strong> the best rule switches. Below that weight, save whether the lights agree. Above it, single out the brightest or dimmest scene. The sharing cost peaks at the switch.</p>
-<details><summary>Why 53.4%? Check all seven ways to split the scenes</summary>
-<p>Swapping the labels 0 and 1 changes nothing. Excluding the rule that sends the same bit every time leaves seven different ways to split the four scenes into two groups.</p>
-<table><caption>Expected loss for each way to use a bit</caption><thead><tr><th scope="col">What the bit records</th><th scope="col">Count</th><th scope="col">Picture</th><th scope="col">Answer</th></tr></thead>
-<tbody><tr><td>One light</td><td>2</td><td>0.50</td><td>1</td></tr><tr><td>Agreement</td><td>1</td><td>1</td><td>0</td></tr><tr><td>One matching scene</td><td>2</td><td>0.40</td><td><i>h</i></td></tr><tr><td>One differing scene</td><td>2</td><td>14/15</td><td><i>h</i></td></tr></tbody></table>
-<p>After isolating one scene, the other group has three scenes. One gives the same answer as the isolated scene and two give the other answer. The receiver assigns probabilities ⅓ and ⅔. Averaging the negative base-two log probability of the correct answer over all four scenes gives <i>h</i> = ¾ log₂ 3 − ½ ≈ 0.689 bits. The two rules tie when <i>w</i> = 0.4<i>w</i> + (1 − <i>w</i>)<i>h</i>. Solving gives <i>w</i> = <i>h</i> / (0.6 + <i>h</i>) ≈ 0.53442.</p>
-</details>
-<nav class="reading-path" aria-label="Choose a reading path">
- <p>Where to go next</p>
- <a href="#layout"><span>Try a puzzle</span>Can sharing just the wiring cause a loss?</a>
- <a href="#width"><span>Theorem 10</span>How many channels do two tasks need?</a>
- <a href="#spectrum"><span>Inside the proof</span>Why does a circle appear in the answer?</a>
- <a href="#learning"><span>Theorem 15</span>What changes when the model can learn?</a>
-</nav>
-</section>
-
-<section id="layout">
-<h2>What if both tasks see everything?</h2>
-<p>In the camera, a single bit left information out. Here both tasks have all the inputs. They share only a <strong>layout</strong>, the rule that assigns each output to a cell. We still measure Γ by subtracting the best separate loss from the best shared loss. Can the layout alone create a gap?</p>
-<p>One reader wants a table of products. The other wants its transpose, with rows and columns exchanged. Each reader multiplies a row feature by a column feature. A swap in one table also moves the corresponding cells in the other.</p>
-<figure class="sheet" id="puzzle">
- <div class="controls"><div><span class="figid">03</span><strong>Four products, one layout</strong></div><button type="button" class="ink-button" id="restore">Reset</button></div>
- <p class="instruction">Choose any two cells to swap their addresses in both tables.</p>
- <div class="tables">
-  <div><h4>Table</h4><div id="table-a" class="grid2"></div><div class="loss">Loss <output id="loss-a">0.00</output></div></div>
-  <div><h4>Transpose</h4><div id="table-b" class="grid2"></div><div class="loss">Loss <output id="loss-b">0.75</output></div></div>
- </div>
- <div class="pager"><button id="back" type="button" aria-label="Previous layout">←</button><span id="order">Layout 1 of 24</span><button id="next" type="button" aria-label="Next layout">→</button></div>
- <figcaption id="puzzle-caption" aria-live="polite">One reader gets an exact fit. The other loses three quarters of its signal. Their mean loss is 0.375.</figcaption>
-</figure>
-<p>Alone, each reader can fit perfectly. Together, the best 8 of the 24 layouts give a mean loss of 0.375. The others give 0.625. With all inputs visible, <strong>Γ = 0.375 − 0 = 0.375</strong>.</p>
-<details><summary>Reproduce the four-cell calculation</summary>
-<p>Use independent standard normal entries in both lists. Then different products have zero correlation and unit variance. Predicting zero gives normalized loss one. Each desired product has an input pair (<i>i</i>, <i>j</i>) and an output cell (<i>k</i>, <i>l</i>). Write a 1 at that position in a four-index array and put zeros elsewhere. This array is the tensor in the title.</p>
-<p>Group the four indices into two pairs. Put (<i>i</i>, <i>l</i>) on the rows of a matrix <i>M</i> and (<i>j</i>, <i>k</i>) on its columns. Each reader’s product rule is now a rank-one matrix. Its best normalized squared error is 1 − σ₁(<i>M</i>)²/4, where σ₁ is the largest singular value. The denominator counts the four ones. The figure computes this separately for each reader and each permutation.</p>
-<p>As a check, when one reader’s four ones form a solid two-by-two block, its largest squared singular value is 4. The other reader sees a permutation matrix whose largest squared singular value is 1. See <a href="./framework.pdf#page=3">the two channel types in §2</a>.</p>
-</details>
-</section>
-
-<section id="width">
-<p class="eyebrow">Theorem 10 · Two readers</p>
-<h2>How many channels are enough?</h2>
-<p>Give each reader more ways to fill a table. A <strong>channel</strong> supplies one pattern or one row and column product. The number of channels is the <strong>width</strong>.</p>
-<p>For a table with <i>d</i> rows and columns, the two widths grow roughly as <i>d</i><sup>α</sup> and <i>d</i><sup>ω</sup>. Drag the point to see when both readers can recover their tables exactly.</p>
-<figure class="sheet">
- <div class="controls"><div><span class="figid">04</span><strong>The width boundary</strong></div><a href="./framework.pdf#page=5">Theorem 10 · p. 5 ↗</a></div>
- <svg id="width-svg" role="img" viewBox="0 0 570 326" aria-label="Width exponent diagram with the transition from half loss to exact recovery"></svg>
- <p class="width-key"><span aria-hidden="true"></span>The ½ limit is for large tables. In the hatched area it requires the geometric inequalities in (G).</p>
- <div class="dual-sliders">
- <div class="slider"><label for="alpha">Pattern exponent α <output id="alpha-val" for="alpha">1.50</output></label><input type="range" id="alpha" min="0" max="2.1" step=".01" value="1.5"></div>
- <div class="slider"><label for="omega">Product exponent ω <output id="omega-val" for="omega">0.70</output></label><input type="range" id="omega" min="0" max="1.2" step=".01" value=".7"></div>
- </div>
- <div class="presets"><button type="button" data-exps="1.2,.5">Rank proof</button><button type="button" data-exps="1.5,.7">Geometry (G)</button><button type="button" data-exps="1.6,.8">On the curve</button><button type="button" data-exps="1.8,.8">Outside</button></div>
- <figcaption id="width-caption" aria-live="polite"><span id="width-verdict">At (1.5, 0.7), the sum is 0.74. Under hypothesis (G), the best mean loss approaches ½.</span><span id="width-reason">The proof here uses external geometric bounds.</span></figcaption>
-</figure>
-<p>One reader can always fit its table while the other predicts zero. With equal weights and full inputs, that costs ½. Inside the curve, even the best shared layout approaches this loss as the table grows, subject to the assumptions above. On or beyond the curve, suitable widths allow both readers to fit. <a href="#learning">What changes when a reader can learn from a clue?</a></p>
-<details class="finite-case"><summary>What happens at 64, 128 and 256 labels?</summary>
-<p>Take the point (1.5, 0.7). Each reader gets at most ⌊<i>d</i><sup>1.5</sup>⌋ patterns and ⌊<i>d</i><sup>0.7</sup>⌋ products. With all inputs and signs known, real coefficients and equal weights, the two tasks have zero private error. A single layout for both tasks gives these bounds.</p>
-<table><thead><tr><th scope="col">Labels</th><th scope="col">Patterns</th><th scope="col">Products</th><th scope="col">Γ</th></tr></thead><tbody>
-<tr><th scope="row">64</th><td>512</td><td>18</td><td>0</td></tr>
-<tr><th scope="row">128</th><td>1,448</td><td>29</td><td>&lt; 1/50,000</td></tr>
-<tr><th scope="row">256</th><td>4,096</td><td>48</td><td>0</td></tr>
-</tbody></table>
-<p>At 128 the upper bound leaves open whether zero is possible. The constructions hold independently of (G). <a href="./framework.pdf#page=8">TG §3A, pp. 8–10</a> explains why these sizes differ. The <a href="./framework.pdf#page=114">integer calculation</a> checks the small error.</p>
-</details>
-<details><summary>Read the boundary and its assumptions</summary>
-<div class="eq large">max(α − 1, 0)² + ω² = 1</div>
-<p>A pattern distributes a weighted sum of input products across the table. The product route multiplies a linear function of the first input for each column by a linear function of the second input for each row. The displayed exponents can vary by amounts that vanish as <i>d</i> grows. At the boundary the constants can matter. With one product, <a href="./framework.pdf#page=107">Theorem 16</a> gives the minimum number of patterns as ⌈<i>d</i>(<i>d</i> − 1)/4⌉ per reader.</p>
-<p>The two tasks attach opposite index pairs to the same cells. The proof assigns cells to one task or the other, then selects groups of entries where several pairs of indices determine one another. It only needs a large enough collection on which one reader must fail.</p>
-<p>When α + ω is below 2, the revised proof uses rank and conditional entropy. The wider result uses inequalities from OpenAI’s <a href="https://github.com/openai/math/tree/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026">Arithmetic Tensor Geometry</a> and <a href="https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026">Euclidean Geometry in the Asymptotic Spectrum of Tensors</a>. Those inequalities control the two ways of grouping indices at the same time. The lower bound uses alignment for real coefficients and parity for the integer model with modular corrections. The revision calls these inputs hypothesis (G). For the loss bound, it uses Lemmas I–III for real coefficients or I, II and IV for integers. The general construction for exact recovery uses V. See also <a href="./framework.pdf#page=61">the geometric lemmas in Appendix E</a>.</p>
-<p>At (1.5, 0.7) the sum of squares is 0.74, but the exponents add to 2.2. This point needs (G). For real coefficients and counts capped at <i>d</i><sup>1.5</sup> and <i>d</i><sup>0.7</sup>, the proof gives a lower bound of (1 − 100<i>d</i><sup>−1/1650</sup>)/2 or zero, whichever is larger. At ordinary table sizes that estimate can still give a lower bound of zero.</p>
-</details>
-</section>
-
-<section id="spectrum">
-<p class="eyebrow">Inside the proof · Tensor geometry and spectral points</p>
-<h2>Why is the boundary curved?</h2>
-<p>The two routes favor different angles. Inside the curve, one angle can lower both costs. On the curve, that advantage disappears. <a href="#conflict">Skip to the three-reader experiment ↓</a></p>
-<p>Our proof splits each index into two pieces and places the pieces at six sites. Look at the far left. In the first diagram, two pieces travel together on one thick wire. In the second, one goes up and the other goes down.</p>
-<p>Each wire costs its length times the number of bits it carries. Drag a blue corner to change the angle in both diagrams. Can you lower both costs as the orange nodes start to move apart?</p>
-<figure class="sheet six-lab">
- <div class="controls"><strong>Six sites, two ways to connect them</strong><a href="./framework.pdf#page=61">TG · Fig. 4 ↗</a></div>
- <div class="twin-routes">
-  <div>
-   <h3>Patterns</h3><p>Left vs. right</p>
-   <svg id="pattern-route" viewBox="-10 -4 340 278" role="img" aria-label="Pattern route. The left node gets both input indices and the right node gets both output indices."></svg>
-   <div class="route-change" id="pattern-change"></div>
-  </div>
-  <div>
-   <h3>Products</h3><p>Top vs. bottom</p>
-   <svg id="product-route" viewBox="-10 -4 340 278" role="img" aria-label="Product route. The upper node gets i and l, the lower node gets j and k. Each side site sends one digit to each node."></svg>
-   <div class="route-change" id="product-change"></div>
-  </div>
- </div>
- <div class="site-key"><span>Index sites</span><span>Channel between nodes</span></div>
- <div class="slider"><label for="angle">Angle from the horizontal <output id="angle-value" for="angle"></output></label>
-  <input type="range" min="0.1" max="89.9" step="any" id="angle" value="55">
- </div>
- <div class="angle-actions"><button class="ink-button" id="angle-left" type="button">30°</button><button class="ink-button" id="angle-right" type="button">75°</button><button class="ink-button" id="angle-fit" type="button">Find a common angle</button></div>
- <div id="angle-result" aria-live="polite" aria-atomic="true"><strong id="angle-status"></strong><p id="angle-note"></p></div>
- <div class="dual-sliders">
-  <div class="slider"><label for="pattern-width">Pattern width α <output id="pattern-value" for="pattern-width"></output></label><input type="range" min="0" max="2.1" step=".01" id="pattern-width" value="1.5"></div>
-  <div class="slider"><label for="product-width">Product width ω <output id="product-value" for="product-width"></output></label><input type="range" min="0" max="1.2" step=".01" id="product-width" value=".7"></div>
- </div>
- <div class="angle-actions"><button class="ink-button" id="geo-reset" type="button">Reset example</button><button class="ink-button" id="geo-edge" type="button">Try the boundary</button></div>
- <figcaption>The numbers are the initial slopes at the width limits, in normalized units. Negative means cheaper. Changing α or ω here also updates <a href="#width">the width plot above</a>.</figcaption>
-</figure>
-<p><strong>Why the angle matters.</strong> At 30° in the starting example, moving left and right helps the pattern route, but moving up and down hurts the product route. At 75° the roles reverse. At 55° both improve. This is how a circle enters the proof.</p>
-<details id="angle-math"><summary>Where do the two slopes and the circle come from?</summary>
- <p>Write <i>i, j</i> for the inputs and <i>k, l</i> for the output row and column. Split each index into two digits. The side sites hold <i>i</i>₀, <i>j</i>₀ and <i>k</i>₀, <i>l</i>₀. The other sites hold one digit each. The pattern route groups <i>ij | kl</i>. The product route groups <i>il | jk</i>.</p>
- <p>For two opposite tasks with equal width limits, test the balanced split <i>u</i> = ½. With <i>c</i> = cos θ and <i>s</i> = sin θ, the moving sites sit at (±<i>c</i>, ±<i>s</i>). Moving the central nodes away from the origin shortens some wires, but lengthens the channel between them.</p>
- <p>Differentiate <a href="./framework.pdf#page=62">equation (25)</a> at the origin. After division by 2 log₂ <i>d</i>, the leading upper bounds on the two slopes are</p>
- <div class="eq">α − 1 − cos θ &nbsp; and &nbsp; ω − sin θ.</div>
- <p>The thick horizontal wires carry two digits apiece. They account for the extra −1 in the first slope. Both bounds are strictly negative for some angle exactly when</p>
- <div class="eq">max(α − 1, 0)² + ω² &lt; 1.</div>
- <p>At equality there is no strict saving from this test. The paper uses a separate construction for exact recovery with suitable widths.</p>
-</details>
-<details id="spectral-score">
- <summary>How do spectral points turn these wires into a bound?</summary>
- <p>Consider one concrete diagram with <i>d</i> = 2<sup>2000</sup>. Each digit carries 1,000 bits. The two central nodes sit 0.10 units from the center, as drawn. Use log₂ <i>U</i>₀ = 2000α and log₂ <i>W</i> = 2000ω. These large numbers illustrate the proof’s accounting.</p>
- <table class="wire-costs"><caption>Equation (25) at the selected angle and widths</caption>
- <tbody><tr><th scope="row">Send everything from the center</th><td>8000</td></tr>
- <tr><th scope="row">Pattern cost C<sub>A</sub></th><td id="pattern-cost"></td></tr>
- <tr><th scope="row">Product cost C<sub>B</sub></th><td id="product-cost"></td></tr>
- <tr><th scope="row">Cost of combining routes σ</th><td id="join-cost"></td></tr>
- <tr><th scope="row">Bound max(C<sub>A</sub>, C<sub>B</sub>) + σ</th><td id="combined-cost"></td></tr>
- <tr><th scope="row">Saving Λ at this step</th><td id="route-saving"></td></tr></tbody></table>
- <p id="step-note"></p>
- <p>Each <strong>spectral point <i>f</i></strong> scores a tensor in a way that cannot increase under local linear maps. The same diagram must pass every such test. In <a href="./framework.pdf#page=62">TG §E.6</a> we normalize each test by its highest score per unit of geometry on a shared binary label.</p>
- <div class="eq">log₂ <i>f</i>(Z) ≤ <i>t</i><sub>f</sub> <span id="terminal-bound"></span></div>
- <p>Here Z is the relabeled sum of the two routes before integer corrections. For each subset A of at least two sites, divide log₂ <i>f</i>(D<sub>A</sub>(2)) by half the perimeter of its convex hull. The largest ratio is <i>t</i><sub>f</sub>. The table computes a bound valid for all these tests, without choosing one particular <i>f</i>. We round the coefficient in the inequality up.</p>
- <p>The wire bound uses the geometric results cited in <a href="./framework.pdf#page=61">Imported Lemma I</a>. The rest of the proof compares this bound with what the target requires.</p>
-</details>
-<p><strong>From wires to prediction.</strong> The proof uses spectral points to bound what the two routes can produce. If the target requires a higher score, local linear maps cannot close the gap. Additional estimates control approximation error. Under the hypotheses of <a href="./framework.pdf#page=5">Theorem 10</a>, inside the curve the two equally weighted tasks have optimal loss <i>E</i>* = Γ approaching ½ as the table grows. The wire saving Λ measures the reduction in the diagram’s cost. Γ measures the extra prediction loss from sharing a layout.</p>
-</section>
-
-<section id="conflict">
-<p class="eyebrow">Results 10A–10G · Joint predictions</p>
-<h2>Every pair fits. Why can’t all three?</h2>
-<p>Three readers share a 16 × 16 table. Each has four product channels and wants different bits in the column. Choose a pair or swap two bits. Hatching marks a wanted bit in the row.</p>
-<figure class="sheet bit-figure">
- <div class="controls"><div><span class="figid">05</span><strong>Eight bits, three readers</strong></div><button type="button" class="ink-button" id="bits-reset">Reset</button></div>
- <div class="pair-picks" role="group" aria-label="Fit a pair"><span>Fit</span>
-  <button data-pair="AB" type="button" aria-pressed="true">A + B</button><button data-pair="AC" type="button" aria-pressed="false">A + C</button><button data-pair="BC" type="button" aria-pressed="false">B + C</button>
- </div>
- <div class="word-strip"><span>Row <i>k</i></span><div id="rowbits" class="word-bits" role="group" aria-label="Row bits"></div></div>
- <div class="word-strip"><span>Column <i>l</i></span><div id="colbits" class="word-bits" role="group" aria-label="Column bits"></div></div>
- <p id="bit-hint" class="bit-hint" aria-live="polite">Select a bit on either line, then a bit on the other.</p>
- <div class="bill-head" aria-hidden="true"><span>Reader</span><span>Wants in column</span><span>Products</span></div>
- <div id="bit-bills" aria-live="polite" aria-atomic="true"></div>
- <figcaption id="bits-caption">For this split A and B use four products each. C needs sixteen under the same rule.</figcaption>
-</figure>
-<p><strong>All 70 ways to split the bits miss at least one reader.</strong> Could a more complicated permutation help? For a <i>d</i> × <i>d</i> table, give each reader one pattern and √<i>d</i> product channels (four at <i>d</i> = 16). Even with arbitrary permutations, the best mean loss tends to ⅓ as the tables grow. The <a href="./framework.pdf#page=11">three-reader argument</a> uses rank and counting.</p>
-<details><summary>See the three inequalities behind the conflict</summary>
-<p>Each letter stands for two bits. A uses <i>ab</i> for its first input, B uses <i>ac</i>, and C uses <i>ae</i>. The other four bits name the second input. A product associates the first input with the column and the second with the row.</p>
-<p>If <i>q</i> wanted bits sit in the row, the same number cross the other way. Guessing both strings takes 4<sup><i>q</i></sup> products. The display counts this construction. With four products, each reader can afford at most one crossing in each direction.</p>
-<div class="count-strip" id="bit-counts" aria-label="The three crossing counts"></div>
-<p>Write <i>r</i><sub>a</sub> for the number of <i>a</i> bits in the row, and similarly for the rest. The three counts sum to 4 + 2<i>r</i><sub>a</sub>, always at least 4. The three allowances sum to just 3. Any pair alone can meet its allowances.</p>
-<p>The counting argument covers direct splits. To handle arbitrary permutations, the proof reads a fractional split from the conditional entropies of a large set of cells. A matrix rank bound controls how many cells a narrow reader can get right. Here one pattern and √<i>d</i> product channels suffice for every pair, and the proof uses no outside geometric inequality. The limiting claim concerns a growing family. The optimum over all permutations at size 16 remains a separate question.</p>
-</details>
-</section>
-
-<section id="balance">
-<p class="eyebrow">Proposition 10G · A fixed channel budget</p>
-<h2>Can one table spread the loss?</h2>
-<p>Keep the same four channels. Divide the table into eight strips of two rows. Each strip skips one reader. Toggle between two choices per strip. Can you bring all three losses down to ⅜?</p>
-<figure class="sheet switch-figure">
- <div class="controls"><div><span class="figid">06</span><strong>One fixed table</strong></div><span class="fixed-width">4 channels each</span></div>
- <div class="pair-picks" role="group" aria-label="Omission schedule">
- <button type="button" data-schedule="255" aria-pressed="true">Skip C</button>
- <button type="button" data-schedule="0" aria-pressed="false">Split A / B</button>
- <button type="button" data-schedule="3" aria-pressed="false">Balance all</button>
- </div>
- <div id="switch-grid" class="switch-grid">
-  <div class="switch-left" aria-hidden="true"><span></span><b>A</b><b>B</b><b>C</b></div>
-
- </div>
- <div class="strip-key"><span><i class="yes-dot"></i>Exact</span><span><i class="no-dot"></i>Skipped</span><span>Tap a strip to switch it</span></div>
- <div class="loss-target" role="group" aria-label="Each reader’s loss"><p>Loss by reader <span>Best with these switches · 3/8</span></p><div><b>A</b><span class="track" aria-hidden="true"><i id="bar-a"></i></span><strong id="miss-a">0/8</strong></div><div><b>B</b><span class="track" aria-hidden="true"><i id="bar-b"></i></span><strong id="miss-b">0/8</strong></div><div><b>C</b><span class="track" aria-hidden="true"><i id="bar-c"></i></span><strong id="miss-c">8/8</strong></div></div>
- <div class="scores schedule-scores" aria-live="polite" aria-atomic="true">
-  <div>Mean loss<strong>1/3</strong></div><div>Worst loss<strong id="worst">8/8</strong></div>
- </div>
- <figcaption id="switch-caption">A and B see every strip. Try giving C a turn.</figcaption>
-</figure>
-<p><strong>One skip per strip fixes the mean loss at ⅓.</strong> With eight strips the best worst loss is ⅜. With the same √<i>d</i> channel budget, larger tables can bring the worst loss close to ⅓. <a href="#width">How many channels would two readers need for an exact fit?</a></p>
-<details><summary>How the same four channels work in every strip</summary>
-<p>Split each private pair into a first bit and a last bit. The three first bits, in A, B, C order, label a strip. The last digit of the strip label is C’s first bit. A zero nominates A to sit out and a one nominates B. Each switch either follows that nomination or skips C instead. This gives 256 schedules. Exactly 64 attain a worst loss of ⅜. This optimum is for these switches.</p>
-<p>The skipped reader’s last bit completes the row. The column holds both <i>a</i> bits and two slots. Normally A and B take those slots. If either sits out, C takes the vacant slot. Knowing the row tells us how to undo the assignment, so every address appears exactly once.</p>
-<p>A and B always know their own slot when served. C knows its slot from its first bit. Guess that reader’s first bit and the other slot’s bit. Both factors can now check the same two guesses. Four possibilities cover every strip together. The proof works with one fixed table.</p>
-</details>
-<details><summary>What happens with more readers?</summary>
-<p>For every fixed <i>n</i> ≥ 3 there is a family where any <i>n</i> − 1 readers can fit exactly. Serving all of them forces the best mean and the best worst loss to approach 1/<i>n</i>. A common address prefix spreads the omissions at the original width.</p>
-<p>More generally, list the groups that a split can serve. Give every reader one unit of required coverage. Let χ<sub>f</sub> be the minimum total weight of groups that cover each reader by at least one unit. The limiting worst loss is 1 − 1/χ<sub>f</sub>. For A, B and C, put half a unit on each pair. The total is 3/2, which gives loss 1/3.</p>
-<p>This formula applies to fixed task types in the paper’s address model, with known signs and full information. The general construction allows subpolynomial width factors. The special family above needs none.</p>
-</details>
-<details id="allocation"><summary>Follow the proof from 10A to 10G</summary>
-<p><strong><a href="./framework.pdf#page=79">10A</a> and <a href="./framework.pdf#page=81">10B</a>.</strong> Imagine drawing a pair of readers at random. A lottery can give each reader a fair chance, but we have to build one table. Divide the table into strips in the same proportions. With enough strips one fixed layout approaches the lottery’s gains. This gives the smallest possible worst loss in the limit.</p>
-<p><strong><a href="./framework.pdf#page=82">10C</a>, <a href="./framework.pdf#page=83">10D</a> and <a href="./framework.pdf#page=84">10E</a>.</strong> To prove a conflict, it suffices to exhibit a small group of readers. The number of address fields bounds the size of that group. Counting the possible witnesses gives a finite bound. Finding the largest compatible group remains NP-hard as the number of fields grows.</p>
-<p><strong><a href="./framework.pdf#page=85">10F</a> and <a href="./framework.pdf#page=87">10G</a>.</strong> At a fixed size, rounding the proportions and identifying the strips can cost channels. Result 10F accounts for both costs. In the special family above, 10G uses bits the readers already have. The switches show how the construction stays within four channels.</p>
-<p>For the general limiting bounds outside the rank range, the <a href="#width">same geometric assumptions</a> apply.</p>
-</details>
-</section>
-
-<section id="learning">
-<p class="eyebrow">Theorem 15 · Learning from a message</p>
-<h2>How much is a learned sign worth?</h2>
-<p>The product is known, but should the reader add it or subtract it? A training message gives a clue. Move the slider to see how a real coefficient and an integer coefficient use that clue.</p>
-<figure class="sheet sign-figure">
- <div class="controls"><div><span class="figid">07</span><strong>Prediction after training</strong></div><button type="button" id="sign-reset" class="ink-button">Reset</button></div>
- <svg role="img" id="sign-svg" viewBox="0 0 570 248" aria-label="Saved squared error for real and integer predictions"></svg>
- <div class="slider"><label for="confidence">Chance of a positive sign <output id="sign-probability" for="confidence">90%</output></label><input id="confidence" type="range" min="50" max="100" step="1" value="90"></div>
- <div class="presets"><button type="button" data-chance="50">No clue</button><button type="button" data-chance="75">75% chance</button><button type="button" data-chance="100">Certain</button></div>
- <div class="gain-values"><span>Real <b id="real-gain">64%</b></span><span>Integer <b id="int-gain">60%</b></span></div>
- <figcaption id="sign-caption" aria-live="polite"></figcaption>
-</figure>
-<p>At <strong>75%</strong>, a real reader can save a quarter of the error. An integer reader saves nothing. <a href="./framework.pdf#page=15">Theorem 15</a> uses the message to value each task, then chooses a common layout. A different message can change which tasks get served.</p>
-<details><summary>How one message leads to two different gains</summary>
-<p>Consider three equally weighted tasks with all inputs visible. In this example A and B compete for space, while C can join either one. A message reveals A’s sign and makes each of B and C positive with probability ¾. Serve A and C, and predict zero for B.</p>
-<p>At the constructed widths, real readers save (1 + 0 + ¼)/3 = <strong>5/12</strong> of the original error. Integer readers save (1 + 0 + 0)/3 = <strong>1/3</strong>. These gains are <a href="./framework.pdf#page=16">conditional on that message</a>. This example uses the two orders in <a href="#layout">the table and transpose problem</a> under (G).</p>
-</details>
-<details><summary>Recover the weights used in the proof</summary>
-<p>With probability <i>p</i> ≥ ½ of a positive sign, the conditional mean is <i>b</i> = 2<i>p</i> − 1. Using coefficient <i>c</i> saves 2<i>cb</i> − <i>c</i>² relative to predicting zero. A real reader chooses <i>c</i> = <i>b</i>. An integer reader chooses 0 or 1. For a perfectly readable product the gains are <i>b</i>² and max(0, 2<i>b</i> − 1). For an arbitrary integer layout the latter factor gives an upper bound on the fraction of the known-sign gain. If inputs are randomly hidden, the reader fixes its coefficients before the mask is drawn.</p>
-<p>For the two real readers at fixed widths, write <i>g</i>₁ and <i>g</i>₂ for the gains of one layout when the signs are known. The curve <i>h</i>(θ) = max<sub>layout</sub> (<i>g</i>₁ + θ<i>g</i>₂) suffices. Add squared conditional means in each group. Put the larger sum first, use the smaller divided by the larger as θ, then multiply the curve value by the larger sum. Two zero sums contribute zero. See <a href="./framework.pdf#page=17">the calculation in §7</a>.</p>
-</details>
-</section>
-
-<section id="steps">
-<h2>Can a short test predict a long training run?</h2>
-<p>You can test each feature separately before paying for a full run. Two possible targets pass exactly the same tests. How far apart can their final losses be?</p>
-<div class="runpanel">
- <div class="runcontrols"><label for="horizon">Gradient steps</label><input type="range" min="1" max="16" step="1" value="1" id="horizon"><output id="steps-value" for="horizon">1</output></div>
- <svg viewBox="0 0 560 318" role="img" aria-labelledby="run-title run-desc">
- <title id="run-title">Which losses can look identical on single-feature tests?</title>
- <desc id="run-desc">The blue region contains all indistinguishable pairs of losses. The short orange line measures the greatest vertical distance to the diagonal. The longer one measures the full chord.</desc>
- <path id="compatible" fill="#dfeff4" stroke="#11607b" stroke-width="2"/>
- <path d="M66 18V266H314" stroke="#546574" fill="none"/><path d="M66 266L314 18" stroke="#546574" stroke-dasharray="5 5" fill="none"/>
- <g class="run-axes" fill="#233846" font-size="17"><text x="48" y="272">0</text><text x="48" y="26">1</text><text x="310" y="287">1</text><text x="190" y="304" text-anchor="middle">Loss on target A</text><text transform="translate(31 142) rotate(-90)" text-anchor="middle">Loss on target B</text></g>
- <g stroke-linecap="round" fill="none"><path id="loss-line" stroke="#a54120" stroke-width="5"/><path id="cost-line" stroke="#11607b" stroke-width="5"/></g>
- <g class="run-keys" font-size="18"><text x="345" y="72" fill="#a54120">Loss uncertainty</text><text x="345" y="115" font-size="36" fill="#a54120" id="loss-value">0.250</text>
- <text x="345" y="171" fill="#11607b">Sharing uncertainty</text><text x="345" y="214" font-size="36" fill="#11607b" id="cost-value">0.472</text></g>
- </svg>
- <p id="run-caption" aria-live="polite"></p>
-</div>
-<p>Each point in blue is one possible pair of normalized squared losses. The orange line measures distance from equal losses. The blue line reaches farther because sharing compares two decisions, a common choice and a private one. They can move in opposite directions.</p>
-<p>Here the feature matrix stays fixed during training and the scaled spectrum lies in [0, 1]. With all tests involving up to <i>h</i> features, a fixed small worst-case tolerance takes order √<i>T</i> for <i>T</i> steps. This counts the length of a test, not how many tests must be run. See the <a href="./framework.pdf#page=133">one-step proof</a>, then <a href="./T7.pdf#page=15">T7 on measurement</a> and <a href="./T6.pdf#page=104">T6 on choosing a run</a>.</p>
-</section>
-<section id="paired" aria-labelledby="paired-heading">
-<div class="section-tag"><span class="pc-mark">P-C</span> Synthetic video experiment</div>
-<h2 id="paired-heading">What does a video model forget?</h2>
-<p>A tiny camera records two pixels. Each gets brighter or darker three times. A model compresses those six changes into two numbers. Can we still predict what happens in the next clip?</p>
-<div class="pc-signs">
- <div class="pc-intro">A brighter pixel gives +1, a darker one −1. The simulator secretly splits the six changes into two groups of three. Multiply each group to get A and B. <span>Try flipping a sign.</span></div>
- <div class="pc-triples" aria-label="An example clip" role="group">
-  <div data-triple="A"><b>A</b><button type="button">+</button><button type="button">+</button><button type="button">−</button><span>=</span><strong>−1</strong></div>
-  <div data-triple="B"><b>B</b><button type="button">+</button><button type="button">−</button><button type="button">−</button><span>=</span><strong>+1</strong></div>
- </div>
- <div class="pc-answer" aria-live="polite" aria-atomic="true"><span>Sign of B <b id="pc-b">+1</b></span><span>Do they agree? <b id="pc-match">No</b></span></div>
-</div>
-<noscript><p>Each of two hidden groups contains three brightness changes. A change is +1 or −1. Multiply the signs in each group to get A and B.</p></noscript>
-<h3>One model or two?</h3>
-<p>We want to predict B and agreement in the next clip. We can store A and B, or store A and their agreement (+1 for yes, −1 for no). Each prediction uses a weighted sum of the two noisy numbers plus a constant. We average the two squared errors. Lower is better.</p>
-<figure class="pc-menu">
- <table aria-label="Mean squared prediction errors of the two encoders">
-  <thead><tr><th scope="col">Stored clues</th><th scope="col">Sign of B</th><th scope="col">Agreement</th><th scope="col">Mean</th></tr></thead>
-  <tbody>
-   <tr><th scope="row">A, B</th><td><b>0.5863</b></td><td>1</td><td class="pc-common"><strong>0.7931</strong></td></tr>
-   <tr><th scope="row">A, agreement</th><td>1</td><td><b>0.6968</b></td><td>0.8484</td></tr>
-  </tbody>
- </table>
- <div class="pc-formula">
-  <div>Best shared<strong>0.7931</strong></div><span>−</span>
-  <div>Best separate<strong>0.6415</strong></div><span>=</span>
-  <div>Cost Γ<strong>0.1516</strong></div>
- </div>
- <figcaption>Pick the row with the lowest mean, or take the best entry in each task column. Sharing keeps the same score on B but raises the error on agreement from 0.6968 to 1. Half that increase is Γ.</figcaption>
-</figure>
-<details><summary>Why does the missing clue cost 1?</summary>
-<p>Multiplying the two signs would reveal agreement. Our readers can only use weighted sums, so that shortcut is unavailable. In this model, the missing product has zero correlation with both stored signals. A loss of 1 is what you get by predicting zero every time.</p>
-<p>Each sign is equally likely to be positive or negative. Across clips, the correlations of A and B are 0.86 and 0.66. Their flips are independent, so the agreement correlation is 0.5676. The codes are (A, vB) and (AB, vA), with v² = 189/160. Each coordinate has independent noise of standard deviation 0.25. For example, the loss on B is 1 − 0.66²v²/(v² + 0.25²).</p>
-<p>The example above changes one clip. The table averages over the whole simulator. Γ here compares just these two encoders.</p>
-</details>
-<h3>Can we measure the cost from pairs alone?</h3>
-<p>Each clip has 64 possible patterns. That makes 4,096 possible pairs of consecutive clips. Even with 8,192 pairs, over 1,800 combinations went unseen in every trial. We can still compare the two encoders because both face the same uncertainty about the future.</p>
-<figure class="pc-lab" id="pc-samples">
- <div class="pc-top"><strong>Pairs per trial</strong><div class="pc-tabs" role="group" aria-label="Number of pairs used to check each trial">
-  <button type="button" data-pairs="0" aria-pressed="true">8,192</button>
-  <button type="button" data-pairs="1" aria-pressed="false">32,768</button>
- </div></div>
- <div class="pc-chart" role="img" aria-label="Intervals for the cost of sharing across 32 trials" id="pc-chart">
-  <span class="pc-upper">0.22</span><span class="pc-lower">0</span>
-  <div class="pc-bars" id="pc-bars"></div>
-  <div class="pc-true"><span>0.1516</span></div>
- </div>
- <div class="pc-legend"><span>One interval per trial</span><span>Estimate</span><span>True Γ</span></div>
- <div class="pc-summary" aria-live="polite" aria-atomic="true"><span>Median estimate <b id="pc-estimate">0.15153</b></span><span>Median interval width <b id="pc-span">0.1692</b></span></div>
- <figcaption>All 32 intervals contain the true cost and exclude zero at both sample sizes. Four times as many pairs roughly halve the typical interval width. Each interval has a 95% confidence guarantee for its own trial.</figcaption>
-</figure>
-<details><summary>What replaces the table of 4,096 probabilities?</summary>
-<p>First we look for the two hidden groups of three changes using 8,192 separate pairs. We measure 21 correlations across time, one for each of the 20 triples and one for the product of all six signs. In all 32 trials, the three strongest correlations picked out the two hidden triples and their product.</p>
-<p>We then freeze the questions and encoders. On fresh pairs we estimate the moments needed to fit each reader. A simultaneous bound on these squared errors gives the interval for Γ. It uses the known range of the simulator’s signals and noise scale. The larger sample includes the smaller one.</p>
-<p>This calculation estimates a difference of weighted losses. Learning how much even an ideal predictor could infer from the entire first clip can require repeated copies of that clip with independently drawn futures. See <a href="./T8.pdf#page=12">T8, Theorem 9</a> for the paired estimation idea.</p>
-</details>
-
-<h3 id="retrain">Would another training run help?</h3>
-<p>Now we train networks to compress the clip. We add A as a third question. The score measures how much the compression hurts the hardest combination of all three questions. Lower is better.</p>
-<p>A <strong>fixed prediction head</strong> trains the model to recover the two strongest signals. A <strong>spectral penalty</strong> puts pressure on the combination the model predicts worst. Try adding that penalty, then try using it on its own.</p>
-<figure class="pc-lab" id="pc-recipe">
- <div class="pc-top"><strong>Compare with fixed</strong><div class="pc-tabs" role="group" aria-label="Training loss added to the common baseline">
-  <button type="button" data-recipe="2" aria-pressed="true">Fixed + spectral</button>
-  <button type="button" data-recipe="1" aria-pressed="false">Spectral only</button>
- </div></div>
- <div class="pc-means">
-  <div>Fixed mean<strong id="pc-anchor">0.32217562</strong></div>
-  <div><span id="pc-rival">Combined mean</span><strong id="pc-alt">0.32217393</strong></div>
- </div>
- <div class="pc-verdict" id="pc-verdict">7 better · 4 worse · 1 unclear</div>
- <p class="pc-tap">Choose a run to compare the sample verdict with the simulator.</p>
- <div id="pc-runs" role="group" aria-label="Twelve matched training runs"></div>
- <div class="pc-readout" aria-live="polite" aria-atomic="true">
-  <p><b id="pc-selection">Run 6</b><span id="pc-observed"></span></p>
-  <p id="pc-explain"></p>
- </div>
- <figcaption id="pc-conclusion">Adding a spectral penalty to the fixed head cut the mean score by just 0.0000017. The spectral term alone did worse in 11 of 12 runs.</figcaption>
-</figure>
-<details><summary>How we checked the 36 networks</summary>
-<p>For each of 12 seeds we trained three networks with the same starting weights and batches. Each network used two hidden layers of 64 units and a two-number output. All variants used the same alignment and Gaussian matching losses and 500 Adam updates. The buttons change which prediction loss we added.</p>
-<p>Each run used 8,192 clip pairs to estimate the 21 correlations. The simulator used correlations (0.86, 0.66) for discovery and evaluation and (0.90, 0.58) for the training batches. For each fitted encoder we refit the best affine reader with noise standard deviation 0.25. We subtract the best error given the full first clip, then maximize over linear combinations whose squared weights sum to one.</p>
-<p>For each comparison, the two networks must face the same unknown correlations. We check the sign of the improvement across a joint 95% confidence region for these 12 runs. We also know the simulator’s actual correlations, so we can check the true ordering separately. Three orthogonal prediction directions must pass through two numbers. At least one combination is invisible to every linear reader, so the score is at least 0.5676² = 0.32216976.</p>
-<p>For the fitted networks, the mean reduction from adding the penalty lies between 0.0000004 and 0.0000033 at joint confidence of at least 95%. An earlier pilot using a full transition table gave the opposite sign. These synthetic results do not establish a benefit on new runs or on natural video.</p>
-</details>
-<p class="ref">The first experiment measures <a href="./framework.pdf#page=20">the price of sharing</a> between two tasks. The second measures the change in the worst prediction error after retraining. Both use synthetic clips.</p>
-</section>
-<section id="test">
-<h2>An experiment to try</h2>
-<p>To test a real video model, ask it to reconstruct a clip and answer a question about it. Hold the data and the types of decoder fixed.</p>
-<ol class="experiment-list">
-<li><strong>01 · Separate</strong>Fit one encoder per task. Record the two losses.</li>
-<li><strong>02 · Shared</strong>Fit a common encoder. Compare both the mean and the worst loss.</li>
-<li><strong>03 · More capacity</strong>Raise the budget. Does the gap shrink, or does every model improve?</li>
-</ol>
-<p>These runs measure achieved performance. A gap can also come from incomplete training. Use matched optimization effort and repeated fits.</p>
-</section>
-<section id="series">
-<h2>How the ten papers fit together</h2>
-<p>Start with <a href="./framework.pdf#page=20">TG</a> to define the price of sharing. Then <a href="./GST.pdf#page=3">GST</a> asks how well a report about candidate models can identify that price. Pick one of the eight questions to see an example.</p>
+<section id="series" class="chapter" aria-labelledby="series-title">
+ <div class="section-tag">Theory map</div>
+ <h2 id="series-title">One question, ten papers</h2>
+ <p>TG defines the cost of sharing. GST asks what we can learn about it from scores. Eight papers explore the choices that shape that cost.</p>
 <figure class="theory-map" id="map" aria-labelledby="map-head">
-<figcaption id="map-head">Two starting points, eight questions</figcaption>
-<div id="map-intro" hidden>Choose a question below to preview a paper.</div>
+<figcaption class="sr" id="map-head">Two starting points, eight questions</figcaption>
+<div id="map-intro" hidden>Select a paper from T1–T8 to preview it.</div>
 <a class="map-root" href="./framework.pdf"><strong>TG</strong> What does sharing cost? <em>Γ</em></a>
 <a class="map-root gst-root" href="./GST.pdf"><strong>GST</strong> What can the scores tell us?</a>
 <div class="branches">
@@ -722,7 +245,7 @@
 </div>
 <p id="map-fallback">T4 uses T3’s real width bound when corrections are forbidden. With corrections, <a href="./T4.pdf#page=5">T4, Theorem 4.2</a> counts the channels shared across output lines.</p>
 </figure>
-<details id="directory" open><summary>All papers and author PDFs</summary>
+<details id="directory"><summary>All ten papers &amp; PDFs</summary>
 <p class="directory-date">December 28, 2026 · The PDFs are the author’s copies. Each Hexagon link opens the matching public version.</p>
 <h3>Framework and companion</h3>
 <ul class="series-list">
@@ -740,23 +263,48 @@
 <li id="T7"><span>T7</span><div><a class="series-title" href="./T7.pdf" title="Tensor Geometry of Measurement: Identifiability and the Cost of Sharing">Measurement</a><p>Can tests on individual features and pairs predict the cost of sharing features between two video tasks?</p><small>v3 · Published · 20 pages</small></div><div class="series-files"><a href="./T7.pdf" aria-label="Read T7 PDF">PDF ↗</a><a href="https://hexagonmath.org/abs/2612.08678v3" aria-label="View T7 on Hexagon">Hexagon ↗</a></div></li>
 <li id="T8"><span>T8</span><div><a class="series-title" href="./T8.pdf" title="Tensor Geometry of Shared Signals: Spectral Identification and Minimax Sample Complexity">Shared signals</a><p>Two encoders return (A, B) and (A, C) for independent fair signs. How can we find the one common signal after both encoders rotate their outputs?</p><small>v1 · Published · 24 pages</small></div><div class="series-files"><a href="./T8.pdf" aria-label="Read T8 PDF">PDF ↗</a><a href="https://hexagonmath.org/abs/2612.10509v1" aria-label="View T8 on Hexagon">Hexagon ↗</a></div></li>
 </ul>
-<p class="ref">For training decisions, read <a href="#T7">T7</a> before <a href="#T6">T6</a>. T1 includes its technical appendices. See how paired observations help in the <a href="#paired">synthetic video experiment</a>.</p>
+<p class="ref">For training decisions, read <a href="#T7">T7</a> before <a href="#T6">T6</a>. T1 includes its technical appendices. See how paired observations help in the <a href="./prediction.html#paired">synthetic video experiment</a>.</p>
 </details>
 </section>
-<section id="cite">
-<h2>Papers &amp; further reading</h2>
-<p class="ref"><a href="https://arxiv.org/abs/2612.37997"><strong>Tensor Geometry of Shared Representations: Information, Realizability, and Learning</strong></a><br>Zhongpai Gao · arXiv:2612.37997 · December 2026</p>
-<p class="ref">The arXiv record can lag the author’s copy during review. Page links use the PDFs on this site. The supplement has its own page numbers.</p>
-<dl class="paper-guide">
- <div><dt><a href="./framework.pdf" type="application/pdf">TG PDF · 138 pp.</a></dt><dd>The first 19 pages go from <a href="#layout">four products</a> to the choice of a shared layout and how <a href="#learning">training changes that choice</a>.</dd></div>
- <div><dt><a href="./framework.pdf#page=2">Proof guide · p. 2</a></dt><dd>In Appendices A–J, jump to <a href="./framework.pdf#page=48">the width bounds</a>, <a href="./framework.pdf#page=79">fair sharing</a> or <a href="./framework.pdf#page=92">learning with a shared decision</a>. See also the <a href="#allocation">interactive guide to 10A–10G</a>.</dd></div>
- <div><dt><a href="./applications.pdf" type="application/pdf">Supplement · 33 pp.</a></dt><dd><em>Shared Decisions in Prediction</em> starts with the <a href="#camera">camera</a> and applies the same comparison to rendering, video questions and other prediction tasks.</dd></div>
- <div><dt><a href="./GST.pdf">GST PDF · 70 pp.</a></dt><dd><em>Geometric Spectral Theory of Shared Representations: Sharp Bounds from Joint Loss Moments</em> · Zhongpai Gao · submitted to arXiv. See <a href="./GST.pdf#page=2">the four-model example</a>, <a href="./GST.pdf#page=9">its sharp bound</a> and <a href="./GST.pdf#page=15">how sampling changes the question</a>.</dd></div>
-</dl>
-<details><summary>Applications and related work</summary>
-<p>In the supplement, see <a href="./applications.pdf#page=5">rendering</a>, <a href="./applications.pdf#page=12">video questions</a>, <a href="./applications.pdf#page=17">distribution matching</a> and <a href="./applications.pdf#page=28">resource decisions</a>.</p>
-<p>Pengbin Feng’s <a href="https://arxiv.org/abs/2612.21913v1">Arithmetic Tensor Geometry and the Cost of Sharing Information</a> studies prescribed wiring. Here the readers choose a common layout. Muhammad Maaz’s <a href="https://www.mmaaz.ca/writings/tensorgeometry.html">An optimization view on tensor geometry</a> inspired the question in 10C of how few tasks can prove a conflict. The proof uses the constraints on the address bits.</p>
-</details>
+<section class="chapter" id="experiments" aria-labelledby="labs-heading">
+ <div class="section-tag">Six more experiments</div>
+ <h2 id="labs-heading">More ways to share</h2>
+ <div class="gallery">
+  <a href="./frames.html">
+   <svg viewBox="0 0 96 56" aria-hidden="true"><rect x="9" y="9" width="31" height="28" rx="4"/><rect x="56" y="9" width="31" height="28" rx="4"/><path class="cold" d="M22 15l10 2-4 14-10-2z"/><path class="hot" d="M65 17l10-2 4 14-10 2z"/><path d="M24 38v10h48V38M48 48v6"/></svg>
+   <span><small>Frame selection</small><strong>Which frame survives?</strong><span>Give two classifiers a single frame of video.</span></span>
+   <i aria-hidden="true">↗</i>
+  </a>
+  <a href="./one-bit.html">
+   <svg viewBox="0 0 96 56" aria-hidden="true"><circle class="hot" cx="11" cy="12" r="5"/><circle class="cold" cx="11" cy="44" r="5"/><path d="M16 12C30 12 23 28 36 28M16 44C30 44 23 28 36 28M60 28C73 28 66 12 80 12M60 28C73 28 66 44 80 44"/><rect x="36" y="15" width="24" height="26" rx="4"/><path d="M45 25l4-4v14m-4 0h8"/><rect class="cold" x="80" y="7" width="10" height="10" rx="1"/><circle class="hot" cx="85" cy="44" r="5"/></svg>
+   <span><small>Encoding</small><strong>What fits in one bit?</strong><span>Encode two lights, then compare two camera designs.</span></span>
+   <i aria-hidden="true">↗</i>
+  </a>
+  <a href="./routing.html">
+   <svg viewBox="0 0 96 56" aria-hidden="true"><path d="M8 12h27v31H8zM8 27.5h27M21.5 12v31M61 12h27v31H61zM61 27.5h27M74.5 12v31"/><path class="cold" d="M9 13h11.5v13.5H9zM75.5 28.5H87V42H75.5z"/><path class="hot" d="M22.5 28.5H34V42H22.5zM62 13h11.5v13.5H62z"/><path d="M40 22h16l-4-4m4 15H40l4 4"/></svg>
+   <span><small>Theorem 10</small><strong>Does the layout matter?</strong><span>Swap cells in two tables and explore the width bound.</span></span>
+   <i aria-hidden="true">↗</i>
+  </a>
+  <a href="./conflict.html">
+   <svg viewBox="0 0 96 56" aria-hidden="true"><circle cx="36" cy="22" r="17"/><circle cx="60" cy="22" r="17"/><circle cx="48" cy="36" r="17"/><circle class="cold" cx="48" cy="14" r="3.8"/><circle class="cold" cx="35" cy="32" r="3.8"/><circle class="hot" cx="61" cy="32" r="3.8"/></svg>
+   <span><small>Results 10A–10G</small><strong>Can all three fit?</strong><span>Balance the errors when every pair of readers fits.</span></span>
+   <i aria-hidden="true">↗</i>
+  </a>
+  <a href="./training.html">
+   <svg viewBox="0 0 96 56" aria-hidden="true"><path d="M9 6v41h78"/><path class="line-cold" d="M11 8C23 25 32 27 42 34S74 42 85 42"/><path class="line-hot" d="M11 8C23 25 33 26 42 26H85"/><path d="M28 6v41" stroke-dasharray="2 4"/><circle class="cold" cx="85" cy="42" r="3.5"/><circle class="hot" cx="85" cy="26" r="3.5"/></svg>
+   <span><small>Theorem 15</small><strong>What can training buy?</strong><span>Change the strength of a clue or the number of steps.</span></span>
+   <i aria-hidden="true">↗</i>
+  </a>
+  <a href="./prediction.html">
+   <svg viewBox="0 0 96 56" aria-hidden="true"><rect x="8" y="9" width="29" height="38" rx="4"/><rect x="59" y="9" width="29" height="38" rx="4"/><path d="M43 28h10l-4-4m4 4-4 4"/><path class="line-hot" d="M14 18h7m-3.5-3.5v7M25 18h6m-3-3.5v7M14 28h7M25 38h6M65 18h7M76 28h6m-3-3.5v7M65 38h7m-3.5-3.5v7"/><path d="M14 38h7m-3.5-3.5v7M25 28h6M76 18h6M65 28h7M76 38h6"/></svg>
+   <span><small>P-C · Synthetic video</small><strong>Which cues survive?</strong><span>Measure Γ from pairs of clips and compare training runs.</span></span>
+   <i aria-hidden="true">↗</i>
+  </a>
+ </div>
+</section>
+<section id="cite" class="chapter" aria-labelledby="cite-title">
+ <h2 id="cite-title">Cite &amp; read further</h2>
+ <div class="cite-row">
 <details class="citation"><summary>Cite TG</summary>
 <button class="ink-button" type="button" id="copy">Copy BibTeX</button>
 <pre id="bib">@misc{gao2026tensorgeometry,
@@ -781,9 +329,20 @@
   url = {https://gaozhongpai.github.io/TensorGeometry/GST.pdf}
 }</pre>
 </details>
+ <details class="more-reading"><summary>Reading guide &amp; related work</summary>
+<p class="ref"><a href="https://arxiv.org/abs/2612.37997"><strong>Tensor Geometry of Shared Representations: Information, Realizability, and Learning</strong></a><br>Zhongpai Gao · arXiv:2612.37997 · December 2026</p>
+<p class="ref">The arXiv record can lag the author’s copy during review. Page links use the PDFs on this site. The supplement has its own page numbers.</p>
+<dl class="paper-guide">
+ <div><dt><a href="./framework.pdf" type="application/pdf">TG PDF · 138 pp.</a></dt><dd>The first 19 pages go from <a href="./routing.html#layout">four products</a> to the choice of a shared layout and how <a href="./training.html#learning">training changes that choice</a>.</dd></div>
+ <div><dt><a href="./framework.pdf#page=2">Proof guide · p. 2</a></dt><dd>In Appendices A–J, jump to <a href="./framework.pdf#page=48">the width bounds</a>, <a href="./framework.pdf#page=79">fair sharing</a> or <a href="./framework.pdf#page=92">learning with a shared decision</a>. See also the <a href="./conflict.html#allocation">interactive guide to 10A–10G</a>.</dd></div>
+ <div><dt><a href="./applications.pdf" type="application/pdf">Supplement · 33 pp.</a></dt><dd><em>Shared Decisions in Prediction</em> starts with the <a href="./one-bit.html#camera">camera</a> and applies the same comparison to rendering, video questions and other prediction tasks.</dd></div>
+ <div><dt><a href="./GST.pdf">GST PDF · 70 pp.</a></dt><dd><em>Geometric Spectral Theory of Shared Representations: Sharp Bounds from Joint Loss Moments</em> · Zhongpai Gao · submitted to arXiv. See <a href="./GST.pdf#page=2">the four-model example</a>, <a href="./GST.pdf#page=9">its sharp bound</a> and <a href="./GST.pdf#page=15">how sampling changes the question</a>.</dd></div>
+</dl>
+<p>In the supplement, see <a href="./applications.pdf#page=5">rendering</a>, <a href="./applications.pdf#page=12">video questions</a>, <a href="./applications.pdf#page=17">distribution matching</a> and <a href="./applications.pdf#page=28">resource decisions</a>.</p>
+<p>Pengbin Feng’s <a href="https://arxiv.org/abs/2612.21913v1">Arithmetic Tensor Geometry and the Cost of Sharing Information</a> studies prescribed wiring. Here the readers choose a common layout. Muhammad Maaz’s <a href="https://www.mmaaz.ca/writings/tensorgeometry.html">An optimization view on tensor geometry</a> inspired the question in 10C of how few tasks can prove a conflict. The proof uses the constraints on the address bits.</p>
+</details>
+ </div>
 </section>
-</article>
-</div>
 </main>
 <footer><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a>
 <a class="flow-link" href="./flow.svg?v=amber" aria-label="View the animated Tensor Geometry logo" title="View the animated logo"><img src="./icon.svg?v=amber" width="32" height="32" alt=""></a>

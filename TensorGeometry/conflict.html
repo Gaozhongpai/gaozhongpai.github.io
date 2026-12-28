@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffefa">
+<title>Every pair fits. Why can’t all three? · Tensor Geometry</title>
+<meta name="description" content="Share a table among three readers. Rearrange eight bits, then balance the errors by choosing which rows to skip.">
+<link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/conflict.html">
+<link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
+<meta property="og:title" content="Every pair fits. Why can’t all three? · Tensor Geometry">
+<meta property="og:description" content="Share a table among three readers. Rearrange eight bits, then balance the errors by choosing which rows to skip.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
+<meta property="og:image:alt" content="Tensor Geometry of Shared Representations. Three input ribbons meet in a shared diamond and branch into two outputs.">
+<meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/conflict.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
+<link rel="stylesheet" href="./reading.css?rev=28">
+<link rel="stylesheet" href="./models.css?rev=28">
+<link rel="stylesheet" href="./guide.css?rev=28">
+<script defer src="./experiment.js?rev=28"></script>
+<script defer src="./conflict.js?rev=28"></script>
+<script defer src="./guide.js?rev=28"></script>
+<noscript><style>.sheet,.start,#jump,.runpanel{display:none!important}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#article">Skip to content</a>
+<header class="mast">
+ <a href="./" class="brand"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture>Tensor Geometry</a>
+ <nav aria-label="Main"><a href="./#experiments">Experiments</a><a class="mast-map" href="./#map"><span>Theory map</span><b>Map</b></a></nav>
+</header>
+<main id="article">
+<div class="folio">
+<nav id="pocket-nav" aria-label="Jump to a section" hidden>
+ <label for="jump">Explore</label><select id="jump"></select><a href="#top" aria-label="Back to top">↑</a>
+</nav>
+<aside aria-label="On this page">
+<nav id="outline" aria-label="Sections">
+<p>In this experiment</p>
+<a href="#conflict">Fit a pair</a>
+<a href="#balance">Balance the loss</a>
+<a href="#allocation">Proof guide</a>
+</nav>
+</aside>
+<article>
+<noscript><p>Enable JavaScript for the interactive figures. The notes below explain the calculations.</p></noscript>
+<section id="conflict">
+<div class="section-tag"><a href="./framework.pdf#page=79">TG</a> Results 10A–10G</div>
+<h1>Every pair fits. Why can’t all three?</h1>
+<p>A reader is a model that looks up a product in a table. Three readers share a 16 × 16 table, so rearranging the cells for one changes the layout for all three. Each reader has four product channels and wants different bits in the column. Choose a pair or swap two bits. Hatching marks a wanted bit in the row.</p>
+<figure class="sheet bit-figure">
+ <div class="controls"><div><strong>Eight bits, three readers</strong></div><button type="button" class="ink-button" id="bits-reset">Reset</button></div>
+ <div class="pair-picks" role="group" aria-label="Fit a pair"><span>Fit</span>
+  <button data-pair="AB" type="button" aria-pressed="true">A + B</button><button data-pair="AC" type="button" aria-pressed="false">A + C</button><button data-pair="BC" type="button" aria-pressed="false">B + C</button>
+ </div>
+ <div class="word-strip"><span>Row <i>k</i></span><div id="rowbits" class="word-bits" role="group" aria-label="Row bits"></div></div>
+ <div class="word-strip"><span>Column <i>l</i></span><div id="colbits" class="word-bits" role="group" aria-label="Column bits"></div></div>
+ <p id="bit-hint" class="bit-hint" aria-live="polite">Select a bit on either line, then a bit on the other.</p>
+ <div class="bill-head" aria-hidden="true"><span>Reader</span><span>Wants in column</span><span>Products</span></div>
+ <div id="bit-bills" aria-live="polite" aria-atomic="true"></div>
+ <figcaption id="bits-caption">For this split A and B use four products each. C needs sixteen under the same rule.</figcaption>
+</figure>
+<p><strong>All 70 ways to split the bits miss at least one reader.</strong> Could a more complicated permutation help? For a <i>d</i> × <i>d</i> table, give each reader one pattern and √<i>d</i> product channels (four at <i>d</i> = 16). Even with arbitrary permutations, the best mean loss tends to ⅓ as the tables grow. The <a href="./framework.pdf#page=11">three-reader argument</a> uses rank and counting.</p>
+<details><summary>See the three inequalities behind the conflict</summary>
+<p>Each letter stands for two bits. A uses <i>ab</i> for its first input, B uses <i>ac</i>, and C uses <i>ae</i>. The other four bits name the second input. A product associates the first input with the column and the second with the row.</p>
+<p>If <i>q</i> wanted bits sit in the row, the same number cross the other way. Guessing both strings takes 4<sup><i>q</i></sup> products. The display counts this construction. With four products, each reader can afford at most one crossing in each direction.</p>
+<div class="count-strip" id="bit-counts" role="group" aria-label="The three crossing counts"></div>
+<p>Write <i>r</i><sub>a</sub> for the number of <i>a</i> bits in the row, and similarly for the rest. The three counts sum to 4 + 2<i>r</i><sub>a</sub>, always at least 4. The three allowances sum to just 3. Any pair alone can meet its allowances.</p>
+<p>The counting argument covers direct splits. To handle arbitrary permutations, the proof reads a fractional split from the conditional entropies of a large set of cells. A matrix rank bound controls how many cells a narrow reader can get right. Here one pattern and √<i>d</i> product channels suffice for every pair, and the proof uses no outside geometric inequality. The limiting claim concerns a growing family. The optimum over all permutations at size 16 remains a separate question.</p>
+</details>
+</section>
+
+<section id="balance">
+<p class="eyebrow">Proposition 10G · A fixed channel budget</p>
+<h2>Can one table spread the loss?</h2>
+<p>Keep the same four channels. Divide the table into eight strips of two rows. Each strip skips one reader. Toggle between two choices per strip. Can you bring all three losses down to ⅜?</p>
+<figure class="sheet switch-figure">
+ <div class="controls"><div><strong>One fixed table</strong></div><span class="fixed-width">4 channels each</span></div>
+ <div class="pair-picks" role="group" aria-label="Omission schedule">
+ <button type="button" data-schedule="255" aria-pressed="true">Skip C</button>
+ <button type="button" data-schedule="0" aria-pressed="false">Split A / B</button>
+ <button type="button" data-schedule="3" aria-pressed="false">Balance all</button>
+ </div>
+ <div id="switch-grid" class="switch-grid">
+  <div class="switch-left" aria-hidden="true"><span></span><b>A</b><b>B</b><b>C</b></div>
+
+ </div>
+ <div class="strip-key"><span><i class="yes-dot"></i>Exact</span><span><i class="no-dot"></i>Skipped</span><span>Tap a strip to switch it</span></div>
+ <div class="loss-target" role="group" aria-label="Each reader’s loss"><p>Loss by reader <span>Best with these switches · 3/8</span></p><div><b>A</b><span class="track" aria-hidden="true"><i id="bar-a"></i></span><strong id="miss-a">0/8</strong></div><div><b>B</b><span class="track" aria-hidden="true"><i id="bar-b"></i></span><strong id="miss-b">0/8</strong></div><div><b>C</b><span class="track" aria-hidden="true"><i id="bar-c"></i></span><strong id="miss-c">8/8</strong></div></div>
+ <div class="scores schedule-scores" aria-live="polite" aria-atomic="true">
+  <div>Mean loss<strong>1/3</strong></div><div>Worst loss<strong id="worst">8/8</strong></div>
+ </div>
+ <figcaption id="switch-caption">A and B see every strip. Try giving C a turn.</figcaption>
+</figure>
+<p><strong>One skip per strip fixes the mean loss at ⅓.</strong> With eight strips the best worst loss is ⅜. With the same √<i>d</i> channel budget, larger tables can bring the worst loss close to ⅓. <a href="./routing.html#width">How many channels would two readers need for an exact fit?</a></p>
+<details><summary>How the same four channels work in every strip</summary>
+<p>Split each private pair into a first bit and a last bit. The three first bits, in A, B, C order, label a strip. The last digit of the strip label is C’s first bit. A zero nominates A to sit out and a one nominates B. Each switch either follows that nomination or skips C instead. This gives 256 schedules. Exactly 64 attain a worst loss of ⅜. This optimum is for these switches.</p>
+<p>The skipped reader’s last bit completes the row. The column holds both <i>a</i> bits and two slots. Normally A and B take those slots. If either sits out, C takes the vacant slot. Knowing the row tells us how to undo the assignment, so every address appears exactly once.</p>
+<p>A and B always know their own slot when served. C knows its slot from its first bit. Guess that reader’s first bit and the other slot’s bit. Both factors can now check the same two guesses. Four possibilities cover every strip together. The proof works with one fixed table.</p>
+</details>
+<details><summary>What happens with more readers?</summary>
+<p>For every fixed <i>n</i> ≥ 3 there is a family where any <i>n</i> − 1 readers can fit exactly. Serving all of them forces the best mean and the best worst loss to approach 1/<i>n</i>. A common address prefix spreads the omissions at the original width.</p>
+<p>More generally, list the groups that a split can serve. Give every reader one unit of required coverage. Let χ<sub>f</sub> be the minimum total weight of groups that cover each reader by at least one unit. The limiting worst loss is 1 − 1/χ<sub>f</sub>. For A, B and C, put half a unit on each pair. The total is 3/2, which gives loss 1/3.</p>
+<p>This formula applies to fixed task types in the paper’s address model, with known signs and full information. The general construction allows subpolynomial width factors. The special family above needs none.</p>
+</details>
+<details id="allocation"><summary>Follow the proof from 10A to 10G</summary>
+<p><strong><a href="./framework.pdf#page=79">10A</a> and <a href="./framework.pdf#page=81">10B</a>.</strong> Imagine drawing a pair of readers at random. A lottery can give each reader a fair chance, but we have to build one table. Divide the table into strips in the same proportions. With enough strips one fixed layout approaches the lottery’s gains. This gives the smallest possible worst loss in the limit.</p>
+<p><strong><a href="./framework.pdf#page=82">10C</a>, <a href="./framework.pdf#page=83">10D</a> and <a href="./framework.pdf#page=84">10E</a>.</strong> To prove a conflict, it suffices to exhibit a small group of readers. The number of address fields bounds the size of that group. Counting the possible witnesses gives a finite bound. Finding the largest compatible group remains NP-hard as the number of fields grows.</p>
+<p><strong><a href="./framework.pdf#page=85">10F</a> and <a href="./framework.pdf#page=87">10G</a>.</strong> At a fixed size, rounding the proportions and identifying the strips can cost channels. Result 10F accounts for both costs. In the special family above, 10G uses bits the readers already have. The switches show how the construction stays within four channels.</p>
+<p>For the general limiting bounds outside the rank range, the <a href="./routing.html#width">same geometric assumptions</a> apply.</p>
+</details>
+</section>
+</article>
+</div>
+<nav class="next-guide" aria-label="More experiments">
+ <a href="./#experiments">← All experiments</a>
+ <a href="./training.html">Learn from a clue <span aria-hidden="true">→</span></a>
+</nav>
+</main>
+<footer><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a>
+<a class="flow-link" href="./flow.svg?v=amber" aria-label="View the animated Tensor Geometry logo" title="View the animated logo"><img src="./icon.svg?v=amber" width="32" height="32" alt=""></a>
+<a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

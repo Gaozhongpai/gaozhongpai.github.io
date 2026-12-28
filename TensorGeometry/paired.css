@@ -3,7 +3,7 @@
 #paired :is(.pc-signs,.pc-lab,.pc-menu){--teal:#076858;--mint:#e3f5ee;--edge:#cbdcda;--navy:#112f40;margin:24px 0;border-radius:14px;font:480 15px/1.48 var(--sans);font-variant-numeric:tabular-nums}
 #paired :is(.pc-lab,.pc-menu){background:white;border:1px solid var(--edge);padding:22px 25px 17px}
 #paired figcaption{min-height:0;margin-top:15px;border-color:var(--edge);font-size:15px}
-#paired h3{scroll-margin-top:60px}
+#paired h2{font-size:1.35em;line-height:1.22;margin:1.45em 0 .6em;letter-spacing:-.022em;scroll-margin-top:60px}
 #paired button:focus-visible{outline-offset:3px}
 .pc-signs{display:grid;grid-template-columns:1fr auto;gap:18px 27px;align-items:center;padding:24px 26px 17px;background:linear-gradient(117deg,#0e2938,#163f50);color:#f4fbf7}
 .pc-intro{max-width:35ch;font-size:16px}

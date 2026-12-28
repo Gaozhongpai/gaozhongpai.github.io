@@ -163,7 +163,7 @@
       const s = results[n];
       btn.dataset.verdict = label(s).toLowerCase();
       btn.lastChild.textContent = s === 1 ? '✓' : s === -1 ? '×' : '?';
-      btn.setAttribute('aria-label', 'Run ' + (n + 1) + '. ' + label(s) + ' compared with fixed.');
+      btn.setAttribute('aria-label', 'Run ' + btn.firstChild.textContent + '. ' + label(s) + ' compared with fixed.');
     });
     $('pc-conclusion').textContent = arm === 2
       ? 'The fixed head was already close to the best possible two-number code. Adding the spectral term reduced the mean score by just ' + (mean(0) - mean(2)).toFixed(7) + '.'

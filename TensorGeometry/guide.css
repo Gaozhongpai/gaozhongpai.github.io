@@ -1,0 +1,46 @@
+/* The six exercises use the article measure and share a return path. */
+.folio aside{padding-top:3.4rem}
+.folio article>section:first-of-type{padding-top:0;margin-top:0;border:0}
+.folio article h1,.game-intro h1{font-size:clamp(38px,4.4vw,58px);line-height:1.055;letter-spacing:-.043em;margin:15px 0 24px}
+.folio article h1+p{font-size:1.06em;line-height:1.5}
+.folio article h1+.lead{font-size:1.15em}
+.folio article [id]{scroll-margin-top:4rem}
+.game-intro{max-width:1140px;width:calc(100% - 2*var(--inset));margin:46px auto 26px}
+.game-intro .section-tag{margin:0}
+.game-intro+#challenge{border:0;padding:0;margin-top:0}
+#challenge+.folio{margin-top:22px}
+.mast nav a:first-child{color:var(--blue)}
+#challenge .bench-top h2{line-height:1.12}
+.next-guide{border-top:1px solid var(--line);max-width:var(--page);width:calc(100% - 2*var(--inset));display:flex;gap:26px;align-items:center;justify-content:space-between;padding-top:22px;margin:50px auto 0;font:630 16px/1.36 var(--sans)}
+.next-guide a{text-decoration:none;padding:8px 0}
+.next-guide a:last-child{text-align:right}
+.next-guide a:hover{text-decoration:underline}
+.next-guide a span{white-space:nowrap}
+.next-guide+footer{margin-top:32px}
+.all-scenes .optics{width:100%;max-width:510px;margin:auto}
+.all-scenes .optics img{width:100%;height:auto}
+.all-scenes .optics-stage{margin:20px 0 8px}
+.all-scenes .light-control{margin-bottom:23px}
+.frame-film{display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,42px);margin:2px auto 22px}
+.frame-film>div{display:grid;gap:10px;justify-items:center;font:600 14px var(--sans);color:var(--ink)}
+.frame-film [data-kept=false] i{opacity:.45}
+.frame-film i{display:block;position:relative;background:#193547;width:clamp(92px,24vw,170px);aspect-ratio:1.55;border-radius:7px;border-block:7px solid transparent;background-image:radial-gradient(#efefe9 1.6px,transparent 2px),radial-gradient(#efefe9 1.6px,transparent 2px);background-size:10px 10px;background-repeat:repeat-x;background-position:0 0,0 100%;background-origin:border-box}
+.frame-film i:before{content:"";background:#da5245;position:absolute;inset:12% 34%;border:2px solid #fffefa;border-radius:4px;transform:rotate(-8deg)}
+.frame-film [data-card="2"] i:before{background:#3f81d7;transform:rotate(7deg)}
+@media(max-width:800px){
+ .folio{max-width:none}
+ .folio article h1,.game-intro h1{font-size:clamp(33px,8vw,46px);margin:11px 0 19px}
+ .game-intro{margin-top:24px;margin-bottom:0}
+ #pocket-nav:not([hidden]){margin-top:0}
+ .next-guide{font-size:14px;gap:14px}
+ .next-guide+footer{margin-top:25px}
+ .section-tag{letter-spacing:.065em;font-size:11px}
+ .all-scenes .light-control{gap:3px;flex-wrap:wrap}
+}
+@media(max-width:380px){
+ .mast nav{gap:10px;font-size:12px}
+ .brand{gap:5px;font-size:15px}
+ #frame-test{padding:13px 9px}
+ .frame-options button{padding-inline:3px}
+}
+@media print{.next-guide,#pocket-nav,.light-control{display:none!important}}

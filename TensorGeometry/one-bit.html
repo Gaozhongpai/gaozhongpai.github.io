@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffefa">
+<title>The one-bit camera · Tensor Geometry</title>
+<meta name="description" content="Give two tasks one bit. Design a code, compare your loss with the optimum, then change the number of messages.">
+<link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/one-bit.html">
+<link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
+<meta property="og:title" content="The one-bit camera · Tensor Geometry">
+<meta property="og:description" content="Give two tasks one bit. Design a code, compare your loss with the optimum, then change the number of messages.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
+<meta property="og:image:alt" content="Tensor Geometry of Shared Representations. Three input ribbons meet in a shared diamond and branch into two outputs.">
+<meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/one-bit.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
+<link rel="stylesheet" href="./reading.css?rev=28">
+<link rel="stylesheet" href="./models.css?rev=28">
+<link rel="stylesheet" href="./guide.css?rev=28">
+<script defer src="./optics.js?rev=28"></script>
+<script defer src="./experiment.js?rev=28"></script>
+<script defer src="./camera.js?rev=28"></script>
+<script defer src="./challenge.js?rev=28"></script>
+<script defer src="./guide.js?rev=28"></script>
+<noscript><style>.sheet,.start,#jump,.runpanel{display:none!important}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#article">Skip to content</a>
+<header class="mast">
+ <a href="./" class="brand"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture>Tensor Geometry</a>
+ <nav aria-label="Main"><a href="./#experiments">Experiments</a><a class="mast-map" href="./#map"><span>Theory map</span><b>Map</b></a></nav>
+</header>
+<main id="article">
+<header class="game-intro">
+ <div class="section-tag"><a href="./applications.pdf">TG</a> Encoding</div>
+ <h1>The one-bit camera</h1>
+</header>
+<section id="challenge" aria-labelledby="game-title" hidden>
+ <div class="bench">
+  <div class="bench-top">
+   <div><h2 id="game-title">Can one bit do both jobs?</h2>
+   <p>You see two lights. Your friend must redraw the photo and guess whether the lights are equally bright. Choose <strong>one bit per scene</strong>, 0 or 1. Your friend knows the rule but sees only the bit.</p></div>
+   <button type="button" id="restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1.6 5M3 3v6h6"/></svg>Reset</button>
+  </div>
+  <div class="bench-grid">
+   <div class="circuit">
+    <div class="source">
+     <h3>Input<small>Pick a scene</small></h3>
+     <div id="scene-inputs" role="group" aria-label="Choose the brightness of the left and right lights"></div>
+    </div>
+    <div class="encoding">
+     <h3>Encoder<small>Set 0 or 1</small></h3>
+     <div id="bit-inputs" role="group" aria-label="Your rule for which bit to send for each scene"></div>
+    </div>
+    <div class="channel">
+     <h3>1 bit sent<small>For both tasks</small></h3>
+     <div class="wires">
+      <svg id="connections" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <output id="sent-bit" aria-label="Bit sent"></output>
+     </div>
+    </div>
+    <div class="decoding">
+     <h3>Receiver<small>Your friend sees only the bit</small></h3>
+     <div class="tasks" aria-live="polite" aria-atomic="true">
+      <div class="task">
+       <div><span>Task 1</span><h4>Rebuild the image</h4><p id="picture-note"></p></div>
+       <span class="tiles" role="img"><i></i><i></i></span>
+      </div>
+      <div class="task">
+       <div><span>Task 2</span><h4>Are the two lights equally bright?</h4><p id="chance-note"></p></div>
+       <output id="chance" aria-label="Probability of equal brightness"></output>
+      </div>
+     </div>
+    </div>
+   </div>
+   <p class="lens-note">Each square is one pixel. The camera blurs the lights together because each light also reaches the neighboring pixel at half strength.</p>
+   <div class="scoreboard">
+    <div class="score-numbers">
+     <div class="total"><h3>Your loss <small>Across all four scenes</small></h3><output id="code-loss"></output></div>
+     <div class="gauge"><span>Picture error</span><div><i></i></div><output id="distortion"></output></div>
+     <div class="gauge"><span>Answer loss</span><div><i></i></div><output id="uncertainty"></output></div>
+    </div>
+    <div class="score-copy">
+     <h3>Can you get the loss down to <strong>0.50</strong>?</h3>
+     <p id="result-note" role="status" aria-atomic="true"></p>
+     <div class="bench-links">
+      <button type="button" id="give-hint">Hint</button>
+      <button type="button" id="reveal">Show solution</button>
+      <button type="button" id="share-code">Copy link</button>
+      <input aria-label="Link to your code" type="text" id="manual-link" readonly hidden>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="bench-foot"><span>Lower is better. Zero means perfect. A loss of 1 is what you get with no information.</span> <a href="#scoring">How it’s scored ↓</a></div>
+ <details id="my-loss">
+  <summary>What makes up my loss of <span id="my-total">0.75</span>?</summary>
+  <div class="loss-stack" aria-hidden="true"><i></i><i></i><i id="avoidable-bar"></i></div>
+  <dl>
+   <div><dt>Best with separate bits</dt><dd>0.20</dd></div>
+   <div><dt>Extra loss from sharing one bit, Γ</dt><dd>+ 0.30</dd></div>
+   <div><dt>Loss you can still remove by changing your rule</dt><dd>+ <span id="avoidable">0.25</span></dd></div>
+  </dl>
+  <p id="my-note"></p>
+ </details>
+</section>
+<div class="folio">
+<nav id="pocket-nav" aria-label="Jump to a section" hidden>
+ <label for="jump">Explore</label><select id="jump"></select><a href="#top" aria-label="Back to top">↑</a>
+</nav>
+<aside aria-label="On this page">
+<nav id="outline" aria-label="Sections">
+<p>In this experiment</p>
+<a href="#challenge">Design a code</a>
+<a href="#camera">Separate vs. shared</a>
+<a href="#cost">Why Γ can vanish</a>
+<a href="#weights">Change the weights</a>
+</nav>
+</aside>
+<article>
+<noscript><p>Enable JavaScript for the interactive figures. The notes below explain the calculations.</p></noscript>
+<section id="camera">
+<h2>How much does sharing cost?</h2>
+<p>The camera has two prediction tasks. One reconstructs the two pixels. The other estimates the probability that the lights match. Give each task its own message, then try one shared message. Keep the <strong>capacity per message</strong> fixed. With two possible values, you send two bits in the separate case and one bit in the shared case.</p>
+<p>We compare the best rules for each setup. Both tasks count equally. We score the image by squared pixel error and the answer by log loss, which penalizes confident wrong answers.</p>
+<figure class="camera" aria-label="Separate and shared messages compared">
+ <div class="budget">
+  <div><strong>Values per message</strong></div>
+  <div class="seg" role="group" aria-label="Maximum number of values per message">
+   <button type="button" aria-pressed="false" data-s="1">1</button>
+   <button type="button" aria-pressed="true" data-s="2">2</button>
+   <button type="button" aria-pressed="false" data-s="3">3</button>
+  </div>
+ </div>
+ <p id="allowance">Each message is one bit. It can be 0 or 1.</p>
+ <div class="pair-input">
+  <span>Pick a scene</span>
+  <div id="pair-scenes" role="group" aria-label="Input for both cameras"></div>
+ </div>
+ <div class="pair-flows">
+  <div class="route private">
+   <h3>Separate</h3><p>One message per task</p>
+   <div class="trace"></div>
+   <div class="average"><span>Separate Loss <i>I</i>*</span><div class="terms"></div><strong id="priv">0.20</strong></div>
+  </div>
+  <div class="route joint">
+   <h3>Shared</h3><p>One message for both</p>
+   <div class="trace"></div>
+   <div class="average"><span>Shared Loss <i>E</i>*</span><div class="terms"></div><strong id="joint">0.50</strong></div>
+  </div>
+ </div>
+ <p class="average-note"><span id="code-meaning"></span> The outputs follow your scene. Losses average all four scenes equally.</p>
+ <div class="deduction" aria-live="polite" aria-atomic="true">
+  <div class="subtract"><span>Sharing Cost Γ<small>Shared Loss − Separate Loss</small></span><span id="difference">0.50 − 0.20 = <strong id="gap">0.30</strong></span></div>
+  <p id="why-gap"></p>
+ </div>
+ <details class="all-scenes sheet">
+  <summary>Trace all four scenes at once</summary>
+  <div class="seg mode-choice" role="group" aria-label="Which camera to animate in the illustration"><button type="button" data-mode-choice="separate" aria-pressed="false">Separate</button><button type="button" data-mode-choice="shared" aria-pressed="true">Shared</button></div>
+<div class="optics" id="light">
+ <div class="optics-stage">
+  <img class="hero-art" src="./shared-light.webp" width="1706" height="922" alt="Two beams meet inside a glass lattice and emerge as a picture and a pair of indicators." loading="lazy">
+  <canvas id="light-trace" aria-hidden="true"></canvas>
+ </div>
+ <div class="light-control" hidden>
+  <button class="play-ray" id="trace-play" type="button" aria-label="Play the four light scenes">Play</button>
+  <div class="scenes" role="group" aria-label="Choose the input lights"></div>
+  <div class="trace-reading" id="light-answer">Four scenes</div>
+ </div>
+</div>
+  <svg id="camera-svg" role="img" viewBox="0 0 570 222" aria-label="All four scenes"></svg>
+  <p id="camera-caption"></p>
+ </details>
+</figure>
+
+</section>
+<section id="cost">
+<h2>Why does Γ fall from 0.30 to zero?</h2>
+<p>With one bit, the best shared message says <strong>same or different</strong>. Two bright lights and two dim lights both give the answer “same.” Their pictures average to gray.</p>
+<p>Allow a third value and the camera can send <strong>the number of bright lights</strong>. That one number now serves both tasks.</p>
+<table class="count-key">
+<thead><tr><th scope="col">Bright lights</th><th scope="col">Image</th><th scope="col">Equally bright?</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>Dark</td><td>Yes</td></tr>
+<tr><th scope="row">1</th><td>Gray</td><td>No</td></tr>
+<tr><th scope="row">2</th><td>Bright</td><td>Yes</td></tr>
+</tbody></table>
+<p>Because of the blur, overall brightness accounts for 90% of the image variation. The remaining 10% tells us <em>which</em> light is brighter, a detail the count loses. With this camera’s straight-line reconstruction rule, even a separate picture message cannot beat the resulting image error of 0.10. Both setups now average (0.10 + 0) / 2 = 0.05.</p>
+<p><strong>Zero sharing cost means no extra loss from sharing.</strong> It can happen when one message serves both tasks well, or when neither task can learn anything, as with just one possible value.</p>
+<details id="scoring">
+ <summary>How are the two losses calculated?</summary>
+ <p>The scene has two lights, each independently bright or dim with equal probability. Write <i>U</i> and <i>V</i> as +1 or −1. Light spills from each source into the other pixel. Relative to gray, the two intensities are</p>
+ <div class="eq"><i>Y</i> = ¼ (<i>U</i> + ½<i>V</i>, ½<i>U</i> + <i>V</i>).</div>
+ <p>Each predicted pixel must be a straight-line function of the saved number. Divide the squared picture error by the expected squared intensity, 5/32. For the question use log loss in bits. A reader that always reports probability ½ pays one bit. Separate sends two messages, one per reader. Shared sends one for both. We hold the number of values per message fixed.</p>
+ <p>With two values, a line passes through both group means. Isolate the brightest scene and those means are (3/8, 3/8) and (−1/8, −1/8). Their average squared norm, weighted by ¼ and ¾, is 3/32. The remaining fraction is 1 − 3/5 = 0.40.</p>
+ <p>Three values can encode the sum. The best line runs along the diagonal of the picture plane. Its perpendicular direction holds 10% of the variance. The sum also tells us the answer, leaving (0.10 + 0)/2 = 0.05. <a href="./applications.pdf#page=2">See the supplement, §9, pp. 2–4.</a></p>
+</details>
+<h3 id="weights">What if we care more about the picture?</h3>
+<p>Drag across the plot until the camera changes what it remembers.</p>
+<figure class="sheet">
+ <div class="controls"><div><strong>The best use of one bit</strong></div><button type="button" id="tie" class="ink-button">Find the switch</button></div>
+ <svg id="weight-svg" role="img" viewBox="0 0 570 255" aria-label="Shared and separate loss as picture weight changes"></svg>
+ <div class="slider"><div class="range-head"><label for="weight">Picture weight</label><output for="weight" id="weight-val">50%</output></div><input id="weight" type="range" min="0" max="1" step="any" value=".5"></div>
+ <figcaption id="weight-caption" aria-live="polite">At equal weights, saving the answer wins. The gap between the curves is the cost of sharing.</figcaption>
+</figure>
+<p>At <strong>53.4%</strong> the best rule switches. Below that weight, save whether the lights agree. Above it, single out the brightest or dimmest scene. The sharing cost peaks at the switch.</p>
+<details><summary>Why 53.4%? Check all seven ways to split the scenes</summary>
+<p>Swapping the labels 0 and 1 changes nothing. Excluding the rule that sends the same bit every time leaves seven different ways to split the four scenes into two groups.</p>
+<table><caption>Expected loss for each way to use a bit</caption><thead><tr><th scope="col">What the bit records</th><th scope="col">Count</th><th scope="col">Picture</th><th scope="col">Answer</th></tr></thead>
+<tbody><tr><td>One light</td><td>2</td><td>0.50</td><td>1</td></tr><tr><td>Agreement</td><td>1</td><td>1</td><td>0</td></tr><tr><td>One matching scene</td><td>2</td><td>0.40</td><td><i>h</i></td></tr><tr><td>One differing scene</td><td>2</td><td>14/15</td><td><i>h</i></td></tr></tbody></table>
+<p>After isolating one scene, the other group has three scenes. One gives the same answer as the isolated scene and two give the other answer. The receiver assigns probabilities ⅓ and ⅔. Averaging the negative base-two log probability of the correct answer over all four scenes gives <i>h</i> = ¾ log₂ 3 − ½ ≈ 0.689 bits. The two rules tie when <i>w</i> = 0.4<i>w</i> + (1 − <i>w</i>)<i>h</i>. Solving gives <i>w</i> = <i>h</i> / (0.6 + <i>h</i>) ≈ 0.53442.</p>
+</details>
+</section>
+</article>
+</div>
+<nav class="next-guide" aria-label="More experiments">
+ <a href="./#experiments">← All experiments</a>
+ <a href="./routing.html">Share a layout <span aria-hidden="true">→</span></a>
+</nav>
+</main>
+<footer><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a>
+<a class="flow-link" href="./flow.svg?v=amber" aria-label="View the animated Tensor Geometry logo" title="View the animated logo"><img src="./icon.svg?v=amber" width="32" height="32" alt=""></a>
+<a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

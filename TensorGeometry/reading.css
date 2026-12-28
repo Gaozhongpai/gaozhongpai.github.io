@@ -53,7 +53,7 @@ sub,sup{font-size:.7em;line-height:0}
 .sheet svg .large-tag{font-size:17px;font-weight:640;fill:var(--ink)}
 .sheet svg .code{font:560 19px var(--book);fill:white}
 .sheet svg .blue{fill:var(--blue)}.sheet svg .rust{fill:var(--rust)}
-.controls,.slider label,.presets,.pager{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.controls,.range-head,.presets,.pager{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .controls strong{font-size:16px;color:var(--ink);letter-spacing:-.01em}
 .controls a{font-size:14px;text-decoration:none;white-space:nowrap;font-weight:590}
 .figid{color:var(--rust);margin-right:11px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -83,7 +83,7 @@ th:first-child,td:first-child{text-align:left}
 .instruction{margin:.9em 0 1.2em;color:var(--muted)}
 .tables{display:flex;justify-content:center;gap:13%}
 .tables>div{width:33%;max-width:185px}
-.tables h4,.loss{text-align:center;font-weight:580;margin:.6em 0;color:var(--muted)}
+.tables .table-name,.loss{text-align:center;font-weight:580;margin:.6em 0;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .grid2 button{position:relative;font:italic 26px/1.1 var(--book);padding:20% 0;background:#f2f6f7;border:1px solid #dae4e8;border-radius:5px}
 .grid2 button:hover{background:#e2edf0;border-color:#98aeb9}
