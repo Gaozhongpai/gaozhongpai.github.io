@@ -605,7 +605,7 @@
   // A direct link to the proof guide should expose the proof steps.
   function followProofLink(){
     if(location.hash==='#allocation') $('#allocation').open=true;
-    if(/^#T[1-7]$/.test(location.hash) && !$('#directory').open){
+    if(/^#(T[1-8]|TG|GST|papers)$/.test(location.hash) && !$('#directory').open){
       $('#directory').open=true;
       $(location.hash).scrollIntoView({block:'start'});
     }

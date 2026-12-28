@@ -1,9 +1,6 @@
 // All four inputs are equally likely. A binary message has at most two
 // occupied groups, so an affine decoder can interpolate both centroids.
 (() => {
-  const startLink=document.querySelector('.start');
-  startLink.href='#challenge';
-  startLink.firstChild.textContent='Try it yourself ';
   document.querySelector('[href="#scoring"]').onclick=()=>document.getElementById('scoring').open=true;
   const lab = document.querySelector('#challenge');
   const get = id => document.getElementById(id);
@@ -178,12 +175,12 @@
 (() => {
   const map = document.getElementById('map');
   const papers = {
-    T1: ['Which detail should a shared code keep?',
-      'In the camera example, the answer changes abruptly when the picture gets just over 53% of the weight.',
-      '#weights', 'Change the weight'],
+    T1: ['Can one feature serve two tasks?',
+      'For a product of two independent standard normal features, keeping either feature leaves error one. Their normalized sum cuts the error to one half. Sharing raises the question of which rotation serves several targets.',
+      './T1.pdf#page=1', 'See the rotation'],
     T2: ['Can two tasks look alike but need different amounts of information?',
-      'Yes. Even when every interaction up to a given order agrees, a higher-order interaction can change how many measurements a task needs.',
-      '#challenge', 'Explore the two lights'],
+      'Two polynomial teachers have identical second-order Gram matrices. To explain three quarters of the variance, one needs just one linear feature. The other needs 26.',
+      './T2.pdf#page=1', 'Meet the two teachers'],
     T3: ['Can the wiring alone make prediction harder?',
       'Swap two addresses in a table. The information stays the same, yet one reader may now need more channels to use it.',
       '#layout', 'Swap addresses'],
@@ -192,13 +189,16 @@
       './T4.pdf#page=5', 'See Theorem 4.2'],
     T5: ['Does a Gaussian distribution guarantee a useful code?',
       'Two codes can follow the same distribution and keep different information. The question is what each task can recover from the code.',
-      '#T5', 'See the paper listing'],
+      './T5.pdf#page=1', 'See the arrow example'],
     T6: ['Which upgrade is worth paying for?',
       'Compare what you might lose by choosing the wrong upgrade. The same uncertainty in two loss estimates can lead to different decisions.',
       '#test', 'Plan a capacity test'],
     T7: ['What can a short test tell us about a long training run?',
       'Two targets can agree on the first measurements and diverge later. Change the number of training steps to see how far apart the losses can get.',
-      '#steps', 'Change the training time']
+      '#steps', 'Change the training time'],
+    T8: ['Do two encoders carry the same signal?',
+      'If two encoders return (A, B) and (A, C) with independent fair signs, only A is shared. Rotating each output hides the common coordinate but leaves the shared dimension equal to one.',
+      './T8.pdf#page=2', 'Read the measurement model']
   };
   const panel = map.querySelector('#paper-preview');
   const nodes = [];
@@ -214,6 +214,10 @@
     const paper = map.querySelector('#open-paper');
     paper.href='./'+id+'.pdf';
     paper.textContent='Read '+id+' PDF';
+    const listing = document.querySelector('#'+id+' .series-files a[href^="https://hexagonmath.org"]');
+    const record = map.querySelector('#open-record');
+    record.href=listing.href;
+    record.textContent='Hexagon ↗';
     panel.hidden=false;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (panel.getBoundingClientRect().bottom>innerHeight) {
