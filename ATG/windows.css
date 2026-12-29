@@ -1,0 +1,37 @@
+.result-jumps{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:20px}
+.result-jumps a{font-size:15px}
+#joint,#profiles,#stability,#robustness,#pair-sign{scroll-margin-top:18px}
+#joint{border-top:2px solid #214bbf}
+#joint h3{font-weight:500}
+#mix,#move-lab{margin:20px 0 16px;padding:clamp(13px,1.6vw,22px);background:white;border:1px solid #ccd8ed;border-radius:10px}
+#mix svg,#move-lab svg{width:100%;display:block;margin:10px auto;font:500 13.5px var(--sans);font-variant-numeric:tabular-nums}
+#mix svg{max-width:470px}
+#move-lab svg{max-width:445px;font-size:15px;text-anchor:middle}
+#mix figcaption,#move-lab figcaption{display:block;color:var(--muted);font:400 13px/1.5 var(--sans);padding:0;margin:12px 0 0;min-height:0}
+.mix-head,.mix-control,.move-controls{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
+#ratio-read{color:#243e7d;font:550 18px var(--serif)}
+.mix-control{font-size:14px;gap:10px;flex-wrap:nowrap}
+.mix-control input{flex:1;width:100%;min-width:60px;height:30px;margin:0;accent-color:#af4514;cursor:pointer}
+.mix-control output{font-weight:650;color:#a33d11;font-variant-numeric:tabular-nums}
+.mix-readings{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.mix-readings div+div{border-left:1px solid var(--line);padding-left:16px}
+.mix-readings strong{display:block;font:520 26px/1.25 var(--serif);font-variant-numeric:tabular-nums;color:#183b79}
+#mix-worst{color:#a33d11}
+#move-sum{font:500 clamp(19px,2vw,26px)/1.5 var(--serif);text-align:center;color:#183b79}
+.move-controls label{font-size:14px}
+.move-controls select{margin-left:5px;background:white;border:1px solid #c3cfe4;color:#173b85;border-radius:6px;padding:6px;font:600 15px var(--sans)}
+@media(max-width:480px){
+ #move-lab{margin-inline:-8px}
+ .mix-head{gap:6px}
+ #mix .switch button{font-size:12px;padding:8px}
+ #ratio-read{font-size:15px}
+ .mix-control{font-size:13px}
+ .mix-readings{font-size:12px}
+ .move-controls label{font-size:13px}
+}
+@media print{#joint .mix-control,.move-controls{display:none}}
+
+.family-scale{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;margin:1rem 0}
+.family-scale span{background:#eef3fd;color:#3a4a66;border-radius:9px;padding:.8rem;font-size:.87rem}
+.family-scale strong{display:block;color:#183b79;font:500 clamp(1.5rem,2.3vw,2rem)/1.5 var(--serif)}
+.family-scale sup,.family-scale sub{font-size:.62em}

@@ -6,81 +6,82 @@
   const note = root.querySelector('#map-note');
   const reset = root.querySelector('.reset-map');
   const buttons = Object.fromEntries([...graph.querySelectorAll('[data-node]')].map(b=>[b.dataset.node,b]));
-  const pdf = 'paper-v7.pdf#page=';
+  const pdf = 'paper-v8.pdf#page=';
+  const external = ['Automorphic input','#external'];
   const bibliography = [...document.querySelectorAll('.related a')];
   const study = (id,role,description,section,page,more) => {
     const paper = bibliography.find(a=>a.pathname.endsWith('/'+id));
     return {role,title:paper.textContent,description,
       links:[['Open companion',paper.href],[section,pdf+page]],more};
   };
-  // The numbers [14]–[20] follow the unified paper, p. 108.
+  // The reference numbers follow the v8 bibliography.
   const info = {
     overview:{
-      role:'Reading the map',title:'One criterion, two test cases',
-      description:'Both examples belong to Grand RH. The real quadratic character also belongs to Unitary Weil. The critical-line estimate remains open in both cases.',
-      links:[['Read the criterion',pdf+51],['See the open estimate','#problem']],
-      more:['cm','Follow the level-one CM path']
+      role:'Reading the map',title:'Two weights at one prime',
+      description:'Both pairs of vectors intersect once at 17. In the full Hecke sum, weighting them by 49 and 1 preserves the zero exponent. Equal weights hide it.',
+      links:[['Compare weights','#demo'],['See the sign test','#problem']],
+      more:['cm','Follow the CM path']
     },
     cm:study('2612.10537v1','[14] · Level-one input',
-      'Choose two points of complex multiplication (CM) in ℚ(√−7) at which the form takes different values. Theorem B turns their joint intersections into binary norm sums with a controlled error. Theorem A uses this table to extend a short list of Hecke coefficients.',
-      'Corollary 18.6 · p. 62',62,['recovery','Recover the prime weights']),
+      'Take two points of complex multiplication (CM) in ℚ(√−7) where the form has different values. Theorem B expresses their joint intersections through binary norm sums with controlled error. Theorem A uses this table to extend a short list of Hecke coefficients.',
+      'Corollary 18.6 · p. 63',63,['recovery','Recover the prime weights']),
     recovery:{
-      role:'Corollary 18.6 · Level one',title:'How precise is the recovery?',
-      description:'Start with the prime positions and Hecke coefficients through √<i>X</i> away from a fixed set of primes. With a norm table through <i>X</i><sup>157/40</sup>, two recovery steps give total absolute error O(<i>X</i><sup>7/16 + o(1)</sup>) in the prime weights. The same error bound holds for the pair energy at all lengths and shifts.',
-      links:[['Statement · p. 62',pdf+62],['Two steps · p. 63',pdf+63]],more:['energy','What remains to prove?']
+      role:'Corollary 18.6 · Level one',title:'From averages to individual weights',
+      description:'Theorem 4 fits moving averages. With a signed norm table through <i>X</i><sup>157/40</sup> and the smaller Hecke coefficients, two CM recovery steps give ℓ² error ≪ <i>X</i><sup>−1/16 + o(1)</sup> in the prime weights themselves.',
+      links:[['Statement · p. 63',pdf+63],['Two steps · p. 64',pdf+64],['Why precision matters','#stability']],more:['energy','Test for cancellation']
     },
     energy:{
-      role:'Open estimate · Level one',title:'Do the recovered weights cancel?',
-      description:'At length ⌊<i>X</i><sup>3/4</sup>⌋, sum the products of weights on distinct prime pairs with no shift. The estimate must hold on every scale in a sequence of complete blocks. A bound of <i>X</i><sup>0.98 + o(1)</sup> would exclude zeros to the right of 0.99. Theorem 19.2 counts directions of large energy. The projection of the actual weights still needs a bound.',
-      links:[['Open estimate · p. 63',pdf+63],['Theorem 19.2 · p. 65',pdf+65]],more:['maass','See the level-one case']
+      role:'Theorems 7 and 8 · Corollary 19.6',title:'One shared error across many forms',
+      description:'Fix any number of distinct level-one Hecke eigensystems. When the pointwise allowance grows relative to the threshold in Theorem 7, common factors and separate errors have the same limiting range of interval sums. For a full window, the cost ratio for all directions versus one grows as <i>d</i><sup>3/2</sup> after the scale limit, where <i>d</i> counts the forms.',
+      links:[['Sharp threshold',pdf+73],['Many forms · p. 79',pdf+79],['Try the two-form test','#joint']],more:['maass','See the level-one case']
     },
     compression:study('2612.05500v3','[15] · Related method',
       'One chosen projection can keep a signed sum. Bounding every projection at once can replace its terms by absolute values. Section 5.3 compares these two kinds of control.',
-      'Comparison · p. 21',21,['unified','See the unified paper']),
+      'Comparison · p. 22',22,['unified','See the unified paper']),
     frobenius:study('2612.04954v4','[16] · Related method',
       'The one-value case of Theorem B counts how long two sections agree modulo successive powers of a prime. The unified paper proves the elementary identity directly for its norm inputs. It does not require the full Frobenius construction.',
-      'Local identity · p. 26',26,['compression','Compare projections']),
+      'Local identity · p. 27',27,['compression','Compare projections']),
     factors:study('2612.05488v2','[17] · Related method',
       'Theorem A detects zeros from the negative part of a convolution over ideals with a short factor. The unified paper asks a related question for marked intersections. Squaring the cofactor lets the new sum retain the zeros.',
-      'Earlier tests · p. 21',21,['quartics','Compare quartic norms']),
+      'Earlier tests · p. 22',22,['quartics','Compare quartic norms']),
     quartics:study('2612.06013v4','[18] · Result used',
       'Corollary 8.3 uses the transfer from Theorem A of this paper to recover the known block estimate for an imaginary extension. The unified paper also treats a real extension, where a logarithmic singularity changes the argument.',
-      'Corollary 8.3 · p. 30',30,['density','Vary the character power']),
+      'Corollary 8.3 · p. 31',31,['density','Vary the character power']),
     density:study('2612.06059v3','[19] · Result with an extra hypothesis',
-      'Proposition 13.1 combines Theorem A on zero density with the half-plane assumption (H) for longer intervals. The first power can remain exceptional. The four main theorems of the unified paper do not assume (H).',
-      'Proposition 13.1 · p. 41',41,['three','Compare adjacent samples']),
+      'Proposition 13.1 combines Theorem A on zero density with the half-plane assumption (H) for longer intervals. The first power can remain exceptional. This part of the proof uses only the stated half-plane bound. The GL(1) theorem now supplies the critical line for each of these characters.',
+      'Proposition 13.1 · p. 42',42,['three','Compare adjacent samples']),
     three:study('2612.06685v2','[20] · Result used',
       'Theorem B supplies the growth rate of the adjacent samples in Theorem 3. Proposition 2.1 also excludes real zeros to the right of ½ for the chosen real quadratic character. This lets Theorem 2 use the other sign in that case.',
-      'Theorem 3 · p. 20',20,['hecke','See the real quadratic case']),
+      'Theorem 3 · p. 21',21,['hecke','See the real quadratic case']),
     unified:{
-      role:'Unified paper · v7',title:'Arithmetic tensor geometry and arithmetic intersections',
-      description:'Two rank-three kernels give the two weights on odd determinants. The squared cofactor detects the zero exponent. Theorem 4 recovers averages for both forms. At level one, Corollary 18.6 also recovers the individual weights using CM data.',
-      links:[['Two weights · Prop. 2.3',pdf+7],['Two fits · Theorem 4',pdf+56],['CM recovery · p. 62',pdf+62],['Main results','#results']]
+      role:'Unified paper · v8',title:'Arithmetic Tensor Geometry and Arithmetic Intersections',
+      description:'Marked lattices give Hecke coefficients. Squaring the cofactor detects the zero exponent. At level one, prime weights recovered from CM data preserve an exact sign test. The last two theorems show what one shared factor can do to both forms.',
+      links:[['Weights · Prop. 2.3',pdf+8],['Sign · Theorem 5',pdf+64],['Joint stability','#joint'],['All results','#results']]
     },
     maass:{
-      role:'Test case · Grand RH',title:'One level-one Hecke–Maass form',
-      description:'At window length ⌊<i>X</i><sup>3/4</sup>⌋, suppose the unshifted pair sum stays below the bound in §19 on a sequence of complete blocks. For the common fit, <i>X</i><sup>5/6 + o(1)</sup> would rule out zeros to the right of 11/12. For the sparse fit, <i>X</i><sup>0.98 + o(1)</sup> would give 0.99. Both bounds remain open.',
-      links:[['The two forms',pdf+1],['Open estimate · §19',pdf+63],['Critical-line test','#problem']],more:['grand','See Grand RH']
+      role:'GL(2) over ℚ · Level one',title:'A Hecke–Maass cusp form of either parity',
+      description:'Section 19.2 bounds the ℓ² norm of the moving averages by <i>X</i><sup>1/8</sup> log <i>X</i> up to a constant at length ⌊<i>X</i><sup>3/4</sup>⌋. Even the zero vector meets the <i>X</i><sup>5/12 + o(1)</sup> tolerance in Theorem 4. The CM result controls each weight.',
+      links:[external,['Compare recovery errors','#results'],['Sign test','#problem']],more:['grand','See Grand RH']
     },
     hecke:{
-      role:'Test case · Both problems',title:'Two descriptions of one L-function',
-      description:'The angular character ξ of ℚ(√2) is a one-dimensional unitary Weil character and an automorphic GL(1) example. Induction gives a level-eight dihedral GL(2) form over ℚ with the same L-function. Under hypothesis (H), the sparse fit in Theorem 4 eventually selects no directions here. The critical-line problem remains open.',
-      links:[['Character and induction',pdf+2],['Signed criterion',pdf+51],['Why the sparse fit vanishes',pdf+63]],more:['weil','See Unitary Weil']
+      role:'GL(1) and GL(2)',title:'Two descriptions of one L-function',
+      description:'A unitary Hecke character over a real quadratic field gives a one-dimensional Weil representation. In the worked example, induction gives a dihedral GL(2) form over ℚ with the same L-function. Corollary 19.6 also works with level-one forms alone.',
+      links:[['Quadratic example','#l-functions/radial'],['Angular windows · p. 21',pdf+21],['Eight split primes','#signs']],more:['weil','See Unitary Weil']
     },
     grand:{
-      role:'Open problem · Automorphic forms',title:'Grand Riemann hypothesis',
-      description:'The conjecture covers standard cuspidal L-functions on GL(n) over every number field. Both test cases occur on GL(2) over ℚ.',
-      links:[['Forms in scope',pdf+2],['Open estimate','#problem']],more:['induction','Why this would imply the Weil case']
+      role:'External theorem · Automorphic forms',title:'Grand Riemann hypothesis',
+      description:'The theorem of constantterm/gln covers standard L-functions of unitary cuspidal representations of GL(n) over every number field. At every height, the zeros of the pole-cleared completion lie on Re(<i>s</i>) = ½. Both examples here occur on GL(2) over ℚ.',
+      links:[['Standard theorem','#l-functions/grand'],['Pair theorem','#l-functions/rs'],['Sign criterion','#problem']],more:['induction','Pass to the Weil case']
     },
     weil:{
-      role:'Open problem · Weil representations',title:'Unitary Weil L-functions',
-      description:'The target covers finite-dimensional unitary Weil representations over all number fields. The real quadratic example is one-dimensional and has infinite order.',
-      links:[['Real quadratic example',pdf+1],['All-height criterion',pdf+51]],more:['induction','Trace the link from Grand RH']
+      role:'Consequence · Weil representations',title:'Unitary Weil L-functions',
+      description:'Brauer induction expresses the L-function as a quotient of products of unitary Hecke L-functions. In the open strip, zeros and poles can occur only on the critical line. The finite-image case has a separate Artin correspondence.',
+      links:[['Weil on the family map','#l-functions/weil'],['Strong Artin','#l-functions/artin']],more:['induction','Trace the induction argument']
     },
     induction:{
-      role:'Conditional implication · GL(1)',title:'If Grand RH holds, the Weil case follows',
-      description:'Grand RH includes unitary Hecke characters over every number field. Induction writes a unitary Weil L-function as a product of such L-functions with integer exponents, possibly negative. Inside the strip, zeros and poles could then occur only on the critical line. This argument gives no converse for general GL(n).',
-      links:[['Induction formula · Liu, pp. 559–560','https://hexagonmath.org/pdf/2612.04836v3#page=559']],more:['hecke','See the shared case']
+      role:'Deduction · GL(1)',title:'From Hecke characters to the Weil case',
+      description:'Grand RH includes unitary Hecke characters over every number field. Induction expresses a unitary Weil L-function as a product of their L-functions with integer exponents, some possibly negative. Zeros or poles in the open strip can therefore occur only on the critical line.',
+      links:[['Induction formula · Liu, pp. 559–560','https://hexagonmath.org/pdf/2612.04836v3#page=559'],external],more:['hecke','See the shared example']
     }
   };
 
@@ -103,12 +104,12 @@
     const cmPath=['cm','recovery','energy'].includes(current);
     const full=current==='overview';
     const active=new Set([current]);
-    let svg='<defs>'+marker('input-arrow','#214bbf')+marker('if-arrow','#77449c')+marker('open-arrow','#a13a16')+'</defs>';
+    let svg='<defs>'+marker('input-arrow','#214bbf')+marker('induction-arrow','#77449c')+marker('joint-arrow','#a13a16')+'</defs>';
     const edge=(from,to,kind,path,show=false)=>{
       const selected=from===current || to===current || show;
       if(selected){active.add(from);active.add(to)}
       const state=full?'':selected?' highlight':' faint';
-      const end=kind==='use'?'input-arrow':kind==='if-grand'?'if-arrow':kind==='open'?'open-arrow':'';
+      const end=kind==='use'?'input-arrow':kind==='induction'?'induction-arrow':kind==='joint'?'joint-arrow':'';
       svg+='<path class="'+kind+state+'" d="'+path+'"'+(end?' marker-end="url(#'+end+')"':'')+'/>';
     };
     // The narrow layout routes each group through its own half of the centre gutter.
@@ -128,7 +129,7 @@
       edge(id,'unified',i<3?'method':'use',path);
     });
     // The CM theorem has just one application here, at level one.
-    // A dotted orange arrow ends at the estimate still needed in Section 19.
+    // Orange arrows take the two columns into the joint sign test.
     edge('cm','recovery','use',mobile?
       curve([cm.l,cm.y],[recovery.r+1,recovery.y]):
       curve([cm.r,cm.y],[recovery.l-1,recovery.y]),cmPath);
@@ -138,7 +139,13 @@
     edge('recovery','maass','use',mobile?
       curve([recovery.x,recovery.b],[maass.x,maass.t-1],true):
       curve([recovery.r,recovery.y],[maass.l-1,maass.y-maass.h*.22]),cmPath);
-    edge('maass','energy','open',curve([maass.r,maass.y-(mobile?0:maass.h*.22)],[energy.l-1,energy.y]),cmPath);
+    edge('maass','energy','joint',curve([maass.r,maass.y-(mobile?0:maass.h*.22)],
+      [energy.l-1,energy.y-(mobile?0:energy.h*.16)]),cmPath);
+    const lane=maass.r+(energy.l-maass.r)*.61;
+    edge('hecke','energy','joint',mobile?
+      curve([hecke.x,hecke.t],[energy.x,energy.b+1],true):
+      'M'+hecke.r+' '+(hecke.y-hecke.h*.34)+' Q'+lane+' '+(hecke.y-hecke.h*.34)+' '+lane+' '+(hecke.t-10)+
+      ' V'+(energy.b+8)+' Q'+lane+' '+(energy.y+energy.h*.19)+' '+(energy.l-1)+' '+(energy.y+energy.h*.19),cmPath);
     for(const [id,dir] of [['maass',-1],['hecke',1]]){
       const c=pos[id];
       let path;
@@ -162,7 +169,7 @@
     const passage=mobile?
       'M'+grand.x+' '+grand.b+' V'+(weil.y-10)+' q0 10 10 10 H'+(weil.l-1):
       'M'+grand.x+' '+grand.b+' V'+(weil.t-1);
-    edge('grand','weil','if-grand',passage,current==='induction');
+    edge('grand','weil','induction',passage,current==='induction');
     if(current==='grand'||current==='weil')active.add('induction');
     wires.innerHTML=svg;
     for(const [id,button] of Object.entries(buttons)){

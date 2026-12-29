@@ -45,8 +45,9 @@ nav a[aria-current]:after{content:"";position:absolute;bottom:-8px;left:1px;righ
 h1,h2,h3{font-family:var(--serif);font-weight:450;text-wrap:balance}
 h1{font-size:clamp(54px,6.12vw,86px);line-height:1.033;letter-spacing:-.062em;margin:25px 0 24px;white-space:nowrap;text-wrap:nowrap}
 h1 em{color:var(--blue);font-weight:440;letter-spacing:-.065em}
-h1 span{display:block;margin-top:.32em;font-size:.51em;line-height:1.16;letter-spacing:-.038em}
+h1 span{display:block;margin-top:.32em;font-size:.51em;line-height:1.16;letter-spacing:-.038em;white-space:normal;text-wrap:balance}
 .lead{max-width:490px;width:92%;font-size:clamp(19px,1.54vw,22px);line-height:1.51;color:#414f63;letter-spacing:-.018em}
+.intro .headline .lead{max-width:21em;text-wrap:balance}
 .byline{margin:21px 0 34px;gap:13px;font-size:15px;color:var(--muted)}
 .byline a{font-weight:600;color:var(--ink)}
 .byline span:before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:#8790a0;margin-right:13px;vertical-align:middle}
@@ -106,9 +107,17 @@ details>div{padding:0 0 26px}
 .results summary{font-size:clamp(22px,2vw,30px)}
 .results details>div{font-size:16px}
 .results .text-link{margin:20px 20px 0 0;font-size:14px}
+.precision{margin:24px 0}
+.precision dt{font:550 14px/1.4 var(--sans);color:#445673}
+.precision dd{margin:5px 0 0;font:460 clamp(21px,1.94vw,29px)/1.35 var(--serif);letter-spacing:-.025em;color:#193b84}
+.precision dd+dt{margin-top:19px}
+#results .prose sup,.precision dd{white-space:nowrap}
+#stability{background:#eef4ff;border:1px solid #c4d5f0;border-left:3px solid var(--blue);border-radius:6px;margin-top:18px;padding-inline:clamp(14px,1.7vw,22px);scroll-margin-top:20px}
+#stability .math{font-size:clamp(17px,1.7vw,24px);line-height:1.55;letter-spacing:-.015em;margin:16px 0}
 #problem{background:#14274e;color:#fff}
 #problem .chapter,#papers{border:0}
-#problem .eyebrow,#problem .text-link{color:#adc5ff}
+#problem .eyebrow,#problem a{color:#adc5ff}
+#problem a:hover{color:#fff}
 #problem p{color:#e1e7f7}
 #problem .text-link{margin-top:25px}
 .bound{font:400 clamp(36px,4vw,52px)/1.3 var(--serif);margin:24px 0;letter-spacing:.01em}

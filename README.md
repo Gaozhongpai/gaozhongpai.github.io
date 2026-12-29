@@ -4,12 +4,14 @@ Two illustrated guides to research by [Zhongpai Gao](https://sites.google.com/si
 
 | Guide | Question | Try it |
 | --- | --- | --- |
-| [Arithmetic Tensor Geometry](https://gaozhongpai.github.io/ATG/) | How does weighting an arithmetic intersection change which zeros of an *L*-function a prime sum can detect? | [Explore the research map](https://gaozhongpai.github.io/ATG/#map) · [Try the demo](https://gaozhongpai.github.io/ATG/#demo) |
+| [Arithmetic Tensor Geometry](https://gaozhongpai.github.io/ATG/) | Which weights detect zeros, and how accurately can we recover Hecke data? | [Explore the research map](https://gaozhongpai.github.io/ATG/#map) · [Try the demo](https://gaozhongpai.github.io/ATG/#demo) |
 | [Tensor Geometry of Shared Representations](https://gaozhongpai.github.io/TensorGeometry/) | What does sharing cost when one model must read a digit and name its color? | [Try the models](https://gaozhongpai.github.io/TensorGeometry/#digits) · [Explore the theory map](https://gaozhongpai.github.io/TensorGeometry/#map) |
 
-## Arithmetic Tensor Geometry
+## Arithmetic Tensor Geometry and Arithmetic Intersections
 
-[![An illustration of the conjectured critical line](ATG/critical-line-card.png)](https://gaozhongpai.github.io/ATG/#map)
+*Spectral Detection and Arithmetic Recovery of Hecke Data* · [Reading copy (v8, 124 pages)](https://gaozhongpai.github.io/ATG/paper-v8.pdf) · [Published v7 on Hexagon](https://hexagonmath.org/2612.06656)
+
+[![A model surface with five zeros on the critical line](ATG/critical-line-card.png)](https://gaozhongpai.github.io/ATG/#map)
 
 Drag the [Grand RH surface](https://gaozhongpai.github.io/ATG/) to rotate it, then choose **View zeros** to see its five marked points in the complex plane. The mesh shows the real part of the model polynomial *P(w) = w(w² + 1)(w² + 4)* with *w = s − ½*, scaled by a positive Gaussian. The points are the roots of this polynomial. They illustrate the critical line without making a claim about zeros of an *L*-function.
 
@@ -19,15 +21,16 @@ Both animations loop through rotation, projection and return. Drag to pause and 
 
 [Change the cofactor weight](https://gaozhongpai.github.io/ATG/#demo) to see the predicted growth exponent, or [add eight split-prime coefficients](https://gaozhongpai.github.io/ATG/#signs) and see why the order of operations matters.
 
-The [research map](https://gaozhongpai.github.io/ATG/#map) connects [the unified paper](https://hexagonmath.org/2612.06656) to seven companion papers. The [latest PDF](https://hexagonmath.org/pdf/2612.06656) follows the public Hexagon record. Page links in this guide refer to the [109-page author’s copy](https://gaozhongpai.github.io/ATG/paper-v7.pdf). Select a node to see how each result enters the argument. The numbers [14]–[20] follow the [v7 bibliography](https://gaozhongpai.github.io/ATG/paper-v7.pdf#page=108).
+The [research map](https://gaozhongpai.github.io/ATG/#map) connects seven companion papers to the unified paper. Follow the [CM path](https://gaozhongpai.github.io/ATG/#map/cm) from two points of complex multiplication to the recovery of prime weights. The guide’s page links refer to the v8 reading copy.
 
-- [Grand RH](https://gaozhongpai.github.io/ATG/#map/grand) includes the level-one Hecke–Maass example and the dihedral example.
-- [Unitary Weil](https://gaozhongpai.github.io/ATG/#map/weil) includes the [real quadratic character](https://gaozhongpai.github.io/ATG/#map/hecke) that gives the dihedral form.
-- [The conditional implication](https://gaozhongpai.github.io/ATG/#map/induction) uses GL(1) over all number fields and induction of characters.
+- [Spectral detection](https://gaozhongpai.github.io/ATG/#demo) starts with two pairs of vectors that intersect once at 17. The full signed Hecke sum with squared cofactors detects the rightmost zero exponent.
+- [Arithmetic recovery](https://gaozhongpai.github.io/ATG/#results) distinguishes two errors. At length ⌊X³⁄⁴⌋, Theorem 4 gives ℓ² error ≪ X<sup>5/12 + o(1)</sup> in the moving averages. With an additional table of signed norm sums, Corollary 18.6 gives ℓ² error ≪ X<sup>−1/16 + o(1)</sup> in the level-one prime weights themselves. [Proposition 19.4](https://gaozhongpai.github.io/ATG/#stability) shows why inverting averages can amplify errors.
+- [Signed energy](https://gaozhongpai.github.io/ATG/#map/energy) gives a second test. At full window length, eventual negativity of a sum over distinct prime pairs is equivalent to the critical-line assertion for each example. Theorems 5 and 6 give the test and the distance to a nonnegative sum.
+- [One change per prime](https://gaozhongpai.github.io/ATG/#profiles) compares separate changes with the same positive factor for both forms. Theorem 7 gives a sharp threshold for changes in every interval at once, using classical prime estimates. Corollary 19.5 uses the joint Sato–Tate law at a fixed cap.
+- [Try the joint sign test](https://gaozhongpai.github.io/ATG/#joint). Theorem 8 shows why checking two forms separately can miss a negative direction. In a full window, making every linear combination nonnegative costs more than twice as much in the limit as doing so for one direction.
+- [Compare a larger family](https://gaozhongpai.github.io/ATG/#family). Corollary 19.6 gives a limiting cost ratio of √d for shrinking windows. For full windows the ratio grows as a constant times d<sup>3/2</sup>, taking the scale limit first.
 
-[Proposition 2.3](https://gaozhongpai.github.io/ATG/paper-v7.pdf#page=7) explains the two weights in the demo. For both forms, [Theorem 4](https://gaozhongpai.github.io/ATG/paper-v7.pdf#page=56) uses odd Hecke coefficients through √X, the prime positions and fixed data to fit one vector for every window length and shift. At length ⌊X³⁄⁴⌋, the ℓ² error in moving averages is O(X<sup>5/12 + o(1)</sup>). [Corollary 19.3](https://gaozhongpai.github.io/ATG/paper-v7.pdf#page=66) gives a smaller common space for all longer windows.
-
-Follow the [CM path](https://gaozhongpai.github.io/ATG/#map/cm) from [two complex multiplication points](https://hexagonmath.org/2612.10537v1) to [Corollary 18.6](https://gaozhongpai.github.io/ATG/paper-v7.pdf#page=62). At level one, a growing table of binary norm sums lets us recover the prime weights with total absolute error O(X<sup>7/16 + o(1)</sup>). The [signed energy bound](https://gaozhongpai.github.io/ATG/#map/energy) for the recovered weights remains open.
+The [L-function map](https://gaozhongpai.github.io/ATG/#l-functions) distinguishes the [standard](https://gaozhongpai.github.io/ATG/#l-functions/grand) and [paired](https://gaozhongpai.github.io/ATG/#l-functions/rs) theorems of constantterm/gln, the [unitary Weil consequence](https://gaozhongpai.github.io/ATG/#l-functions/weil), and [Hasse–Weil by cohomological degree](https://gaozhongpai.github.io/ATG/#l-functions/proper).
 
 [Main results](https://gaozhongpai.github.io/ATG/#results) · [Companion papers and citation](https://gaozhongpai.github.io/ATG/#papers) · [Site files](ATG/)
 
