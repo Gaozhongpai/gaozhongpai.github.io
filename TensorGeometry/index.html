@@ -47,7 +47,7 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
 <link rel="stylesheet" href="./reading.css?rev=28">
 <link rel="stylesheet" href="./models.css?rev=28">
-<link rel="stylesheet" href="./landing.css?rev=28">
+<link rel="stylesheet" href="./landing.css?rev=29">
 <script defer src="./optics.js?rev=28"></script>
 <script defer src="./models.js?rev=28"></script>
 <script defer src="./papers.js?rev=28"></script>
@@ -69,7 +69,7 @@
 <nav class="author-copy" aria-label="Explore Tensor Geometry">
  <a class="start" href="#digits">Try it yourself <span aria-hidden="true">↓</span></a>
  <a href="./framework.pdf" type="application/pdf">TG paper <span>PDF</span></a>
- <a href="./GST.pdf" type="application/pdf">GST paper <span>PDF</span></a>
+ <a href="./GST.pdf" type="application/pdf" aria-label="GST paper, 104-page PDF">GST paper <span>PDF</span></a>
  <a class="series-jump" href="#papers" aria-label="T1–T8, browse eight papers">T1–T8 <span aria-hidden="true">↓</span></a>
 </nav>
 </div>
@@ -164,7 +164,7 @@
 <section id="gst" class="chapter" aria-labelledby="gst-head">
  <div class="section-tag"><a href="./GST.pdf#page=2">GST</a><span>Geometric Spectral Theory</span></div>
  <h2 id="gst-head">What do scores hide?</h2>
- <p>Sort the error counts for either task. Both sets give <strong>0, 1, 2, 3</strong>. Did the same model earn both zeros?</p>
+ <p>GST asks which scores a single model can achieve together. Sort the digit errors, then the color errors. Both sets give <strong>0, 1, 2, 3</strong> for each task. Did the same model earn both zeros?</p>
  <figure class="loss-pairs" aria-labelledby="plot-caption">
   <figcaption id="plot-caption" aria-live="polite">Each dot is one model. Rings mark the lowest totals.</figcaption>
   <div class="report-controls" role="group" aria-label="Information in the score report" hidden>
@@ -200,7 +200,7 @@
   </div>
   <p class="pair-note">A1 sits at zero on both axes. The dashed line joins three models in B, each with two errors.</p>
  </figure>
- <p>Even the correlation between the scores is the same. <a href="./GST.pdf#page=9">GST, Theorem 6</a> shows that <strong>1/3 is the largest gap</strong> this report can hide for four equally likely models and two equally weighted tasks with losses between 0 and 1.</p>
+ <p>Even the correlation between digit and color errors is the same. Yet sharing costs 0 in A and 1/3 in B. For four equally likely models and two equally weighted tasks with losses in [0, 1], <a href="./GST.pdf#page=9">GST, Theorem 6</a> shows that <strong>1/3 is the largest gap</strong> these statistics can hide.</p>
  <details class="gst-details">
   <summary>Why the gap is exactly 1/3</summary>
   <p>Pick a model uniformly. Divide each error count by three to get the digit and color error rates <i>X</i> and <i>Y</i>. In each group the average of each rate is 1/2. Both second moments are 7/18. The mean product is the same, too.</p>
@@ -209,16 +209,46 @@
   <p>Each error rate divides by three. Averaging their product over four models gives a denominator of 3 × 3 × 4 = 36. So the two correlations agree as well. Both equal 1/5. The mean and variance of the average loss therefore agree. Its <em>minimum</em> still differs. For losses in [0, 1], equal task weights, identical task histograms and identical joint moments through degree two, <a href="./GST.pdf#page=9">GST, Theorem 6</a> proves the upper bound when each group has four equally likely models. These two groups attain it.</p>
   <p>These are constructed examples. Each group fixes four encoders and the same two classifiers. When sharing, the phone uses one of those four encoders as given. Retraining it or combining two encoders would change the question. <a href="./GST.pdf#page=2">Build the eight encoders</a> or <a href="./GST.pdf#page=11">try three video tasks</a>.</p>
  </details>
+ <details id="gst-guide">
+  <summary>Which measurements reveal Γ? <span>Theorems 17–19 · Appendix E</span></summary>
+  <div class="probe-example">
+   <svg viewBox="0 0 206 158" role="img" aria-label="Three directions of equal length. Test shape alone, color alone, then an equal mix of both.">
+    <path d="M26 27A104 104 0 0 1 130 131" fill="none" stroke="#8ca8ad" stroke-dasharray="3 4"/>
+    <path d="M26 57.46H99.54V131" fill="none" stroke="#cb9a83" stroke-dasharray="3 4"/>
+    <g fill="#086454" stroke="#086454">
+     <path d="M26 35V131H122" fill="none" stroke-width="3"/>
+     <path d="M21.5 37L26 27L30.5 37ZM120 126.5L130 131L120 135.5Z"/>
+    </g>
+    <g fill="#a54120" stroke="#a54120" transform="rotate(-45 26 131)">
+     <path d="M26 131H122" stroke-width="3"/><path d="M120 126.5L130 131L120 135.5Z"/>
+    </g>
+    <circle cx="26" cy="131" r="4" fill="#172e3e"/>
+    <text x="7" y="17">Color</text><text x="139" y="136">Shape</text>
+    <text x="108" y="54" fill="#a54120">Equal mix</text>
+   </svg>
+   <p>Suppose the phone can keep one blend of shape and color. Try shape alone, color alone, then an equal mix. Measure both tasks’ losses each time. For quadratic losses, <strong>the third test reveals how the features interact.</strong></p>
+  </div>
+  <dl class="paper-guide">
+   <div><dt><a href="./GST.pdf#page=30">Theorem 17 · p. 30</a></dt>
+    <dd><strong>Which scores can occur together?</strong> Choose a unit direction uniformly at random in <i>d</i> dimensions. For quadratic losses, the exact averages of all products of up to <i>d</i> losses, including repeats, determine every possible score pair. These averages are called joint moments.</dd></div>
+   <div><dt><a href="./GST.pdf#page=31">Theorem 18 · p. 31</a></dt>
+    <dd><strong>What if the last moment is missing?</strong> In four dimensions, two pairs of whitened feature sets can have identical moments through degree three. When the shared code keeps two numbers, their total squared reconstruction errors can differ by √2 − 1. GST gives the largest possible gap at every width.</dd></div>
+   <div><dt><a href="./GST.pdf#page=32">Theorem 19 · p. 32</a></dt>
+    <dd><strong>How many tests reveal Γ?</strong> For two equally weighted quadratic losses in <i>d</i> ≥ 2 dimensions, exact recovery takes <i>d</i>(<i>d</i> + 1)/2 tests in the worst case. That’s three for two features, even if a deterministic rule uses earlier exact readings to pick the next direction.</dd></div>
+   <div><dt><a href="./GST.pdf#page=86">Appendix E · p. 86</a></dt>
+    <dd><strong>Can one source explain all the readings?</strong> <a href="./GST.pdf#page=88">Theorem E.3</a> constructs one function whose measurements at many primes follow the same mixture weights up to a controlled error. <a href="./GST.pdf#page=98">Theorem E.6</a> bounds the best and worst sharing costs across compatible sources. With zero approximation error in the readings and cross-covariance, it gives both endpoints exactly.</dd></div>
+  </dl>
+ </details>
 </section>
 <section id="series" class="chapter" aria-labelledby="series-title">
  <div class="section-tag">Theory map</div>
  <h2 id="series-title">One question, ten papers</h2>
- <p>TG defines the cost of sharing. GST asks what we can learn about it from scores. Eight papers explore the choices that shape that cost.</p>
+ <p>TG defines the cost of sharing. GST asks <a href="#gst-guide">which measurements determine it</a>. Eight papers explore the choices that shape that cost.</p>
 <figure class="theory-map" id="map" aria-labelledby="map-head">
 <figcaption class="sr" id="map-head">Two starting points, eight questions</figcaption>
 <div id="map-intro" hidden>Select a paper from T1–T8 to preview it.</div>
 <a class="map-root" href="./framework.pdf"><strong>TG</strong> What does sharing cost? <em>Γ</em></a>
-<a class="map-root gst-root" href="./GST.pdf"><strong>GST</strong> What can the scores tell us?</a>
+<a class="map-root gst-root" href="./GST.pdf"><strong>GST</strong> What can we measure?</a>
 <div class="branches">
 <div><span>Information</span>
 <a href="#T1"><b>T1</b> What to share</a>
@@ -246,11 +276,11 @@
 <p id="map-fallback">T4 uses T3’s real width bound when corrections are forbidden. With corrections, <a href="./T4.pdf#page=5">T4, Theorem 4.2</a> counts the channels shared across output lines.</p>
 </figure>
 <details id="directory"><summary>All ten papers &amp; PDFs</summary>
-<p class="directory-date">December 28, 2026 · The PDFs are the author’s copies. Each Hexagon link opens the matching public version.</p>
+<p class="directory-date">December 29, 2026 · The PDFs are the author’s copies. Each Hexagon link opens the matching public version.</p>
 <h3>Framework and companion</h3>
 <ul class="series-list">
 <li id="TG"><span>TG</span><div><a class="series-title" href="./framework.pdf">Tensor Geometry of Shared Representations</a><p>How do the best shared and separate predictions differ?</p><small>arXiv revision submitted · 138 pages + <a href="./applications.pdf">33-page supplement</a></small></div><div class="series-files"><a href="./framework.pdf" aria-label="Read TG PDF">PDF ↗</a><a href="https://arxiv.org/abs/2612.37997">arXiv ↗</a></div></li>
-<li id="GST"><span>GST</span><div><a class="series-title" href="./GST.pdf">Geometric Spectral Theory of Shared Representations</a><p>How much can the scores hide about the best single model?</p><small>Submitted to arXiv · 70 pages</small></div><div class="series-files"><a href="./GST.pdf" aria-label="Read GST PDF">PDF ↗</a><a href="#digits">Try it ↑</a></div></li>
+<li id="GST"><span>GST</span><div><a class="series-title" href="./GST.pdf">Geometric Spectral Theory of Shared Representations</a><p>When do scores determine the cost of sharing? Which extra tests close the gap?</p><small>Author’s revision · 104 pages</small></div><div class="series-files"><a href="./GST.pdf" aria-label="Read GST PDF">PDF ↗</a><a href="#gst-guide">Theorems ↑</a><a href="#digits">Try it ↑</a></div></li>
 </ul>
 <h3 id="papers" tabindex="-1">T1–T8 · Eight questions about sharing</h3>
 <ul class="series-list">
@@ -325,7 +355,7 @@
            Sharp Bounds from Joint Loss Moments},
   author = {Zhongpai Gao},
   year = {2026},
-  note = {Preprint},
+  note = {Preprint, 104 pages},
   url = {https://gaozhongpai.github.io/TensorGeometry/GST.pdf}
 }</pre>
 </details>
@@ -336,7 +366,8 @@
  <div><dt><a href="./framework.pdf" type="application/pdf">TG PDF · 138 pp.</a></dt><dd>The first 19 pages go from <a href="./routing.html#layout">four products</a> to the choice of a shared layout and how <a href="./training.html#learning">training changes that choice</a>.</dd></div>
  <div><dt><a href="./framework.pdf#page=2">Proof guide · p. 2</a></dt><dd>In Appendices A–J, jump to <a href="./framework.pdf#page=48">the width bounds</a>, <a href="./framework.pdf#page=79">fair sharing</a> or <a href="./framework.pdf#page=92">learning with a shared decision</a>. See also the <a href="./conflict.html#allocation">interactive guide to 10A–10G</a>.</dd></div>
  <div><dt><a href="./applications.pdf" type="application/pdf">Supplement · 33 pp.</a></dt><dd><em>Shared Decisions in Prediction</em> starts with the <a href="./one-bit.html#camera">camera</a> and applies the same comparison to rendering, video questions and other prediction tasks.</dd></div>
- <div><dt><a href="./GST.pdf">GST PDF · 70 pp.</a></dt><dd><em>Geometric Spectral Theory of Shared Representations: Sharp Bounds from Joint Loss Moments</em> · Zhongpai Gao · submitted to arXiv. See <a href="./GST.pdf#page=2">the four-model example</a>, <a href="./GST.pdf#page=9">its sharp bound</a> and <a href="./GST.pdf#page=15">how sampling changes the question</a>.</dd></div>
+ <div><dt><a href="./GST.pdf">GST PDF · 104 pp.</a></dt><dd><em>Geometric Spectral Theory of Shared Representations: Sharp Bounds from Joint Loss Moments</em> · Zhongpai Gao · author’s revision. Start with <a href="./GST.pdf#page=2">four models</a>, <a href="./GST.pdf#page=9">the sharp bound</a> and <a href="./GST.pdf#page=15">finite samples</a>.</dd></div>
+ <div><dt><a href="#gst-guide">GST reading guide</a></dt><dd>Follow <a href="./GST.pdf#page=30">joint moments</a>, <a href="./GST.pdf#page=31">shared features</a> and <a href="./GST.pdf#page=32">chosen tests</a> in Theorems 17–19. <a href="./GST.pdf#page=74">Appendix D</a> gives the proofs. <a href="./GST.pdf#page=86">Appendix E</a> studies measurements from one source.</dd></div>
 </dl>
 <p>In the supplement, see <a href="./applications.pdf#page=5">rendering</a>, <a href="./applications.pdf#page=12">video questions</a>, <a href="./applications.pdf#page=17">distribution matching</a> and <a href="./applications.pdf#page=28">resource decisions</a>.</p>
 <p>Pengbin Feng’s <a href="https://arxiv.org/abs/2612.21913v1">Arithmetic Tensor Geometry and the Cost of Sharing Information</a> studies prescribed wiring. Here the readers choose a common layout. Muhammad Maaz’s <a href="https://www.mmaaz.ca/writings/tensorgeometry.html">An optimization view on tensor geometry</a> inspired the question in 10C of how few tasks can prove a conflict. The proof uses the constraints on the address bits.</p>

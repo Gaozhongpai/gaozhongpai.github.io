@@ -56,6 +56,20 @@
 .loss-pairs .report-controls button:hover{color:#0d5b70;background:#e4f1f0}
 .loss-pairs .report-controls [aria-pressed="true"]:hover{background:var(--blue);color:white}
 .anonymous-scores{max-width:520px;margin-inline:auto}
+#gst-guide{scroll-margin-top:24px}
+#gst-guide summary span{float:right;color:var(--muted);font-size:14px;font-weight:500}
+#gst-guide .paper-guide{margin:4px 0 12px}
+#gst-guide .paper-guide strong{color:var(--ink)}
+.probe-example{display:grid;grid-template-columns:194px 1fr;gap:18px;align-items:center;padding:4px 0 16px}
+.probe-example p{margin:0;font-size:18px;line-height:1.5}
+.probe-example svg{width:100%;height:auto;fill:#086454;font:650 15px var(--sans)}
+@media(max-width:650px){
+ #gst-guide summary span{display:block;float:none;margin:4px 0 0 15px;font-size:13px}
+ #gst-guide .paper-guide{font-size:16px}
+ .probe-example{grid-template-columns:1fr;gap:6px}
+ .probe-example svg{max-width:184px;margin:auto}
+ .probe-example p{font-size:17px}
+}
 #series,#experiments,#cite{padding-top:clamp(44px,5vw,72px);border-top:1px solid var(--line)}
 #series .theory-map{border:0;padding-top:0;margin:32px 0 20px}
 #series .theory-map .map-root{font-size:17px;min-height:55px;padding-inline:26px;border-radius:9px}

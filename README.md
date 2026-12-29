@@ -42,6 +42,8 @@ The [L-function map](https://gaozhongpai.github.io/ATG/#l-functions) distinguish
 
 The [theory map](https://gaozhongpai.github.io/TensorGeometry/#map) connects [TG](TensorGeometry/framework.pdf) and its [applications supplement](TensorGeometry/applications.pdf) to [GST](TensorGeometry/GST.pdf) and [T1–T8](https://gaozhongpai.github.io/TensorGeometry/#papers). The site uses the author's PDFs for page links.
 
+The [104-page GST revision](https://gaozhongpai.github.io/TensorGeometry/GST.pdf) asks which measurements determine Γ. The [illustrated guide](https://gaozhongpai.github.io/TensorGeometry/#gst-guide) starts with three tests on two features. Theorems [17](https://gaozhongpai.github.io/TensorGeometry/GST.pdf#page=30), [18](https://gaozhongpai.github.io/TensorGeometry/GST.pdf#page=31) and [19](https://gaozhongpai.github.io/TensorGeometry/GST.pdf#page=32) cover joint loss moments, reconstruction error and chosen tests. [Appendix E](https://gaozhongpai.github.io/TensorGeometry/GST.pdf#page=86) asks when a single source can explain all the measurements.
+
 Six [interactive experiments](https://gaozhongpai.github.io/TensorGeometry/#experiments) explore other choices.
 
 - [Frame selection](https://gaozhongpai.github.io/TensorGeometry/frames.html) compares two classifiers with and without a shared frame.
