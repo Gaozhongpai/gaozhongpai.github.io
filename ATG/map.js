@@ -11,14 +11,14 @@
   const bibliography = [...document.querySelectorAll('.related a')];
   const study = (id,role,description,section,page,more) => {
     const paper = bibliography.find(a=>a.pathname.endsWith('/'+id));
-    return {role,title:paper.textContent,description,
+    return {role,title:paper.textContent.replace(/^\[\d+\]/,''),description,
       links:[['Open companion',paper.href],[section,pdf+page]],more};
   };
   // The reference numbers follow the v8 bibliography.
   const info = {
     overview:{
-      role:'Reading the map',title:'Two weights at one prime',
-      description:'Both pairs of vectors intersect once at 17. In the full Hecke sum, weighting them by 49 and 1 preserves the zero exponent. Equal weights hide it.',
+      role:'Reading the map',title:'Follow an argument',
+      description:'Blue arrows trace a result used in the paper. Dotted lines connect related methods. Select a node to inspect the mathematics and its sources.',
       links:[['Compare weights','#demo'],['See the sign test','#problem']],
       more:['cm','Follow the CM path']
     },
@@ -31,8 +31,8 @@
       links:[['Statement · p. 63',pdf+63],['Two steps · p. 64',pdf+64],['Why precision matters','#stability']],more:['energy','Test for cancellation']
     },
     energy:{
-      role:'Theorems 7 and 8 · Corollary 19.6',title:'One shared error across many forms',
-      description:'Fix any number of distinct level-one Hecke eigensystems. When the pointwise allowance grows relative to the threshold in Theorem 7, common factors and separate errors have the same limiting range of interval sums. For a full window, the cost ratio for all directions versus one grows as <i>d</i><sup>3/2</sup> after the scale limit, where <i>d</i> counts the forms.',
+      role:'Theorem 8 · Corollary 19.6',title:'One shared error across many forms',
+      description:'Grand RH gives the initial sign. Unitary local parameters bound the change at a single prime. For <i>d</i> distinct level-one forms, the full-window cost ratio for all directions versus one grows as <i>d</i><sup>3/2</sup> after the scale limit. The interval threshold in Theorem 7 uses classical estimates alone.',
       links:[['Sharp threshold',pdf+73],['Many forms · p. 79',pdf+79],['Try the two-form test','#joint']],more:['maass','See the level-one case']
     },
     compression:study('2612.05500v3','[15] · Related method',
@@ -55,13 +55,13 @@
       'Theorem 3 · p. 21',21,['hecke','See the real quadratic case']),
     unified:{
       role:'Unified paper · v8',title:'Arithmetic Tensor Geometry and Arithmetic Intersections',
-      description:'Marked lattices give Hecke coefficients. Squaring the cofactor detects the zero exponent. At level one, prime weights recovered from CM data preserve an exact sign test. The last two theorems show what one shared factor can do to both forms.',
+      description:'Squared cofactor weights detect how far zeros extend to the right. At level one, recovery from CM data preserves the sign test. The paper takes Grand RH as input to determine the sign, then asks how much the weights can change before that sign is lost.',
       links:[['Weights · Prop. 2.3',pdf+8],['Sign · Theorem 5',pdf+64],['Joint stability','#joint'],['All results','#results']]
     },
     maass:{
       role:'GL(2) over ℚ · Level one',title:'A Hecke–Maass cusp form of either parity',
       description:'Section 19.2 bounds the ℓ² norm of the moving averages by <i>X</i><sup>1/8</sup> log <i>X</i> up to a constant at length ⌊<i>X</i><sup>3/4</sup>⌋. Even the zero vector meets the <i>X</i><sup>5/12 + o(1)</sup> tolerance in Theorem 4. The CM result controls each weight.',
-      links:[external,['Compare recovery errors','#results'],['Sign test','#problem']],more:['grand','See Grand RH']
+      links:[external,['Compare recovery errors','#cm-recovery'],['Sign test','#problem']],more:['grand','See Grand RH']
     },
     hecke:{
       role:'GL(1) and GL(2)',title:'Two descriptions of one L-function',
@@ -70,7 +70,7 @@
     },
     grand:{
       role:'External theorem · Automorphic forms',title:'Grand Riemann hypothesis',
-      description:'The theorem of constantterm/gln covers standard L-functions of unitary cuspidal representations of GL(n) over every number field. At every height, the zeros of the pole-cleared completion lie on Re(<i>s</i>) = ½. Both examples here occur on GL(2) over ℚ.',
+      description:'The paper takes Grand RH from constantterm/gln and uses it to determine the sign of the prime sum. For a unitary cuspidal representation of GL(n) over a number field, the zeros of the pole-cleared standard completion lie on Re(<i>s</i>) = ½. Both examples here occur on GL(2) over ℚ.',
       links:[['Standard theorem','#l-functions/grand'],['Pair theorem','#l-functions/rs'],['Sign criterion','#problem']],more:['induction','Pass to the Weil case']
     },
     weil:{
@@ -103,9 +103,20 @@
     const {unified:hub,cm,recovery,energy,maass,hecke,grand,weil}=pos;
     const cmPath=['cm','recovery','energy'].includes(current);
     const full=current==='overview';
-    const active=new Set([current]);
+    const active=new Set([current]), connections=[];
+    const relation={
+      use:['Feeds into','Uses'],method:['Related to','Related to'],
+      'is-case':['Special case of','Includes'],joint:['Tested by','Tests'],
+      induction:['Implies by induction','Follows by induction from']
+    };
     let svg='<defs>'+marker('input-arrow','#214bbf')+marker('induction-arrow','#77449c')+marker('joint-arrow','#a13a16')+'</defs>';
     const edge=(from,to,kind,path,show=false)=>{
+      if(current===from || current===to){
+        const reverse=current===to;
+        const label=buttons[reverse?from:to].cloneNode(true);
+        label.querySelectorAll('small,span:not(.core span)').forEach(n=>n.remove());
+        connections.push(relation[kind][+reverse]+' '+label.textContent.trim());
+      }
       const selected=from===current || to===current || show;
       if(selected){active.add(from);active.add(to)}
       const state=full?'':selected?' highlight':' faint';
@@ -157,6 +168,10 @@
       }else path=curve([hub.r,hub.y+dir*hub.h*.22],[c.l-1,c.y+(id==='maass'?c.h*.20:0)]);
       edge('unified',id,'use',path,current==='grand'||(current==='weil' && id==='hecke'));
     }
+    // Only the signed result takes Grand RH as input. The path threshold is independent.
+    edge('grand','energy','use',mobile?
+      curve([grand.x+grand.w*.27,grand.t],[energy.x-energy.w*.28,energy.b+1],true):
+      curve([grand.x,grand.t],[energy.x,energy.b+1],true));
     edge('maass','grand','is-case',mobile?
       curve([maass.x,maass.b],[grand.x,grand.t],true):
       curve([maass.r,maass.y+maass.h*.2],[grand.l,grand.y-grand.h*.16]));
@@ -172,6 +187,8 @@
     edge('grand','weil','induction',passage,current==='induction');
     if(current==='grand'||current==='weil')active.add('induction');
     wires.innerHTML=svg;
+    const edges=note.querySelector('.edge-summary');
+    if(edges)edges.textContent=connections.length?connections.join('. ')+'.':'';
     for(const [id,button] of Object.entries(buttons)){
       button.classList.toggle('subdued',!full&&!active.has(id));
       button.classList.toggle('linked',!full&&active.has(id)&&id!==current);
@@ -189,6 +206,8 @@
     }
     note.innerHTML='<div><div class="tag">'+data.role+'</div><h3>'+data.title+'</h3></div>'+
       '<div><p>'+data.description+'</p><div class="map-links"></div></div>';
+    note.querySelector('p').insertAdjacentHTML('afterend','<span class="sr-only edge-summary"></span>');
+    document.getElementById('map-status').textContent=data.title;
     const links=note.querySelector('.map-links');
     for(const [name,url] of data.links){
       const a=document.createElement('a');
@@ -218,7 +237,7 @@
     }
     render();
     if(fromClick){
-      history.replaceState(null,'',id==='overview'?'#map':'#map/'+id);
+      history.replaceState(history.state,'',id==='overview'?'#map':'#map/'+id);
       if(id==='overview')root.scrollIntoView(scrollOptions);
       else if(note.getBoundingClientRect().bottom>innerHeight-10 || note.getBoundingClientRect().top<80)note.scrollIntoView({block:'end',behavior:scrollOptions.behavior});
     }
@@ -233,24 +252,23 @@
   for(const btn of root.querySelectorAll('[data-route]')){
     btn.addEventListener('click',()=>choose(btn.dataset.route,true));
   }
-  function readLink(){
-    const hash=location.hash;
+  function readLink({detail:{hash,scroll}}){
     if(hash==='#map')choose('overview');
     if(hash.startsWith('#map/')){
       const id=hash.slice(5);
       if(Object.hasOwn(buttons,id)){
         choose(id);
-        requestAnimationFrame(()=>{
+        if(scroll)requestAnimationFrame(()=>{
           if(root.offsetHeight+80<innerHeight) root.scrollIntoView({block:'start',behavior:'instant'});
           else note.scrollIntoView({block:'end',behavior:'instant'});
         });
       }
     }
   }
-  document.documentElement.classList.add('map-live');
+  root.querySelectorAll('[data-js]').forEach(el=>el.removeAttribute('data-js'));
   choose('overview');
-  addEventListener('hashchange',readLink);
-  addEventListener('DOMContentLoaded',readLink);
+  document.documentElement.classList.add('map-live');
+  addEventListener('guide:visit',readLink);
   const observer=new ResizeObserver(render);
   observer.observe(graph);
   document.fonts.ready.then(render);

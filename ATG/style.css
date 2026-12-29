@@ -35,7 +35,7 @@ nav a[aria-current]:after{content:"";position:absolute;bottom:-8px;left:1px;righ
 .pdf{border:1px solid #a4afc1;padding:10px 14px;font-size:14px;color:var(--ink);gap:8px}
 .pdf svg:first-child{width:18px;height:18px}
 .pdf:hover{background:#edf2fc;color:var(--blue);border-color:var(--blue)}
-.menu{display:none} html:not(.ready) [data-js]{display:none!important}
+.menu{display:none} [data-js]{display:none!important}
 .intro{display:grid;grid-template-columns:51% 49%;align-items:center;padding:clamp(46px,4.5vw,74px) 0 clamp(52px,5.2vw,82px)}
 .headline{position:relative;z-index:1}
 .eyebrow,.results summary span{font:600 12px/1.4 var(--mono);letter-spacing:.104em;text-transform:uppercase;color:var(--blue);gap:12px}
@@ -47,7 +47,7 @@ h1{font-size:clamp(54px,6.12vw,86px);line-height:1.033;letter-spacing:-.062em;ma
 h1 em{color:var(--blue);font-weight:440;letter-spacing:-.065em}
 h1 span{display:block;margin-top:.32em;font-size:.51em;line-height:1.16;letter-spacing:-.038em;white-space:normal;text-wrap:balance}
 .lead{max-width:490px;width:92%;font-size:clamp(19px,1.54vw,22px);line-height:1.51;color:#414f63;letter-spacing:-.018em}
-.intro .headline .lead{max-width:21em;text-wrap:balance}
+.intro .headline .lead{max-width:24em;text-wrap:balance}
 .byline{margin:21px 0 34px;gap:13px;font-size:15px;color:var(--muted)}
 .byline a{font-weight:600;color:var(--ink)}
 .byline span:before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:#8790a0;margin-right:13px;vertical-align:middle}
@@ -112,7 +112,7 @@ details>div{padding:0 0 26px}
 .precision dd{margin:5px 0 0;font:460 clamp(21px,1.94vw,29px)/1.35 var(--serif);letter-spacing:-.025em;color:#193b84}
 .precision dd+dt{margin-top:19px}
 #results .prose sup,.precision dd{white-space:nowrap}
-#stability{background:#eef4ff;border:1px solid #c4d5f0;border-left:3px solid var(--blue);border-radius:6px;margin-top:18px;padding-inline:clamp(14px,1.7vw,22px);scroll-margin-top:20px}
+#stability{scroll-margin-top:20px}
 #stability .math{font-size:clamp(17px,1.7vw,24px);line-height:1.55;letter-spacing:-.015em;margin:16px 0}
 #problem{background:#14274e;color:#fff}
 #problem .chapter,#papers{border:0}
@@ -132,7 +132,7 @@ details>div{padding:0 0 26px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.5 var(--mono);background:#edf1f8;padding:16px}
 .cite button{color:var(--blue);margin-top:14px}
 h3{font-size:29px;line-height:1.22;letter-spacing:-.035em;margin-bottom:21px}
-.related a{display:block;color:#25344d;border-top:1px solid var(--line);padding:15px 36px 15px 0;font:500 16px/1.45 var(--sans);letter-spacing:-.013em;position:relative}
+.related a{display:block;color:#25344d;border-top:1px solid var(--line);padding:15px 36px 15px 43px;font:500 16px/1.45 var(--sans);letter-spacing:-.013em;position:relative}
 .related a:after{content:"↗";font:400 19px/1 var(--sans);color:var(--blue);position:absolute;right:3px;top:calc(50% - 10px)}
 .related a:last-child{border-bottom:1px solid var(--line)}
 .related a:hover{color:var(--blue)}
@@ -182,7 +182,10 @@ footer .text-link svg{transform:rotate(180deg)}
  .menu span{background:currentColor;width:22px;height:1.6px}
  .menu[aria-expanded=true] span:first-child{transform:translateY(3.3px) rotate(45deg)}
  .menu[aria-expanded=true] span:last-child{transform:translateY(-3.3px) rotate(-45deg)}
- nav{display:none}
+ .ready nav{display:none}
+ html:not(.ready) .mast{height:auto;flex-wrap:wrap;padding-top:10px}
+ html:not(.ready) nav{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;margin-top:8px}
+ html:not(.ready) nav a{font-size:13px;padding:7px 0;text-align:center}
  nav.expanded{display:flex;flex-direction:column;gap:0;position:absolute;left:0;right:0;top:100%;background:var(--paper);box-shadow:0 16px 20px #14274e12;padding:2px var(--gutter) 14px}
  nav a{display:block;width:100%;padding:14px 0;border-top:1px solid var(--line);font-size:16px}
  nav a[aria-current]:after{display:none}
@@ -230,4 +233,13 @@ footer .text-link svg{transform:rotate(180deg)}
  .cone,details{break-inside:avoid}
  #problem,#problem p,#problem .eyebrow,#problem .text-link{color:var(--ink);background:white}
  details>div{display:block!important}
+}
+.sr-only{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.related a span{position:absolute;left:0;top:18px;font:500 13px/1.4 var(--mono);color:var(--blue)}
+.checks p{font-size:15px}
+html:not(.ready) .lattice:empty{display:none}
+@media print{
+ details::details-content{display:block;content-visibility:visible}
+ details,figure{break-inside:avoid}
+ .result-jumps,#copier,.hero-switch{display:none}
 }

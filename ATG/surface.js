@@ -3,7 +3,7 @@
   const figure = document.querySelector('#hero-surface');
   const canvas = figure.querySelector('canvas');
   const ctx = canvas.getContext('2d', {alpha:false});
-  if (!ctx) return;
+  if (!ctx || typeof heroMotion!=='function' || typeof ResizeObserver!=='function') return;
   const motion = figure.querySelector('#surface-motion');
   const view = figure.querySelector('#surface-view');
   const key = figure.querySelector('.model-key');
@@ -143,9 +143,9 @@
         'Illustrative polynomial surface. Five model zeros lie on the red critical line.';
     }
   });
-  new ResizeObserver(()=>{
+  function resize(){
     if (!canvas.clientWidth) return;
-    const dpr=Math.min(2.5,Math.max(1.5,devicePixelRatio));
+    const dpr=Math.min(2,Math.max(1.5,devicePixelRatio));
     width=canvas.width=Math.round(canvas.clientWidth*dpr);
     height=canvas.height=Math.round(canvas.clientHeight*dpr);
     ctx.setTransform(width/560,0,0,height/420,width/2,height/2);
@@ -156,9 +156,12 @@
     gradient.addColorStop(.64,'rgba(84,53,203,.94)');
     gradient.addColorStop(.85,'rgba(96,64,207,.53)');
     gradient.addColorStop(1,'rgba(96,64,207,0)');
-    animation.request();
-  }).observe(canvas);
+    animation.redraw();
+    canvas.classList.add('painted');
+  }
+  new ResizeObserver(resize).observe(canvas);
   canvas.hidden=false;
+  resize();
   figure.querySelector('img').setAttribute('aria-hidden','true');
   figure.querySelector('.surface-actions').hidden=false;
   figure.querySelector('.surface-fallback').hidden=true;

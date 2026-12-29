@@ -45,7 +45,8 @@ function coneAnimation(vectors, drawCircle, descriptions, onSelect) {
   const apex=dot(4.7,ink), center=dot(3.4,blue);
   const dots=[dot(5.7,red),dot(5.7,red)];
   const names=[label('q(x)',red),label('q(y)',red)];
-  const originLabel=label('O'), formula=label('q₀² = q₁² + q₂²');
+  const originLabel=label('O'), formula=label('');
+  formula.innerHTML=[0,1,2].map((n,i)=>(['',' = ',' + '][i])+'q<tspan font-size="14" dy="5">'+n+'</tspan><tspan dy="-5">²</tspan>').join('');
   const base=Math.acos(123/190);
   let yaw=0, tilt=base, phase=0;
 

@@ -25,7 +25,7 @@
       'On an even cofactor such as 2, the parity rule gives 0.';
     $('.lab-board').classList.toggle('equal',!squared);
     $('#beta-value').value=fixed(b);
-    beta.setAttribute('aria-valuetext',fixed(b)+(b===.5?' on the critical line':''));
+    beta.setAttribute('aria-valuetext',fixed(b)+(b===.5?' on the critical line':'')+', exponent '+fixed(exponent));
     beta.style.setProperty('--progress',(b-.5)*200+'%');
     $('#chosen').setAttribute('y2',y);
     $('#other').setAttribute('y2',170-other*160);
@@ -58,6 +58,7 @@
   $('#lab-reset').addEventListener('click',()=>{beta.value=75;power=2;update()});
   $('#half').addEventListener('click',()=>{beta.value=50;update()});
   update();
+  all('#framework [data-js]').forEach(el=>el.removeAttribute('data-js'));
 
   // All split primes in (64,128]. Each generator has norm p in Q(√2).
   const root=Math.SQRT2, tau=Math.PI/Math.log(1+root);
@@ -117,4 +118,5 @@
   });
   waterfall();
   document.documentElement.classList.add('lab-ready');
+  $('#signs').removeAttribute('data-js');
 })();

@@ -124,5 +124,7 @@ function heroMotion({stage, motion, project, paint, spin, rotate, reset, describ
     request();
   }).observe(stage);
   sync();
-  return {select,request};
+  // Resizing a canvas clears its pixels even while playback is paused.
+  function redraw() { paint(progress*progress*(3-2*progress)); }
+  return {select,request,redraw};
 }

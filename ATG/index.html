@@ -19,19 +19,20 @@
 <link rel="preload" href="fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=8">
-<link rel="stylesheet" href="map.css?v=8">
-<link rel="stylesheet" href="lab.css?v=loops">
-<script defer src="hero-motion.js"></script>
-<script defer src="cone.js"></script>
-<script defer src="guide.js?v=loops"></script>
-<script defer src="surface.js?v=indigo"></script>
-<script defer src="map.js?v=8"></script>
-<script defer src="lab.js?v=6"></script>
-<link rel="stylesheet" href="windows.css?v=8">
-<script defer src="windows.js?v=8"></script>
-<link rel="stylesheet" href="l-functions.css?v=8">
-<script defer src="l-functions.js?v=8"></script>
+<link rel="stylesheet" href="style.css?v=8.2">
+<link rel="stylesheet" href="map.css?v=8.2">
+<link rel="stylesheet" href="lab.css?v=8.2">
+<script defer src="navigation.js?v=8.2"></script>
+<script defer src="hero-motion.js?v=8.2"></script>
+<script defer src="cone.js?v=8.2"></script>
+<script defer src="guide.js?v=8.2"></script>
+<script defer src="surface.js?v=8.2"></script>
+<script defer src="map.js?v=8.2"></script>
+<script defer src="lab.js?v=8.2"></script>
+<link rel="stylesheet" href="windows.css?v=8.2">
+<script defer src="windows.js?v=8.2"></script>
+<link rel="stylesheet" href="l-functions.css?v=8.2">
+<script defer src="l-functions.js?v=8.2"></script>
 </head>
 <body id="top">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -46,7 +47,7 @@
  <div class="wrap mast">
   <a class="brand" href="#top" aria-label="Arithmetic Tensor Geometry home"><img src="mark.svg?v=ice" width="39" height="39" alt="">ATG</a>
   <nav id="nav" aria-label="Main">
-   <a href="#framework">Live demo</a><a href="#map">Research map</a><a href="#l-functions">L-functions</a><a href="#results">Results</a><a href="#problem">Sign test</a><a href="#papers">Papers</a>
+   <a href="#framework">Weights</a><a href="#problem">Sign test</a><a href="#results">Results</a><a href="#map">Research map</a><a href="#l-functions">L-functions</a><a href="#papers">Papers</a>
   </nav>
   <a class="pdf" href="paper-v8.pdf" aria-label="Read the v8 PDF"><svg><use href="#doc"/></svg>v8 PDF<svg><use href="#out"/></svg></a>
   <button type="button" class="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
@@ -57,17 +58,17 @@
   <div class="headline">
    <div class="eyebrow">Interactive guide <span>·</span> Number theory</div>
    <h1>Arithmetic <br>Tensor <em>Geometry</em> <span>and Arithmetic Intersections</span></h1>
-   <p class="lead">Spectral Detection and Arithmetic Recovery of Hecke Data</p>
+   <p class="lead">How can two ways of counting the same intersections reveal or hide the zeros of an <i>L</i>‑function?</p>
    <div class="byline"><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a><span>December 2026</span></div>
    <div class="actions"><a class="primary" href="#demo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5 16 10 6 16.5Z" fill="currentColor" stroke-width="1.2"/></svg>Try the demo</a><a class="text-link" href="#map">Explore the map <svg><use href="#down"/></svg></a></div>
   </div>
   <div class="hero-visual">
    <div class="switch hero-switch" role="group" aria-label="Opening illustration" data-js>
-    <button type="button" data-hero="grand-rh" aria-controls="hero-surface" aria-pressed="true">
-     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-13 7-6 10 0s7 13 10 0M2 12c3 13 7 6 10 0s7-13 10 0M12 2v20"/></svg>Grand RH
-    </button>
     <button type="button" data-hero="cone" aria-controls="hero-cone" aria-pressed="false">
      <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17.5" rx="9" ry="3.5"/><path d="M3.2 16.8 12 2l8.8 14.8M12 2v19"/></svg>Quadratic Cone
+    </button>
+    <button type="button" data-hero="grand-rh" aria-controls="hero-surface" aria-pressed="true">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-13 7-6 10 0s7 13 10 0M2 12c3 13 7 6 10 0s7-13 10 0M12 2v20"/></svg>Grand RH
     </button>
    </div>
    <figure class="critical-art" id="hero-surface">
@@ -80,7 +81,7 @@
      <span class="critical-label">Re(<i>s</i>) = ½</span>
      <span class="surface-fallback">Grand RH · Illustration</span>
      <div class="surface-actions" hidden>
-      <span>Model</span>
+      <span>Model polynomial</span>
       <button type="button" class="motion" id="surface-motion" aria-controls="surface" aria-label="Pause animation" title="Pause animation">
        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause-icon" d="M7 5v10m6-10v10" stroke-width="3"/><path class="play-icon" d="M6 4l10 6-10 6z" fill="currentColor"/></svg>
       </button>
@@ -113,7 +114,7 @@
   <div class="lab-board">
    <figure class="areas">
     <h3>Two areas, one prime</h3>
-    <p>Both pairs intersect once at 17. Divide each area by 17 to find the cofactor <i>m</i>.</p>
+    <p>Both pairs meet once at 17. The cofactor <i>m</i> is the area divided by 17.</p>
     <div class="pair">
      <div><svg role="img" aria-label="Vectors (11, 1) and (2, 11) span a parallelogram of area 119." viewBox="0 0 204 198" class="lattice" id="large"></svg>
       <div class="factor">119 ÷ 17 = <strong>7</strong></div>
@@ -127,13 +128,14 @@
    </figure>
    <figure class="rates" data-js>
     <div class="lab-row"><h3>Growth of the full sum</h3><button type="button" id="lab-reset"><svg><use href="#turn"/></svg>Reset</button></div>
-    <p>Slide <i>β</i>, the hypothetical upper limit of the zeros’ real parts.</p>
+    <p>Move <i>β</i>, the supremum of the zeros’ real parts. The <a href="#external">automorphic theorem</a> gives ½ here. Higher values test a hypothetical case.</p>
     <div class="slider-row">
-     <label for="beta">β = <output id="beta-value" for="beta">0.75</output></label>
+     <label for="beta">β = <output aria-live="off" id="beta-value" for="beta">0.75</output></label>
      <div class="slider-control"><input type="range" id="beta" min="50" max="100" value="75" step="1" aria-label="Hypothetical supremum of the real parts of nontrivial zeros" aria-valuetext="0.75">
       <div><button type="button" id="half">½ · Critical line</button><span>1</span></div>
      </div>
     </div>
+    <div class="rate-line"><span>log score</span><span class="slope">Exponent <strong id="slope">0.50</strong></span></div>
     <div class="plot">
      <svg id="growth" viewBox="0 0 500 180" aria-hidden="true" preserveAspectRatio="none">
       <defs><linearGradient id="beneath" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#497df0" stop-opacity=".26"/><stop offset="1" stop-color="#477be8" stop-opacity=".025"/></linearGradient></defs>
@@ -143,14 +145,12 @@
       <line id="other" x1="0" y1="170" x2="500" y2="170"/>
       <line id="chosen" x1="0" y1="170" x2="500" y2="90"/>
      </svg>
-     <span class="plot-label">log score</span>
      <span class="plot-x">log <i>N</i> →</span>
      <span class="end-dot"></span>
-     <span class="slope"><small>Exponent</small><strong id="slope">0.50</strong></span>
     </div>
     <figcaption class="chart-key"><span id="active-key">Squared</span><span id="other-key">Equal</span><span>Illustrative slopes</span></figcaption>
    </figure>
-   <p class="takeaway" id="explain" aria-live="polite">The squared weight makes growth depend on β.</p>
+   <p class="takeaway" id="explain">The squared weight makes growth depend on β.</p>
   </div>
   <noscript><p>Equal weights give both areas the same weight of 1. The squared weights are 49 and 1. For the full sum, only the squared weight recovers the exponent 2β − 1.</p></noscript>
   <div class="lab-details">
@@ -173,13 +173,11 @@
    <div class="math">122 · 125 − 120 · (−117) − 22 · 44 = 2 · 119²</div>
    <p>Divide by 2 · 17² to get 49. The same identity works across a whole residue class, so the matrix of squared weights has rank at most three. <a href="paper-v8.pdf#page=8">See the identity in §2</a>.</p></div></div>
   </details>
-   <details class="derivation"><summary>Why these two weights?</summary>
+   <details class="derivation"><summary>Why does squaring the cofactor work?</summary>
     <div><p>Both cofactors here are odd. The equal weight gives each a 1. The squared weight gives 49 and 1. <span id="kernel-choice" data-js>On an even cofactor such as 2, the square gives 4.</span></p>
     <p>Fix a prime <i>p</i> ≥ 5 and take all primitive columns in one projective class modulo <i>p</i>. For each pair, apply a function <i>u</i> to the absolute determinant divided by <i>p</i>. Require <i>u</i>(0) = 0 and <i>u</i>(1) = 1.</p>
-    <p><a href="paper-v8.pdf#page=8">Proposition 2.3</a> gives exactly two choices that keep every finite matrix of these values at rank three or less. One squares the cofactor. The other gives 1 for odd cofactors and 0 for even ones. This classification needs the even determinants too.</p></div>
-   </details>
-   <details class="derivation"><summary>How does the weight change the formula?</summary>
-    <div><p>A lattice of index <i>n</i> has a basis parallelogram of area <i>n</i>. A marked point of order eight keeps track of the Hecke action. After normalization, summing over the marked lattices for <i>n</i> = <i>pm</i> gives <i>λ</i>(<i>p</i>)<i>λ</i>(<i>m</i>) in this range.</p>
+    <p><a href="paper-v8.pdf#page=8">Proposition 2.3</a> gives exactly two choices that keep every finite matrix of these values at rank three or less. One squares the cofactor. The other gives 1 for odd cofactors and 0 for even ones. This classification needs the even determinants too.</p>
+    <p>A lattice of index <i>n</i> has a basis parallelogram of area <i>n</i>. A marked point of order eight keeps track of the Hecke action. After normalization, summing over the marked lattices for <i>n</i> = <i>pm</i> gives <i>λ</i>(<i>p</i>)<i>λ</i>(<i>m</i>) in this range.</p>
     <p>Let <i>F</i>(<i>s</i>) = <i>L</i>(<i>s</i>, <i>f</i>) and let <i>F</i><sub>odd</sub> omit the Euler factor at 2. For <i>j</i> = 0 or 2, the smoothed sum at scale <i>M</i> and height <i>u</i> is</p>
     <div class="math"><i>B</i><sub>j</sub>(<i>M</i>, <i>u</i>) = ∑<sub>p</sub> <i>λ</i>(<i>p</i>) log <i>p</i> <span class="inner-sum">∑<sub>m</sub> <i>m</i><sup>j</sup> <i>λ</i>(<i>m</i>) <i>w</i><sub>u</sub>(<i>mp</i>/<i>M</i>).</span></div>
     <p>Here <i>M</i>/<i>Y</i> &lt; <i>p</i> ≤ <i>M</i>, the odd cofactors satisfy 1 ≤ <i>m</i> &lt; <i>Y</i>, and <i>Y</i> = (log <i>M</i>)<sup>25/12 + δ</sup> for fixed <i>δ</i> &gt; 0. The smooth window <i>w</i><sub>u</sub>(<i>t</i>) = <i>w</i>(<i>t</i>)<i>t</i><sup>−<i>iu</i></sup> restricts <i>mp</i> to the scale of interest.</p>
@@ -190,100 +188,130 @@
    </details>
   </div>
  </section>
- <section class="wrap atlas" id="map" aria-labelledby="map-title">
-  <div class="atlas-top">
-   <div><h2 id="map-title">Research map</h2>
-   <p>Follow the intersections to Hecke data and zeros.</p></div>
-   <div class="switch routes" aria-label="Focus the map" role="group" data-js>
-    <button class="reset-map" type="button" aria-pressed="true">Overview</button>
-    <button type="button" data-route="cm" aria-pressed="false">CM path</button>
-    <button type="button" data-route="grand" aria-pressed="false">Grand RH</button>
-    <button type="button" data-route="weil" aria-pressed="false">Unitary Weil</button>
+ <section id="problem">
+  <div class="wrap chapter split">
+   <div class="prose">
+    <div class="eyebrow"><span>02</span> Sign test</div>
+    <h2>Add first, then test the sign</h2>
+    <p>Switch between all eight terms and the negative terms alone. The positive contributions change the sign of the sum.</p>
    </div>
-  </div>
-  <div class="atlas-box" data-js>
-   <div class="atlas-key" aria-label="How to read the connections">
-    <span class="used">Result used</span><span class="related-method">Related method</span><span class="scope">Special case</span><span class="paired">Joint test</span><span class="implies">Induction</span>
-   </div>
-   <div class="network" aria-label="How the papers connect arithmetic intersections, Hecke data and spectral detection" role="group">
-    <svg class="wires" preserveAspectRatio="none" aria-hidden="true"></svg>
-    <div class="column-head">Companion papers</div><div class="column-head">Intersections</div><div class="column-head">Hecke data</div><div class="column-head">Spectral tests</div>
-    <button class="case cm-source" data-node="cm"><small>[14] · Level 1</small>CM intersections</button>
-    <button class="case cm-recovery" data-node="recovery"><small>Corollary 18.6</small>Prime weights</button>
-    <button class="goal cm-energy" data-node="energy"><small>Theorems 7–8</small>Joint stability</button>
-    <div class="sources">
-     <div class="analogues">
-      <button data-node="compression"><small>[15]</small>Spectral compression</button>
-      <button data-node="frobenius"><small>[16]</small>Frobenius sections</button>
-      <button data-node="factors"><small>[17]</small>Short factors</button>
-     </div>
-     <div class="inputs">
-      <button data-node="quartics"><small>[18]</small>Quartic norms</button>
-      <button data-node="density"><small>[19]</small>Power and height</button>
-      <button data-node="three"><small>[20]</small>Three-point tests</button>
+   <figure class="sign-lab" data-js id="signs">
+    <div class="lab-row"><h3>Eight split primes</h3>
+     <div class="switch" role="group" aria-label="Which coefficients to add">
+      <button data-keep="all" aria-pressed="true" type="button">All terms</button><button data-keep="negative" aria-pressed="false" type="button">Negatives only</button>
      </div>
     </div>
-    <button class="core" data-node="unified"><img src="mark.svg?v=ice" width="29" height="29" alt=""><span>Arithmetic <br>intersections</span><small>Unified paper · v8</small></button>
-    <button class="case maass" data-node="maass"><small>Level 1 · GL(2)</small>Hecke–Maass<span>over ℚ</span></button>
-    <button class="case hecke" data-node="hecke"><small>GL(1) example</small>Hecke character<span>real quadratic</span></button>
-    <button class="goal grand" data-node="grand"><small>External theorem</small>Grand RH</button>
-    <button class="goal weil" data-node="weil"><small>By induction</small>Unitary Weil</button>
-    <button class="transfer" data-node="induction" aria-label="From Grand RH to the Weil case by induction of GL(1) characters">via GL(1)</button>
-   </div>
-   <div class="map-note" id="map-note" role="region" aria-live="polite" aria-atomic="true" aria-label="Selected connection"></div>
+    <div class="sign-metrics" aria-live="polite"><div><span>Sum</span><strong id="total"></strong></div><div><span id="neg-label">Negative part</span><strong id="negative"></strong></div></div>
+    <div class="running">Running sum <span>Choose a prime</span></div>
+    <div class="cascade" role="group" aria-label="Running total of the Hecke coefficients. Choose a prime to inspect its value."></div>
+    <div class="prime-read" aria-live="polite"></div>
+    <figcaption>Hecke coefficients over ℚ(√2), 64 &lt; <i>p</i> ≤ 128. This example omits the other weights of <i>A</i><sub>2</sub>.</figcaption>
+   </figure>
+    <div class="condition"><div class="bound" role="math" aria-label="A two of t sub j is at least negative e to the little o of T"><i>A</i><sub>2</sub>(<i>t</i><sub>j</sub>) ≥ −<i>e</i><sup>o(<i>T</i>)</sup></div>
+    <p>The test applies to a level-one Hecke–Maass form and a level-eight dihedral form. For each, the critical-line assertion is equivalent to this bound at every sample along some sequence of grids with <i>T</i> → ∞. The <a href="#external">automorphic theorem</a> gives the bound.</p>
+    <p><strong>Open question</strong> · Can we prove it directly from the intersections?</p>
+    <a class="text-link" href="paper-v8.pdf#page=52">Corollary 16.1 · p. 52 <svg><use href="#out"/></svg></a></div>
+   <details class="derivation"><summary>Check the coefficients and the sign criterion</summary>
+    <div><p>For each split prime, write <i>p</i> = <i>a</i>² − 2<i>b</i>² with <i>a</i> &gt; √2<i>b</i> &gt; 0. The coefficient <i>λ</i>(<i>p</i>) = 2 cos(τ log |(<i>a</i> + <i>b</i>√2)/(<i>a</i> − <i>b</i>√2)|), with τ = π/log(1 + √2), includes both conjugate ideals. Inert primes contribute zero. The negative part of <i>x</i> is max(0, −<i>x</i>).</p>
+    <p>The example compares taking the negative part after adding with adding the negative parts. In the actual criterion, use <i>t</i><sub>j</sub> = <i>T</i> + <i>jT</i><sup>−25/24</sup> for integer <i>j</i> and |<i>t</i><sub>j</sub> − <i>T</i>| ≤ log <i>T</i>. The bound must hold uniformly in <i>j</i>.</p>
+    <p>The normalized value is <i>A</i><sub>2</sub>(<i>t</i>) = <i>σ</i><sub>f</sub> <i>e</i><sup>−<i>t</i>/2</sup> <i>B</i><sub>2</sub>(<i>e</i><sup><i>t</i></sup>, 0). The sign <i>σ</i><sub>f</sub> is the root number in level one and its opposite in level eight. <a href="paper-v8.pdf#page=3">See Theorem 2</a>.</p></div>
+   </details>
   </div>
-  <div class="static-map">
-   <p>Three <a href="#papers">companion papers</a> give comparisons and three supply results. The seventh uses <a href="https://hexagonmath.org/2612.10537v1">two CM points</a> to recover individual prime weights at level one. <a href="paper-v8.pdf#page=63">Corollary 18.6</a> preserves the spectral tests.</p>
-   <p>The stability results apply to any fixed number of distinct level-one Hecke eigensystems. Real quadratic Hecke characters supply an explicit illustration. The critical-line assertion for unitary Weil representations follows from GL(1) over all number fields by <a href="https://hexagonmath.org/pdf/2612.04836v3#page=560">induction of characters</a>.</p>
-  </div>
-  <aside id="external" aria-label="External theorem">
-   <strong>Automorphic input</strong>
-   <p>The standard and pair theorems of <a href="https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Results/Main.lean#L132-L139">constantterm/gln · 9924a353</a> cover the forms studied here. <a href="paper-v8.pdf#page=66">Section 19.2</a> derives the prime estimates. The uniform error threshold in <a href="#profiles">Theorem 7</a> uses classical results alone.</p>
-  </aside>
-  <p class="atlas-tip" data-js>Numbers [14]–[20] follow the <a href="paper-v8.pdf#page=122">v8 bibliography</a>.</p>
  </section>
- <section id="l-functions" class="wrap" aria-labelledby="lf-title">
-  <div class="lf-top">
-   <h2 id="lf-title">L-function families</h2>
-   <button type="button" id="lf-lang" lang="zh" hidden>中文</button>
+ <section id="results" class="wrap chapter" aria-labelledby="results-title">
+  <div class="eyebrow"><span>03</span> Results</div>
+  <h2 id="results-title">What the paper establishes</h2>
+  <div class="result-jumps">
+   <a href="#detect">Detect zeros</a><a href="#stability">Recover weights</a><a href="#joint">Test stability</a><a href="#family">Many forms</a>
   </div>
-  <p id="lf-intro">The <a href="#external">standard and pair theorems</a> cover GL(n) over every number field. Unitary Weil follows by induction from GL(1). For Hasse–Weil the critical line depends on the cohomological degree.</p>
-  <div id="lf-view" hidden>
-   <div class="lf-index" role="group"></div>
-   <div class="lf-layout">
-    <div class="lf-figure">
-     <div class="lf-legend">
-      <h3 id="lf-key"></h3>
-      <button id="lf-show" type="button" aria-pressed="false" aria-controls="lf-chart lf-card"></button>
+  <div class="split result-group">
+   <div class="prose">
+    <h3>Detect zeros</h3>
+    <p>Take the largest score over a block of scales. Its growth rate tells us how far the zeros extend to the right.</p>
+    <dl class="precision"><dt>Growth exponent · Squared weights</dt><dd>2<i>β</i><sub>f</sub> − 1</dd></dl>
+    <a href="#demo" class="text-link">Compare the weights ↑</a>
+   </div>
+   <div class="results">
+   <details id="detect" open><summary><span>Theorem 1</span>Squared weights reveal β. Equal weights hide it.</summary>
+    <div><p>In the sum <i>B</i><sub>0</sub> the cofactor weight is one for every term. Its weighted norm in the height variable is at most a constant times √<i>M</i> at scale <i>M</i>, regardless of the zeros.</p>
+    <p>In <i>B</i><sub>2</sub> each term carries the squared cofactor. Over a block of scales, the maximum of its squared norm divided by <i>M</i> has growth exponent <strong>2<i>β</i><sub>f</sub> − 1</strong>. A zero to the right of ½ would force positive growth.</p>
+    <a class="text-link" href="paper-v8.pdf#page=2">Theorem 1 · p. 2 <svg><use href="#out"/></svg></a></div>
+   </details>
+   <details id="one-sign"><summary><span>Theorem 2</span>One sign recovers the same information</summary>
+    <div><p>Set the height variable to zero. At each scale, add every signed term, normalize the sum, then take its negative part. As the log scale moves from <i>T</i> − log <i>T</i> to <i>T</i> + log <i>T</i>, the integrated negative part, plus one, has exponential growth rate <strong><i>β</i><sub>f</sub> − ½</strong>.</p>
+    <p>For the two smooth sums a prescribed grid of samples gives the same rate. Each sample still uses the complete sum.</p>
+    <a class="text-link" href="paper-v8.pdf#page=3">Theorem 2 · p. 3 <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v8.pdf#page=19">Corollary 4.5 · p. 19 <svg><use href="#out"/></svg></a></div>
+   </details>
+   <details id="single-scale"><summary><span>Theorem 3</span>One scale costs precision</summary>
+    <div><p>For the real quadratic example, restrict the primes to two opposite angular windows. The paper compares the resulting observation with a triangular prime sum and adjacent samples of an explicit formula.</p>
+    <p>The linear comparison has error <i>X</i><sup>33/100 + o(1)</sup>. It distinguishes growth above this threshold and leaves smaller exponents unresolved.</p>
+    <a class="text-link" href="paper-v8.pdf#page=21">Theorem 3 · p. 21 <svg><use href="#out"/></svg></a></div>
+   </details>
+   <details id="pair-sign"><summary><span>Theorem 5</span>When does the sum over prime pairs turn negative?</summary>
+    <div><p>Take the full window <i>H</i> = ⌊<i>X</i>⌋. Multiply the weights of each pair of distinct primes and weight the product by (<i>H</i> − |<i>p</i> − <i>q</i>|)₊ / <i>H</i>². Nearby pairs count more.</p>
+    <p>For either form, this sum is negative for all sufficiently large <i>X</i> if and only if every nontrivial zero lies on the critical line. The automorphic theorem supplies this sign for both forms. The same test works with CM recovery at level one.</p>
+    <a class="text-link" href="paper-v8.pdf#page=64">Theorem 5 · p. 64 <svg><use href="#out"/></svg></a></div>
+   </details>
+   </div>
+  </div>
+  <div class="split result-group">
+   <div class="prose">
+    <h3>Recover prime weights</h3>
+    <p>A good fit to moving averages can hide large errors at individual primes. Compare two adjacent intervals to see how a single prime enters the calculation.</p>
+    <dl class="precision"><dt>Total absolute error · Two CM points</dt><dd>≪ <i>X</i><sup>7/16 + <i>o</i>(1)</sup></dd></dl>
+    <a href="#cm-recovery" class="text-link">See the level-one recovery ↓</a>
+   </div>
+   <div class="results">
+   <details id="stability" open><summary><span>Proposition 19.4</span>Can a moving average recover every weight?</summary>
+    <div><p>For weights <i>z</i> supported on odd primes, subtract two adjacent averages of odd length <i>H</i>. The departing prime <i>p</i> is odd and <i>p</i> + <i>H</i> is even, so its replacement contributes zero.</p>
+    <div class="math"><i>H</i> (<i>W</i><sub>H</sub> <i>z</i>(<i>p</i> − 1) − <i>W</i><sub>H</sub> <i>z</i>(<i>p</i>)) = <i>z</i>(<i>p</i>)</div>
+    <p>Exact averages recover every weight. An error in the averages can grow by a factor of order <i>H</i>, up to logarithms.</p>
+    <figure id="move-lab" data-js>
+     <div class="move-controls">
+      <label>Prime <i>p</i> <select id="move-p"><option>23</option><option selected>29</option><option>31</option></select></label>
+      <label>Length <i>H</i> <select id="move-h"><option>3</option><option>5</option><option>7</option><option selected>9</option></select></label>
      </div>
-     <div id="lf-chart" role="group" aria-labelledby="lf-key"></div>
-     <p class="lf-caption"></p>
-    </div>
-    <aside id="lf-detail" tabindex="-1" aria-labelledby="lf-heading">
-     <div id="lf-card" aria-live="polite" aria-atomic="true"></div>
-     <button class="lf-back" type="button" id="lf-back"></button>
-    </aside>
+     <svg viewBox="0 0 360 120" role="img" aria-labelledby="move-title move-description">
+      <title id="move-title">Adjacent intervals on the integers</title>
+      <desc id="move-description"></desc>
+      <g id="move-values"></g>
+     </svg>
+     <div id="move-sum" aria-live="polite"></div>
+     <figcaption>Illustrative integer weights on odd primes. Subtract the two row sums. All shared terms cancel.</figcaption>
+    </figure>
+    <a class="text-link" href="paper-v8.pdf#page=70">Proposition 19.4 · p. 70 <svg><use href="#out"/></svg></a></div>
+   </details>
+   <details id="recover"><summary><span>Theorem 4</span>One fit for every window</summary>
+    <div><p>For primes in (<i>X</i>/2, <i>X</i>], let <i>a</i>(<i>p</i>) = <i>λ</i>(<i>p</i>) <i>w</i>(<i>p</i>/<i>X</i>) log <i>p</i>. Set it to zero elsewhere. The operator <i>W</i><sub>H</sub> averages the next <i>H</i> entries at each integer.</p>
+    <p>Using only the prime positions, fixed cutoffs, central character and odd Hecke coefficients through √<i>X</i>, one vector <i>b</i> approximates these averages at every length. For distinct prime pairs, the longer window controls the error uniformly in the shift.</p>
+    <p>At <i>H</i>₀ = ⌊<i>X</i><sup>3/4</sup>⌋ the moving-average error is ≪ <i>X</i><sup>5/12 + o(1)</sup>. A separate fit can trade precision for fewer directions. For all lengths at least <i>H</i>₀, Corollary 19.3 retains the first tolerance in dimension <i>X</i><sup>1/3 + o(1)</sup>.</p>
+    <p>At that length, §19.2 gives ‖<i>W</i><sub>H₀</sub><i>a</i>‖₂ ≪ <i>X</i><sup>1/8</sup> log <i>X</i> for both forms. Even the zero vector meets the moving-average tolerance. It loses the individual weights.</p>
+    <a class="text-link" href="paper-v8.pdf#page=57">Theorem 4 · p. 57 <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v8.pdf#page=63">Corollaries 18.4–18.5 · p. 63 <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v8.pdf#page=70">Corollary 19.3 · p. 70 <svg><use href="#out"/></svg></a></div>
+   </details>
+   <details id="cm-recovery"><summary><span>Corollary 18.6 · Level 1</span>Two CM points recover the prime weights</summary>
+    <div><p>Take two suitable points of complex multiplication (CM) in ℚ(√−7) where the form has different values. Their intersections supply a table of signed binary norm sums through <i>X</i><sup>157/40</sup>. The construction also uses the prime positions, fixed cutoffs and Hecke coefficients through √<i>X</i> away from a fixed set of primes.</p>
+    <p>Two recovery steps give ℓ² error ≪ <i>X</i><sup>−1/16 + o(1)</sup> in the weights. The total absolute error and the change in signed pair energy are both ≪ <i>X</i><sup>7/16 + o(1)</sup> for all lengths and shifts.</p>
+    <a class="text-link" href="#map/cm">Trace the CM path <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v8.pdf#page=63">Corollary 18.6 · pp. 63–64 <svg><use href="#out"/></svg></a></div>
+   </details>
    </div>
   </div>
- </section>
- <section id="results" class="wrap chapter split">
-  <div class="prose">
-   <div class="eyebrow"><span>02</span> Results</div>
-   <h2>One change across many forms</h2>
-   <p>At each prime, multiply all the Hecke weights by the same positive factor. Can those changes imitate separate errors on <em>every</em> interval at once?</p>
-   <dl class="precision">
-    <dt>Critical size per prime · Theorem 7</dt>
-    <dd>√(log <i>X</i> / <i>X</i>)</dd>
-   </dl>
-   <p>With a fixed total error budget after rescaling, any fixed multiple of this size misses some patterns. Allow the multiple to grow, however slowly, and the two models have the same limiting range.</p>
-   <p>This threshold follows from classical prime number theorems. The signed comparison in Theorem 8 also uses <a href="#external">the automorphic results of <code>constantterm/gln</code></a>.</p>
-   <div class="result-jumps"><a class="text-link" href="#family">Many forms <svg><use href="#down"/></svg></a><a class="text-link" href="#joint">Try the joint test <svg><use href="#down"/></svg></a><a class="text-link" href="#stability">Recover a weight <svg><use href="#down"/></svg></a></div>
-  </div>
-  <div class="results">
+  <div class="split result-group">
+   <div class="prose">
+    <h3>Test stability</h3>
+    <p>Two forms give two weights at each prime. Can one positive multiplier per prime reproduce the interval sums we get by changing the weights separately?</p>
+    <dl class="precision"><dt>Critical size per prime · Theorem 7</dt><dd>√(log <i>X</i> / <i>X</i>)</dd></dl>
+    <p>For a fixed quadratic budget, any fixed multiple of this size misses some patterns. Let the multiple grow arbitrarily slowly and the two models have the same limiting range.</p>
+    <p>Theorem 7 uses classical prime estimates. Theorem 8 also uses <a href="#external">Grand RH and unitary local parameters</a>.</p>
+   </div>
+   <div class="results">
    <details id="joint" open>
-    <summary><span>Theorem 8 · Joint stability</span>Two zero readings can hide a negative one</summary>
+    <summary><span>Theorem 8 · Joint stability</span>Two forms can each read zero and still hide a negative direction</summary>
     <div>
-     <p>Both forms give zero on their own in this example. Vary the cross term <i>r</i> to see what happens to their normalized difference.</p>
+     <p>In this normalized example, each form alone gives zero. Vary the cross term <i>r</i>. Their difference, divided by √2, gives −<i>r</i>.</p>
      <figure id="mix" data-js>
       <div class="mix-head"><div class="switch" role="group" aria-label="Model spectrum">
        <button type="button" data-ratio="4" aria-pressed="true">Full window</button>
@@ -304,135 +332,135 @@
          <circle id="mix-axes" cy="134" r="3.2"/><text id="mix-axes-tag" y="124">Both axes</text></g>
        <circle id="mix-dot" r="5.8" fill="#b34814" stroke="#fff" stroke-width="2"/>
       </svg>
-      <div class="mix-control"><label for="cross">Cross term <i>r</i></label><input type="range" id="cross" min="0" max="100" step="1" value="75"><output for="cross" id="cross-number">0.75</output></div>
-      <div class="mix-readings" aria-live="polite"><div>Worst direction<strong id="mix-worst">−0.75</strong></div><div>Relative cost<strong id="mix-cost">1.66×</strong></div></div>
+      <div class="mix-control"><label for="cross">Cross term <i>r</i></label><input type="range" id="cross" min="0" max="100" step="1" value="75"><output for="cross" aria-live="off" id="cross-number">0.75</output></div>
+      <div class="mix-readings"><div>Worst direction<strong id="mix-worst">−0.75</strong></div><div>Cost vs. one direction<strong id="mix-cost">1.66×</strong></div></div>
       <figcaption id="mix-help"></figcaption>
      </figure>
-     <p>The triangle shows the allowed eigenvalues <i>x</i> ≥ <i>y</i> of the normalized positive term. Subtract one from each for the signed test. The marked point is (1 + <i>r</i>, 1 − <i>r</i>).</p>
-     <p>At full length, making <em>every</em> direction nonnegative costs more than twice as much in the limit as making <em>one</em> direction nonnegative. Both error models give the same leading costs.</p>
+     <p>One unit of cost makes one direction nonnegative. The triangle shows the allowed eigenvalues <i>x</i> ≥ <i>y</i> of the normalized positive term. Subtract one from each for the signed test. The marked point is (1 + <i>r</i>, 1 − <i>r</i>).</p>
+     <p>At full length, making <em>every</em> direction nonnegative costs more than twice as much in the limit as making <em>one</em> direction nonnegative. Both models give the same leading costs. Matching this matrix asks less than matching every interval sum.</p>
      <a class="text-link" href="paper-v8.pdf#page=76">Theorem 8 · p. 76 <svg><use href="#out"/></svg></a>
     </div>
-   </details>
-   <details id="family"><summary><span>Corollary 19.6 · Many forms</span>How does the cost grow with the family?</summary>
-    <div><p>Start with <i>d</i> distinct level-one Hecke eigensystems. Compare the least change that makes the signed sum nonnegative in <em>every</em> direction with the least that works in <em>one</em> direction.</p>
-    <div class="family-scale"><span>Shrinking windows<strong>√<i>d</i></strong></span><span>Full windows<strong>∼ <i>C</i><sub>w</sub> <i>d</i><sup>3/2</sup></strong></span></div>
-    <p>Let <i>X</i> grow with <i>d</i> fixed. The first ratio applies when <i>H</i>/<i>X</i> → 0 and log(3 + <i>X</i>/<i>H</i>) = <i>o</i>(√log <i>X</i>). For the full window, take a second limit as <i>d</i> grows. The constant depends on the weight.</p>
-    <a class="text-link" href="paper-v8.pdf#page=79">Corollary 19.6 · pp. 79–80 <svg><use href="#out"/></svg></a></div>
-   </details>
-   <details id="profiles"><summary><span>Theorem 7 · Interval sums</span>Where is the threshold for a common error?</summary>
-    <div><p>Write each factor as 1 + <i>δ</i><sub>p</sub>. Limit the total squared cost ∑ <i>δ</i><sub>p</sub>²/<i>p</i> to <i>R</i>²/<i>X</i> and each change to <i>η</i> √(log <i>X</i> / <i>X</i>), with an additional cap of ½.</p>
-    <p>After dividing cumulative changes by √(<i>X</i> log <i>X</i>), the distance to the limiting set for separate errors is of order</p>
-    <div class="math">1 / log <i>X</i> + 1 / (1 + <i>η</i>).</div>
-    <p>One set of factors must work at all endpoints. Corollary 19.5 uses the joint Sato–Tate law to identify the smaller range at fixed <i>η</i>.</p>
-    <a class="text-link" href="paper-v8.pdf#page=73">Theorem 7 · p. 73 <svg><use href="#out"/></svg></a>
-    <a class="text-link" href="paper-v8.pdf#page=75">Corollary 19.5 · p. 75 <svg><use href="#out"/></svg></a></div>
-   </details>
-   <details><summary><span>Theorem 1</span>The square retains the zero exponent</summary>
-    <div><p>In the sum <i>B</i>₀ the cofactor weight is one for every term. Its weighted norm in the height variable is at most a constant times √<i>M</i> at scale <i>M</i>, regardless of the zeros.</p>
-    <p>In <i>B</i>₂ each term carries the squared cofactor. Over a block of scales, the maximum of its squared norm divided by <i>M</i> has growth exponent <strong>2<i>β</i><sub>f</sub> − 1</strong>. A zero to the right of ½ would force positive growth.</p>
-    <a class="text-link" href="paper-v8.pdf#page=2">Theorem 1 · p. 2 <svg><use href="#out"/></svg></a></div>
-   </details>
-   <details><summary><span>Theorem 2</span>One sign recovers the same information</summary>
-    <div><p>Set the height variable to zero. At each scale, add every signed term, normalize the sum, then take its negative part. As the log scale moves from <i>T</i> − log <i>T</i> to <i>T</i> + log <i>T</i>, the integrated negative part, plus one, has exponential growth rate <strong><i>β</i><sub>f</sub> − ½</strong>.</p>
-    <p>For the two smooth sums a prescribed grid of samples gives the same rate. Each sample still uses the complete sum.</p>
-    <a class="text-link" href="paper-v8.pdf#page=3">Theorem 2 · p. 3 <svg><use href="#out"/></svg></a>
-    <a class="text-link" href="paper-v8.pdf#page=19">Corollary 4.5 · p. 19 <svg><use href="#out"/></svg></a></div>
-   </details>
-   <details><summary><span>Theorem 3</span>One scale costs precision</summary>
-    <div><p>For the real quadratic example, restrict the primes to two opposite angular windows. The paper compares the resulting observation with a triangular prime sum and adjacent samples of an explicit formula.</p>
-    <p>The linear comparison has error <i>X</i><sup>33/100 + o(1)</sup>. It distinguishes growth above this threshold and leaves smaller exponents unresolved.</p>
-    <a class="text-link" href="paper-v8.pdf#page=21">Theorem 3 · p. 21 <svg><use href="#out"/></svg></a></div>
-   </details>
-   <details><summary><span>Theorem 4</span>One fit for every window</summary>
-    <div><p>For primes in (<i>X</i>/2, <i>X</i>], let <i>a</i>(<i>p</i>) = <i>λ</i>(<i>p</i>) <i>w</i>(<i>p</i>/<i>X</i>) log <i>p</i>. Set it to zero elsewhere. The operator <i>W</i><sub>H</sub> averages the next <i>H</i> entries at each integer.</p>
-    <p>Using only the prime positions, fixed cutoffs, central character and odd Hecke coefficients through √<i>X</i>, one vector <i>b</i> approximates these averages at every length. For distinct prime pairs, the longer window controls the error uniformly in the shift.</p>
-    <p>At <i>H</i>₀ = ⌊<i>X</i><sup>3/4</sup>⌋ the moving-average error is ≪ <i>X</i><sup>5/12 + o(1)</sup>. A separate fit can trade precision for fewer directions. For all lengths at least <i>H</i>₀, Corollary 19.3 retains the first tolerance in dimension <i>X</i><sup>1/3 + o(1)</sup>.</p>
-    <p>At that length, §19.2 gives ‖<i>W</i><sub>H₀</sub><i>a</i>‖₂ ≪ <i>X</i><sup>1/8</sup> log <i>X</i> for both forms. Even the zero vector meets the moving-average tolerance. It loses the individual weights.</p>
-    <a class="text-link" href="paper-v8.pdf#page=57">Theorem 4 · p. 57 <svg><use href="#out"/></svg></a>
-    <a class="text-link" href="paper-v8.pdf#page=63">Corollaries 18.4–18.5 · p. 63 <svg><use href="#out"/></svg></a>
-    <a class="text-link" href="paper-v8.pdf#page=70">Corollary 19.3 · p. 70 <svg><use href="#out"/></svg></a></div>
-   </details>
-   <details><summary><span>Corollary 18.6 · Level 1</span>Two CM points recover the prime weights</summary>
-    <div><p>Take two suitable points of complex multiplication (CM) in ℚ(√−7) where the form has different values. Their intersections supply a table of signed binary norm sums through <i>X</i><sup>157/40</sup>. The construction also uses the prime positions, fixed cutoffs and Hecke coefficients through √<i>X</i> away from a fixed set of primes.</p>
-    <p>Two recovery steps give ℓ² error ≪ <i>X</i><sup>−1/16 + o(1)</sup> in the weights. The total absolute error and the change in signed pair energy are both ≪ <i>X</i><sup>7/16 + o(1)</sup> for all lengths and shifts.</p>
-    <a class="text-link" href="#map/cm">Trace the CM path <svg><use href="#out"/></svg></a>
-    <a class="text-link" href="paper-v8.pdf#page=63">Corollary 18.6 · pp. 63–64 <svg><use href="#out"/></svg></a></div>
-   </details>
-   <details id="pair-sign"><summary><span>Theorem 5</span>When does the sum over prime pairs turn negative?</summary>
-    <div><p>Take the full window <i>H</i> = ⌊<i>X</i>⌋. Multiply the weights of each pair of distinct primes and weight the product by (<i>H</i> − |<i>p</i> − <i>q</i>|)₊ / <i>H</i>². Nearby pairs count more.</p>
-    <p>For either form, this sum is negative for all sufficiently large <i>X</i> if and only if every nontrivial zero lies on the critical line. The automorphic theorem supplies this sign for both forms. The same test works with CM recovery at level one.</p>
-    <a class="text-link" href="paper-v8.pdf#page=64">Theorem 5 · p. 64 <svg><use href="#out"/></svg></a></div>
    </details>
    <details id="robustness"><summary><span>Theorem 6</span>How much can the prime labels change?</summary>
     <div><p>How small a change <i>δ</i><sub>p</sub> in the real prime labels can make the full-window sum nonnegative?</p>
     <p>Measured in the norm (∑<sub>p</sub> |<i>δ</i><sub>p</sub>|²/<i>p</i>)<sup>1/2</sup>, the least change is asymptotic to an explicit spectral constant times <i>X</i><sup>−1/2</sup>. At level one the CM error is ≪ <i>X</i><sup>−9/16 + o(1)</sup> in this norm. It is smaller than the distance to zero.</p>
     <a class="text-link" href="paper-v8.pdf#page=71">Theorem 6 · p. 71 <svg><use href="#out"/></svg></a></div>
    </details>
-   <details id="stability"><summary><span>Proposition 19.4</span>Can a moving average recover every weight?</summary>
-    <div><p>For weights <i>z</i> supported on odd primes, subtract two adjacent averages of odd length <i>H</i>. The departing prime <i>p</i> is odd and <i>p</i> + <i>H</i> is even, so its replacement contributes zero.</p>
-    <div class="math"><i>H</i> (<i>W</i><sub>H</sub> <i>z</i>(<i>p</i> − 1) − <i>W</i><sub>H</sub> <i>z</i>(<i>p</i>)) = <i>z</i>(<i>p</i>)</div>
-    <p>Exact averages recover every weight. An error in the averages can grow by a factor of order <i>H</i>, up to logarithms.</p>
-    <figure id="move-lab" data-js>
-     <div class="move-controls">
-      <label>Prime <i>p</i> <select id="move-p"><option>23</option><option selected>29</option><option>31</option></select></label>
-      <label>Length <i>H</i> <select id="move-h"><option>3</option><option>5</option><option>7</option><option selected>9</option></select></label>
-     </div>
-     <svg viewBox="0 0 360 120" role="img" aria-labelledby="move-title move-description">
-      <title id="move-title">Adjacent intervals on the integers</title>
-      <desc id="move-description"></desc>
-      <g id="move-values"></g>
-     </svg>
-     <div id="move-sum" aria-live="polite"></div>
-     <figcaption>Illustrative integer weights on odd primes. Subtract the two row sums. All shared terms cancel.</figcaption>
-    </figure>
-    <a class="text-link" href="paper-v8.pdf#page=70">Proposition 19.4 · p. 70 <svg><use href="#out"/></svg></a></div>
+   <details id="profiles"><summary><span>Theorem 7 · Interval sums</span>Where is the threshold for a common error?</summary>
+    <div><p>Write each factor as 1 + <i>δ</i><sub>p</sub>. Limit the total squared cost ∑ <i>δ</i><sub>p</sub>²/<i>p</i> to <i>R</i>²/<i>X</i> and each change to <i>η</i> √(log <i>X</i> / <i>X</i>), with an additional cap of ½.</p>
+    <p>After dividing cumulative changes by √(<i>X</i> log <i>X</i>), the distance to the limiting set for separate errors is of order</p>
+    <div class="math">1 / log <i>X</i> + 1 / (1 + <i>η</i>).</div>
+    <p>One set of factors must work at all endpoints. Corollary 19.5 uses the <a href="#external">external joint Sato–Tate theorem</a> to identify the smaller range at fixed <i>η</i>.</p>
+    <a class="text-link" href="paper-v8.pdf#page=73">Theorem 7 · p. 73 <svg><use href="#out"/></svg></a>
+    <a class="text-link" href="paper-v8.pdf#page=75">Corollary 19.5 · p. 75 <svg><use href="#out"/></svg></a></div>
    </details>
+   <details id="family"><summary><span>Corollary 19.6 · Many forms</span>How does the cost grow with the family?</summary>
+    <div><p>Fix <i>d</i> ≥ 2 distinct level-one Hecke eigensystems. One may be replaced by the level-eight example. Use the original weights. Compare the least change that makes the signed sum nonnegative in <em>every</em> direction with the least that works in <em>one</em> direction.</p>
+    <div class="family-scale"><span>Shrinking windows<strong>√<i>d</i></strong></span><span>Full windows<strong>∼ <i>C</i><sub>w</sub> <i>d</i><sup>3/2</sup></strong></span></div>
+    <p>Let <i>X</i> grow with <i>d</i> fixed. The first ratio applies when <i>H</i>/<i>X</i> → 0 and log(3 + <i>X</i>/<i>H</i>) = <i>o</i>(√log <i>X</i>). For the full window, take a second limit as <i>d</i> grows. The constant depends on the weight.</p>
+    <a class="text-link" href="paper-v8.pdf#page=79">Corollary 19.6 · pp. 79–80 <svg><use href="#out"/></svg></a></div>
+   </details>
+   </div>
   </div>
  </section>
- <section id="problem">
-  <div class="wrap chapter split">
-   <div class="prose">
-    <div class="eyebrow"><span>03</span> The sign test</div>
-    <h2>Why add first?</h2>
-    <p>Keep all eight terms, then try the negative ones alone. Removing the positive terms can reverse the sign.</p>
-    <div class="condition"><div class="bound" role="math" aria-label="A two of t sub j is at least negative e to the little o of T"><i>A</i>₂(<i>t</i><sub>j</sub>) ≥ −<i>e</i><sup>o(<i>T</i>)</sup></div>
-    <p>For either form, the critical-line assertion is equivalent to this bound on every sample along some sequence of grids with <i>T</i> → ∞. The <a href="#external">automorphic theorem</a> implies it. Can we prove it directly from the intersections?</p>
-    <a class="text-link" href="paper-v8.pdf#page=52">Corollary 16.1 · p. 52 <svg><use href="#out"/></svg></a></div>
+ <section class="wrap chapter atlas" id="map" aria-labelledby="map-title">
+  <div class="eyebrow"><span>04</span> Connections</div>
+  <div class="atlas-top">
+   <div><h2 id="map-title">Research map</h2>
+   <p>Follow the intersections to Hecke data and zeros.</p></div>
+   <div class="switch routes" aria-label="Focus the map" role="group" data-js>
+    <button class="reset-map" type="button" aria-pressed="true">Overview</button>
+    <button type="button" data-route="cm" aria-pressed="false">CM path</button>
+    <button type="button" data-route="grand" aria-pressed="false">Grand RH</button>
+    <button type="button" data-route="weil" aria-pressed="false">Unitary Weil</button>
    </div>
-   <figure class="sign-lab" data-js id="signs">
-    <div class="lab-row"><h3>Eight split primes</h3>
-     <div class="switch" role="group" aria-label="Which coefficients to add">
-      <button data-keep="all" aria-pressed="true" type="button">All terms</button><button data-keep="negative" aria-pressed="false" type="button">Negatives only</button>
+  </div>
+  <div class="atlas-box" data-js>
+   <div class="atlas-key" aria-label="How to read the connections">
+    <span class="used">Result used</span><span class="related-method">Related method</span><span class="scope">Special case</span><span class="paired">Joint test</span><span class="implies">Induction</span>
+   </div>
+   <div class="network" aria-label="How the papers connect arithmetic intersections, Hecke data and spectral detection" role="group">
+    <svg class="wires" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="column-head">Companion papers</div><div class="column-head">Intersections</div><div class="column-head">Hecke data</div><div class="column-head">Results &amp; inputs</div>
+    <button class="case cm-source" data-node="cm"><small>[14] · Level 1</small>CM intersections</button>
+    <button class="case cm-recovery" data-node="recovery"><small>Corollary 18.6</small>Prime weights</button>
+    <button class="goal cm-energy" data-node="energy"><small>This paper · Thm. 8</small>Joint stability</button>
+    <div class="sources">
+     <div class="analogues">
+      <button data-node="compression"><small>[15]</small>Spectral compression</button>
+      <button data-node="frobenius"><small>[16]</small>Frobenius sections</button>
+      <button data-node="factors"><small>[17]</small>Short factors</button>
+     </div>
+     <div class="inputs">
+      <button data-node="quartics"><small>[18]</small>Quartic norms</button>
+      <button data-node="density"><small>[19]</small>Power and height</button>
+      <button data-node="three"><small>[20]</small>Three-point tests</button>
      </div>
     </div>
-    <div class="sign-metrics" aria-live="polite"><div><span>Sum</span><strong id="total"></strong></div><div><span id="neg-label">Negative part</span><strong id="negative"></strong></div></div>
-    <div class="running">Running sum <span>Choose a prime</span></div>
-    <div class="cascade" role="group" aria-label="Running total of the Hecke coefficients. Choose a prime to inspect its value."></div>
-    <div class="prime-read" aria-live="polite"></div>
-    <figcaption>Hecke coefficients over ℚ(√2), 64 &lt; <i>p</i> ≤ 128. This example omits the other weights of <i>A</i>₂.</figcaption>
-   </figure>
-   <details class="derivation"><summary>Check the coefficients and the sign criterion</summary>
-    <div><p>For each split prime, write <i>p</i> = <i>a</i>² − 2<i>b</i>² with <i>a</i> &gt; √2<i>b</i> &gt; 0. The coefficient <i>λ</i>(<i>p</i>) = 2 cos(τ log |(<i>a</i> + <i>b</i>√2)/(<i>a</i> − <i>b</i>√2)|), with τ = π/log(1 + √2), includes both conjugate ideals. Inert primes contribute zero. The negative part of <i>x</i> is max(0, −<i>x</i>).</p>
-    <p>The example compares taking the negative part after adding with adding the negative parts. In the actual criterion, use <i>t</i><sub>j</sub> = <i>T</i> + <i>jT</i><sup>−25/24</sup> for integer <i>j</i> and |<i>t</i><sub>j</sub> − <i>T</i>| ≤ log <i>T</i>. The bound must hold uniformly in <i>j</i>.</p>
-    <p>The normalized value is <i>A</i>₂(<i>t</i>) = <i>σ</i><sub>f</sub> <i>e</i><sup>−<i>t</i>/2</sup> <i>B</i>₂(<i>e</i><sup><i>t</i></sup>, 0). The sign <i>σ</i><sub>f</sub> is the root number in level one and its opposite in level eight. <a href="paper-v8.pdf#page=3">See Theorem 2</a>.</p></div>
-   </details>
+    <button class="core" data-node="unified"><img src="mark.svg?v=ice" width="29" height="29" alt=""><span>Arithmetic <br>intersections</span><small>Unified paper · v8</small></button>
+    <button class="case maass" data-node="maass"><small>Level 1 · GL(2)</small>Hecke–Maass<span>over ℚ</span></button>
+    <button class="case hecke" data-node="hecke"><small>GL(1) example</small>Hecke character<span>real quadratic</span></button>
+    <button class="goal grand" data-node="grand"><small>External theorem</small>Grand RH</button>
+    <button class="goal weil" data-node="weil"><small>By induction</small>Unitary Weil</button>
+    <button class="transfer" data-node="induction" aria-label="From Grand RH to the Weil case by induction of GL(1) characters">via GL(1)</button>
+   </div>
+   <span id="map-status" class="sr-only" role="status"></span>
+   <div class="map-note" id="map-note" role="region" aria-label="Selected connection"></div>
+  </div>
+  <div class="static-map">
+   <p>Three <a href="#papers">companion papers</a> give comparisons and three supply results. The seventh uses <a href="https://hexagonmath.org/2612.10537v1">two CM points</a> to recover individual prime weights at level one. <a href="paper-v8.pdf#page=63">Corollary 18.6</a> preserves the spectral tests.</p>
+   <p>The stability results apply to any fixed number of distinct level-one Hecke eigensystems. Real quadratic Hecke characters supply an explicit illustration. The critical-line assertion for unitary Weil representations follows from GL(1) over all number fields by <a href="https://hexagonmath.org/pdf/2612.04836v3#page=560">induction of characters</a>.</p>
+  </div>
+  <aside id="external" aria-label="External theorem">
+   <strong>Automorphic input</strong>
+   <p>The paper uses Grand RH as an external input. The standard and pair theorems of <a href="https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Results/Main.lean#L132-L139">constantterm/gln · 9924a353</a> give the zero locations. <a href="paper-v8.pdf#page=66">Section 19.2</a> uses prime estimates to determine the sign. Unitary local parameters bound each prime’s contribution. The <a href="#profiles">interval threshold</a> is independent of these inputs.</p>
+  </aside>
+  <p class="atlas-tip" data-js>Numbers [14]–[20] follow the <a href="paper-v8.pdf#page=122">v8 bibliography</a>.</p>
+ </section>
+ <section id="l-functions" class="wrap chapter" aria-labelledby="lf-title">
+  <div id="lf-step" class="eyebrow"><span>05</span> Reference</div>
+  <div class="lf-top">
+   <h2 id="lf-title">L-function families</h2>
+   <button type="button" id="lf-lang" lang="zh" hidden>中文</button>
+  </div>
+  <p id="lf-intro">The <a href="#external">standard and pair theorems</a> cover GL(n) over every number field. Unitary Weil follows by induction from GL(1). For Hasse–Weil the critical line depends on the cohomological degree.</p>
+  <div id="lf-view" hidden>
+   <div class="lf-index" role="group"></div>
+   <div class="lf-layout">
+    <div class="lf-figure">
+     <div class="lf-legend">
+      <h3 id="lf-key"></h3>
+      <button id="lf-show" type="button" aria-pressed="false" aria-controls="lf-chart lf-card"></button>
+     </div>
+     <div id="lf-chart" role="group" aria-labelledby="lf-key"></div>
+     <p class="lf-caption"></p>
+    </div>
+    <aside id="lf-detail" tabindex="-1" aria-labelledby="lf-heading">
+     <span id="lf-status" class="sr-only" role="status"></span>
+     <div id="lf-card"></div>
+     <button class="lf-back" type="button" id="lf-back"></button>
+    </aside>
+   </div>
   </div>
  </section>
  <section id="papers" class="wrap chapter">
-  <div class="eyebrow"><span>04</span> Papers</div>
+  <div class="eyebrow"><span>06</span> Papers</div>
   <div class="split library">
    <div class="prose">
     <h2>Read the paper</h2>
     <p class="publication">Arithmetic Tensor Geometry and Arithmetic Intersections<br><em>Spectral Detection and Arithmetic Recovery of Hecke Data</em></p>
     <p class="meta">Zhongpai Gao · v8 reading copy · 124 pages</p>
-    <div class="actions"><a class="primary" href="paper-v8.pdf">Read v8 <svg><use href="#out"/></svg></a><a class="text-link" href="https://hexagonmath.org/2612.06656">Published v7 on Hexagon <svg><use href="#out"/></svg></a></div>
+    <div class="actions"><a class="primary" href="paper-v8.pdf">Read v8 <svg><use href="#out"/></svg></a><a class="text-link" href="https://hexagonmath.org/2612.06656">Hexagon record <svg><use href="#out"/></svg></a></div>
     <p class="context">Page links refer to the v8 reading copy. Start with <a href="paper-v8.pdf#page=4">the recovery question</a> or <a href="paper-v8.pdf#page=73">the two-form results</a>.</p>
-    <details class="cite"><summary>Cite the published v7</summary>
+    <details class="cite checks"><summary>How the paper was prepared and checked</summary>
+     <div><p>AI generated most of the text. Zhongpai Gao checked and understood the main conclusions and limitations. He did not check the new proofs. Independent Codex and Claude sessions reviewed the manuscript. These checks do not constitute human peer review or formal verification.</p></div>
+    </details>
+    <details class="cite"><summary>Cite this revision</summary>
     <div><pre id="citation">@misc{gao2026intersections,
-  title = {Arithmetic Tensor Geometry and Arithmetic Intersections: How prime sums detect zeros of {Hecke--Maass} {$L$}-functions},
+  title = {Arithmetic Tensor Geometry and Arithmetic Intersections: Spectral Detection and Arithmetic Recovery of {Hecke} Data},
   author = {Gao, Zhongpai},
   year = {2026},
-  note = {Hexagon 2612.06656, v7},
+  note = {Hexagon 2612.06656, v8},
   url = {https://hexagonmath.org/2612.06656}
 }</pre>
     <button id="copier" type="button" data-js class="text-link"><svg><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button></div></details>
@@ -440,20 +468,20 @@
    </div>
    <div class="related">
     <h3>Companion papers</h3>
-    <a href="https://hexagonmath.org/2612.10537v1">CM intersections and stable recovery of Hecke–Maass eigenvalues</a>
-    <a href="https://hexagonmath.org/2612.05500v3">Spectral compression, lattice chains and slope obstructions</a>
-    <a href="https://hexagonmath.org/2612.04954v4">Formal Frobenius sections and truncated intersection lengths over number fields</a>
-    <a href="https://hexagonmath.org/2612.05488v2">Short factors and the zeros of Hecke <i>L</i>-functions</a>
-    <a href="https://hexagonmath.org/2612.06013v4">A bias in the largest prime factors of two quartic norms</a>
-    <a href="https://hexagonmath.org/2612.06059v3">Zeros of real quadratic Hecke characters as power and height vary</a>
-    <a href="https://hexagonmath.org/2612.06685v2">Negative eigenvalue growth and three-point tests for Hecke zeros</a>
+    <a href="https://hexagonmath.org/2612.10537v1"><span>[14]</span>CM intersections and stable recovery of Hecke–Maass eigenvalues</a>
+    <a href="https://hexagonmath.org/2612.05500v3"><span>[15]</span>Spectral compression, lattice chains and slope obstructions</a>
+    <a href="https://hexagonmath.org/2612.04954v4"><span>[16]</span>Formal Frobenius sections and truncated intersection lengths over number fields</a>
+    <a href="https://hexagonmath.org/2612.05488v2"><span>[17]</span>Short factors and the zeros of Hecke <i>L</i>-functions</a>
+    <a href="https://hexagonmath.org/2612.06013v4"><span>[18]</span>A bias in the largest prime factors of two quartic norms</a>
+    <a href="https://hexagonmath.org/2612.06059v3"><span>[19]</span>Zeros of real quadratic Hecke characters as power and height vary</a>
+    <a href="https://hexagonmath.org/2612.06685v2"><span>[20]</span>Negative eigenvalue growth and three-point tests for Hecke zeros</a>
    </div>
   </div>
  </section>
 </main>
 <footer><div class="wrap"><div><a href="#top" class="brand"><img src="mark.svg?v=ice" width="30" height="30" alt="">ATG</a><a href="#top" class="text-link">Back to top <svg><use href="#down"/></svg></a></div>
- <p>ATG · <a href="https://hexagonmath.org/2612.06656">Published v7 on Hexagon</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
- <p>The v8 reading copy was prepared with extensive AI assistance. The unified paper (v7) and the CM paper were primarily AI-generated. Zhongpai Gao checked and understood the main conclusions and limitations of both. He did not check the new proofs in v7 or the proofs in the CM paper.</p>
+ <p>ATG · <a href="https://hexagonmath.org/2612.06656">Hexagon record</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+ <p>The companion CM paper was primarily AI-generated. Zhongpai Gao checked its main conclusions and limitations. He did not check its proofs.</p>
 </div></footer>
 </body>
 </html>

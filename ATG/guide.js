@@ -59,7 +59,7 @@
     s+=text([axisTip[0]+6,axisTip[1]-9],'q₀');
     s+=text([x[0]+28,x[1]+7],'q(x)',orange,21);
     s+=text([y[0]-14,y[1]-16],'q(y)',orange,21);
-    s+=text([148,71],'q₀² = q₁² + q₂²',ink,21);
+    s+=text([148,71], [0,1,2].map((n,i)=>(['',' = ',' + '][i])+'q<tspan font-size="14" dy="5">'+n+'</tspan><tspan dy="-5">²</tspan>').join(''),ink,21);
     return s;
   }
   function drawCircle() {
@@ -99,33 +99,43 @@
     $('#project span').textContent=detailFlat ? 'Back to cone' : 'Project to circle';
   });
 
-  const animatedCone=coneAnimation(Q,drawCircle,descriptions,flat=>setLink(flat?'circle':'cone'));
-  const choices=$$('[data-hero]');
-  function showHero(view) {
-    const surface=view==='grand-rh';
-    if(!surface) animatedCone.select(view==='circle',true);
-    $('#hero-surface').hidden=!surface;
-    $('#hero-cone').hidden=surface;
-    choices.forEach(button=>button.setAttribute('aria-pressed',
-      button.dataset.hero===(surface ? 'grand-rh' : 'cone')));
+  $('#project').removeAttribute('data-js');
+  // Keep the static surface and the other experiments usable if motion is unavailable.
+  if (typeof heroMotion==='function' && typeof coneAnimation==='function') {
+    try {
+      const animatedCone=coneAnimation(Q,drawCircle,descriptions,flat=>setLink(flat?'circle':'cone'));
+      const choices=$$('[data-hero]');
+      function showHero(view) {
+        const surface=view==='grand-rh';
+        if(!surface) animatedCone.select(view==='circle',true);
+        $('#hero-surface').hidden=!surface;
+        $('#hero-cone').hidden=surface;
+        choices.forEach(button=>button.setAttribute('aria-pressed',
+          button.dataset.hero===(surface ? 'grand-rh' : 'cone')));
+      }
+      function setLink(view) {
+        history.replaceState(history.state,'',location.pathname+location.search+
+          '#'+view);
+      }
+      choices.forEach(button=>button.addEventListener('click',()=>{
+        showHero(button.dataset.hero);
+        setLink(button.dataset.hero);
+        $('.hero-visual').scrollIntoView({block:'nearest',behavior:'instant'});
+      }));
+      addEventListener('guide:visit',({detail:{hash,scroll}})=>{
+        const view=hash.slice(1);
+        if (!['grand-rh','cone','circle'].includes(view))return;
+        showHero(view);
+        if(scroll) $('.hero-visual').scrollIntoView({block:'center',behavior:'instant'});
+      });
+      showHero(location.hash==='#grand-rh'?'grand-rh':location.hash==='#circle'?'circle':'cone');
+      $('.hero-switch').removeAttribute('data-js');
+    } catch(error) {
+      $('#hero-surface').hidden=false;
+      $('#hero-cone').hidden=true;
+      console.warn('Opening illustration unavailable',error);
+    }
   }
-  function setLink(view) {
-    history.replaceState(history.state,'',location.pathname+location.search+
-      (view==='grand-rh' ? '' : '#'+view));
-  }
-  choices.forEach(button=>button.addEventListener('click',()=>{
-    showHero(button.dataset.hero);
-    setLink(button.dataset.hero);
-    $('.hero-visual').scrollIntoView({block:'nearest',behavior:'instant'});
-  }));
-  function readHeroLink() {
-    const view=location.hash.slice(1);
-    if(view!=='cone' && view!=='circle') return;
-    showHero(view);
-    $('.hero-visual').scrollIntoView({block:'center',behavior:'instant'});
-  }
-  addEventListener('hashchange',readHeroLink);
-  readHeroLink();
 
   function lattice(el,vectors){
     const A = vectors[0], B = vectors[1];
@@ -138,8 +148,8 @@
     s+='<polygon points="'+[o,a,d,b].map(pt).join(' ')+'" fill="#285ce6" fill-opacity=".13" stroke="'+blue+'" stroke-width="1.2"/>';
     s+=line(o,a,blue,2.2)+line(o,b,blue,2.2);
     s+=dot(o,3,ink)+dot(a,3.5,orange,'white',.9)+dot(b,3.5,orange,'white',.9)+dot(d,2.4,blue);
-    s+=text([a[0]+7,a[1]+15],'('+A.join(', ')+')',ink,13,'start');
-    s+=text([b[0]+9,b[1]-6],'('+B.join(', ')+')',ink,13,'start');
+    s+=text([a[0]+4,a[1]+17],'('+A.join(', ')+')',ink,15,'start');
+    s+=text([b[0]+9,b[1]-6],'('+B.join(', ')+')',ink,15,'start');
     el.innerHTML=s;
   }
   lattice($('#large'),pairs);
@@ -191,5 +201,6 @@
     clearTimeout(timer);
     timer=setTimeout(()=>{label.textContent='Copy BibTeX'},3500);
   });
+  $('#copier').removeAttribute('data-js');
   document.documentElement.classList.add('ready');
 })();

@@ -12,8 +12,8 @@
  const families = {
    grand: {
      track:2, state:'external', label:['Standard GL(n)','标准 GL(n)'], scope:['All number fields','所有数域'],
-     claim:['For every unitary cuspidal representation of GL(n) over a number field, all zeros of its pole-cleared completed standard L-function lie on Re s = 1/2. This includes non-algebraic representations.',
-       '对任意数域上 GL(n) 的酉尖点表示，标准完成 L 函数消去极点后的全部零点都在 Re s = 1/2 上。范围包括非代数型表示。'],
+     claim:['For every unitary cuspidal representation of GL(n) over a number field, all zeros of its pole-cleared completed standard L-function lie on Re(s) = ½. This includes non-algebraic representations.',
+       '对任意数域上 GL(n) 的酉尖点表示，标准完成 L 函数消去极点后的全部零点都在 Re(s) = ½ 上。范围包括非代数型表示。'],
      note:['Standard L-functions control each form. The pair theorem controls mixed prime sums. The paper uses both to measure the cost of changing a sign.',
        '标准 L 函数给出单个形式的估计，配对定理给出混合素数和的估计。论文据此计算改变符号所需的最小误差。'],
      refs:[[theorem('132-L139'),'Standard and pair theorems','标准与配对定理'],standard],
@@ -21,14 +21,14 @@
    },
    regular: {
      track:2, state:'cited', label:['Regular algebraic, polarizable','正则代数且可极化'], scope:['Theorem 9.17','定理 9.17'],
-     claim:['OpenAI’s Theorem 9.17 treats regular algebraic, polarizable cuspidal representations over a totally real or CM field. In unitary normalization, the completed standard and pair L-functions have zeros only on Re s = 1/2.',
-       'OpenAI 定理 9.17 适用于全实域或 CM 域上正则代数且可极化的尖点表示。在酉归一化下，标准 L 函数及同一底域上两份此类表示的 Rankin–Selberg L 函数完成后，零点都在 Re s = 1/2 上。'],
+     claim:['OpenAI’s Theorem 9.17 treats regular algebraic, polarizable cuspidal representations over a totally real or CM field. In unitary normalization, the completed standard and pair L-functions have zeros only on Re(s) = ½.',
+       'OpenAI 定理 9.17 适用于全实域或 CM 域上正则代数且可极化的尖点表示。在酉归一化下，标准 L 函数及同一底域上两份此类表示的 Rankin–Selberg L 函数完成后，零点都在 Re(s) = ½ 上。'],
      refs:[theorem917]
    },
    maass: {
      track:2, state:'case', label:['Maass forms','Maass 形式'], scope:['GL(2)','GL(2)'],
-     claim:['The level-one weight-zero Hecke–Maass cusp eigenforms in the paper have entire completed L-functions with all zeros on Re s = 1/2. Either parity is allowed.',
-       'Grand RH 涵盖一级、权零的 Hecke–Maass 尖点本征形式，奇偶两种情形都适用。完成 L 函数没有极点，所有零点都在 Re s = 1/2 上。'],
+     claim:['The level-one weight-zero Hecke–Maass cusp eigenforms in the paper have entire completed L-functions with all zeros on Re(s) = ½. Either parity is allowed.',
+       'Grand RH 涵盖一级、权零的 Hecke–Maass 尖点本征形式，奇偶两种情形都适用。完成 L 函数没有极点，所有零点都在 Re(s) = ½ 上。'],
      note:['For weight-zero Maass newforms over ℚ at any level, the exact Laplace eigenvalue 1/4 singles out the irreducible even two-dimensional Artin case.','在 ℚ 上任意级的权零 Maass 新形式中，拉普拉斯本征值恰为 1/4 时对应偶的二维不可约 Artin 表示。'],
      refs:[[theorem('152-L155'),'The eigenvalue 1/4 case','本征值 1/4 的情形'],[definition('24986-L25016'),'Hecke normalization','Hecke 归一化']],
      study:[[paper+2,'Paper · Theorem 1','论文 · 定理 1'],['#family','Cost across many forms','多个形式的共同代价']]
@@ -37,8 +37,8 @@
    cmcurve: {"track": 3, "state": "cited", "label": ["CM curves", "CM 曲线"], "claim": ["An elliptic curve over ℚ with complex multiplication belongs to both families. Its normalized L-function comes from a Hecke character of an imaginary quadratic field, or equivalently from the induced Weil representation.", "有理 CM 椭圆曲线是两边的共同子族，临界线结论由有理椭圆曲线 RH 给出。对酉化 CM 特征 ψ，L(E, s + 1/2) = L_K(s, ψ) = Lℚ(s, Ind ψ)。"], "source": "https://github.com/openai/math/blob/82134501e62799757b9ca899d24403885c3dd1bf/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/build/main.tex#L47101-L47106"},
    weil: {
      track:1, state:'derived', label:['Unitary Weil','酉 Weil 表示'],
-     claim:['For a continuous finite-dimensional unitary representation of the Weil group of a number field, Brauer induction gives a quotient of products of unitary Hecke L-functions over extensions. By GL(1), zeros and poles in 0 < Re s < 1 can occur only on Re s = 1/2.',
-       '对数域的连续有限维酉 Weil 表示，Brauer 诱导把 L 函数写成若干有限扩域上酉 Hecke L 函数乘积的商。由 GL(1) 情形，开带 0 < Re s < 1 内的零点和极点只能在 Re s = 1/2 上。'],
+     claim:['For a continuous finite-dimensional unitary representation of the Weil group of a number field, Brauer induction gives a quotient of products of unitary Hecke L-functions over extensions. By GL(1), zeros and poles in 0 < Re s < 1 can occur only on Re(s) = ½.',
+       '对数域的连续有限维酉 Weil 表示，Brauer 诱导把 L 函数写成若干有限扩域上酉 Hecke L 函数乘积的商。由 GL(1) 情形，开带 0 < Re s < 1 内的零点和极点只能在 Re(s) = ½ 上。'],
      note:['Negative exponents can occur. This argument alone does not give holomorphy. Finite-image representations also have the stronger Artin correspondence.',
        '诱导公式中可出现负指数。仅凭这一步不能推出全纯性。有限像情形还可以用更强的 Artin 对应。'],
      refs:[standard,['https://hexagonmath.org/pdf/2612.04836v3#page=559','Liu · induction and pole orders','Liu · 诱导与极点阶数']]
@@ -46,16 +46,16 @@
    symmetric: {"track": 3, "state": "cited", "label": ["Symmetric powers", "高次对称幂"], "claim": ["For the mth symmetric power of an elliptic curve over ℚ, write u = s − m/2. Nontrivial zeros lie on Re u = 1/2. For CM curves with 4 dividing m, the completed function has simple poles at u = 0 and 1.", "令 u = s − m/2。非平凡零点在 Re u = 1/2 上。对 CM 曲线，当 4 整除 m 时，完成函数在 u = 0 和 1 处有单极点。"], "source": "https://github.com/openai/math/blob/82134501e62799757b9ca899d24403885c3dd1bf/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/build/main.tex#L303-L325"},
    hecke: {
      track:1, state:'case', label:['Hecke characters','Hecke 特征'], scope:['GL(1)','GL(1)'],
-     claim:['Unitary Hecke characters over every number field give the GL(1) case. All zeros of the pole-cleared completion lie on Re s = 1/2. For the norm power |·|⁻ⁱᵗ, the poles to clear are at it and 1 + it.',
-       '任意数域上的酉 Hecke 特征给出 GL(1) 情形。完成 L 函数消去极点后，零点都在 Re s = 1/2 上。范数幂 |·|⁻ⁱᵗ 需消去 it 和 1 + it 处的极点。'],
+     claim:['Unitary Hecke characters over every number field give the GL(1) case. All zeros of the pole-cleared completion lie on Re(s) = ½. For the norm power |·|⁻ⁱᵗ, the poles to clear are at it and 1 + it.',
+       '任意数域上的酉 Hecke 特征给出 GL(1) 情形。完成 L 函数消去极点后，零点都在 Re(s) = ½ 上。范数幂 |·|⁻ⁱᵗ 需消去 it 和 1 + it 处的极点。'],
      refs:[[definition('1634-L1651'),'Hecke characters on GL(1)','GL(1) 上的 Hecke 特征'],standard,poles]
    },
    artin: {
      track:1, state:'external', label:['Strong Artin','强 Artin'], scope:['Finite image','有限像'],
      claim:['A continuous finite-dimensional complex Galois representation of a number field corresponds to an automorphic system of Artin type. Irreducible representations correspond to cusp forms.',
        '数域的有限维连续复 Galois 表示对应 Artin 型自守系统。不可约表示对应尖点表示。'],
-     note:['Each nontrivial irreducible Artin L-function is entire and its nontrivial zeros lie on Re s = 1/2. In general, the dimension of the invariant subspace gives the pole order at 1.',
-       '每个非平凡不可约 Artin L 函数都是整函数，非平凡零点都在 Re s = 1/2 上。一般表示在 1 处的极点阶数等于不变子空间的维数。'],
+     note:['Each nontrivial irreducible Artin L-function is entire and its nontrivial zeros lie on Re(s) = ½. In general, the dimension of the invariant subspace gives the pole order at 1.',
+       '每个非平凡不可约 Artin L 函数都是整函数，非平凡零点都在 Re(s) = ½ 上。一般表示在 1 处的极点阶数等于不变子空间的维数。'],
      refs:[[theorem('139-L144'),'Artin correspondence','Artin 对应'],[theorem('208-L209'),'The converse','逆向对应'],[definition('22680-L22714'),'Local matching','局部匹配']]
    },
    cm: {"track": 1, "state": "cited", "label": ["CM characters", "CM 角特征"], "claim": ["Goel’s Theorem 4.2 covers unitary Hecke characters of imaginary quadratic fields, including the angular characters λ₄ₖ over ℚ(i).", "Goel 定理 4.2 覆盖虚二次域上的酉 Hecke 特征，包括 ℚ(i) 上的 λ₄ₖ。"], "source": "https://hexagonmath.org/2612.05101v1"},
@@ -68,15 +68,15 @@
      refs:[standard,poles],
      study:[[paper+1,'Paper · Worked example','论文 · 计算实例'],[paper+79,'General family · Corollary 19.6','一般族 · 推论 19.6']]
    },
-   finite: {"track": 1, "state": "cited", "label": ["Finite-order Hecke", "有限阶 Hecke"], "claim": ["These L-functions are holomorphic in the open critical strip. Every zero there lies on Re s = 1/2.", "在 0 < Re s < 1 内全纯，所有零点均满足 Re s = 1/2。"], "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/HeckeArtin.lean#L66-L69"},
-   grh: {"track": 1, "state": "cited", "label": ["Dirichlet L", "Dirichlet L 函数"], "claim": ["For every Dirichlet character, all zeros in the open critical strip lie on Re s = 1/2.", "所有 Dirichlet L 函数在开临界带内的零点均在临界线上。"], "source": "https://math.mit.edu/~drew/grh/"},
-   erh: {"track": 1, "state": "cited", "label": ["Dedekind ζ", "Dedekind ζ 函数"], "claim": ["Dedekind ζ_K is the GL(1) L-function of the trivial character over K itself. Its zeros in the open critical strip lie on Re s = 1/2.", "Dedekind ζ_K 来自数域 K 本身的 GL(1) 平凡特征。若 ζ_K(s) = 0 且 0 < Re s < 1，则 Re s = 1/2。"], "source": "https://math.mit.edu/~drew/erh/"},
-   rh: {"track": 1, "state": "cited", "label": ["Riemann ζ", "黎曼 ζ 函数"], "claim": ["Every nontrivial zero of the Riemann zeta function lies on Re s = 1/2.", "黎曼 ζ 函数的每个非平凡零点都在 Re s = 1/2 上。"], "source": "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/"},
+   finite: {"track": 1, "state": "cited", "label": ["Finite-order Hecke", "有限阶 Hecke"], "claim": ["These L-functions are holomorphic in the open critical strip. Every zero there lies on Re(s) = ½.", "在 0 < Re s < 1 内全纯，所有零点均满足 Re(s) = ½。"], "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/HeckeArtin.lean#L66-L69"},
+   grh: {"track": 1, "state": "cited", "label": ["Dirichlet L", "Dirichlet L 函数"], "claim": ["For every Dirichlet character, all zeros in the open critical strip lie on Re(s) = ½.", "所有 Dirichlet L 函数在开临界带内的零点均在临界线上。"], "source": "https://math.mit.edu/~drew/grh/"},
+   erh: {"track": 1, "state": "cited", "label": ["Dedekind ζ", "Dedekind ζ 函数"], "claim": ["Dedekind ζ_K is the GL(1) L-function of the trivial character over K itself. Its zeros in the open critical strip lie on Re(s) = ½.", "Dedekind ζ_K 来自数域 K 本身的 GL(1) 平凡特征。若 ζ_K(s) = 0 且 0 < Re s < 1，则 Re(s) = ½。"], "source": "https://math.mit.edu/~drew/erh/"},
+   rh: {"track": 1, "state": "cited", "label": ["Riemann ζ", "黎曼 ζ 函数"], "claim": ["Every nontrivial zero of the Riemann zeta function lies on Re(s) = ½.", "黎曼 ζ 函数的每个非平凡零点都在 Re(s) = ½ 上。"], "source": "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/"},
    holomorphy: {"track": 1, "state": "cited", "label": ["Completed Artin", "Artin 完成函数"], "claim": ["Let a be the multiplicity of the trivial representation. Multiplying the completed function by [s(s−1)]ᵃ gives an entire function, nonzero at 0 and 1, with all zeros on the critical line.", "设 a 是表示中平凡成分的重数。完成函数乘以 [s(s−1)]ᵃ 后是整函数，在 0 和 1 均非零，零点全在临界线。"], "source": "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/build/main.tex#L142-L152", "scope": ["Endpoints", "端点与零点"]},
    rs: {
      track:2, state:'external', label:['Rankin–Selberg','Rankin–Selberg'], scope:['Pairs','配对'],
-     claim:['Take two isobaric sums of unitary cuspidal representations over one number field. The pair theorem puts every zero of the pole-cleared Rankin–Selberg completion on Re s = 1/2. A zero at the center is possible.',
-       '在同一数域上取两个由酉尖点表示组成的等压和。由配对定理，Rankin–Selberg 完成 L 函数消去极点后的零点都在 Re s = 1/2 上。中心点仍可能是零点。'],
+     claim:['Take two isobaric sums of unitary cuspidal representations over one number field. The pair theorem puts every zero of the pole-cleared Rankin–Selberg completion on Re(s) = ½. A zero at the center is possible.',
+       '在同一数域上取两个由酉尖点表示组成的等压和。由配对定理，Rankin–Selberg 完成 L 函数消去极点后的零点都在 Re(s) = ½ 上。中心点仍可能是零点。'],
      note:['Pairing with the trivial GL(1) character gives the standard case. At level one, the main term in the mixed prime sum occurs only when the Hecke eigensystems agree.',
        '配对的一方取 GL(1) 平凡特征就得到标准情形。对不同的一级本征系统，混合素数和没有主项。同一形式与自身配对则有主项。'],
      refs:[[theorem('132-L139'),'Standard and pair theorems','标准与配对定理'],[definition('21635-L21643'),'Pair parameters and poles','配对参数与极点']],
@@ -127,8 +127,8 @@
    },
    proper: {
      track:3, state:'external', label:['Hasse–Weil','Hasse–Weil'], scope:['Smooth proper','光滑真簇'],
-     claim:['For a smooth proper variety of pure dimension over a number field, the semisimplification of Hⁱ matches an isobaric sum, possibly with several cuspidal factors. All zeros of the pole-cleared completion lie on Re s = (i + 1)/2.',
-       '数域上的纯维光滑真簇，每阶上同调 Hⁱ 的半单化对应一个等压和，可以含多个尖点因子。完成函数消去极点后的零点都在 Re s = (i + 1)/2 上。'],
+     claim:['For a smooth proper variety of pure dimension over a number field, the semisimplification of Hⁱ matches an isobaric sum, possibly with several cuspidal factors. All zeros of the pole-cleared completion lie on Re(s) = (i + 1)/2.',
+       '数域上的纯维光滑真簇，每阶上同调 Hⁱ 的半单化对应一个等压和，可以含多个尖点因子。完成函数消去极点后的零点都在 Re(s) = (i + 1)/2 上。'],
      note:['For H¹ this is Re s = 1. Replacing s by s + i/2 moves the line to 1/2 for each degree. The alternating product mixes these degrees.',
        '例如 H¹ 的临界线是 Re s = 1。每阶分别把 s 换成 s + i/2 后，临界线都移到 1/2。交错乘积包含多个不同阶。'],
      refs:[[theorem('223-L232'),'Smooth proper varieties','光滑真簇'],[definition('26724-L26734'),'Degree by degree','逐阶上同调'],[definition('24158-L24161'),'Weight normalization','权重归一化']]
@@ -139,9 +139,9 @@
        '定理适用于由光滑射影簇上同调的代数投影算子和 Tate 扭曲定义的数域上动机。每个权 w 分量的完成 L 函数消去极点后，所有零点都在 Re s = (w + 1)/2 上。'],
      refs:[[theorem('223-L228'),'Smooth proper varieties in Lean','Lean 中的光滑固有簇'],[definition('26418-L26433'),'Weight components','按权分解'],[definition('24391-L24399'),'Motivic L-function','动机 L 函数'],[definition('19580-L19584'),'Zeros by weight','权与零点']]
    },
-   curve: {"track": 4, "state": "cited", "label": ["Curve ζ", "曲线 ζ"], "claim": ["Write T = q⁻ˢ. For a smooth projective geometrically connected curve over a finite field, every root of the zeta numerator has absolute value q⁻¹ᐟ². This is the line Re s = 1/2.", "写 T = q⁻ˢ。曲线 ζ 函数分子的根都满足 |T| = q⁻¹ᐟ²，恰好对应 Re s = 1/2。"], "source": "https://www.numdam.org/item/PMIHES_1980__52__137_0/"},
+   curve: {"track": 4, "state": "cited", "label": ["Curve ζ", "曲线 ζ"], "claim": ["Write T = q⁻ˢ. For a smooth projective geometrically connected curve over a finite field, every root of the zeta numerator has absolute value q⁻¹ᐟ². This is the line Re(s) = ½.", "写 T = q⁻ˢ。曲线 ζ 函数分子的根都满足 |T| = q⁻¹ᐟ²，恰好对应 Re(s) = ½。"], "source": "https://www.numdam.org/item/PMIHES_1980__52__137_0/"},
    sheaf: {"track": 4, "state": "cited", "label": ["Pure sheaves", "纯层与权重"], "claim": ["On a smooth projective curve over a finite field, a pure lisse sheaf of weight w has first cohomology of weight w + 1. The corresponding determinant has its zeros on Re s = (w + 1)/2.", "在有限域上的光滑射影曲线上，权为 w 的纯光滑层，其一阶上同调纯重 w + 1。因此相应行列式的根在算术直线 Re s = (w + 1)/2。"], "source": "https://www.numdam.org/item/PMIHES_1980__52__137_0/", "scope": ["Weights", "权重"]},
-   functionfield: {"track": 4, "state": "cited", "label": ["Function field GL(r)", "函数域 GL(r)"], "claim": ["Over global function fields, the nontrivial zeros of standard unitary cuspidal L-functions lie on the critical line.", "标准酉尖点 L 函数的非平凡零点在临界线上。完整的有限像 Artin L 函数也有相应结论。"], "source": "https://www.laurentlafforgue.org/math/fulltext.pdf#page=159"},
+   functionfield: {"track": 4, "state": "cited", "label": ["Function field GL(r)", "函数域 GL(r)"], "claim": ["Over global function fields, the nontrivial zeros of standard unitary cuspidal L-functions lie on the critical line.", "在整体函数域上，标准酉尖点 L 函数的非平凡零点都在临界线上。"], "source": "https://www.laurentlafforgue.org/math/fulltext.pdf#page=159"},
    selberg: {
      track:5, state:'outside', label:['Selberg class','Selberg 类'],
      claim:['The theorem gives Selberg-class examples for specific Euler products. RH for an arbitrary Dirichlet series satisfying the Selberg axioms lies outside its scope.',
@@ -241,7 +241,7 @@
  function elem(tag,text='',cls){
    const node=document.createElement(tag);
    if(cls)node.className=cls;
-   if(text)node.textContent=text;
+   if(text)node.textContent=cls==='lf-claim'||cls==='lf-note'?text.replaceAll('L-function','L‑function'):text;
    return node
  }
  function button(click,cls){
@@ -289,7 +289,7 @@
      return g
    };
    tree.append(branch(say('Special cases','直接特例'),[entry('hecke'),entry('maass')]),
-     branch(say('Via correspondence','经自守对应'),[entry('artin'),entry('proper',say('Degree i','按上同调阶数'))]));
+     branch(say('Via correspondence','经自守对应'),[entry('artin'),entry('proper',say('Cohomological degree i','按上同调阶数'))]));
    const examples=elem('div','','lf-examples');
    examples.append(elem('span',say('GL(1) over ℚ or K','ℚ 或 K 上的 GL(1)')),...['rh','grh','erh'].map(id=>entry(id,'','lf-compact')));
    chart.append(pair,derived,root,tree,examples)
@@ -364,8 +364,18 @@
      related.append(more)
    }
    const note=r.note?[elem('p',r.note[lang],'lf-note')]:[];
-   card.replaceChildren(elem('span',tracks[r.track][lang],'lf-track-label'),elem('span',badge(id),'lf-status'),
+   card.replaceChildren(elem('span',tracks[r.track][lang],'lf-track-label'),elem('span',id==='grand'?say('External theorem','外部定理'):badge(id),'lf-status'),
      heading,elem('p',r.claim[lang],'lf-claim'),...note,refs,related);
+   if(id==='proper'){
+     const claim=card.querySelector('.lf-claim');
+     const [first,second]=claim.textContent.split('Hⁱ');
+     if(second!==undefined){
+       const degree=elem('sup','');
+       degree.append(elem('i','i'));
+       claim.replaceChildren(first+'H',degree,second);
+     }
+   }
+   $('lf-status').textContent=r.label[lang];
    detail.scrollTop=0;
    for(const [key,b] of buttons){
      b.setAttribute('aria-pressed',String(key===id));
@@ -400,7 +410,8 @@
  function translate(){
    $('l-functions').lang=say('en','zh');
    $('lf-lang').lang=say('zh','en');
-   $('lf-lang').textContent=say('中文','English');
+   $('lf-lang').textContent=say('本节中文','English');
+   $('lf-step').lastChild.nodeValue=say(' Reference',' 参考');
    $('lf-title').textContent=say('L-function families','L 函数关系图');
    $('lf-intro').textContent=say('Select a family to see the hypotheses, sources and connections.','选择一个家族，查看适用条件、定理出处和直接关系。');
    index.setAttribute('aria-label',say('Explore by family','按家族查看'));
@@ -421,7 +432,7 @@
    translate();
    history.replaceState(history.state,'',route(selected))
  };
- function readLink(){
+ function readLink({detail:{scroll}}){
    if(location.hash==='#l-functions'){
      all=false;track=0;selected='grand';translate();return
    }
@@ -430,13 +441,12 @@
    lang=m[1]?1:0;selected=m[2];
    all=false;track=0;
    translate();
-   requestAnimationFrame(()=>{
+   if(scroll)requestAnimationFrame(()=>{
      const anchor=narrow.matches&&selected!=='grand'?detail:$('l-functions');
      anchor.scrollIntoView({block:'start',behavior:'instant'})
    })
  }
  $('lf-view').hidden=$('lf-lang').hidden=false;
  translate();
- addEventListener('hashchange',readLink);
- readLink()
+ addEventListener('guide:visit',readLink);
 })();

@@ -31,6 +31,8 @@
     id('ratio-read').textContent = 'ρ = '+rho;
     id('cross-number').textContent = r.toFixed(2);
     id('mix-worst').textContent = r ? '−'+r.toFixed(2) : '0.00';
+    slider.setAttribute('aria-valuetext',r.toFixed(2)+', least signed value '+(-r).toFixed(2)+', cost '+Math.sqrt(budget).toFixed(2)+' times the cost for one direction');
+    slider.style.setProperty('--progress', slider.value+'%');
     id('mix-cost').textContent = Math.sqrt(budget).toFixed(2)+'×';
     id('mix-help').textContent = (rho===1 ?
       'For a shrinking window in the theorem, ρ tends to 1.' :
@@ -78,11 +80,5 @@
   length.addEventListener('change',showWindows);
   showWindows();
 
-  function openResult(){
-    const target = id(location.hash.slice(1));
-    if(!target || !target.matches('.results details'))return;
-    target.open = true;
-  }
-  addEventListener('hashchange',openResult);
-  openResult();
+  document.querySelectorAll('#results [data-js]').forEach(el=>el.removeAttribute('data-js'));
 })();

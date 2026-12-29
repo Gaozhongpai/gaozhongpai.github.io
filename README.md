@@ -9,19 +9,19 @@ Two illustrated guides to research by [Zhongpai Gao](https://sites.google.com/si
 
 ## Arithmetic Tensor Geometry and Arithmetic Intersections
 
-*Spectral Detection and Arithmetic Recovery of Hecke Data* · [Reading copy (v8, 124 pages)](https://gaozhongpai.github.io/ATG/paper-v8.pdf) · [Published v7 on Hexagon](https://hexagonmath.org/2612.06656)
+*Spectral Detection and Arithmetic Recovery of Hecke Data* · [Reading copy (v8, 124 pages)](https://gaozhongpai.github.io/ATG/paper-v8.pdf) · [Hexagon record](https://hexagonmath.org/2612.06656)
 
 [![A model surface with five zeros on the critical line](ATG/critical-line-card.png)](https://gaozhongpai.github.io/ATG/#map)
 
-Drag the [Grand RH surface](https://gaozhongpai.github.io/ATG/) to rotate it, then choose **View zeros** to see its five marked points in the complex plane. The mesh shows the real part of the model polynomial *P(w) = w(w² + 1)(w² + 4)* with *w = s − ½*, scaled by a positive Gaussian. The points are the roots of this polynomial. They illustrate the critical line without making a claim about zeros of an *L*-function.
+Start with [the quadratic cone](https://gaozhongpai.github.io/ATG/#cone) and watch each marked vector travel along its ray to the section *q₀ = 1*. Choose **Project to circle** to hold the [unit circle](https://gaozhongpai.github.io/ATG/#circle) in view.
 
-Switch to [the quadratic cone](https://gaozhongpai.github.io/ATG/#cone) and watch each marked vector travel along its ray to the section *q₀ = 1*. Choose **Project to circle** to hold the [unit circle](https://gaozhongpai.github.io/ATG/#circle) in view.
+Drag the [Grand RH surface](https://gaozhongpai.github.io/ATG/#grand-rh) to rotate it, then choose **View zeros** to see its five marked points in the complex plane. The mesh shows the real part of the model polynomial *P(w) = w(w² + 1)(w² + 4)* with *w = s − ½*, scaled by a positive Gaussian. The points are the roots of this polynomial. They illustrate the critical line without making a claim about zeros of an *L*-function.
 
 Both animations loop through rotation, projection and return. Drag to pause and rotate, or focus the figure and use the arrow keys. Space toggles playback and Home resets the view. Reduced motion starts both figures paused.
 
 [Change the cofactor weight](https://gaozhongpai.github.io/ATG/#demo) to see the predicted growth exponent, or [add eight split-prime coefficients](https://gaozhongpai.github.io/ATG/#signs) and see why the order of operations matters.
 
-The [research map](https://gaozhongpai.github.io/ATG/#map) connects seven companion papers to the unified paper. Follow the [CM path](https://gaozhongpai.github.io/ATG/#map/cm) from two points of complex multiplication to the recovery of prime weights. The guide’s page links refer to the v8 reading copy.
+The [research map](https://gaozhongpai.github.io/ATG/#map) connects seven companion papers to the unified paper. Follow the [CM path](https://gaozhongpai.github.io/ATG/#map/cm) from two points of complex multiplication to the recovery of prime weights. The guide’s page links refer to the v8 reading copy. [Grand RH](https://gaozhongpai.github.io/ATG/#external) supplies the zero locations used in the sign test.
 
 - [Spectral detection](https://gaozhongpai.github.io/ATG/#demo) starts with two pairs of vectors that intersect once at 17. The full signed Hecke sum with squared cofactors detects the rightmost zero exponent.
 - [Arithmetic recovery](https://gaozhongpai.github.io/ATG/#results) distinguishes two errors. At length ⌊X³⁄⁴⌋, Theorem 4 gives ℓ² error ≪ X<sup>5/12 + o(1)</sup> in the moving averages. With an additional table of signed norm sums, Corollary 18.6 gives ℓ² error ≪ X<sup>−1/16 + o(1)</sup> in the level-one prime weights themselves. [Proposition 19.4](https://gaozhongpai.github.io/ATG/#stability) shows why inverting averages can amplify errors.
