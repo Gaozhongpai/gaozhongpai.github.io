@@ -4,14 +4,18 @@ const Reciprocity = (() => {
   const tau=2*Math.PI, {cos,sin,sqrt,abs,min,max,hypot}=Math;
   const blue='#154ebf', ink='#142e55', rust='#b74022', coral='#d54a24';
   const state={key:'',clock:0,age:0,yaw:0,tilt:0,moving:true,cycle:false,elapsed:0,
-    drag:null,layout:null,hover:null};
+    drag:null,layout:null,hover:null,unroll:0,legend:'',pinned:false,preview:false};
   const geometry=new Map();
   const eq=n=>String(n).replace('-','−');
   const clamp=(n,a,b)=>min(b,max(a,n));
   const smooth=n=>{n=clamp(n,0,1);return n*n*(3-2*n)};
-  const active=()=>s.i===2&&s.matchView==='pair';
+  const active=()=>s.i===2;
   const cycling=()=>active()&&state.cycle&&!s.timed;
-  const cameraOn=()=>active()&&state.moving&&!motion.matches;
+  const cameraOn=()=>active()&&state.moving&&!motion.matches&&(!s.timed||s.playing||state.preview);
+  // A supplementary trace unfolds below the surface. It never replaces the
+  // curve, the modular form, or the comparison. The tour follows the audio.
+  const followAudio=()=>s.timed&&!state.pinned&&s.matchView==='pair';
+  const reveal=()=>followAudio()?clamp((s.at-story[2].start-21.9)/1.65,0,1):Number(s.matchView==='waves');
   const reset=()=>{state.yaw=0;state.tilt=0;state.clock=0;state.hover=null;state.moving=true};
   const move=(yaw,tilt)=>{
     state.moving=false;state.yaw=yaw;state.tilt=clamp(tilt,-.39,.8)
@@ -59,15 +63,22 @@ const Reciprocity = (() => {
   // The disk is |q| <= .9. Its rim is the wave in the Fourier view.
   function formChart(key){
     const a=Models.curves[key].a;
-    const mesh=makeMesh(112,19,[1],(u,v)=>{
+    const sample=(u,v)=>{
       const t=tau*u,r=.9*v,x=r*cos(t),y=r*sin(t);
       let re=0,im=0;
       for(let j=31;j>=1;j--){
         const next=x*re-y*im+a[j];im=y*re+x*im;re=next;
       }
       return [v*cos(t),v*sin(t),x*re-y*im];
+    };
+    const mesh=makeMesh(112,19,[1],sample);
+    // Use the very same samples for the edge and the unrolled graph.
+    // The nth term has real part a_n (0.9)^n cos(n theta).
+    const rim=Array.from({length:481},(_,i)=>{
+      const v=sample(i/480,1);v[2]*=mesh.unit;return v
     });
-    mesh.lines=[mesh.rows[mesh.rows.length-1]];
+    mesh.lines=[rim];
+    mesh.peak=max(...rim.map(v=>abs(v[2])));
     return mesh
   }
   function makeMesh(nx,ny,sheets,sample){
@@ -95,7 +106,7 @@ const Reciprocity = (() => {
       const light=abs(-.43*X+.32*Y+.82*Z)/norm;
       f.shade=clamp(Math.round(14*(1-light)+4+5*abs(a[2])),0,23)
     }
-    return {vertices,faces,unit,rows}
+    return {vertices,faces,unit}
   }
   const palette=(hue,opacity)=>Array.from({length:24},(_,n)=>
     'hsla('+hue+','+(84-n*.55)+'%,'+(98-n*1.85)+'%,'+opacity+')');
@@ -116,8 +127,8 @@ const Reciprocity = (() => {
       xmin=min(xmin,x);xmax=max(xmax,x);ymin=min(ymin,y);ymax=max(ymax,y)
     }
     const size=min(box.w*.94/(xmax-xmin),box.h*.92/(ymax-ymin));
-    c.save();
-    c.translate(box.x+box.w/2-(xmax+xmin)*size/2,box.y+box.h/2-(ymax+ymin)*size/2);
+    const cx=box.x+box.w/2-(xmax+xmin)*size/2,cy0=box.y+box.h/2-(ymax+ymin)*size/2;
+    c.save();c.translate(cx,cy0);
     c.scale(size,size);
     for(const f of mesh.faces)f.depth=f.a.screen[2]+f.b.screen[2]+f.c.screen[2]+f.d.screen[2];
     mesh.faces.sort((a,b)=>a.depth-b.depth);
@@ -144,7 +155,40 @@ const Reciprocity = (() => {
     const k=rate*(route.length-1),j=Math.floor(k),a=route[j],b=route[min(j+1,route.length-1)];
     const pt=project(a.map((x,i)=>x+(b[i]-x)*(k-j)),[0,0,0]);
     c.restore();
-    bead(c,box.x+box.w/2+(pt[0]-(xmax+xmin)/2)*size,box.y+box.h/2+(pt[1]-(ymax+ymin)/2)*size,left?blue:coral,box.w<240?3.8:5)
+    bead(c,cx+pt[0]*size,cy0+pt[1]*size,left?blue:coral,box.w<240?3.8:5);
+    return {project,cx,cy:cy0,size,rate}
+  }
+
+  function formView(c,mesh,box,a,p,t){
+    const u=smooth(state.unroll);
+    const height=box.h*(1-.42*u);
+    const view=surface(c,mesh,{...box,h:height},false,t);
+    if(!u)return;
+    const rim=mesh.lines[0],n=rim.length-1;
+    const x=box.x+box.w*.055,y=box.y+box.h*.792,w=box.w*.89;
+    const scale=box.h*.162/mesh.peak;
+    const amp=mesh.unit*a[p]*.9**p;
+    const compact=box.h<135||box.w<190;
+    function tracePoint(i){
+      const v=rim[i],px=x+w*i/n,py=y-scale*v[2];
+      if(u===1)return [px,py];
+      const start=view.project(v,[0,0,0]);
+      return [px*u+(1-u)*(view.cx+view.size*start[0]),py*u+(1-u)*(view.cy+view.size*start[1])]
+    }
+    c.save();
+    c.globalAlpha=smooth((u-.38)/.62);
+    segment(c,x,y,x+w,y,'#9aacc9');
+    for(let i=0;i<=4;i++)segment(c,x+w*i/4,y-3,x+w*i/4,y+3,'#93a6c1');
+    c.beginPath();
+    for(let j=0;j<=n;j++)c.lineTo(x+w*j/n,y-scale*amp*cos(tau*p*j/n));
+    c.lineWidth=compact?1.4:1.9;c.strokeStyle=coral;c.stroke();
+    c.globalAlpha=u;
+    c.beginPath();
+    for(let j=0;j<=n;j++)c.lineTo(...tracePoint(j));
+    c.lineWidth=compact?1.55:2.1;c.strokeStyle=blue;c.stroke();
+    const k=view.rate*n,j=Math.floor(k),v=tracePoint(j),z=tracePoint(min(j+1,n));
+    bead(c,v[0]+(z[0]-v[0])*(k-j),v[1]+(z[1]-v[1])*(k-j),blue,compact?2.5:4);
+    c.restore()
   }
   function bead(c,x,y,color,r){
     c.beginPath();c.arc(x,y,r*1.96,0,tau);c.fillStyle=color+'21';c.fill();
@@ -247,7 +291,7 @@ const Reciprocity = (() => {
     const data=Models.count(s.curve,s.p),a=Models.curves[s.curve].a;
     const t=smooth(age/.78);
     surface(c,E,curve,true,clock);
-    surface(c,f,form,false,clock);
+    formView(c,f,form,a,s.p,clock);
     grid(c,dots,data,t,age<.78);
     spectrum(c,bars,a,s.p,t,age<.78)
   }
@@ -271,6 +315,38 @@ const Reciprocity = (() => {
     const q='q<sup>'+p+'</sup>';
     right.innerHTML=tr(q+' 的系数','Coeff. of '+q)+' = <b>'+eq(Models.curves[s.curve].a[p])+'</b>'
   }
+  function legend(){
+    const open=state.unroll>=.5;
+    const key=[s.en,s.p,open].join('/');
+    if(state.legend===key)return;
+    const label=$('#match-form');
+    if(!label)return;
+    label.innerHTML=open?
+      '<span class="onCurve">'+tr('合成波','Sum')+'</span> · <span class="onForm">'+tr('第 '+s.p+' 项','Term '+s.p)+'</span>':
+      tr('模形式实部 · 前 31 项','Real part · first 31 terms');
+    const view=followAudio()?(open?'waves':'pair'):s.matchView;
+    for(const b of $$('.matchSwitcher button'))b.setAttribute('aria-pressed',String(b.dataset.value===view));
+    state.legend=key
+  }
+  function setView(view){
+    // A manual choice during narration lasts for this visit. Keep the
+    // audio clock running while the chart opens or closes.
+    s.matchView=view;state.pinned=s.timed;state.legend=''
+  }
+  function pause(explore){
+    state.preview=false;
+    if(explore&&s.timed){
+      if(followAudio())s.matchView=state.unroll>=.5?'waves':'pair';
+      state.pinned=false;state.legend=''
+    }
+    buttons()
+  }
+  function narrate(){
+    state.cycle=false;
+    $('#floating').dataset.focus=['curve','dots','form','bars','result','both'][s.cue]||'';
+    if(followAudio())state.unroll=motion.matches?Math.round(reveal()):reveal();
+    legend();buttons()
+  }
   function hover(where){
     if(state.hover?.column===where?.column&&state.hover?.freq===where?.freq)return;
     state.hover=where;captions();refresh()
@@ -279,7 +355,7 @@ const Reciprocity = (() => {
   function switchView(){
     return '<span class="switch matchSwitcher" role="group" aria-label="'+tr('互反性的两种视图','Reciprocity views')+'">'+
       ['pair','waves'].map((k,j)=>'<button data-control="matchView" data-value="'+k+'" aria-pressed="'+(s.matchView===k)+'">'+
-        (j?tr('傅里叶展开','Fourier waves'):tr('三维对照','3D match'))+'</button>').join('')+'</span>';
+        (j?tr('展开波形','3D + waves'):tr('三维对照','3D match'))+'</button>').join('')+'</span>';
   }
   function toolbar(choose){
     return '<div class="matchTools">'+choose+
@@ -314,50 +390,55 @@ const Reciprocity = (() => {
   }
   function render(){
     const {p,E,a,b,N,formula}=data(),frob=tr('Frobenius 的迹','Frobenius trace'),hecke=tr('Hecke 特征值','Hecke eigenvalue');
-    const key=s.curve+'/'+p;
-    if(state.key!==key){state.key=key;state.hover=null;state.elapsed=0;state.age=motion.matches?1:0}
+    const key=s.curve+'/'+p,changed=state.key!==key||state.lang!==s.en;
+    if(!state.key||motion.matches)state.unroll=Math.round(reveal());
+    if(state.key!==key){state.hover=null;state.elapsed=0;state.age=motion.matches?1:0}
+    if(changed){state.key=key;state.lang=s.en;state.legend=''}
     state.layout=null;
-    const caption=E.eta?
-      tr('固定曲线和模形式，换一个素数 p。左边数点求迹，右边读出第 p 项系数。','Keep the curve and form fixed. Change p to compare the trace with the coefficient of qᵖ.'):
-      tr('C 的系数由点数重建。选 A 或 B 可独立核对。','C uses point counts for both sides. Try A or B for an independent check.');
+    const caption=!E.eta?
+      tr('C 的系数由点数重建。选 A 或 B 可独立核对。','C uses point counts for both sides. Try A or B for an independent check.'):
+      s.matchView==='waves'?
+      tr('沿橙色曲面的圆周走一圈。蓝线画出沿途的高度，橙线只画第 '+p+' 项。','Follow the rim of the orange surface. Blue traces its height. Orange isolates term '+p+'.'):
+      tr('固定曲线和模形式，换一个素数 p。左边数点求迹，右边读出第 p 项系数。','Keep the curve and form fixed. Change p to compare the trace with the coefficient of qᵖ.');
     $('#title').textContent=tr('同一个数，从两边出现','One number, two viewpoints');
     $('#summary').textContent=caption;
     const heading=(side,title,formula)=>'<div class="matchHead '+side+'"><strong>'+title+'</strong><span>'+formula+'</span></div>';
     const box=(name,label)=>'<div class="matchPart part-'+name+'"><div data-box="'+name+'"></div><span id="match-'+name+'">'+label+'</span></div>';
     const verdict=a===b?'=':'≠';
-    $('#floating').innerHTML=
+    if(changed)$('#floating').innerHTML=
       heading('onCurve',tr('椭圆曲线','Elliptic curve'),E.eq)+heading('onForm',tr('模形式','Modular form'),formula)+
       box('curve',tr('复曲线的三维投影','Complex curve in 3D'))+
       box('dots','<span id="match-count"></span>')+
       box('bars','<span id="match-coeff"></span>')+
-      box('form',tr('模形式实部 · 前 31 项','Real part · first 31 terms'))+
+      box('form','')+
       '<div class="matchAxis"><span><i>p</i> = '+p+'</span></div>'+
       '<div class="matchResult">'+
         '<div class="onCurve"><strong>'+frob+'</strong><span><span class="traceMark">Tr(F<sub>'+p+'</sub>) = </span>'+p+' + 1 − '+N+'</span></div>'+
         '<div class="matchPair"><b class="onCurve">'+eq(a)+'</b><span>'+verdict+'</span><b class="onForm">'+eq(b)+'</b></div>'+
         '<div class="onForm"><strong>'+hecke+'</strong><span>T<sub>'+p+'</sub> f = '+eq(b)+' f</span></div>'+
       '</div>';
-    captions();buttons();
+    captions();legend();buttons();
+    if(s.timed)narrate();
     return tr('素数 '+p+'，曲线 '+E.letter+' 共 '+N+' 点。Frobenius 的迹 '+eq(a)+'，Hecke 特征值 '+eq(b)+'。用左右键切换素数，上下键转动画面。',
       'Prime '+p+'. Curve '+E.letter+' has '+N+' points. Frobenius trace '+eq(a)+', Hecke eigenvalue '+eq(b)+'. Left and right change primes. Up and down tilt the view.')+' '+caption;
   }
 
   function mount(){
+    // The manual hint and the narration occupy the same space. Keep the
+    // whole stage stationary on Play, pause and prime changes.
+    const summary=$('#summary');
+    if(active()&&summary.parentNode!==player)player.prepend(summary);
+    if(!active()&&summary.parentNode===player)$('#equation').before(summary);
     app.classList.toggle('match3D',active());
-    app.classList.toggle('matchDerived',active()&&!Models.curves[s.curve].eta);
     state.layout=null;state.hover=null;
     if(!active()){
       if(state.key)$('#floating').replaceChildren();
-      state.key='';state.drag=null;state.cycle=false
+      state.key='';state.drag=null;state.cycle=false;state.pinned=false;state.preview=false;delete $('#floating').dataset.focus
     }
-    if(s.i===2){
+    if(active()){
       const existing=$('#actions .matchSwitcher');
       if(!existing)$('#actions').insertAdjacentHTML('afterbegin',switchView());
       else for(const button of existing.children)button.setAttribute('aria-pressed',String(s.matchView===button.dataset.value));
-      if(!active()){
-        $('#title').innerHTML=slide.title;
-        $('#summary').innerHTML=slide.text
-      }
     }
     if(s.timed)state.cycle=false;
   }
@@ -367,6 +448,14 @@ const Reciprocity = (() => {
   function advance(dt){
     if(!active())return false;
     if(cameraOn())state.clock+=dt;
+    const target=reveal(),before=state.unroll;
+    if(motion.matches)state.unroll=Math.round(target);
+    else if(followAudio())state.unroll=target;
+    else state.unroll=clamp(target,before-dt*1.16,before+dt*1.16);
+    if(before!==state.unroll){
+      legend();
+      drawing=true
+    }
     state.age=min(1,state.age+dt);
     if(cycling()){
       state.elapsed+=dt;
@@ -376,12 +465,11 @@ const Reciprocity = (() => {
         url()
       }
     }
-    return cameraOn()||state.age<1
+    return cameraOn()||state.age<1||(!motion.matches&&state.unroll!==target)
   }
   function command(name){
-    halt(true);
-    if(name==='match-cycle'){state.cycle=!state.cycle;state.elapsed=0}
-    if(name==='match-turn')state.moving=!state.moving;
+    if(name==='match-cycle'){halt(true);state.cycle=!state.cycle;state.elapsed=0}
+    if(name==='match-turn'){state.moving=!cameraOn();state.preview=state.moving}
     if(name==='match-reset'){reset();captions()}
     buttons();refresh()
   }
@@ -416,10 +504,10 @@ const Reciprocity = (() => {
   function key(k){
     if(k==='Home')reset();
     else if(k==='ArrowUp'||k==='ArrowDown')move(state.yaw,state.tilt+(k==='ArrowUp' ? .13 : -.13));
-    else if(k===' ')state.moving=!state.moving;
+    else if(k===' '){command('match-turn');return true}
     else return false;
     buttons();refresh();return true
   }
-  return {active,render,toolbar,mount,advance,cycling,cancelCycle,draw,command,startDrag,pointer,release,key,
+  return {active,render,toolbar,mount,narrate,setView,pause,advance,cycling,cancelCycle,draw,command,startDrag,pointer,release,key,
     clearHover:()=>hover(null),invalidate:()=>state.layout=null};
 })();

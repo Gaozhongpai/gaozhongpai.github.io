@@ -228,42 +228,6 @@ const Figures = (() => {
    let {rhs,ys}=columns[s.column];
    caption('x = '+s.column+'      '+(ys.length?'y = '+ys.join(tr(' 或 ',' or ')):tr('没有解','no solution')),360,500,B,'center',20);
  }
- function fourier(s,t){
-   const a=Models.curves[s.curve].a,p=s.p;
-   const X=46,Y=339,dx=22,y0=127,z=.90,maxA=max(...a.map(Math.abs));
-   const top=Y-107;
-   let wave=[],single=[],M=0;
-   for(let k=0;k<=500;k++){
-      let h=k/500*tau,value=0;
-      for(let i=1;i<=31;i++)value+=a[i]*(z**i)*cos(h*i);
-      M=max(M,abs(value));wave.push(value);
-      single.push(a[p]*(z**p)*cos(p*h))
-   }
-
-   caption(tr('模形式的实部 · 前 31 项','Modular form · real part, first 31 terms'),380,28);
-   line(X,y0,X+30*dx,y0,L,1.5);
-   const lineUp=(w,i)=>[X+30*dx*i/500,y0-70*w/M];
-   path(wave.map(lineUp),B,2.7);path(single.map(lineUp),R,1.8);
-   let k=round(500*(.5+.48*sin(t*.68-1)));
-   const [x,y]=lineUp(wave[k],k);
-   line(x,y0,x,y,'#4c73b3',1,[4,5]);dot(x,y,5.2,B,W,2);
-   const hscale=95/maxA;
-   line(X-16,Y,X+30*dx+16,Y,G,1.4);
-   for(let j=1;j<=31;j++){
-      let x=X+(j-1)*dx,y=Y-a[j]*hscale;
-      const active=j===p,col=active?R:(a[j]===0?'#99abc5':B);
-      if(active){
-         line(x,top-12,x,Y+110,'#e35b331c',19);line(x,top,x,Y+103,'#d86748',1.1,[4,5])
-      }
-      line(x,Y,x,y,col,active?4:2);
-      dot(x,y,active?7:a[j]===0?2.7:4.1,col,active?W:null,2);
-      if(j===p||([1,5,11,17,23,31].includes(j)&&abs(j-p)>1))caption(j,x,472,active?R:Q);
-      if([3,5,7,13,17,19,23,29,31].includes(j))addHit(x-11,top,x+11,487,j);
-   }
-   const sx=X+(p-1)*dx;
-   formula('a'+String(p).replace(/\d/g,n=>'₀₁₂₃₄₅₆₇₈₉'[n])+' = '+fmt(a[p]),clamp(sx,120,635),a[p]>0?Y+74:Y-73,29,R);
-   caption(tr('傅里叶系数','Fourier coefficients'),380,506)
- }
  function primeOrbits(s,t){
    const {p,theta,period}=Models.orbit(s.curve,s.p);
    if(s.orbit===3){archipelago(s,t);return}
@@ -918,7 +882,6 @@ const Figures = (() => {
    switch(s.i){
      case 0:if(s.timed&&s.cue>=0&&s.cue<3)firstVector(s);else torus(s,s.clock,0,false);break;
      case 1:grid(s,s.clock);break;
-     case 2:fourier(s,s.clock);break;
      case 3:
        if(s.orbit===5)PrimeRecovery.draw(s.recovery,{c,path,line,dot,caption,formula,mobile});
        else if(s.orbit===4)PrimeShadow.draw(s.shadow,s.p,{c,path,line,dot,caption,formula,mobile});

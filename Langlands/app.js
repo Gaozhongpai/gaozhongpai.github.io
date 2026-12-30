@@ -351,6 +351,9 @@ function jump(j,save=true){
  scene();window.scrollTo({top:0,behavior:'instant'})
 }
 function change(k,v,keep=false){
+ if(k==='matchView'&&Reciprocity.active()){
+   Reciprocity.setView(v);url();readout();refresh();return
+ }
  halt(true);
  if(s.i===2&&!keep)Reciprocity.cancelCycle();
  if(k==='curve'){
@@ -369,12 +372,8 @@ function change(k,v,keep=false){
    if(k==='p'&&inShadow())PrimeShadow.seek(s.shadow,1)
  }
  if(s.i>0&&!keep)url();
- if(!keep&&['higgs','p','curve','loop','ym','orbit','matchView'].includes(k)){
+ if(!keep&&['higgs','p','curve','loop','ym','orbit'].includes(k)){
    controls();
-   if(k==='matchView'){
-     $('#actions [data-control=matchView][aria-pressed=true]')?.focus({preventScroll:true});
-     Figures.resize(plot)
-   }
    if(k==='p')$('#controls [data-control=p][aria-pressed=true],#shadowPrime')?.focus({preventScroll:true});
    if(k==='orbit')$('#controls [data-control=orbit][aria-pressed=true]')?.focus({preventScroll:true});
    if(k==='ym')$('#controls [data-control=ym][aria-pressed=true]')?.focus({preventScroll:true});
@@ -427,7 +426,7 @@ function syncNarration(){
  let a=recordings.get(lang);
  if(!a){
    a=new Audio();a.preload='none';
-   a.src='./audio/tour-'+lang+'.mp3';
+   a.src='./audio/tour-'+lang+'.mp3?rev=rim2';
    recordings.set(lang,a)
  }
  a.defaultPlaybackRate=a.playbackRate=s.rate;
@@ -500,6 +499,7 @@ function updateTime(){
 function halt(explore=false){
  if(s.gapRun){s.gapRun=false;if(s.i===6)readout()}
  quiet();s.playing=false;
+ if(Reciprocity.active())Reciprocity.pause(explore);
  if(explore){
    s.timed=false;app.classList.remove('guided');$('.subtitles').hidden=true;player.hidden=s.i===0;
    if(s.i===6&&!$('[data-control=ym]'))controls();
@@ -520,8 +520,12 @@ function sample(delta,refresh){
    setModel('book',5);s.column=part===1?2:part===0?0:4
  }
  if(s.i===2){
-   s.matchView=part>=3?'pair':'waves';
-   setModel('book',part<4?5:13)
+   // The tour and both manual views share a single stage. The fourth
+   // explanation still uses p = 5. Only the next comparison changes p.
+   setModel('book',part<4?5:13);
+   if(s.curve!==curve||s.p!==p){controls();url()}
+   if(refresh){Reciprocity.narrate();drawing=true}
+   return
  }
  if(s.i===3){
    setModel('book',5);s.orbit=part===3?4:part<3?1:3;
@@ -573,7 +577,10 @@ function film(at,restart=false){
  if(enter||restart){
    if(i===5)resetView();if(i===3)s.orbitStatic=motion.matches;
    s.i=i;s.cue=-1;slide=scenes()[i];
-   if(enter){scene();url()}
+   if(enter){
+     if(i===2)s.matchView='pair';
+     scene();url()
+   }
  }
  const delta=s.at-slide.start,prev=s.cue;
  s.cue=cueFor(delta);
@@ -626,7 +633,7 @@ function animate(now){
  if(cycling&&FieldCube.advance(s.field,dt))readout();
  const paired=Reciprocity.advance(dt);
  const looping=paired||orbital||cameraMoving||transitioning||cycling||(!motion.matches||s.i===0&&s.rotating)&&(
-     (s.i===0&&s.rotating&&!drag)||(s.i===5&&s.loop==='space')||(s.i===6&&s.ym==='loops')||(s.i===2&&!Reciprocity.active())||[7,8,9,10].includes(s.i));
+     (s.i===0&&s.rotating&&!drag)||(s.i===5&&s.loop==='space')||(s.i===6&&s.ym==='loops')||[7,8,9,10].includes(s.i));
  if(looping){
    s.clock+=dt;
    if(s.i===0)s.spin+=dt*.112;
@@ -904,7 +911,7 @@ function endDrag(e){
 for(const ev of ['pointercancel','pointerup','lostpointercapture'])plot.addEventListener(ev,endDrag);
 plot.addEventListener('click',e=>{
  if(Reciprocity.active())return;
- if(s.i===1||s.i===2||(s.i===3&&s.orbit===3)){
+ if(s.i===1||(s.i===3&&s.orbit===3)){
    const k=Figures.hit(e);if(k!==null){change(s.i===1?'column':'p',k);refresh()}
  }else if(s.i===8&&s.higgs!==2){
    const [x,y]=Figures.screenPoint(e);if(Math.hypot(x-289,y-258)<208){

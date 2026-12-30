@@ -38,12 +38,12 @@ const storyEN = [
     tab:"Reciprocity", en:"Reciprocity", title:"One number,<br>two viewpoints",
     text:"Modularity pairs the curve with a highly symmetric function f. The Hecke operator Tₚ multiplies f by the trace we just computed.",
     cues: [
-      [0,"Now take a function with special symmetries, called a modular form. Split it into waves."],
-      [7,"Each bar shows the coefficient of one wave. Look at the fifth. There’s minus two again."],
-      [15,"A Hecke operator takes a weighted sum of transformed copies of the function. Here we get the original function times minus two."],
-      [25,"Minus two is a trace for the curve and a Hecke eigenvalue for the function."],
-      [32,"Switch to thirteen. Both sides give six. A prime is good if the curve stays smooth after reduction."],
-      [41,"Do we need a new function for each prime? The modularity theorem says one function matches every good prime."]
+      [0,"The blue surface is a three-dimensional projection of a complex elliptic curve. The dark line marks real points."],
+      [7.5,"Seven blue dots plus one point at infinity make eight. Five plus one minus eight gives a Frobenius trace of minus two."],
+      [16.5,"The orange surface shows the real part of a modular form’s first thirty-one terms. Unroll the rim to see a wave."],
+      [25.3,"The fifth coefficient is minus two. The Hecke operator multiplies the entire form by this number, its eigenvalue."],
+      [33.3,"At thirteen we still count eight points. Thirteen plus one minus eight gives six. The thirteenth coefficient is six too."],
+      [42.2,"Only the prime changed. Modularity tells us that the same form matches this curve at every good prime."]
     ],
     note:"Where the coefficients come from",
     detail: [
