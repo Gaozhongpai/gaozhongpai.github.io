@@ -145,6 +145,53 @@ function basics(){
  ];
  return terms.map(t=>'<details><summary>'+tr(t[0],t[1])+'</summary><p>'+tr(t[2],t[3])+'</p></details>').join('')
 }
+// A local calculation for the curve and prime currently on screen.
+function reciprocityNotes(){
+  const {p,curve}=s,E=Models.curves[curve],{points,N,a}=Models.count(curve,p);
+  const b=E.a[p], sub=n=>'<sub>'+n+'</sub>', T='T'+sub(p), F='F'+sub(p);
+  const lesson=(heading,body,extra='')=>'<section class="lesson"><h3>'+heading+'</h3><p>'+body+'</p>'+extra+'</section>';
+  const listed=points.map(([x,y])=>'('+x+', '+y+')').join('  ');
+  let html='<section class="worked matchWork"><h3>'+curveName(curve)+'　·　p = '+p+'</h3><p>'+
+    tr('把 0 到 '+(p-1)+' 的余数两两代入 '+E.eq+'，得到 '+points.length+' 个平面解。加上无穷远点，N = '+N+'。',
+       'Test each pair of residues from 0 to '+(p-1)+' in '+E.eq+'. There are '+points.length+' affine solutions. Include the point at infinity to get N = '+N+'.')+
+    '</p><div class="matchCalc">Tr('+F+') = '+p+' + 1 − '+N+' = <b class="blue">'+fmt(a)+'</b></div>'+
+    '<details><summary>'+tr('展开所有解','See every solution')+'</summary><p class="matchPoints">'+listed+'　∞</p></details></section>';
+  // Display the selected term even when its coefficient vanishes.
+  let expansion='f = q';
+  for(let n=2;n<=p;n++){
+    const v=E.a[n];
+    if(!v&&n!==p)continue;
+    const term=(v<0?'−':'+')+'&nbsp;'+(Math.abs(v)===1?'':Math.abs(v))+'q<sup>'+n+'</sup>';
+    expansion+=' '+(n===p?'<b class="red">'+term+'</b>':term)
+  }
+  const product=E.eta?.map(m=>'η('+(m===1?'':m)+'z)²').join(' ');
+  const source='https://www.lmfdb.org/ModularForm/GL2/Q/holomorphic/'+E.conductor+'/2/a/a/';
+  const origin=E.eta?tr('把 '+cite(source,product)+' 展开成 q 的幂级数，不需要点数。','Expand '+cite(source,product)+' in powers of q without using point counts. '):
+    tr('曲线 C 的级数由点数和 Euler 因子递推得到。选 A 或 B 可独立核对。','C uses point counts and Euler factors to build this series. Choose A or B for an independent check. ');
+  html+='<section class="worked matchWork matchSeries"><h3>'+tr('模形式的第 '+p+' 个系数','Coefficient '+p+' of the modular form')+'</h3><p>'+origin+
+    tr('红色项的系数是 '+fmt(b)+'。','The coefficient of the red term is '+fmt(b)+'.')+'</p><div class="matchCalc">'+expansion+' + ⋯</div></section>';
+  html+=lesson(tr('这个系数为什么是特征值？','Why is that the eigenvalue?'),
+    tr('归一化后，f 的一次项是 q。Hecke 算子把第 '+p+' 项的系数移到一次项。比较 '+T+'f = λf 两边的 q 系数，左边是 a'+sub(p)+'，右边是 λ × 1，所以 λ = '+fmt(b)+'。',
+       'The normalized form f starts with q. The Hecke operator puts coefficient '+p+' in the first position. Compare the coefficients of q in '+T+'f = λf. On the left we get a'+sub(p)+', on the right λ × 1. Thus λ = '+fmt(b)+'.'));
+  if(E.eta){
+    // The first six terms of T_p f need the input through q^(6p).
+    const coeff=Models.series(curve,p*6),indices=[1,2,3,4,5,6];
+    const transformed=indices.map(n=>coeff[n*p]+(n%p===0?p*coeff[n/p]:0));
+    const scaled=indices.map(n=>a*coeff[n]);
+    const row=(label,values)=>'<tr><th scope="row">'+label+'</th>'+values.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>';
+    const proof='https://ocw.mit.edu/courses/18-783-elliptic-curves-spring-2021/e5bb504df8307e211aa207c016e97025_MIT18_783S21_notes24.pdf#page=6';
+    html+=lesson(tr('用六项核对这个倍数','Check the multiplier on six terms'),
+      tr('把上面的级数展开到 q<sup>'+(p*6)+'</sup>。对这里的权二形式，'+cite(proof,'Hecke 公式')+' 给出第 n 项系数 a<sub>pn</sub> + p a<sub>n/p</sub>。下标不是整数时按零算。把它与上面数出的迹乘 a<sub>n</sub> 逐项对照。',
+         'Extend the series through q<sup>'+(p*6)+'</sup>. For our weight-two forms the '+cite(proof,'Hecke formula')+' gives a<sub>pn</sub> + p a<sub>n/p</sub> at index n, with a nonintegral index contributing zero. Compare this with the point-count trace times a<sub>n</sub>.'),
+      '<table class="matchTable"><thead><tr><th scope="col">n</th>'+indices.map(n=>'<th scope="col">'+n+'</th>').join('')+'</tr></thead><tbody>'+
+        row('f',coeff.slice(1,7))+row(T+'f',transformed)+row('Tr('+F+') f',scaled)+'</tbody></table>'+
+      '<p>'+tr('这张表只核对前六项。对所有好素数和所有项都成立的结论来自模性定理和本征形式的性质。','The table checks only six terms. Modularity and the eigenform property give the identity for all good primes and all coefficients.')+'</p>');
+  }
+  html+=lesson(tr('两幅立体图怎样读？','Reading the two 3D views'),
+    tr('左图取复数 x，把方程解出的两个 y 值画在上方。三个坐标是 x 的实部、虚部和 y 的实部，按画面平移和缩放。深蓝线标出实数解。投影可能让不同的点重叠。旁边的方格独立地在模 '+p+' 下数点。','On the left, solve for the two y values above a complex x. The three coordinates are the real and imaginary parts of x and the real part of y, centered and scaled to fit. Dark blue marks the real locus. Distinct points can overlap in projection. The grid counts solutions separately modulo '+p+'.')+
+    '</p><p>'+tr('右图以 q 的实部和虚部为底，在 |q| ≤ 0.9 的圆盘上画出前 31 项之和的实部。圆周上的高度就是「傅里叶展开」中的蓝色波形。立柱标出各项的系数。切换素数只改变所选的读数，曲线和模形式保持不变。','On the right, the horizontal coordinates are the real and imaginary parts of q. Height shows the real part of the first 31 terms on |q| ≤ 0.9. The rim traces the blue wave in the Fourier view. Bars show coefficients. Switching primes changes the measurement while the curve and form stay fixed.'));
+  return html
+}
 function panel(kind){
  if(s.playing||s.gapRun)halt();
  dlg.dataset.mode=kind;
@@ -156,7 +203,8 @@ function panel(kind){
    inverse:['Quantitative inverse Langlands',tr('多少个读数才够？','How many readings are enough?')],
    product:['Chinese remainder theorem',tr('把几个素数乘起来','When primes multiply')],
    volume:['Four dimensions',tr('一个 16，两种几何','Two geometries, one 16')],
-   notes:inRecovery()?['Frobenius · tr',tr('从素数的影子找回曲线','Recovering a curve from traces')]:inShadow()?['Frobenius · det',tr('整数怎样成为几何的影子？','How can geometry leave a number?')]:s.i===6&&s.ym==='field'?['Yang–Mills · SU(2)',tr('从一条边到质量间隙','From a single link to a mass gap')]:[slide.en,slide.note],
+   notes:s.i===2?[slide.en,tr('迹与特征值怎样吻合？','How does the trace match the eigenvalue?')]:
+     inRecovery()?['Frobenius · tr',tr('从素数的影子找回曲线','Recovering a curve from traces')]:inShadow()?['Frobenius · det',tr('整数怎样成为几何的影子？','How can geometry leave a number?')]:s.i===6&&s.ym==='field'?['Yang–Mills · SU(2)',tr('从一条边到质量间隙','From a single link to a mass gap')]:[slide.en,slide.note],
    verify:['Two laps',tr('转角能预测点数吗？','Can the angle predict a count?')],
    curves:['Elliptic curves',tr('三条曲线，怎样选？','Which curve should I choose?')],
    angles:['Frobenius angles',tr('同一素数，三条曲线','One prime, three curves')],
@@ -178,7 +226,7 @@ function panel(kind){
  }else if(kind==='product'||kind==='volume'){
    PrimeProducts.open(el,kind)
  }else if(kind==='notes'){
-   el.innerHTML=(inRecovery()?PrimeRecovery.notes(s.recovery):inShadow()?PrimeShadow.notes(s.p):s.i===6?YangMills.notes():[extraLessons()[s.i],...slide.detail]).map(([title,desc],i)=>'<section class="'+(i?'lesson':'worked')+'"><h3>'+title+'</h3><p>'+desc+'</p></section>').join('')+(inRecovery()?PrimeRecovery.links():inShadow()?PrimeShadow.citation()+'<div class="jumps"><button class="details" data-record="first">'+tr('反过来找曲线','Recover the curve')+'</button><button class="details" data-panel="volume">'+tr('四维的 16','16 in four dimensions')+'</button></div>':s.i===6?YangMills.citation():s.i===3?'<p class="orbit-link">'+cite('https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=9',tr('对照 Scholze 第 9 页的原图 ↗','See Scholze’s illustration on page 9 ↗'))+'</p>':'')+'<div class="foottools"><button data-panel="book">'+icon('book')+tr('术语与原文','Glossary and sources')+'</button><button data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button>'+(s.i<10?miniJump(s.i+1,tr('下一幕','Next scene')):'<button class="outline" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button>')+'</div>';
+   el.innerHTML=(s.i===2?reciprocityNotes():'')+(inRecovery()?PrimeRecovery.notes(s.recovery):inShadow()?PrimeShadow.notes(s.p):s.i===6?YangMills.notes():s.i===2?slide.detail:[extraLessons()[s.i],...slide.detail]).map(([title,desc],i)=>'<section class="'+(i||s.i===2?'lesson':'worked')+'"><h3>'+title+'</h3><p>'+desc+'</p></section>').join('')+(inRecovery()?PrimeRecovery.links():inShadow()?PrimeShadow.citation()+'<div class="jumps"><button class="details" data-record="first">'+tr('反过来找曲线','Recover the curve')+'</button><button class="details" data-panel="volume">'+tr('四维的 16','16 in four dimensions')+'</button></div>':s.i===6?YangMills.citation():s.i===3?'<p class="orbit-link">'+cite('https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=9',tr('对照 Scholze 第 9 页的原图 ↗','See Scholze’s illustration on page 9 ↗'))+'</p>':'')+'<div class="foottools"><button data-panel="book">'+icon('book')+tr('术语与原文','Glossary and sources')+'</button><button data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button>'+(s.i<10?miniJump(s.i+1,tr('下一幕','Next scene')):'<button class="outline" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button>')+'</div>';
  }else if(kind==='curves'){
    el.innerHTML=whichCurve()
  }else if(kind==='verify'){

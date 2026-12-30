@@ -11,6 +11,7 @@ const Figures = (() => {
  function resize(el){
    canvas=el;rect=el.getBoundingClientRect();
    if(!rect.width || !rect.height)return;
+   Reciprocity.invalidate();
    ratio=min(3, max(1.35,window.devicePixelRatio||1));
    const w=round(rect.width*ratio),h=round(rect.height*ratio);
    if(el.width!==w||el.height!==h){el.width=w;el.height=h}
@@ -908,6 +909,10 @@ const Figures = (() => {
  function draw(s){
    if(!c||!rect?.width)return;
    hits=[];c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);
+   if(Reciprocity.active()){
+     c.save();c.scale(ratio,ratio);c.lineJoin='round';c.lineCap='round';
+     Reciprocity.draw(c);c.restore();return
+   }
    c.setTransform(scale*ratio,0,0,scale*ratio,offX*ratio,offY*ratio);
    c.lineJoin='round';c.lineCap='round';
    switch(s.i){

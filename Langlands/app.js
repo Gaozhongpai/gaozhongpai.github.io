@@ -25,7 +25,7 @@ const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,shadow:PrimeShadow.fresh
   ym:'loops',field:FieldCube.fresh(null,motion.matches),mesh:16,cut:0,mixing:50,threshold:20,delay:20,gapRun:false,
   angle:60,boundary:0,higgs:0,latitude:65,paths:2,q:3,dual:'both',
   tilt:.595,roll:-.355,spin:0,clock:0,rotating:!motion.matches,playing:false,
-  timed:false,voice:true,rate:1,at:0,cue:-1,done:false};
+  matchView:'pair',timed:false,voice:true,rate:1,at:0,cue:-1,done:false};
 let gapStep=0,slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=null;
 const tr=(zh,en)=>s.en?en:zh;
 const inRecovery=()=>s.i===3&&s.orbit===5;
@@ -102,6 +102,7 @@ function controlMarkup(){
    const primes=[...new Set([...primeMenu,s.p])].sort((a,b)=>a-b);
    const choose='<label class="select curveChoice"><span aria-hidden="true">'+curveName(s.curve)+'</span><select id="curvePick" aria-label="'+t('选择曲线','Choose a curve')+'">'+Object.entries(Models.curves).map(([k,v])=>'<option value="'+k+'" '+(s.curve===k?'selected':'')+'>'+curveName(k)+' · '+curveUse(k)+'</option>').join('')+'</select>'+icon('next')+'</label>';
    const meta='<button class="whichCurve" data-panel="curves" aria-haspopup="dialog" title="'+t('这三条曲线是什么？','Which curve is which?')+'"><span>'+curveUse(s.curve)+'</span><span class="math">'+activeCurve().eq+'</span><b aria-hidden="true">?</b></button>';
+   if(Reciprocity.active())return Reciprocity.toolbar(choose);
    let tools=wrap(choose+'<span class="math">p =</span>'+switcher('p',primes,t('素数','Prime'),true));
    if(s.i===3){
      const opts=[[1,t('一圈','<span class="lapWord">One lap</span><span class="lapNum">1 lap</span>')],[2,t('两圈','<span class="lapWord">Two laps</span><span class="lapNum">2 laps</span>')],[3,t('多素数','Linked<span class="orbitSuffix"> orbits</span>')],[4,t('<span class="orbitSuffix">三维</span>影子','<span class="orbitSuffix">3D </span>Shadow')],[5,t('重建','Recover')]];
@@ -226,17 +227,19 @@ function readout(){
    alt[6]+=which+T(' 方向键转动，[ 和 ] 选边，空格切换。',' Arrows rotate. Brackets select links. Space toggles the selected link.');
  }
  if(model)alt[3]=model.alt;
+ if(Reciprocity.active())alt[2]=Reciprocity.render();
  plot.setAttribute('aria-label',alt[s.i]);drawing=true;
 }
 function track(el){el.style.setProperty('--progress',100*(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))+'%')}
 function controls(){
+ Reciprocity.mount();
  $('#controls').innerHTML=controlMarkup();
  $$('#controls input').forEach(track);
  plot.className=s.i===0&&!(s.timed&&s.cue>=0&&s.cue<3)?'drag':s.i===1||s.i===2||(s.i===3&&s.orbit===3)||(s.i===8&&s.higgs!==2)?'selectable':'';
  app.classList.toggle('isCube',inCube());
  app.classList.toggle('isShadow',inShadow());
  app.classList.toggle('isRecovery',inRecovery());
- if(inShadow()||inRecovery())plot.className='drag';
+ if(inShadow()||inRecovery()||Reciprocity.active())plot.className='drag';
  if(s.i===6&&s.ym==='gap')plot.className='scrub';
  if(inCube())plot.className='cube';
  plot.tabIndex=s.i<=2||(s.i===3&&s.orbit===3)||inShadow()||inRecovery()||inCube()?0:-1;
@@ -268,6 +271,7 @@ function scene(switchPage=true){
 function url(update=true){
  let arr=[story[s.i].id];if(s.en)arr.unshift('en');
  if(s.i>=1&&s.i<=4&&!inRecovery()&&!(s.curve==='book'&&s.p===5))arr.push(s.curve,String(s.p));
+ if(s.i===2&&s.matchView==='waves')arr.push('waves');
  if(inRecovery())arr.push(...PrimeRecovery.anchor(s.recovery,s.orbitStatic));
  else if(inShadow()){
     arr.push('shadow');
@@ -303,6 +307,7 @@ function locationState(){
  PrimeProducts.restore(name==='product'||name==='volume'?a:[]);
  const idx=story.findIndex(k=>k.id===a[0]);
  s.i=Math.max(0,idx);s.at=story[s.i].start;s.cue=-1;s.done=false;
+ if(s.i===2)s.matchView=a.includes('waves')?'waves':'pair';
  if(s.i===3){
     const view=a[a.length-1];
     s.orbit=a.includes('recover')?5:a.includes('shadow')?4:view==='twice'?2:view==='all'?3:1;s.orbitTime=0;s.orbitStatic=motion.matches;
@@ -336,6 +341,7 @@ function jump(j,save=true){
  if(j<0||j>=story.length)return;
  if(dlg.open)dlg.close();halt(true);s.done=false;
  s.i=j;s.at=story[j].start;s.cue=-1;
+ if(s.i===2)s.matchView='pair';
  if(s.i===5||s.i===0){resetView();s.travel=60;s.loop='dictionary'}
  if(s.i===6){s.ym='field';s.field=FieldCube.fresh(null,motion.matches)}
  if(s.i===7){s.boundary=0;s.angle=60}
@@ -346,6 +352,7 @@ function jump(j,save=true){
 }
 function change(k,v,keep=false){
  halt(true);
+ if(s.i===2&&!keep)Reciprocity.cancelCycle();
  if(k==='curve'){
    setModel(v,s.p)
  }else{
@@ -362,8 +369,12 @@ function change(k,v,keep=false){
    if(k==='p'&&inShadow())PrimeShadow.seek(s.shadow,1)
  }
  if(s.i>0&&!keep)url();
- if(!keep&&['higgs','p','curve','loop','ym','orbit'].includes(k)){
+ if(!keep&&['higgs','p','curve','loop','ym','orbit','matchView'].includes(k)){
    controls();
+   if(k==='matchView'){
+     $('#actions [data-control=matchView][aria-pressed=true]')?.focus({preventScroll:true});
+     Figures.resize(plot)
+   }
    if(k==='p')$('#controls [data-control=p][aria-pressed=true],#shadowPrime')?.focus({preventScroll:true});
    if(k==='orbit')$('#controls [data-control=orbit][aria-pressed=true]')?.focus({preventScroll:true});
    if(k==='ym')$('#controls [data-control=ym][aria-pressed=true]')?.focus({preventScroll:true});
@@ -509,6 +520,7 @@ function sample(delta,refresh){
    setModel('book',5);s.column=part===1?2:part===0?0:4
  }
  if(s.i===2){
+   s.matchView=part>=3?'pair':'waves';
    setModel('book',part<4?5:13)
  }
  if(s.i===3){
@@ -612,16 +624,17 @@ function animate(now){
  }else if(orbital)s.orbitTime+=dt;
  const cycling=inCube()&&!s.timed&&s.field.run;
  if(cycling&&FieldCube.advance(s.field,dt))readout();
- const looping=orbital||cameraMoving||transitioning||cycling||(!motion.matches||s.i===0&&s.rotating)&&(
-     (s.i===0&&s.rotating&&!drag)||(s.i===5&&s.loop==='space')||(s.i===6&&s.ym==='loops')||[2,7,8,9,10].includes(s.i));
+ const paired=Reciprocity.advance(dt);
+ const looping=paired||orbital||cameraMoving||transitioning||cycling||(!motion.matches||s.i===0&&s.rotating)&&(
+     (s.i===0&&s.rotating&&!drag)||(s.i===5&&s.loop==='space')||(s.i===6&&s.ym==='loops')||(s.i===2&&!Reciprocity.active())||[7,8,9,10].includes(s.i));
  if(looping){
    s.clock+=dt;
    if(s.i===0)s.spin+=dt*.112;
  }
- if((looping||drawing)&&(now-lastDraw>=1000/(s.i===0||s.i===5||inCube()?30:45)||!looping)){
+ if((looping||drawing)&&(now-lastDraw>=1000/(s.i===0||s.i===5||inCube()||paired?30:45)||!looping)){
    Figures.draw(s);drawing=false;lastDraw=now
  }
- if(s.playing||s.gapRun||looping||drawing)loop()
+ if(s.playing||s.gapRun||looping||drawing||Reciprocity.cycling())loop()
 }
 function loop(){if(!frame)frame=requestAnimationFrame(animate)}
 function refresh(){drawing=true;loop()}
@@ -699,6 +712,7 @@ document.addEventListener('click',e=>{
  }
  if(b.id==='gap-link'){change('ym',s.ym==='gap'?'loops':'gap');refresh();return}
  if(d.panel){panel(d.panel);return}
+ if(['match-cycle','match-turn','match-reset'].includes(b.id)){Reciprocity.command(b.id);return}
  if(d.eigen!=null){eigenDiagram(+d.eigen,0,'[data-eigen]');return}
  if(d.example!=null){eigenDiagram(+d.layer,+d.example,'[data-example]');return}
  if(d.control){const val=Number.isNaN(+d.value)?d.value:+d.value;change(d.control,val);refresh();return}
@@ -789,6 +803,7 @@ function cubeView(yaw,pitch){
 }
 plot.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary)return;
+ if(Reciprocity.active()){Reciprocity.startDrag(e);return}
  if(inRecovery()){
    const f=s.recovery;
    drag={recover:true,id:e.pointerId,x:e.clientX,y:e.clientY,yaw:f.yaw,pitch:f.pitch};
@@ -821,6 +836,7 @@ plot.addEventListener('pointerdown',e=>{
  plot.setPointerCapture(e.pointerId);rotateStop()
 });
 plot.addEventListener('pointermove',e=>{
+ if(Reciprocity.active()){Reciprocity.pointer(e);return}
  if(inCube()&&!drag&&!s.timed&&e.pointerType==='mouse'&&!s.field.run){
    const [x,y]=Figures.screenPoint(e);
    const hover=FieldCube.hit(s.field,x,y);
@@ -862,9 +878,11 @@ plot.addEventListener('pointermove',e=>{
  }
 });
 plot.addEventListener('pointerleave',()=>{
+ if(Reciprocity.active())Reciprocity.clearHover();
  if(inCube()){s.field.hover=-1;plot.classList.remove('onLink');refresh()}
 });
 function endDrag(e){
+ if(Reciprocity.active()){Reciprocity.release(e);return}
  if(!drag||drag.id!==e.pointerId)return;
  const last=drag;drag=null;
  if(last.shadow||last.recover)return;
@@ -885,6 +903,7 @@ function endDrag(e){
 }
 for(const ev of ['pointercancel','pointerup','lostpointercapture'])plot.addEventListener(ev,endDrag);
 plot.addEventListener('click',e=>{
+ if(Reciprocity.active())return;
  if(s.i===1||s.i===2||(s.i===3&&s.orbit===3)){
    const k=Figures.hit(e);if(k!==null){change(s.i===1?'column':'p',k);refresh()}
  }else if(s.i===8&&s.higgs!==2){
@@ -895,7 +914,16 @@ plot.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||dlg.open||e.target.matches('input,select,textarea'))return;
+ const primeKey=Reciprocity.active()&&e.target.matches('#controls [data-control=p]');
+ if((e.target===plot||primeKey)&&([1,2].includes(s.i)||s.i===3&&s.orbit===3)&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   const shift=e.key==='ArrowLeft'?-1:1;e.preventDefault();
+   if(s.i===1)change('column',(s.column+shift+s.p)%s.p);
+   else change('p',allowedPrimes[(allowedPrimes.indexOf(s.p)+shift+allowedPrimes.length)%allowedPrimes.length]);
+   if(Reciprocity.active()&&!primeKey)plot.focus({preventScroll:true});
+   refresh();return
+ }
  if(e.target===plot){
+   if(Reciprocity.active()&&Reciprocity.key(e.key)){e.preventDefault();return}
    if(inRecovery()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home',' '].includes(e.key)){
      e.preventDefault();
      if(e.key===' '){$('#orbit-toggle').click();return}
@@ -931,12 +959,6 @@ document.addEventListener('keydown',e=>{
      else {rotateStop();s.spin+=(e.key==='ArrowLeft'?-.18:e.key==='ArrowRight'?.18:0);s.tilt=inRange(s.tilt+(e.key==='ArrowUp'?-.11:e.key==='ArrowDown'?.11:0),-1.48,1.48)}
      refresh();return
    }
-   if(([1,2].includes(s.i)||s.i===3&&s.orbit===3)&&['ArrowLeft','ArrowRight'].includes(e.key)){
-      let step=e.key==='ArrowLeft'?-1:1;e.preventDefault();
-      if(s.i===1)change('column',(s.column+step+s.p)%s.p);
-      else change('p',allowedPrimes[(allowedPrimes.indexOf(s.p)+step+allowedPrimes.length)%allowedPrimes.length]);
-      refresh();return
-   }
  }
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);refresh()}
  if((e.key===' '&&!e.target.matches('button,a'))||e.key.toLowerCase()==='k'){e.preventDefault();play()}
@@ -947,7 +969,7 @@ document.addEventListener('fullscreenchange',fullButton);
 motion.addEventListener('change',()=>{s.rotating=!motion.matches;s.orbitStatic=motion.matches;if(motion.matches)s.field.run=false;readout();refresh()});
 window.addEventListener('pagehide',()=>{if(s.playing)halt()});
 new ResizeObserver(()=>{Figures.resize(plot);refresh()}).observe(plot);
-document.fonts.ready.then(refresh);
+document.fonts.ready.then(()=>{Reciprocity.invalidate();refresh()});
 // A dialog's close event can arrive after the reader has followed a new link.
 dlg.addEventListener('close',()=>{
  if(!dlg.open&&location.hash===dlg.dataset.openHash)url();

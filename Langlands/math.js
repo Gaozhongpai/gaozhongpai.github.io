@@ -3,12 +3,18 @@
 const Models = (() => {
   const curves = {
     book: {letter:'A',title:'入门算例', conductor:32, example:5, label:'32.a3', eta:[4,8], eq:'y² = x³ − x',
-      lhs:y=>y*y, rhs:x=>x*x*x-x, lmf:'32/a/3'},
+      coefficients:[0,0,-1,0], lmf:'32/a/3'},
     eleven: {letter:'B',title:'对照算例', conductor:11, example:31, label:'11.a2', eta:[1,11], eq:'y² + y = x³ − x² − 10x − 20',
-      lhs:y=>y*y+y, rhs:x=>x*x*x-x*x-10*x-20, lmf:'11/a/2'},
+      coefficients:[1,-1,-10,-20], lmf:'11/a/2'},
     quanta: {letter:'C',title:'Quanta', conductor:124912, example:31, label:'124912.c1', eq:'y² = x³ + x + 17',
-      lhs:y=>y*y, rhs:x=>x*x*x+x+17, lmf:'124912/c/1'}
+      coefficients:[0,0,1,17], lmf:'124912/c/1'}
   };
+  // Use the same equation for the complex chart and both finite fields.
+  for(const E of Object.values(curves)){
+    const [c,h,i,k]=E.coefficients;
+    E.lhs=y=>y*y+c*y;
+    E.rhs=x=>((x+h)*x+i)*x+k;
+  }
   const mod = (x,p) => (x%p+p)%p;
   const memo = new Map();
   function count(key,p) {
@@ -46,7 +52,7 @@ const Models = (() => {
     let d=2;while(squares.has(d))d++;
     const idx=(a,b)=>mod(a,p)+p*mod(b,p);
     // Coefficients of y^2 + c*y = x^3 + h*x^2 + i*x + k
-    const [c,h,i,k]=({book:[0,0,-1,0],eleven:[1,-1,-10,-20],quanta:[0,0,1,17]})[key];
+    const [c,h,i,k]=curves[key].coefficients;
     const left=new Uint16Array(q),right=[];
     for(let u=0;u<p;u++)for(let v=0;v<p;v++){
       const m=u*u+d*v*v,n=2*u*v;
