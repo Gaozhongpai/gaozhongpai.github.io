@@ -21,11 +21,12 @@ const icon=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="current
 $$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 const app=$('#app'),plot=$('#plot'),chapters=$('#chapters'),dlg=$('#drawer'),player=$('#director');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,orbitTime:0,orbitStatic:motion.matches,power:2,loop:'a',travel:35,level:2,
+const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',travel:35,level:2,
+  ym:'loops',mesh:16,cut:0,mixing:50,threshold:20,delay:20,gapRun:false,
   angle:60,boundary:0,higgs:0,latitude:65,paths:2,q:3,dual:'both',
   tilt:.595,roll:-.355,spin:0,clock:0,rotating:!motion.matches,playing:false,
   timed:false,voice:false,at:0,cue:-1,done:false};
-let slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=null;
+let gapStep=0,slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=null;
 const tr=(zh,en)=>s.en?en:zh;
 const scenes=()=>s.en&&typeof storyEN!=='undefined'?story.map((v,j)=>({...v,...storyEN[j]})):story;
 const num=(v,n=0)=>(Math.abs(v)<.5/(10**n)?0:v).toFixed(n).replace('-','−');
@@ -37,6 +38,8 @@ const mkLabel=(el,label)=>{el.setAttribute('aria-label',label);el.title=label};
 const primeMenu=[5,7,13,17,31],allowedPrimes=[3,5,7,13,17,19,23,29,31];
 const cyc=t=>Math.round(100*(t-Math.floor(t)));
 const activeCurve=()=>Models.curves[s.curve];
+const curveName=key=>tr('曲线 ','Curve ')+Models.curves[key].letter;
+const curveUse=key=>({book:tr('入门算例','First example'),eleven:tr('对照算例','Comparison'),quanta:tr('Quanta 视频','Quanta video')})[key];
 const read=()=>Models.count(s.curve,s.p);
 const resetView=()=>Object.assign(s,{tilt:.595,roll:-.355,spin:0,clock:0,rotating:!motion.matches});
 function motif(j){
@@ -89,41 +92,61 @@ const range=(key,min,max,label)=>'<input type="range" id="range-'+key+'" data-sl
 const wrap=x=>'<div class="controls-line">'+x+'</div>';
 function controlMarkup(){
  const t=tr;
+ if(s.i===0&&s.timed&&s.cue>=0&&s.cue<3)return wrap('<button class="details" data-panel="eigen">'+icon('more')+t('试试其他向量','Try another vector')+'</button>');
  if(s.i===0)return '<span class="hint">'+icon('hand')+t('拖动环面旋转','Drag to rotate')+'</span><button class="mini" id="motion"></button><button class="mini" id="reset" aria-label="'+t('重置视角','Reset view')+'" title="'+t('重置视角','Reset view')+'">'+icon('reset')+'</button><button class="mini" data-panel="notes" aria-haspopup="dialog" title="'+t('为什么是环面？','Why a torus?')+'" aria-label="'+t('为什么是环面？','Why a torus?')+'">'+icon('book')+'</button>';
  if(s.i>=1&&s.i<=4){
    const primes=[...new Set([...primeMenu,s.p])].sort((a,b)=>a-b);
-   const choose='<label class="select"><select id="curvePick" aria-label="'+t('选择曲线','Choose a curve')+'">'+Object.entries(Models.curves).map(([k,v])=>'<option value="'+k+'" '+(s.curve===k?'selected':'')+'>'+({book:t('教程 · 32','Guide · 32'),eleven:t('导子 11','Level 11'),quanta:'Quanta'})[k]+'</option>').join('')+'</select>'+icon('next')+'</label>';
+   const choose='<label class="select curveChoice"><span aria-hidden="true">'+curveName(s.curve)+'</span><select id="curvePick" aria-label="'+t('选择曲线','Choose a curve')+'">'+Object.entries(Models.curves).map(([k,v])=>'<option value="'+k+'" '+(s.curve===k?'selected':'')+'>'+curveName(k)+' · '+curveUse(k)+'</option>').join('')+'</select>'+icon('next')+'</label>';
+   const meta='<button class="whichCurve" data-panel="curves" aria-haspopup="dialog" title="'+t('这三条曲线是什么？','Which curve is which?')+'"><span>'+curveUse(s.curve)+'</span><span class="math">'+activeCurve().eq+'</span><b aria-hidden="true">?</b></button>';
    let tools=wrap(choose+'<span class="math">p =</span>'+switcher('p',primes,t('素数','Prime'),true));
    if(s.i===3)tools=wrap(switcher('orbit',[[1,t('一圈','One lap')],[2,t('两圈','Two laps')],[3,t('多素数','Linked orbits')]],t('闭轨图','Orbit view'))+'<button class="mini" id="orbit-toggle"></button>')+tools;
    if(s.i===4)tools=wrap(switcher('power',[[1,t('原来的两个数','Original pair')],[2,t('对称平方','Symmetric square')]],t('参数变换','Transform')))+tools;
-   return tools
+   return tools+meta
  }
- if(s.i===5)return wrap(switcher('loop',[['a',t('蓝色回路','Blue loop')],['b',t('红色回路','Red loop')]],t('路程','Loop'))+range('travel',0,100,t('路程','Distance around loop'))+'<span class="value" id="slider-display"></span>');
- if(s.i===6)return wrap('<span>'+t('格距','Spacing')+'</span>'+switcher('level',[1,2,3,4].map(n=>[n,'L / '+2**n]),t('格距','Spacing')));
- if(s.i===7)return wrap(switcher('boundary',[[0,t('闭路取迹','Trace')],[1,t('边界作用','Boundary')]],t('观测方式','Observable'))+'<span class="math">θ</span>'+range('angle',0,180,t('相位角度','Phase angle')));
- if(s.i===8)return wrap(switcher('higgs',[[0,t('普通丛','Bundle')],[1,t('保持 Higgs 场','Preserve Higgs')]],t('修改条件','Constraint'))+(s.higgs?switcher('latitude',[[0,'e₁'],[180,'e₂']],t('特征线','Eigenline')):range('latitude',0,180,t('球面极角','Polar angle'))));
- if(s.i===9)return wrap('<span class="math">q =</span>'+switcher('q',[2,3,5],t('有限域大小','Field size'),true)+switcher('paths',[[1,t('一步','Once')],[2,t('两步','Twice')],[3,t('看重合','Shared end')]],t('修改次数','Path view')));
- if(s.i===10)return wrap(switcher('dual',[['elec',t('电侧','Electric')],['mag',t('磁侧','Magnetic')],['both',t('对偶','Both sides')]],t('对偶两侧','Duality')));
+ if(s.i===5){
+   const choices=switcher('loop',[['dictionary',t('对应表','Analogy')],['space',t('两个空间','Spaces')],['a',t('蓝圈','Blue')],['b',t('红圈','Red')]],t('类比与搬运','Analogy and transport'));
+   return wrap(choices)+(['a','b'].includes(s.loop)?wrap(switcher('travel',[[100,t('一圈','One lap')],[200,t('两圈','Two laps')]],t('圈数','Laps'))+range('travel',0,200,t('沿回路走零到两圈','Travel zero to two laps'))+'<span class="value" id="slider-display"></span>'):'')
+ }
+ if(s.i===6)return YangMills.controls();
+ if(s.i===7)return wrap(switcher('boundary',[[0,t('闭路取迹','Trace')],[1,t('边界作用','Boundary')],[2,t('小方格','Plaquette')]],t('观测方式','Observable'))+'<span class="math">θ</span>'+range('angle',0,180,t('相位角度','Phase angle')));
+ if(s.i===8){
+   const choices=switcher('higgs',[[0,t('任意方向','Any line')],[1,t('特征线','Eigenlines')],[2,t('丛与层','Bundles')]],t('修改与收集','Modification and collection'));
+   return wrap(choices)+(s.higgs===2?'':wrap(s.higgs?switcher('latitude',[[0,'e₁'],[180,'e₂']],t('特征线','Eigenline')):range('latitude',0,180,t('球面极角','Polar angle'))))
+ }
+ if(s.i===9)return wrap('<span class="math">q =</span>'+switcher('q',[2,3,5],t('有限域大小','Field size'),true)+switcher('paths',[[1,t('一步','Once')],[2,t('两步','Twice')],[3,t('看重合','Shared')],[4,t('求和','Sum')]],t('修改次数','Path view')));
+ if(s.i===10)return wrap(switcher('dual',[['elec',t('电侧','Electric')],['mag',t('磁侧','Magnetic')],['both',t('对偶','Both')],['result',t('两份副本','Copies')]],t('对偶两侧','Duality')));
+}
+function transportValue(){
+ const a=s.loop==='a',turn=s.travel/100;
+ if(turn===0)return ['v ↦ <b>v</b>',tr('滑动观察。走完一圈时，位置和向量都会复原吗？','Follow the path. Will the point and the vector both return?')];
+ if(turn===1)return a?['v ↦ <b>i v</b>',tr('沿蓝圈走了一周。点回到起点，向量转过 90°。','After one blue lap the point is back. The vector turned 90°.')]:['v ↦ <b>−v</b>',tr('点已经回来，向量却反向了。再走一圈呢？','The point is back. The vector is reversed. Try one more lap.')];
+ if(turn===2)return a?['v ↦ i² v = <b>−v</b>',tr('蓝圈走两周，向量反向。需要四周才能复原。','Two blue laps reverse the vector. Four restore it.')]:['v ↦ (−1)² v = <b>v</b>',tr('红圈走两周，点和向量都回到了原样。','Two red laps restore both the point and the vector.')];
+ const angle=num(turn*(a?90:180),1);
+ return ['θ = <b>'+angle+'°</b>',tr('途中显示匀速转动，走完整圈时比较方向。','The animation turns at a steady rate. Compare directions after full laps.')];
 }
 function readout(){
  const {p,a,N,degrees,twice,sym2}=Models.orbit(s.curve,s.p),b=activeCurve().a[p],H=Models.hecke(s.q),T=tr,
  ap='a<sub>'+p+'</sub>';
  const z=2*Math.cos(s.angle*Math.PI/180);
- const helpers=[null,
-  [ap+' = '+p+' + 1 − '+N+' = <b>'+fmt(a)+'</b>',T('点按图中任一列，检查对应的解。','Select a column to inspect its solutions.')],
-  ['T<sub>'+p+'</sub> f = <b>'+fmt(b)+'</b> f',s.curve==='quanta'?T('这里用点数递推展开系数。','These coefficients are reconstructed from counts.'):T('由 η 乘积独立展开，第 '+p+' 项系数为 '+fmt(b)+'。','An independent eta product gives '+fmt(b)+' at index '+p+'.')],
+ const intro=s.i===0&&s.timed&&s.cue>=0&&s.cue<3;
+ const helpers=[intro?['Av = <b>−2</b> v',T('向量 v 的特征值为 −2。','The eigenvalue for v is −2.')]:null,
+  [ap+' = '+p+' + 1 − '+N+' = <b>'+fmt(a)+'</b>',s.timed&&s.cue<4?T('点按图中任一列，检查对应的解。','Select a column to inspect its solutions.'):T('右下矩阵的两项红色数字相加，等于迹。','The two red diagonal entries add up to the trace.')],
+  ['T<sub>'+p+'</sub> f = <b>'+fmt(b)+'</b> f',s.curve==='quanta'?T('这里用点数递推展开系数。','These coefficients are reconstructed from counts.'):T('就像 Av = λv。这里第 '+p+' 个波的系数 '+fmt(b)+' 就是特征值。','As in Av = λv, the multiplier is an eigenvalue. Wave '+p+' has coefficient '+fmt(b)+'.')],
   [s.orbit===2?'Tr(F<sub>'+p+'</sub>²) = <b>'+fmt(twice)+'</b>':ap+' = 2√'+p+' cos θ = <b>'+fmt(a)+'</b>',s.orbit===2?T('在 '+p*p+' 元域上，预测有 '+(p*p+1-twice)+' 个点。','This predicts '+(p*p+1-twice)+' points over the field with '+p*p+' elements.'):T('共 '+N+' 个点，转角约 '+num(degrees,1)+'°。',N+' points give a turn of about '+num(degrees,1)+'°.')],
   [s.power===1?'α + β = <b>'+fmt(a)+'</b>':safe(a)+'² − '+p+' = <b>'+fmt(sym2)+'</b>',s.power===1?T('还原长度后，两数的乘积是 '+p+'。','At full scale, the product is '+p+'.'):T('还原长度后的迹为 '+ap+'² − '+p+'。','The full trace is '+ap+'² − '+p+'.')],
-  ['v ↦ <b>'+(s.loop==='a'?'i v':'−v')+'</b>',s.loop==='a'?T('走完蓝色回路，转过 90°。','One full blue loop turns the vector by 90°.'):T('走完红色回路，转过 180°。','One full red loop turns the vector by 180°.')],
-  ['4L / a = <b>'+(4*2**s.level)+'</b>',T('红环每边长 L，格距 a = L / '+2**s.level+'。','Each red side has length L, with a = L / '+2**s.level+'.')],
-  s.boundary?['W<sub>V,x</sub>(ℬ<sub>E</sub>) ≃ <b>E(V)<sub>x</sub></b> ⊗ ℬ<sub>E</sub>',T('扭曲的 𝒩 = 4 理论，保留整个纤维。','The twisted N = 4 theory retains the whole fiber.')]:
+  s.loop==='space'?['x ∈ X  ·  <b>B → B′</b>',T('x 指定在哪里改。层 ℱ 在丛的参数空间上。','The point x tells us where to modify. The sheaf ℱ lives on the space of bundles.')]:s.loop==='dictionary'?['a<sub>p</sub>  ↔  <b>ℒ<sub>x</sub></b>',T('−2 是矩阵的迹。几何类比保留整个纤维，以及沿路搬运的规则。','The trace was −2. The geometric analogy keeps the entire fiber and its transport maps.')]:transportValue(),
+  s.i===6?YangMills.page():null,
+  s.boundary===2?['1 − ½ Tr U = <b>'+num(1-z/2,3)+'</b>',s.angle===0?T('θ = 0° 时，U 是单位矩阵。这里斜率为零，取最小值。','At 0°, U is the identity. The slope is zero at this minimum.'):s.angle===180?T('θ = 180° 时，U 是负单位矩阵。斜率也为零，却是最大值。','At 180°, U is minus the identity. The slope is zero here too, at the maximum.'):T('把角度拖到两端。两端曲线都变平，哪个是最低点？','Slide to both ends. The graph flattens at each. Which is the minimum?')]:s.boundary===1?['<b>dim ℒ<sub>x</sub> = 2</b>',T('在这类边界上，保留完整的向量空间。','At this boundary the full vector space survives.')]:
     ['Tr U = 2 cos θ = <b>'+num(z,2)+'</b>',T('试试 90°，此时矩阵仍可逆。','Try 90°. The matrix is still invertible.')],
-  [s.higgs?'v ∈ <b>'+(s.latitude===0?'ℂ e₁':'ℂ e₂')+'</b>':'𝒪² + <b>𝒪 z⁻¹v</b>',s.higgs?T('这里的场有两个不同的特征值。','The field here has two distinct eigenvalues.'):T('z 是局部坐标，v 指定允许极点的方向。','z is a local coordinate and v sets the pole direction.')],
-  s.paths===1?['#ℙ¹(𝔽<sub>'+s.q+'</sub>) = <b>'+H.common+'</b>',T('每条直线给出一个选择。','Each line supplies one choice.')]:
+  s.higgs===2?['ℱ(B′) → <b>ℋ<sub>x</sub>(ℱ)(B)</b>',T('图中只画了三种修改。下一幕试着把数据相加。','Three modifications are shown. Try summing data in the next scene.')]:[s.higgs?'v ∈ <b>'+(s.latitude===0?'ℂ e₁':'ℂ e₂')+'</b>':'𝒪² + <b>𝒪 z⁻¹v</b>',s.higgs?T('只留下这个矩阵保持的两条直线。','Keep only the two lines preserved by the matrix.'):T('z 是局部坐标，v 指定允许极点的方向。','z is a local coordinate and v sets the pole direction.')],
+  s.paths===4?['(T²f)(Λ) = '+H.unique+' + '+H.common+' × 2 = <b>'+(H.unique+2*H.common)+'</b>',T('这是新函数在起点的值。要找特征值，还需比较各点上新旧函数的倍数。','This is one output value. An eigenvalue would have to scale the whole function.')]:s.paths===1?['#ℙ¹(𝔽<sub>'+s.q+'</sub>) = <b>'+H.common+'</b>',T('每条直线给出一个选择。','Each line supplies one choice.')]:
     ['T² = T<sub>2,0</sub> + <b>'+H.common+'</b> T<sub>1,1</sub>',T('蓝色各计一次，红色要计 '+H.common+' 次。','Count each blue end once and the red end '+H.common+' times.')],
-  s.dual==='mag'?['ℋ<sub>V,x</sub>(ℱ<sub>E</sub>)',T('把所有允许的修改合在一起。','Gather every permitted modification.')]:s.dual==='elec'?['<b>E(V)<sub>x</sub></b> ⊗ ℬ<sub>E</sub>',T('把纤维张量到原来的边界条件上。','Tensor the boundary condition with the fiber.')]:
-    ['ℋ<sub>V,x</sub>(ℱ<sub>E</sub>) ≃ <b>E(V)<sub>x</sub></b> ⊗ ℱ<sub>E</sub>',T('作用后仍是原来的层，外加一份纤维。','The same sheaf returns, tensored with the fiber.')]
+  s.dual==='result'?['ℋ<sub>x</sub>(ℱ) ≃ <b>ℱ ⊕ ℱ</b>',T('这里选了二维纤维的一组基。换基会混合两份副本。','Choose a basis in the two-dimensional fiber. A new basis mixes the copies.')]:s.dual==='mag'?['ℋ<sub>x</sub>(ℱ)',T('把所有允许的修改合在一起。','Gather every permitted modification.')]:s.dual==='elec'?['<b>ℒ<sub>x</sub></b> ⊗ ℬ',T('把纤维张量到原来的边界条件上。','Tensor the boundary condition with the fiber.')]:
+    ['ℋ<sub>x</sub>(ℱ) ≃ <b>ℒ<sub>x</sub></b> ⊗ ℱ',T('层 ℱ 保留下来。原来乘一个数，现在与纤维作张量积。','The sheaf ℱ returns. In place of multiplying by a number, we tensor with the fiber.')]
  ];
+ if(s.i===5)$('#summary').innerHTML=s.loop==='dictionary'?slide.text:s.loop==='space'?T('上图是一条曲线。把各点的向量空间沿它拼起来，得到一个丛 B。下图每个点代表一个丛。只在 x 处做修改，可以从 B 走到不同的 B′。','The top picture is a curve. Fitting vector spaces together along it gives a bundle B. Below, each dot represents a bundle. Changing B at x alone leads to different bundles B′.'):T('环面上每个点都带一条复直线。局部系统规定沿蓝圈搬运一周乘 i，沿红圈乘 −1。试着让同一向量走两圈。','Attach a complex line at each point of a torus. This local system multiplies by i on a blue lap and by −1 on a red lap. Try two laps.');
+ if(s.i===7)$('#summary').innerHTML=s.boundary===2?T('沿一个小方格依次乘四个 SU(2) 矩阵，得到 U。它的两个特征值转角相反。取迹、除以二，再用一减去它，就得到单个方格的 Wilson 项。','Multiply the four SU(2) matrices around one square to get U. Its two eigenvalues have opposite angles. Subtract half the trace from one to get the Wilson term for this square.'):slide.text;
+ if(s.i===8)$('#summary').innerHTML=s.higgs===2?T('回到丛的参数空间。每次修改给出一个丛 B′。层 ℱ 在每个 B′ 上都有数据。把它们收集起来，就得到 Hecke 操作在起点 B 的结果。','Return to the space of bundles. Each modification gives a bundle B′ with data from the sheaf ℱ. Gathering those data gives the Hecke result at B.'):slide.text;
  let pair=helpers[s.i];
  if(pair)$('#equation').innerHTML=pair[0]+'<small>'+pair[1]+'</small>';
  else $('#equation').innerHTML='';
@@ -133,21 +156,26 @@ function readout(){
     more.innerHTML=icon(s.orbit===2?'check':'more')+(s.orbit===2?T('直接数点','Check the count'):T('比较转角','Compare angles'));
  }
  if(s.i===3&&$('#orbit-toggle')){const bt=$('#orbit-toggle');bt.innerHTML=icon(s.orbitStatic?'play':'pause');mkLabel(bt,s.orbitStatic?T('播放闭轨','Animate orbits'):T('暂停闭轨','Pause orbits'))}
- if($('#slider-display'))$('#slider-display').textContent=s.travel+'%';
+ if($('#slider-display')){
+    const value=num(s.travel/100,2)+T(' 圈',s.travel===100?' lap':' laps');
+    $('#slider-display').textContent=value;
+    $('#range-travel').setAttribute('aria-valuetext',value);
+    $$('[data-control=travel]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.value===s.travel)))
+ }
  if(s.i===0){
    const button=$('#motion');
    if(button){button.innerHTML=icon(s.rotating?'pause':'play');mkLabel(button,s.rotating?T('暂停转动','Pause rotation'):T('继续转动','Resume rotation'))}
  }
  const alt=[
-   T('椭圆曲线的复点构成环面。蓝色与红色曲线代表两条基本回路。用方向键旋转，空格暂停。','A torus with two basic cycles. Use the arrow keys to rotate and Space to pause.'),
+   intro?T('矩阵把向量 v 变成负二倍的 v。','The matrix sends v to negative two times v.'):T('椭圆曲线的复点构成环面。蓝色与红色曲线代表两条基本回路。用方向键旋转，空格暂停。','A torus with two basic cycles. Use the arrow keys to rotate and Space to pause.'),
    T('方程','Equation ')+activeCurve().eq+T('，模 ',' modulo ')+p+T('。总点数 ',' has ')+N+T('。当前列 x = ',' points including infinity. At x = ')+s.column+', y = '+(read().columns[s.column]?.ys.join(', ')||'∅'),
    T('傅里叶系数','Fourier coefficients')+' 1–31. a('+p+') = '+b,
    T('素数闭轨模型，周期是 ','Prime orbit model. Period ')+num(Math.log(p),2)+'. '+$('#equation').textContent,
    T('单位圆上的参数方向。','Directions on the unit circle. '),
-   T('沿回路移动，已走完 ','Loop completed ')+s.travel+'%',
-   T('保留周长的格点环穿过的边数为 ','Edges around the fixed perimeter ')+(4*2**s.level),
-   T('相位','Phase ')+s.angle+'°, Tr U = '+num(z,2),
-   T('射影直线上的极角','Polar angle on the projective line ')+s.latitude+'°',
+   s.loop==='space'?$('#summary').textContent:s.loop==='dictionary'?slide.text:T('沿回路移动，已走完 ','Loop completed ')+num(s.travel/100,2)+T(' 圈',' laps'),
+   s.i===6?[$('#title').textContent,$('#summary').textContent,$('#equation').textContent].join(' '):'',
+   T('相位','Phase ')+s.angle+'°, Tr U = '+num(z,2)+(s.boundary===2?', 1 − cos θ = '+num(1-z/2,3):''),
+   s.higgs===2?$('#summary').textContent:T('射影直线上的极角','Polar angle on the projective line ')+s.latitude+'°',
    s.paths===1?H.common+T(' 条路径',' paths'):H.paths+T(' 条路径，',' paths, ')+H.total+T(' 个终点',' distinct ends'),
    T('Wilson 作用与磁修改经 S 对偶对应。','S-duality relates the Wilson action and magnetic modification.')
  ];
@@ -157,7 +185,7 @@ function track(el){el.style.setProperty('--progress',100*(Number(el.value)-Numbe
 function controls(){
  $('#controls').innerHTML=controlMarkup();
  $$('#controls input').forEach(track);
- plot.className=s.i===0?'drag':s.i===1||s.i===2||(s.i===3&&s.orbit===3)||s.i===8?'selectable':'';
+ plot.className=s.i===0&&!(s.timed&&s.cue>=0&&s.cue<3)?'drag':s.i===1||s.i===2||(s.i===3&&s.orbit===3)||(s.i===8&&s.higgs!==2)?'selectable':'';
  plot.tabIndex=s.i<=2||(s.i===3&&s.orbit===3)?0:-1;
  readout()
 }
@@ -167,8 +195,9 @@ function scene(switchPage=true){
  $('#summary').innerHTML=slide.text;
  $('#actions').innerHTML=s.i===0?'<button class="primary" id="watch">'+icon('play')+tr('播放导览','Play tour')+'<span>'+time(duration)+'</span></button><button class="outline" id="explore">'+tr('逐幕探索','Explore')+'</button>':
   '<button class="details" data-panel="notes" aria-haspopup="dialog">'+icon('book')+tr('看推导','How it works')+'</button>'+
-  (s.i===3?'<button class="details" data-panel="angles" aria-haspopup="dialog">'+icon('more')+tr('比较转角','Compare angles')+'</button>':[1,2].includes(s.i)?'<button class="details" data-panel="compare">'+icon('more')+tr('比较两条曲线','Compare curves')+'</button>':s.i===10?'<button class="details" data-panel="quiz">'+icon('check')+tr('三题自测','Quick quiz')+'</button>':[4,5,7].includes(s.i)?'<button class="details" data-panel="eigen">'+icon('more')+tr('本征方程','Eigenvalues')+'</button>':'');
+  (s.i===3?'<button class="details" data-panel="angles" aria-haspopup="dialog">'+icon('more')+tr('比较转角','Compare angles')+'</button>':[1,2].includes(s.i)?'<button class="details" data-panel="compare">'+icon('more')+tr('对比 B 和 C','Compare B and C')+'</button>':s.i===10?'<button class="details" data-panel="quiz">'+icon('check')+tr('三题自测','Quick quiz')+'</button>':[4,5,7].includes(s.i)?'<button class="details" data-panel="eigen">'+icon('more')+tr('特征值','Eigenvalues')+'</button>':'');
  if(s.i===0&&s.timed)$('#watch').hidden=true;
+ if(s.i===6)$('#actions').insertAdjacentHTML('beforeend','<button class="details" id="gap-link">'+icon('more')+tr('质量间隙','Mass gap')+'</button>');
  controls();
  $$('.chapter').forEach((b,j)=>{b.classList.toggle('done',j<s.i);if(j===s.i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
  const b=chapters.children[s.i];chapters.scrollLeft=b.offsetLeft-(chapters.offsetWidth-b.offsetWidth)/2;
@@ -186,17 +215,30 @@ function url(update=true){
  let arr=[story[s.i].id];if(s.en)arr.unshift('en');
  if(s.i>=1&&s.i<=4&&!(s.curve==='book'&&s.p===5))arr.push(s.curve,String(s.p));
  if(s.i===3&&s.orbit>1)arr.push(s.orbit===2?'twice':'all');
+ if(s.i===5&&s.loop!=='dictionary'){
+    arr.push(s.loop);
+    if(['a','b'].includes(s.loop)&&s.travel===200)arr.push('twice')
+ }
+ if(s.i===6&&s.ym!=='loops'){
+   arr.push(s.ym);
+   if(s.ym==='gap'&&(s.threshold!==20||s.delay!==20))arr.push(String(s.threshold/20),String(s.delay/10));
+ }
+ if(s.i===7&&s.boundary===2)arr.push('plaquette',String(s.angle));
+ if(s.i===8&&s.higgs===2)arr.push('bundles');
+ if(s.i===9&&s.paths===4)arr.push('sum');
+ if(s.i===10&&s.dual==='result')arr.push('copies');
  if(dlg.open){
    if(s.i===0)arr.pop();
    arr.push(dlg.dataset.mode)
  }
- let hash='#'+arr.join('/');
+ const hash='#'+arr.join('/');
+ if(dlg.open)dlg.dataset.openHash=hash;
  if(location.hash!==hash){if(update)history.replaceState(null,'',hash);else history.pushState(null,'',hash)}
 }
 function locationState(){
  let a=location.hash.slice(1).split('/');
  s.en=a[0]==='en';if(s.en||a[0]==='zh')a.shift();
- const name=['map','eigen','notes','book','quiz','routes','compare','angles','verify'].includes(a[a.length-1])?a.pop():null;
+ const name=['map','eigen','notes','book','quiz','routes','compare','curves','angles','verify'].includes(a[a.length-1])?a.pop():null;
  const idx=story.findIndex(k=>k.id===a[0]);
  s.i=Math.max(0,idx);s.at=story[s.i].start;s.cue=-1;s.done=false;
  if(s.i===3){
@@ -204,6 +246,16 @@ function locationState(){
     s.orbit=view==='twice'?2:view==='all'?3:1;s.orbitTime=0;s.orbitStatic=motion.matches
  }
  if([1,2,3,4].includes(s.i))setModel(Object.hasOwn(Models.curves,a[1])?a[1]:'book',allowedPrimes.includes(+a[2])?+a[2]:null);
+ if(s.i===5){s.loop=['a','b','space'].includes(a[1])?a[1]:'dictionary';s.travel=a[2]==='twice'?200:100}
+ if(s.i===6){
+   s.ym=YangMills.views.includes(a[1])?a[1]:'loops';
+   s.threshold=Number.isFinite(+a[2])?inRange(Math.round(20*Number(a[2])),0,30):20;
+   s.delay=Number.isFinite(+a[3])?inRange(Math.round(10*Number(a[3])),0,80):20;
+ }
+ if(s.i===7){s.boundary=a[1]==='plaquette'?2:0;s.angle=/^\d{1,3}$/.test(a[2]||'')?Math.min(180,Number(a[2])):60}
+ if(s.i===8)s.higgs=a[1]==='bundles'?2:0;
+ if(s.i===9)s.paths=a[1]==='sum'?4:2;
+ if(s.i===10)s.dual=a[1]==='copies'?'result':'both';
  if((name==='verify'||name==='angles')&&s.i!==3)return null;
  if(name==='verify')s.orbit=2;
  return name;
@@ -215,7 +267,10 @@ function jump(j,save=true){
  if(j<0||j>=story.length)return;
  if(dlg.open)dlg.close();halt(true);s.done=false;
  s.i=j;s.at=story[j].start;s.cue=-1;
- if(s.i===5||s.i===0){resetView();s.travel=60}
+ if(s.i===5||s.i===0){resetView();s.travel=60;s.loop='dictionary'}
+ if(s.i===6)s.ym='loops';
+ if(s.i===7){s.boundary=0;s.angle=60}
+ if(s.i===8){s.higgs=0;s.latitude=65}
  if(s.i===3){s.orbit=1;s.orbitTime=0;s.orbitStatic=motion.matches}
  if(save)url(false);
  scene();window.scrollTo({top:0,behavior:'instant'})
@@ -223,7 +278,7 @@ function jump(j,save=true){
 function change(k,v,keep=false){
  halt(true);
  if(k==='curve'){
-   const p=(s.i===3 || (v!=='book'&&s.curve!=='book'))?s.p:null;setModel(v,p)
+   setModel(v,s.p)
  }else{
    s[k]=v;
    if(k==='p')s.column=Math.floor(v/2);
@@ -231,9 +286,12 @@ function change(k,v,keep=false){
    if(k==='loop')s.travel=100;
  }
  if(s.i===3){s.orbitTime=0;if(k==='orbit'){plot.className=v===3?'selectable':'';plot.tabIndex=v===3?0:-1}}
- if(s.i>0&&s.i<=4)url();
- if(!keep&&['higgs','p','curve'].includes(k)){
+ if(s.i>0&&!keep)url();
+ if(!keep&&['higgs','p','curve','loop','ym'].includes(k)){
    controls();if(k==='p')$('#controls [data-control=p][aria-pressed=true]')?.focus({preventScroll:true});
+   if(k==='ym')$('#controls [data-control=ym][aria-pressed=true]')?.focus({preventScroll:true});
+   if(k==='higgs')$('#controls [data-control=higgs][aria-pressed=true]')?.focus({preventScroll:true});
+   if(k==='loop')$('#controls [data-control=loop][aria-pressed=true]')?.focus({preventScroll:true});
    if(k==='curve')$('#curvePick')?.focus({preventScroll:true})
  }else{
    $$('button[data-control]').forEach(el=>el.setAttribute('aria-pressed',String(s[el.dataset.control])===el.dataset.value?'true':'false'));
@@ -278,10 +336,12 @@ function updateTime(){
  const el=$('#seek');el.value=s.at;el.setAttribute('aria-valuetext',time(s.at));track(el);
 }
 function halt(explore=false){
+ if(s.gapRun){s.gapRun=false;if(s.i===6)readout()}
  quiet();s.playing=false;
  if(explore){
    s.timed=false;app.classList.remove('guided');$('.subtitles').hidden=true;player.hidden=s.i===0;
-   if(s.i===0){$('#actions').hidden=false;$('#watch').hidden=false}
+   if(s.i===6&&!$('[data-control=ym]'))controls();
+   if(s.i===0){$('#actions').hidden=false;$('#watch').hidden=false;if(!$('#motion'))controls()}
  }
  playbackButtons()
 }
@@ -295,24 +355,25 @@ function sample(delta,refresh){
  const steps=(v,lo,hi)=>inRange((v-lo)/(hi-lo),0,1);
  const was=[s.orbit,s.power,s.level,s.angle,s.loop,s.travel,s.boundary,s.latitude,s.paths,s.higgs,s.dual,s.column,s.q].join();
  if(s.i===1){
-   s.p=5;s.curve='book';s.column=Math.min(4,Math.floor(steps(delta,6.5,13.5)*5))
+   setModel('book',5);s.column=part===1?2:part===0?0:4
  }
  if(s.i===2){
-   if(part<2){s.curve='book';s.p=5}
-   else{s.curve=part===2?'eleven':'quanta';s.p=part===4?5:31}
-   s.column=Math.floor(s.p/2)
+   setModel('book',part<4?5:13)
  }
- if(s.i===3){s.curve='book';s.p=5;s.orbit=delta<20?1:3;s.orbitTime=motion.matches?0:delta<20?Math.min(delta,2.65*Math.log(5)):delta-20;drawing=true}
- if(s.i===4){s.curve='book';s.p=5;s.power=delta>=7?2:1}
+ if(s.i===3){
+   setModel('book',5);s.orbit=part<4?1:3;
+   s.orbitTime=motion.matches?0:part<4?Math.min(delta,2.65*Math.log(5)):delta-30;drawing=true
+ }
+ if(s.i===4){setModel('book',5);s.power=part===0?1:2}
  if(s.i===5){
-   s.loop=delta<24?'a':'b';
-   s.travel=Math.round(100*(delta<24?steps(delta,3,19):steps(delta,24,30)));
+   s.loop=part<5?'dictionary':part===5?'space':part===6?'a':'b';
+   s.travel=Math.round(100*(part<7?steps(delta,51,58):steps(delta,60,67)));
  }
- if(s.i===6)s.level=[1,2,3,4][Math.min(3,part)];
- if(s.i===7){s.angle=delta<16?Math.round(30+60*steps(delta,2,16)):90;s.boundary=+(delta>=23)}
- if(s.i===8){s.higgs=+(delta>=24);s.latitude=s.higgs?(delta<29?0:180):Math.round(35+100*steps(delta,3,24))}
- if(s.i===9){s.paths=delta<8?1:delta<15?2:3;s.q=3}
- if(s.i===10)s.dual=delta<4?'elec':delta<10?'mag':'both';
+ if(s.i===6){s.ym='loops';s.level=[1,1,2,3,4][part]}
+ if(s.i===7){s.angle=delta<15?Math.round(30+60*steps(delta,2,15)):90;s.boundary=+(part>=4)}
+ if(s.i===8){s.higgs=part<3?0:part===3?1:2;s.latitude=s.higgs?(delta<30?0:180):Math.round(35+100*steps(delta,3,24))}
+ if(s.i===9){s.paths=[1,2,3,3,4][part];s.q=3}
+ if(s.i===10)s.dual=['both','mag','elec','both','result','both'][part];
  if(refresh||s.curve!==curve||s.p!==p){controls();url()}
  else if(was!==[s.orbit,s.power,s.level,s.angle,s.loop,s.travel,s.boundary,s.latitude,s.paths,s.higgs,s.dual,s.column,s.q].join()){
    $$('button[data-control]').forEach(el=>el.setAttribute('aria-pressed',String(s[el.dataset.control])===el.dataset.value?'true':'false'));
@@ -320,6 +381,7 @@ function sample(delta,refresh){
  }
 }
 function film(at,restart=false){
+ s.gapRun=false;
  s.at=inRange(at,0,duration);s.timed=true;if(!app.classList.contains('guided'))app.classList.add('guided');
  let i=story.length-1;while(i&&s.at<story[i].start)i--;
  const enter=i!==s.i;
@@ -354,10 +416,20 @@ function animate(now){
  const dt=lastTime?Math.min(.25,(now-lastTime)/1000):0;lastTime=now;
  if(document.hidden||dlg.open)return;
  if(s.playing)film(s.at+dt);
+ if(s.gapRun&&s.i===6&&s.ym==='gap'){
+   gapStep+=dt*10;
+   const v=Math.min(80,Math.floor(gapStep));
+   if(v!==s.delay){
+     s.delay=v;
+     const el=$('#range-delay');el.value=v;track(el);
+     if(v===80){s.gapRun=false;url()}
+     readout()
+   }
+ }
  const orbital=s.i===3&&!s.orbitStatic&&!s.timed;
  if(orbital)s.orbitTime+=dt;
  const looping=orbital||(!motion.matches||s.i===0&&s.rotating)&&(
-     (s.i===0&&s.rotating&&!drag)||[2,6,7,8,9,10].includes(s.i));
+     (s.i===0&&s.rotating&&!drag)||(s.i===5&&s.loop==='space')||(s.i===6&&s.ym==='loops')||[2,7,8,9,10].includes(s.i));
  if(looping){
    s.clock+=dt;
    if(s.i===0)s.spin+=dt*.112;
@@ -365,7 +437,7 @@ function animate(now){
  if((looping||drawing)&&(now-lastDraw>=1000/(s.i===0||s.i===5?30:45)||!looping)){
    Figures.draw(s);drawing=false;lastDraw=now
  }
- if(s.playing||looping||drawing)loop()
+ if(s.playing||s.gapRun||looping||drawing)loop()
 }
 function loop(){if(!frame)frame=requestAnimationFrame(animate)}
 function refresh(){drawing=true;loop()}
@@ -397,6 +469,20 @@ document.addEventListener('click',e=>{
  if(b.matches('a.brand')){e.preventDefault();jump(0);return}
  const d=b.dataset;
  if(d.jump!=null){jump(+d.jump);return}
+ if(d.ymGap!=null){jump(6);change('ym','gap');refresh();return}
+ if(d.revisit!=null){
+   if(+d.revisit===2)setModel('eleven',13);
+   if(+d.revisit===10)s.dual='result';
+   jump(+d.revisit);
+   if(+d.revisit===8){change('higgs',2);refresh()}
+   return
+ }
+ if(b.id==='ym-play'){
+   s.gapRun=!s.gapRun;
+   if(s.gapRun&&s.delay===80){s.delay=0;$('#range-delay').value=0;track($('#range-delay'))}
+   gapStep=s.delay;url();readout();refresh();return
+ }
+ if(b.id==='gap-link'){change('ym',s.ym==='gap'?'loops':'gap');refresh();return}
  if(d.panel){panel(d.panel);return}
  if(d.eigen!=null){eigenDiagram(+d.eigen,0,'[data-eigen]');return}
  if(d.example!=null){eigenDiagram(+d.layer,+d.example,'[data-example]');return}
@@ -404,6 +490,7 @@ document.addEventListener('click',e=>{
  if(d.map!=null){showWorld(+d.map);return}
  if(d.sign!=null){traceTest(+d.sign);$('#product [aria-pressed=true]').focus({preventScroll:true});return}
  if(d.test!=null){answer(b);return}
+ if(d.selectCurve!=null){const k=d.selectCurve;dlg.close();if(s.i>=1&&s.i<=4){change('curve',k);refresh()}else{setModel(k,s.p);jump(1)}return}
  if(d.lapCheck!=null){verifyLaps();return}
  if(d.angular!=null){change('p',+d.angular);angles(+d.angular,true);return}
  if(d.follow!=null){setModel(d.follow,Number(d.prime));jump(3);return}
@@ -427,7 +514,7 @@ document.addEventListener('click',e=>{
  }
  refresh()
 });
-$('#controls').addEventListener('change',e=>{if(e.target.id==='curvePick'){change('curve',e.target.value);refresh()}});
+$('#controls').addEventListener('change',e=>{if(e.target.dataset.slider)url();if(e.target.id==='curvePick'){change('curve',e.target.value);refresh()}});
 $('#controls').addEventListener('input',e=>{const k=e.target.dataset.slider;if(!k)return;change(k,+e.target.value,true);refresh()});
 $('#seek').addEventListener('input',e=>{
  const at=+e.target.value;halt();s.done=false;
@@ -435,7 +522,7 @@ $('#seek').addEventListener('input',e=>{
  $('.subtitles').hidden=false;film(at,true);playbackButtons();refresh()
 });
 plot.addEventListener('pointerdown',e=>{
- if(e.button!==0||s.i!==0)return;
+ if(e.button!==0||s.i!==0||!$('#motion'))return;
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,spin:s.spin,tilt:s.tilt};
  plot.setPointerCapture(e.pointerId);rotateStop()
 });
@@ -449,7 +536,7 @@ for(const ev of ['pointercancel','pointerup','lostpointercapture'])plot.addEvent
 plot.addEventListener('click',e=>{
  if(s.i===1||s.i===2||(s.i===3&&s.orbit===3)){
    const k=Figures.hit(e);if(k!==null){change(s.i===1?'column':'p',k);refresh()}
- }else if(s.i===8){
+ }else if(s.i===8&&s.higgs!==2){
    const [x,y]=Figures.screenPoint(e);if(Math.hypot(x-289,y-258)<208){
      change('latitude',s.higgs?(y<258?0:180):Math.round(180*Math.acos(inRange((258-y)/190,-1,1))/Math.PI));refresh()
    }
@@ -458,7 +545,7 @@ plot.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||dlg.open||e.target.matches('input,select,textarea'))return;
  if(e.target===plot){
-   if(s.i===0&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Home'].includes(e.key)){
+   if(s.i===0&&$('#motion')&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Home'].includes(e.key)){
      e.preventDefault();
      if(e.key==='Home'){resetView();readout()}
      else if(e.key===' '){$('#motion').click()}
@@ -482,6 +569,10 @@ motion.addEventListener('change',()=>{s.rotating=!motion.matches;s.orbitStatic=m
 voiceAPI?.addEventListener('voiceschanged',updateVoice);
 new ResizeObserver(()=>{Figures.resize(plot);refresh()}).observe(plot);
 document.fonts.ready.then(refresh);
-dlg.addEventListener('close',()=>{if(!dlg.open)url();lastTime=0;refresh()});
+// A dialog's close event can arrive after the reader has followed a new link.
+dlg.addEventListener('close',()=>{
+ if(!dlg.open&&location.hash===dlg.dataset.openHash)url();
+ lastTime=0;refresh()
+});
 dlg.addEventListener('click',e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
 const initialPanel=locationState();localize();scene(false);if(initialPanel)panel(initialPanel);loop();

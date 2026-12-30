@@ -12,17 +12,21 @@ Explore [three interactive guides](https://gaozhongpai.github.io/) by [Zhongpai 
 
 [![A torus with two independent cycles in blue and red](Langlands/cover.png)](https://gaozhongpai.github.io/Langlands/#en/start)
 
-The [5½-minute tour](https://gaozhongpai.github.io/Langlands/#en/start) has eleven scenes. Switch between English and Chinese without losing your place. Drag the torus, choose a prime or pause to work through a calculation. Use the left and right keys to move between scenes and **K** to play or pause. Local caption narration is available when the browser offers a voice in the selected language.
+The [eight-minute tour](https://gaozhongpai.github.io/Langlands/#en/start) has eleven scenes. Switch between English and Chinese without losing your place. Begin with an eigenvector, then compare a prime, a point and the objects they act on. Drag the torus, choose a prime or pause for a calculation. Use the left and right keys to move between scenes and **K** to play or pause. Local caption narration is available when the browser offers a voice in the selected language.
 
 - [Count points](https://gaozhongpai.github.io/Langlands/#en/points). Compare curves 11.a2 and 124912.c1 at 31 and 5. The first prime gives the same trace on both curves. The second separates them.
 - [Compare prime orbits](https://gaozhongpai.github.io/Langlands/#en/orbits/all). Follow the proposed periods log p, then switch to one lap and change the curve to see which angle the point count predicts.
 - [Compare three angles](https://gaozhongpai.github.io/Langlands/#en/orbits/angles) and [verify a two-lap prediction](https://gaozhongpai.github.io/Langlands/#en/orbits/twice/verify). The browser counts solutions over the quadratic extension directly.
 - [Explore the four fields](https://gaozhongpai.github.io/Langlands/#en/map). Select Hecke in the center to see how a matrix eigenvalue grows into a family of vector spaces.
 - [Change the parameters](https://gaozhongpai.github.io/Langlands/#en/lift). The symmetric square turns two roots into three products.
-- [Walk a loop](https://gaozhongpai.github.io/Langlands/#en/transport). Compare [pure Yang–Mills on a lattice](https://gaozhongpai.github.io/Langlands/#en/lattice) with the supersymmetric theory used by Kapustin and Witten.
+- [Choose a curve](https://gaozhongpai.github.io/Langlands/#en/points/curves). A is the introductory example, B the comparison curve and C the example from the Quanta film. Switching curves keeps the prime fixed.
+- [Follow the red loop](https://gaozhongpai.github.io/Langlands/#en/transport/b). After one lap the vector points backwards. [Two laps](https://gaozhongpai.github.io/Langlands/#en/transport/b/twice) restore it.
+- [Distinguish the curve from the space of bundles](https://gaozhongpai.github.io/Langlands/#en/transport/space), then [gather the modified data](https://gaozhongpai.github.io/Langlands/#en/magnetic/bundles). Compare [pure Yang–Mills on a lattice](https://gaozhongpai.github.io/Langlands/#en/lattice) with the supersymmetric theory used by Kapustin and Witten.
+- [Yang–Mills and the mass gap](https://gaozhongpai.github.io/Langlands/#en/lattice/gap). Slide the spectral threshold and play the decay of correlations. Explore the [fixed-volume limit](https://gaozhongpai.github.io/Langlands/#en/lattice/limit), [a common subsequence](https://gaozhongpai.github.io/Langlands/#en/lattice/volume) and [phase decomposition](https://gaozhongpai.github.io/Langlands/#en/lattice/phases). The spectral curves are exactly solvable examples. The guide distinguishes them from the four-dimensional construction and its open questions.
+- [Change the transport angle](https://gaozhongpai.github.io/Langlands/#en/wilson/plaquette/90) to compare the minimum and maximum of a single SU(2) Wilson plaquette term.
 - [Count Hecke paths](https://gaozhongpai.github.io/Langlands/#en/hecke) and see where [S-duality](https://gaozhongpai.github.io/Langlands/#en/duality) enters the physical account of the Hecke eigencondition.
 
-中文导览从[模 5 数点](https://gaozhongpai.github.io/Langlands/#points)开始。用「数学地图」切换领域，用「阅读资料」查术语和原文。每一幕的「看推导」都从一个可以手算的例子讲起。
+中文导览从[特征向量](https://gaozhongpai.github.io/Langlands/#eigen)和[模 5 数点](https://gaozhongpai.github.io/Langlands/#points)开始。在[杨–米尔斯质量间隙](https://gaozhongpai.github.io/Langlands/#lattice/gap)里，拖动 Δ 改变示例谱，再播放两种关联的衰减。用「数学地图」切换领域，用「阅读资料」查术语和原文。每一幕的「看推导」都从一个可以手算的例子讲起。
 
 ## Arithmetic Tensor Geometry and Arithmetic Intersections
 

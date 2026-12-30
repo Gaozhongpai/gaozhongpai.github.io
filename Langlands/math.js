@@ -2,11 +2,11 @@
    No API or precomputed results are needed to run the experiments. */
 const Models = (() => {
   const curves = {
-    book: {title:'教程', conductor:32, example:5, label:'32.a3', eta:[4,8], eq:'y² = x³ − x',
+    book: {letter:'A',title:'入门算例', conductor:32, example:5, label:'32.a3', eta:[4,8], eq:'y² = x³ − x',
       lhs:y=>y*y, rhs:x=>x*x*x-x, lmf:'32/a/3'},
-    eleven: {title:'导子 11', conductor:11, example:31, label:'11.a2', eta:[1,11], eq:'y² + y = x³ − x² − 10x − 20',
+    eleven: {letter:'B',title:'对照算例', conductor:11, example:31, label:'11.a2', eta:[1,11], eq:'y² + y = x³ − x² − 10x − 20',
       lhs:y=>y*y+y, rhs:x=>x*x*x-x*x-10*x-20, lmf:'11/a/2'},
-    quanta: {title:'Quanta', conductor:124912, example:31, label:'124912.c1', eq:'y² = x³ + x + 17',
+    quanta: {letter:'C',title:'Quanta', conductor:124912, example:31, label:'124912.c1', eq:'y² = x³ + x + 17',
       lhs:y=>y*y, rhs:x=>x*x*x+x+17, lmf:'124912/c/1'}
   };
   const mod = (x,p) => (x%p+p)%p;

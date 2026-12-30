@@ -207,11 +207,23 @@ const Figures = (() => {
      dot(X,Y,r,B,W,1.4);
    }
    const X=642;
-   caption(tr('平面解','Affine'),X,139);
-   formula(points.length,X,188,49,B);
-   line(X-53,234,X+53,234,G,1);
-   caption(tr('无穷远点','At infinity'),X,276);
-   formula('+ 1',X,325,43,R);
+   caption(tr('平面解','Affine'),X,94);
+   formula(points.length,X,135,40,B);
+   caption(tr('无穷远点','At infinity'),X,191);
+   formula('+ 1',X,229,36,R);
+   if(!s.timed||s.cue>=4){
+     const trace=p-points.length;
+     line(X-64,270,X+64,270,G,1);
+     caption('Frobenius',X,304,K);
+     for(const side of [-1,1]){
+       const x=X+side*67;
+       path([[x-side*10,331],[x,331],[x,417],[x-side*10,417]],K,2.4)
+     }
+     for(const [x,y,n,col] of [[-32,354,0,R],[28,354,-p,Q],[-32,394,1,Q],[28,394,trace,R]]){
+       formula(fmt(n),X+x,y,29,col);
+     }
+     formula('Tr = '+fmt(trace),X,453,28,R)
+   }
    let {rhs,ys}=columns[s.column];
    caption('x = '+s.column+'      '+(ys.length?'y = '+ys.join(tr(' 或 ',' or ')):tr('没有解','no solution')),360,500,B,'center',20);
  }
@@ -286,7 +298,10 @@ const Figures = (() => {
    line(X,Y,X+r*cos(final),Y-r*sin(final),R,2.2,[5,5]);dot(X+r*cos(final),Y-r*sin(final),5,W,R,2);
    arrow(X,Y,X+r*cos(angle),Y-r*sin(angle),R,3.9,12);dot(X,Y,5,K);
    formula((laps===1?'θ':'2θ')+' ≈ '+num(final*180/pi,1)+'°',X,393,29,R);
-   formula(Models.curves[s.curve].eq,380,483,25,K);
+   const a=Models.count(s.curve,p).a;
+   const im=Math.sqrt(4*p-a*a)/2;
+   const z=(a?fmt(a/2)+' ':'')+'± '+(Number.isInteger(im)?fmt(im):'√'+(4*p-a*a)+' / 2');
+   formula(laps===1?'α, β = '+z+' i':'α² + β² = '+fmt(a*a-2*p),380,483,27,K);
  }
  function archipelago(s,t){
    const ps=[5,13,31];if(!ps.includes(s.p))ps[1]=s.p;
@@ -381,7 +396,149 @@ const Figures = (() => {
    formula(second?'p (u² + uv + v²) = '+fmt(a*a-p):'√p (u + v) = '+fmt(a),380,485,31,D)
  }
 
+ // Two separated smooth test functions. Each height is a weight at a site.
+ // They are not quantum field amplitudes or Monte Carlo samples.
+ function probes(s){
+   const n=s.mesh,project=(x,y,h=0)=>[380+510*(x-.5)-192*(y-.5),298+79*(x-.5)+202*(y-.5)-147*h];
+   const grid=(i,j)=>project(i/n,j/n);
+   const border=[grid(0,0),grid(n,0),grid(n,n),grid(0,n)];
+   caption(tr('固定体积 · 测量两个分开的区域','Fixed volume · two separate regions'),380,34,K,'center',22,620);
+   path(border,'#7b94b5',1.8,[],true,'#edf4ff95');
+   for(let j=0;j<=n;j++){
+     const w=j%(n/8)===0?1.5:1;
+     line(...grid(0,j),...grid(n,j),w>1?'#93accd':'#cddcee',w);
+     line(...grid(j,0),...grid(j,n),w>1?'#93accd':'#cddcee',w)
+   }
+   for(const [center,col,fill] of [[.25,B,'#c4d8ff'],[.75,R,'#ffdad1']]){
+     const weight=(i,j)=>YangMills.bump(i/n,j/n,center);
+     const pos=(i,j)=>project(i/n,j/n,weight(i,j));
+     const ring=Array.from({length:100},(_,k)=>project(center+.18*cos(tau*k/100),.5+.18*sin(tau*k/100)));
+     path(ring,col,1.8,[5,5],true,fill+'aa');
+     for(let j=1;j<=n;j++)for(let i=1;i<=n;i++){
+       const strength=weight(i,j)+weight(i-1,j)+weight(i-1,j-1)+weight(i,j-1);
+       if(strength<.00001)continue;
+       const quad=[pos(i-1,j-1),pos(i,j-1),pos(i,j),pos(i-1,j)];
+       path(quad,col+'a8',n>32?.7:1.3,[],true,fill);
+       path(quad,null,0,[],true,col+Math.round(15+strength*31).toString(16).padStart(2,'0'));
+       if(n<=16&&weight(i,j)>0)dot(...pos(i,j),3.6,col,W,1);
+     }
+     const [x,y]=project(center,.5,1);
+     halo(x,y,col,5);
+     formula(center<.5?'A':'B',x,y-26,29,col);
+   }
+   caption(tr('二维切片 · 峰高是平滑权重','2D slice · height gives the weight'),380,484,Q,'center',18)
+ }
+ // n indexes boxes rather than lattice sites. A single highlighted
+ // subsequence applies to both example rows.
+ function volume(s,t){
+   caption(tr('盒子放大，观察区域不动','Larger boxes · fixed probes'),380,29,K,'center',22,620);
+   for(let i=0;i<4;i++){
+     const x=99+i*184,y=130,v=45+i*25;
+     c.fillStyle='#dceaff66';c.strokeStyle='#6284ba';c.lineWidth=1.8;
+     c.fillRect(x-v/2,y-v/2,v,v);c.strokeRect(x-v/2,y-v/2,v,v);
+     for(const j of [-1,1]){const col=j<0?B:R;halo(x+11*j,y+5*j,col,4)}
+     if(i<3)arrow(x+v/2+13,y,x+184-(v+25)/2-13,y,G,2,8)
+   }
+   line(40,217,720,217,G,1.4,[6,7]);
+   caption(tr('演示数列 · 两行共选一组列','Example sequences · same columns'),380,254,K,'center',20,600);
+   const dx=51;
+   for(let i=1;i<=12;i++){
+     const x=93+i*dx,pick=YangMills.keep(i,s.cut);
+     if(pick&&s.cut!==0){
+       c.beginPath();c.roundRect(x-22,285,44,181,12);c.fillStyle='#dae8ffbd';c.fill();
+       c.strokeStyle='#89a9e3';c.lineWidth=1.4;c.stroke()
+     }
+     c.save();c.globalAlpha=pick?1:.25;
+     caption(String(i),x,311,Q);
+     [i,Math.floor(i/2)].forEach((n,j)=>{
+        const y=368+j*64,positive=n%2===0;
+        const col=positive?B:R;
+        dot(x,y,18,col+'19');
+        line(x-8,y,x+8,y,col,3.6);
+        if(positive)line(x,y-8,x,y+8,col,3.6)
+     });c.restore()
+   }
+   for(const [j,v] of ['n','uₙ','vₙ'].entries())formula(v,62,[311,368,432][j],28,K);
+   caption(tr('蓝色 +1     红色 −1','Blue +1     Red −1'),380,495,Q)
+ }
+ function phases(s,t){
+   const p=s.mixing/100;
+   caption(tr('两相模型  ·  每次选整片区域','Two-state model · one choice for all sites'),380,29,K,'center',21,600);
+   for(let j=0;j<=1;j++){
+     const center=j===0?192:568,base=163,col=j===0?B:R,sgn=j===0?1:-1,wt=j===0?p:1-p;
+     c.save();c.globalAlpha=.34+.66*wt;
+     c.beginPath();c.roundRect(center-153,67,306,195,15);c.fillStyle=col+'0b';c.fill();c.lineWidth=1.7;c.strokeStyle=col+'80';c.stroke();
+     for(let i=0;i<6;i++)for(let k=0;k<3;k++){
+        const x=center+(i-2.5)*49,y=base+(k-1)*59;
+        const probe=(i===0||i===5)&&k===1;
+        if(probe)dot(x,y,23,col+'19',col,1.5);
+        arrow(x,y+sgn*14,x,y-sgn*14,col,probe?3.5:2.1,10)
+     }
+     c.restore();formula((j?'−1':' +1')+'     '+round(wt*100)+'%',center,298,30,col);
+   }
+   const X=66,w=628,y=350;
+   line(X,y,X+w,y,L,15);
+   if(p>0)line(X,y,X+w*p,y,B,13);
+   if(p<1)line(X+w*p,y,X+w,y,R,13);
+   dot(X+w*p,y,11,W,K,2);
+   caption(tr('相距再远的两处，读数仍然相同','The two circled sites always agree'),380,414,Q,'center',19);
+   formula('1 − (2p − 1)² = '+num(4*p*(1-p),3),380,474,32,D)
+ }
+ // Unit vacuum marker at E=0. The example excitation density has
+ // support [delta,∞), with exact Laplace transform exp(-delta*t)/(1+t).
+ function gap(s,t){
+   const d=s.threshold/20,delay=s.delay/10,x0=69,x1=699,w=x1-x0,base=185;
+   const convert=E=>x0+w*E/4,edge=convert(d);
+   caption(tr('示例谱 · 高度是权重','Spectral weight'),x0,26,K,'left',21,650);
+   caption(tr('激发能量','Energy')+'  E',x1,26,Q,'right');
+   if(d>0){
+     c.fillStyle='#ffc98732';c.fillRect(x0,65,edge-x0,base-65);
+     line(edge,61,edge,base,B,2);
+     if(edge-x0>63){
+       const z=(edge+x0)*.5;
+       arrow(z-15,123,x0+4,123,'#b25715',1.9,8);arrow(z+15,123,edge-4,123,'#b25715',1.9,8);
+       formula('Δ',z,124,26,'#944209')
+     }
+   }
+   const p=[];
+   for(let i=0;i<=125;i++){
+     const energy=d+(4-d)*i/125;
+     p.push([convert(energy),base-113*Math.exp(d-energy)]);
+   }
+   const fill=c.createLinearGradient(edge,0,x1,0);
+   fill.addColorStop(0,'#609bf079');fill.addColorStop(1,'#609bf00d');
+   path([[edge,base],...p,[x1,base]],null,0,[],true,fill);
+   path(p,B,3.1);
+
+   arrow(x0,base,x1+12,base,K,1.9,9);
+   for(let j=1;j<=4;j++){const x=convert(j);line(x,base,x,base+6,Q,1.4);caption(String(j),x,base+26)}
+   halo(x0,base,K,7);
+   caption(tr('真空 0','Vacuum 0'),x0,base+31,K);
+   caption('Δ = '+num(d,2),532,87,B,'center',21,600);
+   line(36,252,724,252,G,1.4,[5,5]);
+   const X=z=>x0+w*z/8,Y=q=>452-124*q;
+   caption(tr('关联随时间衰减','Correlations'),x0,289,K,'left',21,650);
+   line(347,289,387,289,B,3.4);caption('CΔ',420,289,B,'center',21,600);
+   line(481,289,523,289,R,2.7,[6,5]);caption(tr('无隙 C₀','No gap C₀'),540,289,R,'left',20,600);
+   line(x0,Y(1),x0,Y(0),G,1.6);arrow(x0,Y(0),x1+10,Y(0),G,1.7,8);
+   caption('1',x0-24,Y(1));caption('0',x0-24,Y(0));
+   line(X(delay),Y(0),X(delay),Y(1),G,1.9,[5,4]);
+   for(const [i,delta] of [d,0].entries()){
+     const col=i?R:B;
+     const linepts=Array.from({length:181},(_,k)=>[X(8*k/180),Y(YangMills.correlation(delta,8*k/180))]);
+     path(linepts,col,i?2.6:3.5,i?[7,6]:[]);
+     const y=Y(YangMills.correlation(delta,delay));
+     dot(X(delay),y,i?5.3:8,col,W,1.8)
+   }
+   for(let j=0;j<=8;j+=2){line(X(j),Y(0),X(j),Y(0)+6,G,1.3);caption(String(j),X(j),485)}
+   formula('t',730,476,26,Q,'center','italic 500')
+ }
+
  function lattice(s,t){
+   if(s.ym==='limit')return probes(s);
+   if(s.ym==='volume')return volume(s,t);
+   if(s.ym==='phases')return phases(s,t);
+   if(s.ym==='gap')return gap(s,t);
    const n=2**s.level,unit=340/n,dx=.896,dy=.426;
    const f=(i,j)=>[380+(i-j)*unit*dx,243+(i+j-n)*unit*dy];
    const outside=1;
@@ -423,14 +580,32 @@ const Figures = (() => {
    const phase=(t%5)/5;
    dot(...f(phase*tau),4.6,B,W,1.2);
    const F=587;
-   if(s.boundary){
-     caption(tr('点膜处的纤维','Fiber at a point brane'),F,94,K);
+   if(s.boundary===2){
+     const ox=461,oy=348,w=253,h=192,u=1-z/2;
+     caption(tr('一个方格的 Wilson 项','One Wilson term'),F,62,K,'center',20,650);
+     formula('1 − cos θ',F,106,30,D);
+     for(let j=0;j<=2;j++){
+       const y=oy-j*h/2;
+       line(ox,y,ox+w,y,j?L:G,1.4,j?[6,4]:[]);caption(String(j),ox-22,y,Q);
+       const u=ox+w*j/2;
+       line(u,oy+4,u,oy-h,G,1,[5,6]);caption((90*j)+'°',u,oy+31,Q);
+     }
+     const graph=Array.from({length:121},(_,k)=>[ox+w*k/120,oy-(1-cos(pi*k/120))*h/2]);
+     path(graph,D,3.4);
+     const px=ox+w*s.angle/180,py=oy-h*u/2;
+     line(px,py,px,oy,R,1.8,[6,4]);
+     const d=pi*h*sin(a)/(2*w),len=41/sqrt(1+d*d);
+     line(px-len,py+len*d,px+len,py-len*d,R,2.6);
+     halo(px,py,R,7);
+     formula(num(u,3),F,457,37,D)
+   }else if(s.boundary===1){
+     caption(tr('边界上的纤维','Fiber at the boundary'),F,94,K);
      for(let i=-3;i<=3;i++){
        line(F-99+i*12,241-42+i*16,F+99+i*12,241+42+i*16,G,1.2);
        line(F-36+i*33,241-48+i*14,F+36+i*33,241+48+i*14,G,1.2)
      }
      arrow(F,241,F+96,282,R,3.4);arrow(F,241,F,136,B,3.4);
-     dot(F,241,4,K);formula('E(V)ₓ',F,365,36,D);
+     dot(F,241,4,K);formula('ℒₓ',F,365,36,D);
    }else{
      caption(tr('实部相加','Sum of real parts'),F,113);
      line(F-117,246,F+117,246,G,2);
@@ -506,7 +681,7 @@ const Figures = (() => {
    for(let i=0;i<n;i++)dot(x1,midY(i),8,B,W,2);
    if(steps===2){halo(x2,center,R,q===5?6:8);formula('×'+n,x2+19,center,26,R,'left')}
    const h=Models.hecke(q);
-   caption(steps===1?tr('每条直线对应一次修改','One modification for each line'):
+   caption(s.paths===4?tr('蓝点给 1，红点给 2。每条路径加一次。','Blue = 1, red = 2. Add once per path.'):steps===1?tr('每条直线对应一次修改','One modification for each line'):
      (tr(h.paths+' 条路径',''+h.paths+' paths')+'     ·     '+tr(h.total+' 个终点',h.total+' endpoints')),380,498,K,'center',21)
  }
  function dual(s,t){
@@ -535,26 +710,142 @@ const Figures = (() => {
    caption(tr('修改丛','Modify the bundle'),x2,319,red);
    const lines=[[[x1,350],[x1,405],[X,359],[X,410]],[[x2,350],[x2,405],[X,359],[X,410]]];
    lines.forEach((l,j)=>{curve(l,j?red:blue,1.9);dot(...cubic(...l,(t*.31)%1),4,j?red:blue)});
-   if(focus==='both')caption(tr('Hecke 本征条件','Hecke eigencondition'),X,457,K,'center',25,600);
+   if(focus==='both')caption(tr('Hecke 特征关系','Hecke eigencondition'),X,457,K,'center',25,600);
    else caption(focus==='mag'?tr('磁荷给出 Hecke 修改的类型','The charge sets the modification type'):tr('每个标记点都带来一个向量空间','A vector space for each marked point'),X,455,K,'center',21)
  }
+ // The guide starts with one actual eigenvector and reuses the same colors
+ // for what survives (blue) and what is multiplied in (orange).
+ function firstVector(s){
+   const x=232,y=218,h=78;
+   const t=motion.matches?1:ease((s.at-1)/2.8);
+   for(let j=0;j<5;j++)line(76+j*h,62,76+j*h,454,L,1.2);
+   for(let i=0;i<6;i++)line(76,62+i*h,388,62+i*h,L,1.2);
+   line(49,y,411,y,G,1.8);line(x,41,x,462,G,1.8);
+   arrow(x,y,x,y-h,B,5,16);
+   if(t>.05)arrow(x,y,x,y+2*h*t,R,5,16);
+   halo(x,y,K,5);
+   formula('v',x+28,y-h-14,38,B,'left','italic 600');
+   if(t>.94)formula('Av',x+26,y+2*h+5,38,R,'left','italic 600');
+   formula('1',x-24,y-h,23,Q,'right');
+   formula('−2',x-24,y+2*h,23,Q,'right');
+   caption(tr('同一条直线','The same line'),x,487,K);
+   caption(tr('矩阵作用','Matrix action'),565,91,Q);
+   formula('A = diag(3, −2)',565,146,33,K);
+   formula('v = (0, 1)',565,212,32,B);
+   if(t>.94)formula('Av = (0, −2)',565,269,32,R);
+   line(429,319,702,319,G,1.3);
+   if(s.cue<2)formula('Av = −2v',565,386,43,K);
+   else {
+      formula('Av = −2v',565,373,32,Q);
+      formula('Tf = ? f',565,435,43,D)
+   }
+ }
+ function dictionary(s){
+   const rows=[
+     [tr('素数','Prime'),'p',tr('曲线上的点','Point on X'),'x'],
+     [tr('伽罗瓦表示','Galois representation'),'ρ',tr('局部系统','Local system'),'ℒ'],
+     [tr('特征值','Eigenvalue'),'aₚ',tr('纤维','Fiber'),'ℒₓ'],
+     [tr('函数','Function'),'f',tr('层','Sheaf'),'ℱ']
+   ];
+   caption(tr('算术','Arithmetic'),175,29,K,'center',23,650);
+   caption(tr('几何','Geometry'),585,29,K,'center',23,650);
+   caption(tr('类比','Analogy'),380,29,Q);
+   const stage=s.timed?[0,1,1,2,3][s.cue]:3;
+   rows.forEach(([l,a,r,b],i)=>{
+     const y=99+i*89,col=[K,D,R,B][i],dim=i>stage;
+     c.save();if(dim)c.globalAlpha=.25;
+     if(i===stage&&s.timed){
+        c.beginPath();c.roundRect(22,y-43,716,85,15);c.fillStyle=col+'0b';c.fill()
+     }
+     formula(a,i===1?171:175,y-15,36,col);if(i===1)text('E',188,y-5,21,col,'left',serif);
+     caption(l,175,y+22,Q);
+     formula(b,585,y-15,36,col);caption(r,585,y+22,Q);
+     line(326,y,434,y,G,1.5,[5,6]);dot(326,y,4,col);dot(434,y,4,col);
+     c.restore()
+   });
+   line(36,423,724,423,G,1.25);
+   formula('Tₚ f = aₚ f',175,469,32,D);
+   formula('ℋₓ(ℱ) ≃ ℒₓ ⊗ ℱ',566,469,31,D)
+ }
+ // This is a schematic correspondence. The lower dots mark example
+ // bundles, not points on X or the complete set of allowed modifications.
+ function bundleSpace(s){
+   const collecting=s.i===8;
+   caption(tr('底曲线 X  ·  在 x 处修改','Base curve X  ·  modify at x'),380,27,D,'center',24,600);
+   const spine=[[64,138],[255,10],[508,242],[696,114]];
+   const parallel=dy=>spine.map(([x,y])=>[x,y+dy]);
+   curve(spine,'#dae7fe',27);curve(parallel(-13),G,1.25);curve(parallel(13),G,1.25);
+   curve(spine,B,3.25);
+   for(let j=0;j<=10;j++){
+     const [x,y]=cubic(...spine,j/10),chosen=j===5;
+     if(chosen){line(x-12,y+47,x+12,y-47,R,4.2);halo(x,y,R,8);formula('x',x+38,y-41,36,R,'center','italic 600')}
+     else{line(x-7,y+24,x+7,y-24,'#7199dc',1.8);dot(x,y,4,B,W,1)}
+   }
+   line(30,211,730,211,G,1.2,[5,7]);
+   caption(tr('丛的参数空间  ·  一点代表一个丛','Space of bundles  ·  one dot per bundle'),380,241,K,'center',21,600);
+   c.beginPath();c.ellipse(380,359,318,85,0,0,tau);
+   c.fillStyle='#e7effa70';c.fill();c.strokeStyle='#90afd5';c.lineWidth=1.8;c.stroke();
+   for(const [x,y] of [[156,331],[111,365],[225,409],[420,424],[581,356],[604,388],[632,337],[172,393],[321,292]])dot(x,y,4.5,G);
+   const start=[227,359];
+   for(const j of [-1,0,1]){
+     const end=[j?464:504,359+j*49];
+     const [x,y]=end;
+     const a=Math.atan2(y-start[1],x-start[0]);
+     const u=[start[0]+19*cos(a),start[1]+19*sin(a)],v=[x-19*cos(a),y-19*sin(a)];
+     if(collecting)arrow(...v,...u,B,2.1,9);else arrow(...u,...v,R,2.1,9);
+     if(!motion.matches){
+       const t=(s.clock*.39+(.13*j+1))%1,k=collecting?1-t:t;
+       dot(mix(u[0],v[0],k),mix(u[1],v[1],k),5,collecting?B:R,W,1)
+     }
+     halo(x,y,R,6);
+     formula(collecting?'ℱ(B′)':'B′',x+24,y,27,K,'left')
+   }
+   halo(...start,B,8);
+   formula(collecting?'ℋₓ(ℱ)':'B',202,359,29,D,'right');
+   caption(collecting?tr('Hecke 把修改后各丛上的数据收回起点','Hecke gathers the data back at B'):
+     tr('层 ℱ 在每个丛上都有数据','The sheaf ℱ has data at each bundle'),380,484,D,'center',20,600)
+ }
+
+ function copies(){
+   caption(tr('选定两条基向量','Choose a basis'),372,41,K,'center',22,600);
+   const left=155,X=384,right=603,Y=194;
+   for(const [x,y,col] of [[left+86,Y-37,B],[left-35,Y-94,R]]){
+     arrow(left,Y,x,y,col,3.8,13);formula(col===B?'e₁':'e₂',x+(col===B?22:-18),y-16,30,col)
+   }
+   halo(left,Y,K,5);formula('ℒₓ',left,250,35,K);
+   formula('⊗',301,Y-12,40,Q);
+   const object=(x,y,col)=>{
+     c.beginPath();c.roundRect(x-40,y-39,80,78,11);
+     c.fillStyle=col+'11';c.fill();c.lineWidth=2;c.strokeStyle=col;c.stroke();
+     formula('ℱ',x,y,40,col)
+   };
+   object(X,Y-14,K);
+   for(const [i,col] of [[-1,B],[1,R]]){
+     curve([[X+41,Y-14],[515,Y-14],[479,Y+i*76],[right-41,Y+i*76]],col,2.4);
+     object(right,Y+i*76,col);formula(i===-1?'e₁':'e₂',right+73,Y+i*76,26,col)
+   }
+   caption(tr('二维纤维','2D fiber'),left,327,Q);
+   formula('ℋₓ(ℱ) ≃ ℱ ⊕ ℱ',380,411,44,D);
+   caption(tr('换一组基，两份副本会混合。','A change of basis mixes the two copies.'),380,483,Q)
+ }
+
  function draw(s){
    if(!c||!rect?.width)return;
    hits=[];c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);
    c.setTransform(scale*ratio,0,0,scale*ratio,offX*ratio,offY*ratio);
    c.lineJoin='round';c.lineCap='round';
    switch(s.i){
-     case 0:torus(s,s.clock,0,false);break;
+     case 0:if(s.timed&&s.cue>=0&&s.cue<3)firstVector(s);else torus(s,s.clock,0,false);break;
      case 1:grid(s,s.clock);break;
      case 2:fourier(s,s.clock);break;
      case 3:primeOrbits(s,s.orbitTime);break;
      case 4:lift(s,s.clock);break;
-     case 5:torus(s,s.clock,s.travel/100,true);break;
+     case 5:if(s.loop==='space')bundleSpace(s);else if(s.loop==='dictionary')dictionary(s);else torus(s,s.clock,s.travel/100,true);break;
      case 6:lattice(s,s.clock);break;
      case 7:wilson(s,s.clock);break;
-     case 8:magnetic(s,s.clock);break;
+     case 8:if(s.higgs===2)bundleSpace(s);else magnetic(s,s.clock);break;
      case 9:hecke(s,s.clock);break;
-     case 10:dual(s,s.clock);break;
+     case 10:if(s.dual==='result')copies();else dual(s,s.clock);break;
    }
  }
  return {resize,draw,hit,screenPoint}

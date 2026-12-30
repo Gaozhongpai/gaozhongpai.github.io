@@ -1,7 +1,7 @@
 @font-face{font-family:DM;src:url(fonts/dm-sans.woff2) format('woff2');font-weight:100 1000;font-display:swap}
 @font-face{font-family:Serif;src:url(fonts/source-serif.woff2) format('woff2');font-weight:200 900;font-display:swap}
 @font-face{font-family:Serif;src:url(fonts/source-serif-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
-@font-face{font-family:Song;src:url(fonts/song.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Song;src:url(fonts/song.woff2?rev=atlas8) format('woff2');font-weight:400 900;font-display:swap}
 :root{
  --ink:#112444; --quiet:#4c5f79; --faint:#73839a; --rule:#d2ddea; --paper:#fbfcfe;
  --blue:#164dbc; --blue2:#123786; --red:#c3472a; --mist:#e7efff;
@@ -441,4 +441,114 @@ details[open] summary:after{content:'−'}
  #angles .dials{margin:8px 0}
  #angles .lesson{margin-top:12px;padding-top:10px}
  #angles .foottools{margin-top:15px}
+}
+
+.curveChoice{height:42px;color:var(--ink);padding:0 30px 0 12px;background:white;border:1px solid #c4d1e4;border-radius:10px;white-space:nowrap}
+.curveChoice:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+.curveChoice select{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0}
+.curveChoice:hover{border-color:var(--blue)}
+.whichCurve{gap:10px;font-size:14px;font-weight:500;color:var(--blue);white-space:normal;min-height:30px}
+.whichCurve .math{font-size:17px;color:var(--ink);border-left:1px solid #c9d4e4;padding-left:10px;line-height:1.1}
+.whichCurve b{border-radius:50%;border:1px solid #abc1e3;width:19px;height:19px;line-height:17px;font-size:13px;flex:none}
+.whichCurve:hover b{color:white;background:var(--blue)}
+#app.guided .whichCurve{display:none}
+.curveRow{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--rule)}
+.curveEq{font:500 21px/1.5 var(--serif);color:var(--blue2);margin-bottom:5px}
+.curveRowTools{display:grid;gap:12px;text-align:center;font-size:14px;white-space:nowrap}
+#drawer[data-mode=curves] .curveRow p{font-size:15px}
+@media(max-width:670px){
+ .curveChoice{padding:0 22px 0 8px}
+ .whichCurve{font-size:13px;gap:7px;min-height:26px}.whichCurve .math{font-size:16px;padding-left:7px}
+ .curveRow{display:block;padding:12px 0}.curveRowTools{display:flex;align-items:center;margin-top:10px;justify-content:space-between}
+ .curveEq{font-size:19px}
+}
+@media(max-width:355px){.whichCurve{gap:4px;font-size:12px}.whichCurve .math{font-size:14px}}
+
+
+@media(min-width:901px) and (min-height:791px) and (max-height:950px){
+ #app:is([data-scene="3"],[data-scene="4"]) #viz{height:42vh}
+}
+@media(max-width:670px){
+ #app[data-scene="9"] figcaption .controls-line{gap:5px}
+ #app[data-scene="9"] .controls-line button{padding:0 6px}
+ #app[data-scene="9"] .switch.digits button{min-width:25px}
+ #app[data-scene="5"] .controls-line input{width:min(24vw,120px)}
+ .quiz-item .quickChoice{gap:8px}
+ .quiz-item .quickChoice button:not(.details){font-size:15px;padding:0 7px}
+}
+@media(max-width:410px){
+ #app[data-scene="9"] .controls-line button{font-size:13px;min-width:19px;padding:0 4px}
+ #app[data-scene="9"] .switch.digits button{min-width:23px}
+ #app[data-scene="5"] .controls-line{gap:5px}
+ #app[data-scene="5"] .controls-line button{padding:0 6px}
+}
+
+/* During playback on shorter displays, keep the controls and caption together. */
+#slider-display{min-width:5em;font:500 15px var(--sans);font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ #app.guided:is([data-scene="5"],[data-scene="8"]) figcaption .controls-line+.controls-line{display:none}
+}
+@media(max-width:365px) and (max-height:710px){
+ #app.guided .stage{padding-top:6px}
+ #app.guided figure{margin-top:2px}
+ #app.guided .subtitles{line-height:1.4}
+ #app[data-scene="5"] .controls-line button{padding:0 5px}
+ #app[data-scene="5"] #range-travel{width:21vw}
+ #slider-display{min-width:4.8em;font-size:14px}
+}
+@media(min-width:671px) and (max-width:900px){
+ #app.guided .stage{gap:9px;padding-top:14px;padding-bottom:9px}
+ #app.guided #summary{font-size:16px}
+}
+
+/* The Yang–Mills detour keeps the same navigation on each experiment. */
+#app[data-scene="6"] .controls-line{gap:12px}
+#app[data-scene="6"] .equation .red,
+#app[data-scene="6"] .equation .blue{white-space:nowrap;font-size:.85em}
+#app[data-scene="6"] .labSlider{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:500 20px var(--serif)}
+#app[data-scene="6"] .labSlider input{width:clamp(80px,10vw,195px)}
+#app[data-scene="6"] output,#ym-value{width:2.9em;font:500 15px var(--sans);color:var(--blue);font-variant-numeric:tabular-nums}
+@media(max-width:1140px){
+ #app[data-scene="6"] .switch button{padding:0 9px}
+ #app[data-scene="6"] .controls-line{gap:8px}
+}
+@media(max-width:670px){
+ #app[data-scene="6"] .labSlider{font-size:17px;gap:5px}
+ #app[data-scene="6"] .labSlider input{width:21vw}
+ #app[data-scene="6"] output{font-size:14px;width:2.45em}
+ #app[data-scene="6"] .switch button{padding:0 7px}
+}
+@media(max-width:393px){
+ #app[data-scene="6"] .switch button{padding:0 5px;font-size:13px}
+ #app[data-scene="6"] .labSlider input{width:19vw}
+}
+@media(max-width:426px){
+ #app[data-scene="6"] #controls .labSlider{gap:4px}
+ #app[data-scene="6"] .labSlider input{width:18.5vw}
+ #app[data-scene="6"] #ym-play{min-width:34px}
+}
+@media(max-width:353px){
+ #app[data-scene="6"] .labSlider input{width:15vw}
+ #app[data-scene="6"] .labSlider output{font-size:13px}
+ #app[data-scene="6"] .controls-line{gap:6px}
+}
+@media(max-width:670px) and (max-height:820px){
+ #app[data-scene="6"]:not(.guided) .stage{padding-top:14px}
+ #app[data-scene="6"]:not(.guided) #viz{max-height:36svh}
+ #app[data-scene="6"] #summary{line-height:1.5;text-wrap:pretty}
+ #app[data-scene="6"] figure{margin-top:7px}
+ #app[data-scene="6"] .equation{margin-top:6px}
+ #app[data-scene="6"] .equation small{line-height:1.45}
+}
+@media(max-width:365px) and (max-height:710px){
+ #app[data-scene="6"] .copy .eyebrow{margin-bottom:5px;font-size:11px}
+ #app[data-scene="6"] h1{font-size:26px;margin-bottom:6px}
+ #app[data-scene="6"] #summary{font-size:15px;line-height:1.48}
+ #app[data-scene="6"] figcaption{margin-top:4px;gap:5px}
+ #app[data-scene="6"] .equation small{font-size:13px}
+}
+@media(min-width:671px) and (max-width:900px) and (max-height:900px){
+ #app[data-scene="6"]:not(.guided) .stage{padding-top:14px;gap:10px}
+ #app[data-scene="6"]:not(.guided) #viz{height:36vh;min-height:260px}
+ #app[data-scene="6"] #summary{font-size:16px;line-height:1.5}
 }

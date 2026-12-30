@@ -14,14 +14,15 @@
   <meta property="og:image" content="https://gaozhongpai.github.io/Langlands/cover.png">
   <meta property="og:description" content="Follow a single equation from prime numbers to electric and magnetic lines in a bilingual, interactive introduction to Langlands.">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="preload" as="font" href="./fonts/song.woff2" crossorigin type="font/woff2">
-  <link rel="stylesheet" href="./style.css">
-  <script src="./math.js" defer></script>
-  <script src="./story.js" defer></script>
-  <script src="./story-en.js" defer></script>
-  <script src="./figures.js" defer></script>
-  <script src="./reading.js" defer></script>
-  <script src="./app.js" defer></script>
+  <link rel="preload" as="font" href="./fonts/song.woff2?rev=atlas8" crossorigin type="font/woff2">
+  <link rel="stylesheet" href="./style.css?rev=atlas8">
+  <script src="./math.js?rev=atlas8" defer></script>
+  <script src="./story.js?rev=atlas8" defer></script>
+  <script src="./story-en.js?rev=atlas8" defer></script>
+  <script src="./yang-mills.js?rev=atlas8" defer></script>
+  <script src="./figures.js?rev=atlas8" defer></script>
+  <script src="./reading.js?rev=atlas8" defer></script>
+  <script src="./app.js?rev=atlas8" defer></script>
 </head>
 <body>
   <div id="app" data-scene="0">
@@ -43,7 +44,7 @@
           <p id="summary">一条椭圆曲线上的点，和量子场中的电与磁，有什么关系？</p>
           <div class="equation" id="equation"></div>
           <div class="actions" id="actions">
-            <button class="primary" id="watch"><i data-i="play"></i>播放导览<span>05:30</span></button>
+            <button class="primary" id="watch"><i data-i="play"></i>播放导览<span>08:00</span></button>
             <button class="outline" id="explore">逐幕探索</button>
           </div>
         </div>
@@ -62,8 +63,8 @@
           <button id="previous" class="controlText">上一幕</button>
           <button id="play" class="player-icon" aria-label="播放导览"><i data-i="play"></i></button>
           <span id="currentTime">00:00</span>
-          <input id="seek" type="range" min="0" max="330" value="0" step=".1" aria-label="导览时间">
-          <span id="totalTime">05:30</span>
+          <input id="seek" type="range" min="0" max="480" value="0" step=".1" aria-label="导览时间">
+          <span id="totalTime">08:00</span>
           <button id="voice" class="icon-only" aria-pressed="false" aria-label="开启中文朗读" title="开启中文朗读" hidden><i data-i="soundOff"></i></button>
           <button id="next" class="controlText">下一幕</button>
         </div>
