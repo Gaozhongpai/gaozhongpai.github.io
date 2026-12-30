@@ -1,11 +1,28 @@
 # Interactive mathematics guides
 
-Two illustrated guides to research by [Zhongpai Gao](https://sites.google.com/site/gaozhongpai/home). Each guide starts with a small example and links the calculations to the full paper.
+Explore [three interactive guides](https://gaozhongpai.github.io/) by [Zhongpai Gao](https://sites.google.com/site/gaozhongpai/home). Start with a bilingual introduction to the Langlands program or try an experiment from either research guide.
 
 | Guide | Question | Try it |
 | --- | --- | --- |
+| [Langlands Atlas](https://gaozhongpai.github.io/Langlands/#en/start) · [朗兰兹图谱](https://gaozhongpai.github.io/Langlands/) | What connects counting points to electric and magnetic lines? | [Compare coefficients](https://gaozhongpai.github.io/Langlands/#en/match/eleven/31) · [Follow the paths](https://gaozhongpai.github.io/Langlands/#en/hecke) |
 | [Arithmetic Tensor Geometry](https://gaozhongpai.github.io/ATG/) | Which weights detect zeros, and how accurately can we recover Hecke data? | [Explore the research map](https://gaozhongpai.github.io/ATG/#map) · [Try the demo](https://gaozhongpai.github.io/ATG/#demo) |
 | [Tensor Geometry of Shared Representations](https://gaozhongpai.github.io/TensorGeometry/) | What does sharing cost when one model must read a digit and name its color? | [Try the models](https://gaozhongpai.github.io/TensorGeometry/#digits) · [Explore the theory map](https://gaozhongpai.github.io/TensorGeometry/#map) |
+
+## From primes to quantum fields · 从素数到量子场
+
+[![A torus with two independent cycles in blue and red](Langlands/cover.png)](https://gaozhongpai.github.io/Langlands/#en/start)
+
+The [5½-minute tour](https://gaozhongpai.github.io/Langlands/#en/start) has eleven scenes. Switch between English and Chinese without losing your place. Drag the torus, choose a prime or pause to work through a calculation. Use the left and right keys to move between scenes and **K** to play or pause. Local caption narration is available when the browser offers a voice in the selected language.
+
+- [Count points](https://gaozhongpai.github.io/Langlands/#en/points). Compare curves 11.a2 and 124912.c1 at 31 and 5. The first prime gives the same trace on both curves. The second separates them.
+- [Compare prime orbits](https://gaozhongpai.github.io/Langlands/#en/orbits/all). Follow the proposed periods log p, then switch to one lap and change the curve to see which angle the point count predicts.
+- [Compare three angles](https://gaozhongpai.github.io/Langlands/#en/orbits/angles) and [verify a two-lap prediction](https://gaozhongpai.github.io/Langlands/#en/orbits/twice/verify). The browser counts solutions over the quadratic extension directly.
+- [Explore the four fields](https://gaozhongpai.github.io/Langlands/#en/map). Select Hecke in the center to see how a matrix eigenvalue grows into a family of vector spaces.
+- [Change the parameters](https://gaozhongpai.github.io/Langlands/#en/lift). The symmetric square turns two roots into three products.
+- [Walk a loop](https://gaozhongpai.github.io/Langlands/#en/transport). Compare [pure Yang–Mills on a lattice](https://gaozhongpai.github.io/Langlands/#en/lattice) with the supersymmetric theory used by Kapustin and Witten.
+- [Count Hecke paths](https://gaozhongpai.github.io/Langlands/#en/hecke) and see where [S-duality](https://gaozhongpai.github.io/Langlands/#en/duality) enters the physical account of the Hecke eigencondition.
+
+中文导览从[模 5 数点](https://gaozhongpai.github.io/Langlands/#points)开始。用「数学地图」切换领域，用「阅读资料」查术语和原文。每一幕的「看推导」都从一个可以手算的例子讲起。
 
 ## Arithmetic Tensor Geometry and Arithmetic Intersections
 
@@ -63,7 +80,9 @@ The guides use static HTML, CSS, JavaScript and local fonts. From the repository
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local research map](http://127.0.0.1:8000/ATG/#map) or [the local digit and color experiment](http://127.0.0.1:8000/TensorGeometry/#digits). No build step is required.
+Open [the local homepage](http://127.0.0.1:8000/), [the Langlands tour](http://127.0.0.1:8000/Langlands/), [the research map](http://127.0.0.1:8000/ATG/#map) or [the digit and color experiment](http://127.0.0.1:8000/TensorGeometry/#digits). No build step is required.
+
+The [Langlands Atlas](Langlands/) keeps the calculations in [math.js](Langlands/math.js) and the diagrams in [figures.js](Langlands/figures.js). Keep the scene order and cue times aligned between [Chinese](Langlands/story.js) and [English](Langlands/story-en.js). The two eta-product examples compute the coefficients independently of the point counts. The Quanta example uses the counts to reconstruct the series.
 
 GitHub Pages serves the root of the `main` branch. Push changes to `main` and check the [Pages deployment](https://github.com/Gaozhongpai/gaozhongpai.github.io/actions). Keep [`TG/`](TG/) as the short redirect to [`TensorGeometry/`](TensorGeometry/).
 

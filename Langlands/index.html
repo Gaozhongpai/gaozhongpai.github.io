@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>从素数到量子场 · 朗兰兹图谱</title>
+  <meta property="og:url" content="https://gaozhongpai.github.io/Langlands/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="中英双语互动图解。给一条椭圆曲线数点，核对模形式的系数，再看 Wilson 线、’t Hooft 线与 Hecke 修改怎样相遇。">
+  <meta name="theme-color" content="#fbfcfe">
+  <link rel="canonical" href="https://gaozhongpai.github.io/Langlands/">
+  <meta property="og:title" content="从素数到量子场 · From Primes to Quantum Fields">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://gaozhongpai.github.io/Langlands/cover.png">
+  <meta property="og:description" content="Follow a single equation from prime numbers to electric and magnetic lines in a bilingual, interactive introduction to Langlands.">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="./fonts/song.woff2" crossorigin type="font/woff2">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./math.js" defer></script>
+  <script src="./story.js" defer></script>
+  <script src="./story-en.js" defer></script>
+  <script src="./figures.js" defer></script>
+  <script src="./reading.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div id="app" data-scene="0">
+    <header class="mast">
+      <a class="brand" href="#start" aria-label="朗兰兹图谱，回到序幕"><img src="./mark.svg" width="44" height="44" alt="">朗兰兹图谱</a>
+      <nav aria-label="学习工具">
+        <button data-panel="map" aria-haspopup="dialog"><i data-i="map"></i><span id="map-label">数学地图</span></button>
+        <button data-panel="book" aria-haspopup="dialog"><i data-i="book"></i><span id="book-label">阅读资料</span></button>
+        <span class="vline"></span>
+        <button id="language" lang="en">EN</button>
+        <button class="icon-only" id="full" aria-label="进入全屏" title="进入全屏"><i data-i="full"></i></button>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="stage">
+        <div class="copy">
+          <div class="eyebrow" id="overline">The Langlands Program</div>
+          <h1 id="title" tabindex="-1">从素数<br>到量子场</h1>
+          <p id="summary">一条椭圆曲线上的点，和量子场中的电与磁，有什么关系？</p>
+          <div class="equation" id="equation"></div>
+          <div class="actions" id="actions">
+            <button class="primary" id="watch"><i data-i="play"></i>播放导览<span>05:30</span></button>
+            <button class="outline" id="explore">逐幕探索</button>
+          </div>
+        </div>
+        <figure>
+          <div id="viz">
+            <canvas id="plot" width="760" height="540" role="img" aria-label="复椭圆曲线的两条基本闭路"></canvas>
+            <div id="floating"></div>
+          </div>
+          <figcaption id="controls"></figcaption>
+          <span class="sr" id="description"></span>
+        </figure>
+      </div>
+      <section id="director" aria-label="导览播放器" hidden>
+        <div class="subtitles" hidden><span id="subtitle"></span></div>
+        <div class="transport">
+          <button id="previous" class="controlText">上一幕</button>
+          <button id="play" class="player-icon" aria-label="播放导览"><i data-i="play"></i></button>
+          <span id="currentTime">00:00</span>
+          <input id="seek" type="range" min="0" max="330" value="0" step=".1" aria-label="导览时间">
+          <span id="totalTime">05:30</span>
+          <button id="voice" class="icon-only" aria-pressed="false" aria-label="开启中文朗读" title="开启中文朗读" hidden><i data-i="soundOff"></i></button>
+          <button id="next" class="controlText">下一幕</button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <nav id="chapters" aria-label="选择章节"></nav>
+    </footer>
+    <div class="sr" id="status" role="status" aria-live="polite"></div>
+  </div>
+  <dialog id="drawer" aria-labelledby="drawer-title">
+    <div class="dialogTop"><div><span class="eyebrow" id="drawer-tag"></span><h2 id="drawer-title"></h2></div>
+      <button id="close" class="icon-only" aria-label="关闭窗口" autofocus><i data-i="close"></i></button>
+    </div>
+    <div id="inside"></div>
+  </dialog>
+  <noscript>交互绘图需要开启 JavaScript。 Enable JavaScript for the interactive figures. <a href="https://www.quantamagazine.org/videos/the-langlands-program-explained/">Quanta Magazine</a></noscript>
+</body>
+</html>
