@@ -14,7 +14,12 @@ const Models = (() => {
   function count(key,p) {
     const k=key+'/'+p;
     if (memo.has(k)) return memo.get(k);
-    const curve=curves[key], points=[], columns=[];
+    const out=solutions(curves[key],p);
+    memo.set(k,out);
+    return out;
+  }
+  function solutions(curve,p) {
+    const points=[], columns=[];
     const ys=Array.from({length:p},()=>[]);
     for(let y=0;y<p;y++) ys[mod(curve.lhs(y),p)].push(y);
     for(let x=0;x<p;x++){
@@ -23,9 +28,7 @@ const Models = (() => {
       for (const y of ys[rhs]) points.push([x,y]);
     }
     // Each projective curve has one further rational point at infinity.
-    const out={p,points,columns,N:points.length+1,a:p-points.length};
-    memo.set(k,out);
-    return out;
+    return {p,points,columns,N:points.length+1,a:p-points.length};
   }
   function orbit(key,p) {
     const {a,N}=count(key,p);
@@ -77,6 +80,6 @@ const Models = (() => {
     const paths=(q+1)**2, unique=q*(q+1);
     return {paths,unique,total:unique+1,common:q+1};
   }
-  return {curves,count,series,hecke,mod,orbit,extension};
+  return {curves,count,solutions,series,hecke,mod,orbit,extension};
 })();
 if(typeof module !== 'undefined')module.exports=Models;

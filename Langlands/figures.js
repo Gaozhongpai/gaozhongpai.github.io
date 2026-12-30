@@ -851,7 +851,8 @@ const Figures = (() => {
      case 1:grid(s,s.clock);break;
      case 2:fourier(s,s.clock);break;
      case 3:
-       if(s.orbit===4)PrimeShadow.draw(s.shadow,s.p,{c,path,line,dot,caption,formula,mobile});
+       if(s.orbit===5)PrimeRecovery.draw(s.recovery,{c,path,line,dot,caption,formula,mobile});
+       else if(s.orbit===4)PrimeShadow.draw(s.shadow,s.p,{c,path,line,dot,caption,formula,mobile});
        else primeOrbits(s,s.orbitTime);
        break;
      case 4:lift(s,s.clock);break;

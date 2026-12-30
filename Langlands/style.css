@@ -1,7 +1,7 @@
 @font-face{font-family:DM;src:url(fonts/dm-sans.woff2) format('woff2');font-weight:100 1000;font-display:swap}
 @font-face{font-family:Serif;src:url(fonts/source-serif.woff2) format('woff2');font-weight:200 900;font-display:swap}
 @font-face{font-family:Serif;src:url(fonts/source-serif-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
-@font-face{font-family:Song;src:url(fonts/song.woff2?rev=shadow1) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Song;src:url(fonts/song.woff2?rev=recover1) format('woff2');font-weight:400 900;font-display:swap}
 :root{
  --ink:#112444; --quiet:#4c5f79; --faint:#73839a; --rule:#d2ddea; --paper:#fbfcfe;
  --blue:#164dbc; --blue2:#123786; --red:#c3472a; --mist:#e7efff;
@@ -640,7 +640,7 @@ canvas.cube:active{cursor:grabbing}
  #app.isShadow .shadowCameras button{font-size:14px;padding-inline:6px}
 }
 
-/* Keep the four orbit choices and playback in a single row on a phone. */
+/* Keep the orbit choices and playback in a single row on a phone. */
 .switch button[data-control=orbit]{gap:0}
 .orbitSuffix{white-space:pre}
 @media(max-width:375px){
@@ -657,4 +657,184 @@ canvas.cube:active{cursor:grabbing}
 }
 @media(min-width:671px) and (max-width:950px){
  #app.isShadow:lang(en) h1{font-size:clamp(31px,4.42vw,41px)}
+}
+
+/* Inverse problem. Measurements can be removed without moving the controls. */
+#app.isRecovery #viz{height:clamp(295px,min(46vh,37vw),620px)}
+#app.isRecovery .equation{min-height:5.1em;line-height:1.35;margin-top:15px}
+.fitFormula,.fitResult{display:block}
+.fitResult{font:650 .97em/1.4 var(--sans)}
+.fitFormula{font-size:.84em;line-height:1.53}
+#app.isRecovery .equation small{max-width:29em;margin-top:8px;text-wrap:pretty}
+#app.isRecovery figcaption{gap:7px;margin-top:5px}
+#app.isRecovery #actions{margin-top:0}
+#app.isRecovery .probeLine{order:-1;gap:7px}
+.probeLine button{border:1px solid #c5d5ec;border-radius:9px;padding:4px 11px;background:#fbfdff;color:#47617f;gap:6px}
+.probeLine button:hover{border-color:#86a7e3}
+.probeLine button[aria-pressed=true]{color:var(--blue2);background:#eff5ff;border-color:#91ace1}
+.probeLine button b{font:550 17px/1.35 var(--sans);font-variant-numeric:tabular-nums}
+.probeLine button span{display:inline-flex;border:1px solid #b7c5de;border-radius:4px;width:15px;height:15px}
+.probeLine .icon{opacity:0;width:100%;height:100%}
+.probeLine [aria-pressed=true] span{background:var(--blue);border-color:var(--blue);color:white}
+.probeLine [aria-pressed=true] .icon{opacity:1;stroke-width:3}
+#checkFive{color:var(--blue);font-size:14px}
+#checkFive[aria-pressed=true]{background:var(--blue);color:white}
+#app.isRecovery .probeTools{gap:11px}
+.probeTools .select select{min-width:102px}
+.probeTools input[type=range]{width:min(11vw,155px)}
+#epsilon{min-width:1em;font:600 17px var(--sans);color:var(--blue);font-variant-numeric:tabular-nums}
+#app.isRecovery .probeTools .mini{min-width:33px;min-height:33px}
+.fitTable tr:nth-child(4) th[scope]{color:#7d3db0}
+.fitTable .unseen{color:#76849a}
+.fitTable tfoot{background:#f2f6ff}
+.boundLine{font:600 21px var(--serif);margin:14px auto;text-align:center;color:var(--blue2)}
+#drawer[data-mode=inverse] .jumps{margin:6px 0 0}
+#app[data-scene="3"] .switch button[data-control=orbit]{padding-inline:10px}
+#app.isRecovery .eyebrow:lang(en){letter-spacing:.1em}
+#app.isRecovery h1:lang(en){font-size:clamp(36px,3.5vw,60px)}
+@media(min-width:901px) and (max-height:820px){
+ #app.isRecovery .stage{padding-block:12px}
+ #app.isRecovery #viz{height:clamp(270px,min(43vh,36vw),356px)}
+ #app.isRecovery .equation{min-height:5em;margin-top:10px}
+}
+@media(max-width:1150px){
+ #app[data-scene="3"] .switch button[data-control=orbit]{padding-inline:8px;font-size:14px}
+ #app[data-scene="3"] #actions{gap:13px}
+ #app[data-scene="3"] #actions button{font-size:14px;gap:4px}
+}
+@media(max-width:1050px){
+ .orbitSuffix{display:none}
+ #app[data-scene="3"] #actions:lang(en) .icon{display:none}
+}
+@media(min-width:671px) and (max-width:900px){
+ #app.isRecovery .equation{margin:0;grid-column:2;grid-row:3}
+ #app.isRecovery h1:lang(en){font-size:clamp(32px,4.9vw,41px)}
+ #app.isRecovery .probeTools input[type=range]{width:156px}
+ #app.isRecovery .copy{grid-template-columns:1fr 1.14fr;grid-template-rows:22px 89px 106px;column-gap:18px;row-gap:3px}
+ #app.isRecovery .eyebrow{grid-column:1;grid-row:1;font-size:11px}
+ #app.isRecovery .eyebrow:before{width:17px}
+ #app.isRecovery h1{grid-row:2;font-size:34px}
+ #app.isRecovery #summary{grid-row:1/3;align-self:start;font-size:16px;line-height:1.52}
+ #app.isRecovery .copy #actions{grid-column:1;grid-row:3;gap:4px 11px;align-self:center}
+ #app.isRecovery .copy #actions button{font-size:13px}
+ #app.isRecovery .copy #actions button .icon{display:none}
+ #app.isRecovery .equation{align-self:start;min-height:0;font-size:21px}
+ #app.isRecovery .equation small{line-height:1.38;margin-top:3px}
+ #app.isRecovery #viz{height:clamp(263px,min(36svh,49vw),396px)}
+ #app.isRecovery .stage{padding-block:12px;gap:6px}
+ #app.isRecovery .probeTools select{height:35px}
+ #app.isRecovery .probeLine{gap:10px}
+ #app.isRecovery #controls{gap:5px}
+ #app.isRecovery .productPrefix{display:none}
+}
+@media(max-width:670px){
+ #app.isRecovery .stage{padding-top:12px}
+ #app.isRecovery #viz{height:auto;aspect-ratio:1.46}
+ #app.isRecovery #summary{font-size:15px;line-height:1.6;min-height:3.2em}
+ #app.isRecovery .equation{font-size:20px;margin-top:7px;min-height:5.2em}
+ #app.isRecovery .equation small{margin:4px auto 0;max-width:26em;line-height:1.5;text-wrap:balance}
+ #app.isRecovery figure{margin-top:0}
+ #app.isRecovery h1:lang(en){font-size:clamp(23px,6.4vw,32px)}
+ #app.isRecovery h1 br{display:none}
+ #app.isRecovery figcaption{gap:6px}
+ #app.isRecovery #actions{margin-top:5px}
+ #app.isRecovery .probeTools{gap:8px}
+ .probeTools .select select{min-width:80px;height:34px}
+ .probeTools input[type=range]{width:min(29vw,156px)}
+ #app[data-scene="3"] .switch button[data-control=orbit]{padding:0 8px;min-width:29px}
+ #app.isRecovery .probeLine{gap:5px}
+ .probeLine button{padding:4px 7px;gap:4px}
+ .probeLine button b{font-size:16px}
+ #checkFive{font-size:13px}
+}
+@media(max-width:460px){
+ #app[data-scene="3"] .switch button[data-control=orbit]:lang(en){padding-inline:6px;font-size:13px}
+ #app[data-scene="3"] #actions button:lang(en){font-size:13px}
+ #app.isRecovery .probeTools{font-size:13px}
+}
+@media(max-width:380px){
+ #app[data-scene="3"] .switch button[data-control=orbit]{padding-inline:6px}
+ #app[data-scene="3"] .switch button[data-control=orbit]:lang(en){padding-inline:4px;font-size:12px}
+ #app.isRecovery #controls .controls-line{gap:5px}
+ #app[data-scene="3"] #actions:lang(en){gap:10px}
+}
+
+@media(max-width:510px){
+ #app.isRecovery .probeLine{flex-wrap:nowrap}
+ #app.isRecovery .probeLine button{font-size:13px;padding:4px 6px;gap:4px;flex:auto}
+ #app.isRecovery .probeLine b{font-size:15px;word-spacing:-.08em}
+ #app.isRecovery .probeTools{display:grid;grid-template-columns:auto auto minmax(40px,1fr) auto auto;gap:7px;width:min(100%,375px)}
+ .probeTools .select select{padding-left:6px;font-size:13px}
+ #app.isRecovery .probeTools #tolerance{width:100%}
+ #app.isRecovery .probeLine button span{width:13px;height:13px}
+ #app.isRecovery .probeLine button sub{font-size:.68em}
+ #app.isRecovery .equation small{font-size:13px}
+ #app.isRecovery .copy #actions{gap:13px}
+}
+@media(max-width:380px){
+ #app.isRecovery .probeLine button{padding-inline:3px;gap:3px;font-size:12px}
+ #app.isRecovery .probeLine b{font-size:14px}
+ #app.isRecovery .probeTools{gap:5px}
+ #app.isRecovery .probeTools label[for=tolerance]:lang(en){font-size:0}
+ #app.isRecovery .probeTools label[for=tolerance] span:lang(en){font-size:16px}
+}
+
+/* Squarefree products and a four-coordinate determinant example. */
+.productChoice{display:flex;align-items:center;flex-wrap:wrap;gap:9px;justify-content:space-between}
+.productEq{font:500 20px/1.55 var(--serif);margin:11px 0;text-align:center}
+.tupleStats{padding:7px 15px;background:#f1f6ff;border-left:3px solid var(--blue);font-variant-numeric:tabular-nums}
+.tupleStats>div{display:flex;align-items:center;gap:8px;justify-content:space-between;color:#385476;font-size:15px;line-height:1.65}
+.tupleStats strong{font-weight:600;color:#102d5a}
+.tupleStats>div:nth-child(2) strong{color:var(--blue)}
+.tupleStats>div:last-child strong{color:#006d5c}
+#tuplePlot{position:relative;width:100%;height:auto;display:block;aspect-ratio:620/316;margin-inline:auto;max-width:535px}
+.tupleSliders{padding:11px 0}
+.localPoint{display:grid;grid-template-columns:72px 1fr 88px;align-items:center;gap:16px;font-variant-numeric:tabular-nums}
+.localPoint b{color:var(--prime)}
+.localPoint output{font-weight:600;text-align:right;color:var(--prime)}
+.localPoint input[type=range]{width:100%}
+.localPoint input[type=range]::-webkit-slider-thumb{background:var(--prime)}
+.localPoint input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--prime) var(--progress),#dae3ed var(--progress))}
+.tupleResult{background:#f3f7fd;padding:13px 16px}
+.tupleResult b{display:block;text-align:center;font:600 20px/1.35 var(--serif);color:var(--blue2);overflow-wrap:anywhere}
+.tupleResult p{margin-top:6px}
+#volumeLab .quickChoice{justify-content:center}
+.volumeSquares{display:block;max-width:510px;margin:18px auto;width:100%;font:600 20px var(--sans)}
+@media(max-width:655px){
+ .productChoice{justify-content:center}
+ .productChoice .switch button{padding-inline:8px;min-width:35px;font-size:14px}
+ .tupleStats{padding:7px 9px}
+ .tupleStats>div{font-size:13px;gap:5px}
+ .tupleStats strong{text-align:right}
+ .localPoint{grid-template-columns:53px auto 62px;gap:8px;font-size:14px}
+ #volumeLab .quickChoice button{font-size:14px}
+ .tupleResult b{font-size:17px}
+ .productEq{font-size:17px}
+}
+
+.productContext{display:flex;align-items:center;justify-content:space-between;margin:9px 0 13px;gap:8px;flex-wrap:wrap}
+.productContext .productEq{margin:0}
+.blockScene{margin:8px auto 14px}
+#blockPlot{position:relative;width:100%;height:auto;max-width:558px;margin:auto}
+#blockValue{text-align:center;font:600 21px/1.4 var(--sans);font-variant-numeric:tabular-nums;color:var(--blue2);margin:9px auto 12px}
+.blockScene .controls-line{margin:10px auto 0}
+.blockScene #blockTime{width:min(52%,280px)}
+@media(max-width:655px){
+ .productContext{justify-content:center}
+ .productContext .switch button{height:32px;font-size:14px}
+ #blockValue{font-size:18px}
+}
+
+.lapNum{display:none}
+#actions button[data-panel=product]{gap:0}
+.productPrefix{white-space:pre}
+@media(max-width:378px){
+ .lapNum{display:inline}
+ .lapWord{display:none}
+ .productPrefix{display:none}
+ #app[data-scene="3"] .switch button[data-control=orbit]:lang(en){padding-inline:3px;letter-spacing:-.02em}
+ #app[data-scene="3"] #actions:lang(en){gap:0 9px}
+ #app[data-scene="3"] #actions button:lang(en){font-size:12px}
+ #app.isRecovery .eyebrow:lang(en){font-size:10px;letter-spacing:.07em;white-space:nowrap}
+ #app.isRecovery #summary{min-height:4.8em}
 }

@@ -150,7 +150,10 @@ function panel(kind){
    routes:['Joint measurements',tr('两次测量，能拼在一起吗？','What can two measurements reveal?')],
    map:['Langlands Atlas',tr('四个领域，一条线索','Four fields, one idea')],
    quiz:['Quick check',tr('三道题，看懂了多少？','Three questions')],
-   notes:inShadow()?['Frobenius · det',tr('整数怎样成为几何的影子？','How can geometry leave a number?')]:s.i===6&&s.ym==='field'?['Yang–Mills · SU(2)',tr('从一条边到质量间隙','From a single link to a mass gap')]:[slide.en,slide.note],
+   inverse:['Quantitative inverse Langlands',tr('多少个读数才够？','How many readings are enough?')],
+   product:['Chinese remainder theorem',tr('把几个素数乘起来','When primes multiply')],
+   volume:['Four dimensions',tr('一个 16，两种几何','Two geometries, one 16')],
+   notes:inRecovery()?['Frobenius · tr',tr('从素数的影子找回曲线','Recovering a curve from traces')]:inShadow()?['Frobenius · det',tr('整数怎样成为几何的影子？','How can geometry leave a number?')]:s.i===6&&s.ym==='field'?['Yang–Mills · SU(2)',tr('从一条边到质量间隙','From a single link to a mass gap')]:[slide.en,slide.note],
    verify:['Two laps',tr('转角能预测点数吗？','Can the angle predict a count?')],
    curves:['Elliptic curves',tr('三条曲线，怎样选？','Which curve should I choose?')],
    angles:['Frobenius angles',tr('同一素数，三条曲线','One prime, three curves')],
@@ -167,8 +170,12 @@ function panel(kind){
  }else if(kind==='map'){
    el.innerHTML='<div id="atlas">'+drawAtlas()+'</div><section id="mapcopy" aria-live="polite"></section><div class="foottools"><button data-panel="routes">'+icon('map')+tr('五条算术路线','Five research routes')+'</button><button data-panel="book">'+icon('book')+tr('术语与资料','Glossary and sources')+'</button><button data-panel="quiz">'+icon('check')+tr('三题自测','Quick quiz')+'</button></div>';
    showWorld(s.i<=1?0:s.i<=4?1:s.i===5||s.i===9?2:3);
+ }else if(kind==='inverse'){
+   el.innerHTML=PrimeRecovery.research(inRecovery()?s.recovery:PrimeRecovery.fresh('first',true))
+ }else if(kind==='product'||kind==='volume'){
+   PrimeProducts.open(el,kind)
  }else if(kind==='notes'){
-   el.innerHTML=(inShadow()?PrimeShadow.notes(s.p):s.i===6?YangMills.notes():[extraLessons()[s.i],...slide.detail]).map(([title,desc],i)=>'<section class="'+(i?'lesson':'worked')+'"><h3>'+title+'</h3><p>'+desc+'</p></section>').join('')+(inShadow()?PrimeShadow.citation():s.i===6?YangMills.citation():s.i===3?'<p class="orbit-link">'+cite('https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=9',tr('对照 Scholze 第 9 页的原图 ↗','See Scholze’s illustration on page 9 ↗'))+'</p>':'')+'<div class="foottools"><button data-panel="book">'+icon('book')+tr('术语与原文','Glossary and sources')+'</button><button data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button>'+(s.i<10?miniJump(s.i+1,tr('下一幕','Next scene')):'<button class="outline" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button>')+'</div>';
+   el.innerHTML=(inRecovery()?PrimeRecovery.notes(s.recovery):inShadow()?PrimeShadow.notes(s.p):s.i===6?YangMills.notes():[extraLessons()[s.i],...slide.detail]).map(([title,desc],i)=>'<section class="'+(i?'lesson':'worked')+'"><h3>'+title+'</h3><p>'+desc+'</p></section>').join('')+(inRecovery()?PrimeRecovery.links():inShadow()?PrimeShadow.citation()+'<div class="jumps"><button class="details" data-record="first">'+tr('反过来找曲线','Recover the curve')+'</button><button class="details" data-panel="volume">'+tr('四维的 16','16 in four dimensions')+'</button></div>':s.i===6?YangMills.citation():s.i===3?'<p class="orbit-link">'+cite('https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=9',tr('对照 Scholze 第 9 页的原图 ↗','See Scholze’s illustration on page 9 ↗'))+'</p>':'')+'<div class="foottools"><button data-panel="book">'+icon('book')+tr('术语与原文','Glossary and sources')+'</button><button data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button>'+(s.i<10?miniJump(s.i+1,tr('下一幕','Next scene')):'<button class="outline" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button>')+'</div>';
  }else if(kind==='curves'){
    el.innerHTML=whichCurve()
  }else if(kind==='verify'){
@@ -202,7 +209,7 @@ function routes(){
  row('OpenAI ATG · '+tr('共同截面','Common sections'),tr('给两个位置施加限制，先限制哪边、再沿哪边取截面，都要核实比较的是同一个对象。这样才能对同一个度数给出上下界。这里讨论算术张量几何，和前面的纯规范场构造是两项工作。','Restrict in one direction and take sections in the other. After reversing the construction, one must compare the same object to bound a single degree from both sides. This arithmetic tensor geometry argument is distinct from the pure gauge theory construction.'),'https://github.com/openai/math/blob/82134501e62799757b9ca899d24403885c3dd1bf/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/build/main.tex#L45809-L45868','OpenAI · '+tr('椭圆曲线与对称幂','Elliptic curves and symmetric powers'))+
  row('Le Blanc · '+tr('格与映射链','Lattices and maps'),tr('把一串整数格之间的映射保存在带分次的对象中，能读回每个映射。若只知道每个核的大小，丢掉的是哪些方向互相对应。','An encoding in a graded object can retain the maps along a chain of lattices. Keeping only the kernel sizes loses information about which directions correspond.'),'https://hexagonmath.org/pdf/2612.03516v1#page=25','Le Blanc · Thm. 10.4')+
  row('Gao · '+tr('恢复与稳定性','Recovery and stability'),tr('已知一批受误差影响的读数，还能判断目标量的符号吗？算术相交的研究比较两件事，恢复误差有多大，改变符号至少需要多大的扰动。','Can imperfect observations determine the sign of a quantity? The arithmetic intersection approach compares a recovery error with the smallest perturbation capable of flipping the sign.'),'../ATG/#map',tr('算术张量几何研究图','Arithmetic Tensor Geometry map'))+
- '</div><section class="lesson"><h3>'+tr('从多处回到一处','A local example')+'</h3><p>'+tr('Shurui Liu 的例子在同一个地方让同一参数取多个值。用交换映射 τ，能把上面的乘积迹写成 tr((A ⊗ B)τ)。这个恒等式不提供不同素数之间的天然换基。','In Shurui Liu’s local setting, several values belong to one parameter at a single place. With the swap map τ the trace of the product equals tr((A ⊗ B)τ). The identity alone supplies no common basis across different primes.')+' '+cite('https://srliu.com/math_papers/categorical_local_langlands.pdf#page=132','§8.1 · pp. 132–133')+'</p></section><div class="foottools"><button data-panel="map">'+icon('map')+tr('数学地图','Map')+'</button><button data-panel="compare">'+tr('比较两条曲线','Compare curves')+'</button></div>'
+ '</div><section class="lesson"><h3>'+tr('从多处回到一处','A local example')+'</h3><p>'+tr('Shurui Liu 的例子在同一个地方让同一参数取多个值。用交换映射 τ，能把上面的乘积迹写成 tr((A ⊗ B)τ)。这个恒等式不提供不同素数之间的天然换基。','In Shurui Liu’s local setting, several values belong to one parameter at a single place. With the swap map τ the trace of the product equals tr((A ⊗ B)τ). The identity alone supplies no common basis across different primes.')+' '+cite('https://srliu.com/math_papers/categorical_local_langlands.pdf#page=132','§8.1 · pp. 132–133')+'</p></section><div class="foottools"><button data-panel="map">'+icon('map')+tr('数学地图','Map')+'</button><button data-panel="compare">'+tr('比较两条曲线','Compare curves')+'</button><button data-record="first">'+tr('从影子重建','Recover a curve')+'</button></div>'
 }
 
 
@@ -280,7 +287,7 @@ function angles(p,focus=false){
  div.innerHTML='<div class="quickChoice"><span>p =</span>'+ps.map(k=>'<button data-angular="'+k+'" aria-pressed="'+(p===k)+'">'+k+'</button>').join('')+'</div>'+
    '<div aria-live="polite"><p>'+lead+'</p><div class="dials">'+cards+'</div><p class="conclusion">'+comment+'</p></div>'+
    '<section class="lesson"><h3>'+tr('用计算器核对','Check on a calculator')+'</h3><p>'+tr('先算 aₚ = p + 1 − N，再算 θ = arccos(aₚ / (2√p))。角度取 0° 到 180°。点选表盘，回到对应的闭轨。','Compute aₚ = p + 1 − N, then θ = arccos(aₚ / (2√p)). Choose angles between 0° and 180°. Select a dial to follow that orbit.')+'</p></section>'+
-   '<div class="foottools"><button data-shadow-prime="'+p+'">'+tr('看三维影子','See the 3D shadow')+'</button><button data-panel="compare">'+tr('核对两条曲线的点数','Check two point counts')+'</button><button data-panel="notes">'+tr('看推导','How it works')+'</button></div>';
+   '<div class="foottools"><button data-shadow-prime="'+p+'">'+tr('看三维影子','See the 3D shadow')+'</button><button data-record="first">'+tr('反过来重建','Recover a curve')+'</button><button data-panel="compare">'+tr('核对两条曲线的点数','Check two point counts')+'</button><button data-panel="notes">'+tr('看推导','How it works')+'</button></div>';
  if(focus)div.querySelector('[data-angular][aria-pressed=true]')?.focus({preventScroll:true})
 }
 

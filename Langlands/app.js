@@ -21,13 +21,14 @@ const icon=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="current
 $$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 const app=$('#app'),plot=$('#plot'),chapters=$('#chapters'),dlg=$('#drawer'),player=$('#director');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,shadow:PrimeShadow.fresh(),orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',travel:35,level:2,
+const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,shadow:PrimeShadow.fresh(),recovery:PrimeRecovery.fresh(),orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',travel:35,level:2,
   ym:'loops',field:FieldCube.fresh(null,motion.matches),mesh:16,cut:0,mixing:50,threshold:20,delay:20,gapRun:false,
   angle:60,boundary:0,higgs:0,latitude:65,paths:2,q:3,dual:'both',
   tilt:.595,roll:-.355,spin:0,clock:0,rotating:!motion.matches,playing:false,
   timed:false,voice:false,at:0,cue:-1,done:false};
 let gapStep=0,slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=null;
 const tr=(zh,en)=>s.en?en:zh;
+const inRecovery=()=>s.i===3&&s.orbit===5;
 const inShadow=()=>s.i===3&&s.orbit===4;
 const inCube=()=>s.i===6&&s.ym==='field';
 const scenes=()=>s.en&&typeof storyEN!=='undefined'?story.map((v,j)=>({...v,...storyEN[j]})):story;
@@ -102,8 +103,9 @@ function controlMarkup(){
    const meta='<button class="whichCurve" data-panel="curves" aria-haspopup="dialog" title="'+t('这三条曲线是什么？','Which curve is which?')+'"><span>'+curveUse(s.curve)+'</span><span class="math">'+activeCurve().eq+'</span><b aria-hidden="true">?</b></button>';
    let tools=wrap(choose+'<span class="math">p =</span>'+switcher('p',primes,t('素数','Prime'),true));
    if(s.i===3){
-     const opts=[[1,t('一圈','One lap')],[2,t('两圈','Two laps')],[3,t('多素数','Linked<span class="orbitSuffix"> orbits</span>')],[4,t('三维影子','3D shadow')]];
+     const opts=[[1,t('一圈','<span class="lapWord">One lap</span><span class="lapNum">1 lap</span>')],[2,t('两圈','<span class="lapWord">Two laps</span><span class="lapNum">2 laps</span>')],[3,t('多素数','Linked<span class="orbitSuffix"> orbits</span>')],[4,t('<span class="orbitSuffix">三维</span>影子','<span class="orbitSuffix">3D </span>Shadow')],[5,t('重建','Recover')]];
      const nav=wrap(switcher('orbit',opts,t('闭轨图','Orbit view'))+'<button class="mini" id="orbit-toggle"></button>');
+     if(inRecovery())return nav+PrimeRecovery.controls(s.recovery);
      if(inShadow())return nav+PrimeShadow.controls(s.shadow,primes,s.p);
      tools=nav+tools
    }
@@ -154,7 +156,7 @@ function readout(){
  if(s.i===5)$('#summary').innerHTML=s.loop==='dictionary'?slide.text:s.loop==='space'?T('上图是一条曲线。把各点的向量空间沿它拼起来，得到一个丛 B。下图每个点代表一个丛。只在 x 处做修改，可以从 B 走到不同的 B′。','The top picture is a curve. Fitting vector spaces together along it gives a bundle B. Below, each dot represents a bundle. Changing B at x alone leads to different bundles B′.'):T('环面上每个点都带一条复直线。局部系统规定沿蓝圈搬运一周乘 i，沿红圈乘 −1。试着让同一向量走两圈。','Attach a complex line at each point of a torus. This local system multiplies by i on a blue lap and by −1 on a red lap. Try two laps.');
  if(s.i===7)$('#summary').innerHTML=s.boundary===2?T('沿一个小方格依次乘四个 SU(2) 矩阵，得到 U。它的两个特征值转角相反。取迹、除以二，再用一减去它，就得到单个方格的 Wilson 项。','Multiply the four SU(2) matrices around one square to get U. Its two eigenvalues have opposite angles. Subtract half the trace from one to get the Wilson term for this square.'):slide.text;
  if(s.i===8)$('#summary').innerHTML=s.higgs===2?T('回到丛的参数空间。每次修改给出一个丛 B′。层 ℱ 在每个 B′ 上都有数据。把它们收集起来，就得到 Hecke 操作在起点 B 的结果。','Return to the space of bundles. Each modification gives a bundle B′ with data from the sheaf ℱ. Gathering those data gives the Hecke result at B.'):slide.text;
- const model=inShadow()?PrimeShadow.description(s.shadow,s.p):null;
+ const model=inRecovery()?PrimeRecovery.description(s.recovery):inShadow()?PrimeShadow.description(s.shadow,s.p):null;
  if(s.i===3){
    const title=model?model.title:slide.title;
    const tag=model?model.label:slide.en;
@@ -162,7 +164,8 @@ function readout(){
    if($('#title').innerHTML!==title)$('#title').innerHTML=title;
    if($('#overline').textContent!==tag)$('#overline').textContent=tag;
    if($('#summary').innerHTML!==summary)$('#summary').innerHTML=summary;
-   if(model){
+   if(inRecovery())PrimeRecovery.update(s.recovery,model.r);
+   if(inShadow()){
      PrimeShadow.updateTime(s.shadow,s.p);
      $$('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',String(s.shadow.view===b.dataset.camera)))
    }
@@ -172,10 +175,12 @@ function readout(){
  else $('#equation').innerHTML='';
  if(s.i===3){
     const more=$('#actions button:nth-child(2)');
-    more.dataset.panel=s.orbit===2?'verify':'angles';
-    more.innerHTML=icon(s.orbit===2?'check':'more')+(s.orbit===2?T('直接数点','Check the count'):T('比较转角','Compare angles'));
+    more.dataset.panel=inRecovery()?'inverse':s.orbit===2?'verify':'angles';
+    const math=$('#actions [data-panel=product]');
+    if(math)math.hidden=s.timed;
+    more.innerHTML=inRecovery()?icon('more')+T('定量逆问题','Inverse problem'):icon(s.orbit===2?'check':'more')+(s.orbit===2?T('直接数点','Check the count'):T('比较转角','Compare angles'));
  }
- if(s.i===3&&$('#orbit-toggle')){const bt=$('#orbit-toggle');bt.innerHTML=icon(s.orbitStatic?'play':'pause');mkLabel(bt,model?(s.orbitStatic?T('播放三维变化','Play the transformation'):T('暂停三维变化','Pause the transformation')):s.orbitStatic?T('播放闭轨','Animate orbits'):T('暂停闭轨','Pause orbits'))}
+ if(s.i===3&&$('#orbit-toggle')){const bt=$('#orbit-toggle');bt.innerHTML=icon(s.orbitStatic?'play':'pause');mkLabel(bt,inRecovery()?(s.orbitStatic?(s.recovery.resume?T('继续重建','Resume recovery'):T('从头播放重建','Replay recovery')):T('暂停重建','Pause recovery')):model?(s.orbitStatic?T('播放三维变化','Play the transformation'):T('暂停三维变化','Pause the transformation')):s.orbitStatic?T('播放闭轨','Animate orbits'):T('暂停闭轨','Pause orbits'))}
  if($('#slider-display')){
     const value=num(s.travel/100,2)+T(' 圈',s.travel===100?' lap':' laps');
     $('#slider-display').textContent=value;
@@ -213,10 +218,11 @@ function controls(){
  plot.className=s.i===0&&!(s.timed&&s.cue>=0&&s.cue<3)?'drag':s.i===1||s.i===2||(s.i===3&&s.orbit===3)||(s.i===8&&s.higgs!==2)?'selectable':'';
  app.classList.toggle('isCube',inCube());
  app.classList.toggle('isShadow',inShadow());
- if(inShadow())plot.className='drag';
+ app.classList.toggle('isRecovery',inRecovery());
+ if(inShadow()||inRecovery())plot.className='drag';
  if(s.i===6&&s.ym==='gap')plot.className='scrub';
  if(inCube())plot.className='cube';
- plot.tabIndex=s.i<=2||(s.i===3&&s.orbit===3)||inShadow()||inCube()?0:-1;
+ plot.tabIndex=s.i<=2||(s.i===3&&s.orbit===3)||inShadow()||inRecovery()||inCube()?0:-1;
  readout()
 }
 function scene(switchPage=true){
@@ -226,6 +232,7 @@ function scene(switchPage=true){
  $('#actions').innerHTML=s.i===0?'<button class="primary" id="watch">'+icon('play')+tr('播放导览','Play tour')+'<span>'+time(duration)+'</span></button><button class="outline" id="explore">'+tr('逐幕探索','Explore')+'</button>':
   '<button class="details" data-panel="notes" aria-haspopup="dialog">'+icon('book')+tr('看推导','How it works')+'</button>'+
   (s.i===3?'<button class="details" data-panel="angles" aria-haspopup="dialog">'+icon('more')+tr('比较转角','Compare angles')+'</button>':[1,2].includes(s.i)?'<button class="details" data-panel="compare">'+icon('more')+tr('对比 B 和 C','Compare B and C')+'</button>':s.i===10?'<button class="details" data-panel="quiz">'+icon('check')+tr('三题自测','Quick quiz')+'</button>':[4,5,7].includes(s.i)?'<button class="details" data-panel="eigen">'+icon('more')+tr('特征值','Eigenvalues')+'</button>':'');
+ if(s.i===3)$('#actions').insertAdjacentHTML('beforeend','<button class="details" data-panel="product" aria-haspopup="dialog" hidden>'+tr('素数相乘','<span class="productPrefix">Prime </span>Products')+'</button>');
  if(s.i===0&&s.timed)$('#watch').hidden=true;
  if(s.i===6)$('#actions').insertAdjacentHTML('beforeend','<button class="details" id="gap-link">'+icon('more')+tr('质量间隙','Mass gap')+'</button>');
  controls();
@@ -243,8 +250,9 @@ function scene(switchPage=true){
 }
 function url(update=true){
  let arr=[story[s.i].id];if(s.en)arr.unshift('en');
- if(s.i>=1&&s.i<=4&&!(s.curve==='book'&&s.p===5))arr.push(s.curve,String(s.p));
- if(inShadow()){
+ if(s.i>=1&&s.i<=4&&!inRecovery()&&!(s.curve==='book'&&s.p===5))arr.push(s.curve,String(s.p));
+ if(inRecovery())arr.push(...PrimeRecovery.anchor(s.recovery,s.orbitStatic));
+ else if(inShadow()){
     arr.push('shadow');
     if(s.shadow.view!=='space')arr.push(s.shadow.view);
     if(s.orbitStatic&&!s.timed)arr.push('t'+Math.round(s.shadow.t*1000))
@@ -264,7 +272,7 @@ function url(update=true){
  if(s.i===10&&s.dual==='result')arr.push('copies');
  if(dlg.open){
    if(s.i===0)arr.pop();
-   arr.push(dlg.dataset.mode)
+   arr.push(...PrimeProducts.anchor(dlg.dataset.mode),dlg.dataset.mode)
  }
  const hash='#'+arr.join('/');
  if(dlg.open)dlg.dataset.openHash=hash;
@@ -273,13 +281,16 @@ function url(update=true){
 function locationState(){
  let a=location.hash.slice(1).split('/');
  s.en=a[0]==='en';if(s.en||a[0]==='zh')a.shift();
- const name=['map','eigen','notes','book','quiz','routes','compare','curves','angles','verify'].includes(a[a.length-1])?a.pop():null;
+ const name=['map','eigen','notes','book','quiz','routes','compare','curves','angles','verify','inverse','product','volume'].includes(a[a.length-1])?a.pop():null;
+ PrimeProducts.restore(name==='product'||name==='volume'?a:[]);
  const idx=story.findIndex(k=>k.id===a[0]);
  s.i=Math.max(0,idx);s.at=story[s.i].start;s.cue=-1;s.done=false;
  if(s.i===3){
     const view=a[a.length-1];
-    s.orbit=a.includes('shadow')?4:view==='twice'?2:view==='all'?3:1;s.orbitTime=0;s.orbitStatic=motion.matches;
-    if(inShadow()){
+    s.orbit=a.includes('recover')?5:a.includes('shadow')?4:view==='twice'?2:view==='all'?3:1;s.orbitTime=0;s.orbitStatic=motion.matches;
+    if(inRecovery()){
+      const parsed=PrimeRecovery.parse(a,motion.matches);s.recovery=parsed.f;s.orbitStatic=parsed.fixed
+    }else if(inShadow()){
       s.shadow=PrimeShadow.fresh(a.includes('overlay')?'overlay':a.includes('top')?'top':'space');
       if(/^t\d{1,4}$/.test(view)){s.orbitStatic=true;PrimeShadow.seek(s.shadow,+view.slice(1)/1000)}
     }
@@ -328,6 +339,7 @@ function change(k,v,keep=false){
  }
  if(s.i===3){
    s.orbitTime=0;
+   if(k==='orbit'&&v===5){s.recovery=PrimeRecovery.fresh('first',motion.matches);s.orbitStatic=motion.matches}
    if(k==='orbit'&&v===4){s.shadow=PrimeShadow.fresh();s.orbitStatic=motion.matches}
    if(k==='p'&&inShadow())PrimeShadow.seek(s.shadow,1)
  }
@@ -495,15 +507,19 @@ function animate(now){
    }
  }
  const orbital=s.i===3&&!s.orbitStatic&&!s.timed;
+ const transitioning=inRecovery()&&!s.recovery.resume&&s.recovery.age<2;
  const cameraMoving=inShadow()&&s.shadow.move!==null;
  if(inShadow()&&(orbital||cameraMoving)){
    PrimeShadow.advance(s.shadow,dt,orbital);
    PrimeShadow.updateTime(s.shadow,s.p);
    drawing=true
+ }else if(inRecovery()&&(orbital||transitioning)){
+   if(PrimeRecovery.advance(s.recovery,dt,orbital,motion.matches))readout();
+   drawing=true
  }else if(orbital)s.orbitTime+=dt;
  const cycling=inCube()&&!s.timed&&s.field.run;
  if(cycling&&FieldCube.advance(s.field,dt))readout();
- const looping=orbital||cameraMoving||cycling||(!motion.matches||s.i===0&&s.rotating)&&(
+ const looping=orbital||cameraMoving||transitioning||cycling||(!motion.matches||s.i===0&&s.rotating)&&(
      (s.i===0&&s.rotating&&!drag)||(s.i===5&&s.loop==='space')||(s.i===6&&s.ym==='loops')||[2,7,8,9,10].includes(s.i));
  if(looping){
    s.clock+=dt;
@@ -544,6 +560,21 @@ document.addEventListener('click',e=>{
  if(b.matches('a.brand')){e.preventDefault();jump(0);return}
  const d=b.dataset;
  if(d.jump!=null){jump(+d.jump);return}
+ if(d.productChoice!=null||d.volumeChoice!=null){PrimeProducts.choose(b);return}
+ if(d.record){
+    if(dlg.open)dlg.close();
+    if(s.i!==3)jump(3);
+    if(!inRecovery())change('orbit',5);
+    s.recovery=PrimeRecovery.fresh(d.record,true);updateRecovery();return
+ }
+ if(d.measure!=null||b.id==='checkFive'||b.id==='recoverHome'){
+    const f=s.recovery;
+    if(b.id==='recoverHome')PrimeRecovery.reset(f);
+    else if(d.measure!=null)PrimeRecovery.set(f,f.mask^(1<<Number(d.measure)),false,motion.matches);
+    else if(f.record==='mixed')s.recovery=PrimeRecovery.fresh('first',true);
+    else PrimeRecovery.set(f,f.mask,!f.test,motion.matches);
+    updateRecovery();return
+ }
  if(d.shadowPrime!=null){
     if(dlg.open)dlg.close();
     if(s.i!==3)jump(3);
@@ -597,7 +628,11 @@ document.addEventListener('click',e=>{
  case 'voice':quiet();s.voice=!s.voice;updateVoice();if(s.playing)speak();else if(s.voice)play();break;
  case 'orbit-toggle':{
    const fixed=s.orbitStatic;halt(true);s.orbitStatic=!fixed;
-   if(inShadow()){
+   if(inRecovery()){
+     if(!s.orbitStatic&&!s.recovery.resume)PrimeRecovery.replay(s.recovery,motion.matches);
+     s.recovery.resume=s.orbitStatic;
+     url()
+   }else if(inShadow()){
      if(!s.orbitStatic&&s.shadow.t===1)PrimeShadow.seek(s.shadow,0);
      url()
    }
@@ -612,9 +647,15 @@ document.addEventListener('click',e=>{
 $('#controls').addEventListener('change',e=>{
  if(e.target.dataset.slider||e.target.id==='shadowSeek')url();
  if(e.target.id==='shadowPrime'){change('p',+e.target.value);refresh()}
+ if(e.target.id==='observation'){
+   s.recovery=PrimeRecovery.fresh(e.target.value,true);updateRecovery();return
+ }
  if(e.target.id==='curvePick'){change('curve',e.target.value);refresh()}
 });
 $('#controls').addEventListener('input',e=>{
+ if(e.target.id==='tolerance'){
+   s.recovery.eps=Number(e.target.value);s.recovery.test=false;updateRecovery();return
+ }
  if(e.target.id==='shadowSeek'){
    if(s.timed)halt(true);
    s.orbitStatic=true;PrimeShadow.seek(s.shadow,+e.target.value/1000);readout();refresh();return
@@ -626,6 +667,10 @@ $('#seek').addEventListener('input',e=>{
  if(s.i===0)$('#actions').hidden=true;
  $('.subtitles').hidden=false;film(at,true);playbackButtons();refresh()
 });
+function updateRecovery(announce=true){
+ halt(true);s.orbitStatic=true;s.recovery.resume=false;readout();url();refresh();
+ if(announce)$('#status').textContent=$('#equation').innerText
+}
 function updateCube(announce=true){
  readout();url();refresh();
  if(announce)$('#status').textContent=s.field.selected>=0?plot.getAttribute('aria-label'):$('#equation').textContent
@@ -639,6 +684,11 @@ function cubeView(yaw,pitch){
 }
 plot.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary)return;
+ if(inRecovery()){
+   const f=s.recovery;
+   drag={recover:true,id:e.pointerId,x:e.clientX,y:e.clientY,yaw:f.yaw,pitch:f.pitch};
+   plot.setPointerCapture(e.pointerId);updateRecovery(false);return
+ }
  if(inShadow()){
    if(s.timed)halt(true);
    const f=s.shadow;
@@ -673,6 +723,11 @@ plot.addEventListener('pointermove',e=>{
    if(hover!==s.field.hover){s.field.hover=hover;refresh()}
  }
  if(drag&&drag.id===e.pointerId){
+   if(drag.recover){
+     if(!inRecovery())return;
+     PrimeRecovery.turn(s.recovery,drag.yaw+(e.clientX-drag.x)*.011,drag.pitch+(e.clientY-drag.y)*.009);
+     refresh();return
+   }
    if(drag.shadow){
      if(!inShadow())return;
      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
@@ -707,7 +762,7 @@ plot.addEventListener('pointerleave',()=>{
 function endDrag(e){
  if(!drag||drag.id!==e.pointerId)return;
  const last=drag;drag=null;
- if(last.shadow)return;
+ if(last.shadow||last.recover)return;
  if(last.cube&&inCube()){
    if(!last.moved&&e.type==='pointerup'){
      if(last.edge>=0)chooseFlux(s.field.mask^(1<<last.edge));
@@ -736,6 +791,14 @@ plot.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||dlg.open||e.target.matches('input,select,textarea'))return;
  if(e.target===plot){
+   if(inRecovery()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home',' '].includes(e.key)){
+     e.preventDefault();
+     if(e.key===' '){$('#orbit-toggle').click();return}
+     const f=s.recovery;
+     if(e.key==='Home')PrimeRecovery.reset(f);
+     else PrimeRecovery.turn(f,f.yaw+(e.key==='ArrowLeft'?-.13:e.key==='ArrowRight'?.13:0),f.pitch+(e.key==='ArrowUp'?-.105:e.key==='ArrowDown'?.105:0));
+     updateRecovery(false);return
+   }
    if(inShadow()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home',' '].includes(e.key)){
      e.preventDefault();
      if(e.key===' '){$('#orbit-toggle').click();return}
