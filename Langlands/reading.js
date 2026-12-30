@@ -27,9 +27,9 @@ const extraLessons=()=>[
  [tr('先走两圈','Walk both loops'),tr('一个复数乘以 i 会转 90°，乘以 −1 会转 180°。从 1 出发，蓝红各走一圈，结果是 −i。这里一维复向量的搬运只取决于路径在固定端点下怎样绕行。','Multiplying a complex number by i rotates it through 90°. Multiplying by −1 adds 180°. Starting at 1 and completing each loop once gives −i. Deforming the path while fixing the ends does not change this transport.')],
  [tr('把长度除以格距','Divide length by grid spacing'),tr('红环每边长 1，格距为 1/4 时，每边走 4 步。走完四边共 16 步。如果每一段都对应一个矩阵，按顺序相乘就要用 16 个矩阵。','Take a red side of length 1. At spacing 1/4 it takes four steps to cross, so the whole path takes sixteen. Assign a matrix to each step and the transport uses a product of sixteen matrices.')],
  [tr('迹为零，矩阵还可逆吗？','Can a zero-trace matrix be invertible?'),tr('看对角矩阵 diag(i, −i)。两项相加等于零，两项相乘等于 1。前者是迹，后者是行列式。你可以在图中把相位拖到 90° 验证。','Take the diagonal matrix diag(i, −i). The sum of its entries on the diagonal is zero. Their product is 1. The first is the trace, the second the determinant. Set the phase to 90° to check.')],
- [tr('什么方向能留下来？','Which directions survive?'),tr('取 Φ = diag(2, 3)。方向 (1,1) 被送到 (2,3)，偏离了原来的直线。坐标轴 e₁、e₂ 却各自不动。这正是学过的特征向量问题。','Use Φ = diag(2, 3). It sends (1, 1) to (2, 3), off the initial line. Each coordinate axis stays put. This is exactly the eigenvector problem from linear algebra.')],
+ [tr('什么方向能留下来？','Which directions survive?'),tr('取 Φ = diag(2, 1)。方向 (1,1) 被送到 (2,1)，偏离了原来的直线。两条坐标轴却各自保持不变。这正是学过的特征向量问题。','Use Φ = diag(2, 1). It sends (1, 1) to (2, 1), off the initial line. Each coordinate axis stays put. This is exactly the eigenvector problem from linear algebra.')],
  [tr('为什么是四条直线？','Why four lines?'),tr('把坐标限制为 0、1、2，并在模 3 下计算。九个向量里有八个非零，每条过原点的直线占两个。8 ÷ 2 = 4，正好是三种斜率加一条竖线。','Use coordinates 0, 1 and 2 modulo 3. Eight of the nine vectors are nonzero, and each line through zero accounts for two. Eight divided by two gives four lines, one for each slope and the vertical.')],
- [tr('读懂右边的张量积','Read the tensor product'),tr('若纤维 ℒₓ 是二维的，选一组基后，可以把右边看成同一个层的两份副本。换一组基，副本之间会混合。保留整个纤维，才能记录这种混合。','If the fiber ℒₓ has dimension two, choosing a basis lets you picture the right-hand side as two copies of the same sheaf. A new basis mixes them. Keeping the fiber records how this happens.')]
+ [tr('读懂右边的张量积','Read the tensor product'),tr('选一组基 e₁、e₂，把纤维拆成两条直线的直和 ℒₓ = ℂe₁ ⊕ ℂe₂。张量积对直和有分配律。选定 e₁ 后，ℂe₁ ⊗ ℱ 给出一份 ℱ，另一条直线也给出一份。换基会混合这两份。把绕圈矩阵由 diag(i, −i) 换成单位矩阵，迹从 0 变成 2，副本仍是两份。','Choose a basis and split the fiber into lines, ℒₓ = ℂe₁ ⊕ ℂe₂. Tensoring distributes over direct sums. With e₁ chosen, ℂe₁ ⊗ ℱ gives one copy of ℱ. The second line gives another. Changing basis mixes the copies. Replace diag(i, −i) by the identity. The trace changes from 0 to 2, but the two copies remain.')]
 ];
 function miniJump(j,txt){return '<button class="outline" data-jump="'+j+'">'+(txt||scenes()[j].tab)+'</button>'}
 function drawAtlas(){
@@ -79,11 +79,14 @@ function comparison(p){
 }
 function questions(){return [
  {q:tr('曲线 B 在模 13 时连无穷远点共有 10 个点。对应的模形式是 f。T₁₃f 等于什么？','Curve B has 10 points modulo 13, including infinity. If f is its modular form, what is T₁₃f?'),options:['10f','4f','−2f'],ans:1,why:tr('特征值是 13 + 1 − 10 = 4。所以 T₁₃f = 4f。','The eigenvalue is 13 + 1 − 10 = 4, so T₁₃f = 4f.'),back:2},
- {q:tr('二维纤维绕圈后给出 diag(i, −i)，迹为零。选好基后，几何 Hecke 作用在对应的非零特征层 ℱ 上得到什么？','A two-dimensional fiber returns with matrix diag(i, −i), of trace zero. After choosing a basis, what does geometric Hecke give on its nonzero eigensheaf ℱ?'),options:['0','ℱ','ℱ ⊕ ℱ'],ans:2,why:tr('乘进来的是整个二维纤维，选基后得到两份。零是绕圈矩阵的迹。','The entire two-dimensional fiber enters. A basis gives two copies. Zero was the trace of a transport matrix.'),back:10},
+ {q:tr('二维纤维绕圈后给出 diag(i, −i)，迹为零。选好基后，几何 Hecke 作用在对应的非零特征层 ℱ 上得到什么？','A two-dimensional fiber returns with matrix diag(i, −i), of trace zero. After choosing a basis, what does geometric Hecke give on its nonzero eigensheaf ℱ?'),options:['0','ℱ','ℱ ⊕ ℱ'],ans:2,why:tr('零是矩阵的迹。即使换成单位矩阵，迹变成 2，纤维仍是二维。每个基向量对应一份 ℱ。','Zero is the trace. For the identity the trace becomes 2, yet the fiber still has two dimensions. Each basis vector gives one copy of ℱ.'),back:10},
  {q:tr('固定曲线上的点 x。从丛 B 出发做所有允许的修改，Hecke 操作要收集什么？','Fix x on the curve and make all allowed modifications of a bundle B. What does the Hecke operation collect?'),options:[tr('各个 ℱ(B′)','Data ℱ(B′)'),tr('附近各点的坐标','Nearby coordinates'),tr('一次绕圈的迹','A loop trace')],ans:0,why:tr('x 规定在哪里修改。沿每种修改去取得到的丛 B′ 上的数据，再把数据收回到起点 B。','The point x specifies where to modify B. For each modification, take the sheaf data at the resulting B′ and gather them back at B.'),back:8}
 ]}
+// Revisiting a diagram or translating a question should not erase an attempt.
+const attempts=new Map();
 function answer(b){
  const j=Number(b.dataset.test),question=questions()[j],group=b.closest('.quiz-item');
+ attempts.set(j,Number(b.dataset.option));
  const good=Number(b.dataset.option)===question.ans;
  group.querySelectorAll('button[data-test]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
  group.dataset.result=good?'good':'bad';
@@ -92,7 +95,7 @@ function answer(b){
  $('#score').textContent=score+' / 3'+(score===3?tr('　全部答对','  ·  All correct'):'')
 }
 function quiz(){
- return questions().map((q,j)=>'<section class="quiz-item"><h3>'+q.q+'</h3><div class="quickChoice">'+q.options.map((a,k)=>'<button data-test="'+j+'" data-option="'+k+'" aria-pressed="false">'+a+'</button>').join('')+'<button class="details" data-revisit="'+q.back+'">'+tr('看图','Revisit')+'</button></div><p class="answer" aria-live="polite"></p></section>').join('')+'<div class="jumps"><span id="score" role="status">0 / 3</span>'+miniJump(0,tr('回到序幕','Back to start'))+'</div><section class="lesson"><h3>'+tr('合上页面，自己讲一遍','Close the page and explain')+'</h3><p>'+tr('为什么一个迹可能丢掉信息？从函数换到层，特征方程里什么保留下来，什么换成了向量空间？','What can a trace forget? When a function becomes a sheaf, what survives in the eigenvalue equation and what becomes a vector space?')+'</p></section>'
+ return questions().map((q,j)=>'<section class="quiz-item"><h3>'+q.q+'</h3><div class="quickChoice">'+q.options.map((a,k)=>'<button data-test="'+j+'" data-option="'+k+'" aria-pressed="false">'+a+'</button>').join('')+'<button class="details" data-revisit="'+q.back+'">'+tr('看图','Revisit')+'</button></div><p class="answer" aria-live="polite"></p></section>').join('')+'<div class="jumps"><span id="score" role="status">0 / 3</span>'+'<button class="details" id="retryQuiz">'+tr('重做','Try again')+'</button>'+miniJump(0,tr('回到序幕','Back to start'))+'</div><section class="lesson"><h3>'+tr('合上页面，自己讲一遍','Close the page and explain')+'</h3><p>'+tr('为什么一个迹可能丢掉信息？从函数换到层，特征方程里什么保留下来，什么换成了向量空间？','What can a trace forget? When a function becomes a sheaf, what survives in the eigenvalue equation and what becomes a vector space?')+'</p></section>'
 }
 
 
@@ -185,9 +188,12 @@ function panel(kind){
  }else if(kind==='compare'){
    el.innerHTML='<div id="compare-content"></div>';
    comparison(31)
- }else if(kind==='quiz')el.innerHTML=quiz();
+ }else if(kind==='quiz'){
+   el.innerHTML=quiz();
+   for(const [j,k] of attempts)answer(el.querySelector('[data-test="'+j+'"][data-option="'+k+'"]'));
+ }
  else{
-   el.innerHTML='<p class="intro">'+tr('从矩阵的特征值开始，只需要微积分、复数和线性代数。每一幕的「看推导」都附有一个能手算的例子。','Basic calculus, complex numbers and linear algebra are enough to start. Each “How it works” opens with a calculation you can do by hand.')+'</p><div class="jumps">'+'<button class="outline" data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button><button class="outline" data-panel="map">'+tr('数学地图','Open map')+'</button><button class="details" data-panel="routes">'+tr('五条算术路线','Research routes')+'</button><button class="details" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button></div><h3 class="section-head">'+tr('随手查词','Glossary')+'</h3><div class="glossary">'+basics()+'</div>'+refs()+'<p class="credits">'+tr('左右方向键切换章节，K 键播放或暂停。提供本机语音的浏览器还可朗读字幕。','Use the left and right keys to move between scenes. K plays or pauses the guide. Caption narration is available in browsers with a local voice for this language.')+'</p>'
+   el.innerHTML='<p class="intro">'+tr('从矩阵的特征值开始，只需要微积分、复数和线性代数。每一幕的「看推导」都附有一个能手算的例子。','Basic calculus, complex numbers and linear algebra are enough to start. Each “How it works” opens with a calculation you can do by hand.')+'</p><div class="jumps">'+'<button class="outline" data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button><button class="outline" data-panel="map">'+tr('数学地图','Open map')+'</button><button class="details" data-panel="routes">'+tr('五条算术路线','Research routes')+'</button><button class="details" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button></div><h3 class="section-head">'+tr('随手查词','Glossary')+'</h3><div class="glossary">'+basics()+'</div>'+refs()+'<section class="references"><h3>'+tr('下载导览录音','Download the audio tour')+'</h3><a href="./audio/tour-zh.mp3" download>普通话 · MP3 · 08:00</a><a href="./audio/tour-en.mp3" download>English · MP3 · 08:00</a></section><p class="credits">'+tr('左右方向键切换章节，K 键播放或暂停。点 1× 可调速，点扬声器可以静音。普通话和英语旁白由 ElevenLabs 合成。','Use the arrow keys to change scenes and K to play or pause. Change speed with 1× and mute with the speaker. Mandarin and English narration generated with ElevenLabs.')+'</p>'
  }
  if(!dlg.open)dlg.showModal();url();$('#close').focus({preventScroll:true});dlg.scrollTop=0;el.scrollTop=0;
 }

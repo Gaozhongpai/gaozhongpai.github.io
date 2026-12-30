@@ -211,7 +211,7 @@ const Figures = (() => {
    formula(points.length,X,135,40,B);
    caption(tr('无穷远点','At infinity'),X,191);
    formula('+ 1',X,229,36,R);
-   if(!s.timed||s.cue>=4){
+   if(!s.timed||s.cue>=3){
      const trace=p-points.length;
      line(X-64,270,X+64,270,G,1);
      caption('Frobenius',X,304,K);
@@ -301,7 +301,10 @@ const Figures = (() => {
    const a=Models.count(s.curve,p).a;
    const im=Math.sqrt(4*p-a*a)/2;
    const z=(a?fmt(a/2)+' ':'')+'± '+(Number.isInteger(im)?fmt(im):'√'+(4*p-a*a)+' / 2');
-   formula(laps===1?'α, β = '+z+' i':'α² + β² = '+fmt(a*a-2*p),380,483,27,K);
+   if(laps===1){
+     formula('α, β = '+z+' i',380,452,30,K);
+     formula('α + β = '+fmt(a)+'         αβ = '+p,380,496,27,D)
+   }else formula('α² + β² = '+fmt(a*a-2*p),380,483,27,K);
  }
  function archipelago(s,t){
    const ps=[5,13,31];if(!ps.includes(s.p))ps[1]=s.p;
@@ -660,6 +663,7 @@ const Figures = (() => {
      stroke3(u=>surface(tau*u,phi),105,true)
    } else{halo(top[0],top[1],B,8);halo(bot[0],bot[1],B,8)}
    halo(p[0],p[1],R,8);path([p,[514,p[1]],[546,228]],R,1.7,[5,5]);
+   if(s.higgs)formula('Φ = diag(2, 1)',617,99,29,D);
    caption(s.higgs?tr('不变方向','Invariant lines'):tr('可选方向','All directions'),617,161);
    formula(s.higgs?'{ e₁ , e₂ }':'ℂℙ¹',617,220,39,D);
    caption(s.higgs?tr('只剩两条','Two choices'):tr('整颗球面','A whole sphere'),617,284,K);
@@ -671,7 +675,7 @@ const Figures = (() => {
    const center=n%2===0?265:80+((Math.ceil(n/2)*q-.5)*370/(n*q));
    const hot=s.paths===3;
    caption(tr('起点','Start'),x0,29);caption(tr('第一次修改','First modification'),x1,29);
-   if(steps===2)caption(tr('终格','End'),x2,29);
+   if(steps===2)caption(tr('终点','End'),x2,29);
    for(let i=0;i<n;i++){
      const y=midY(i),path1=[[x0,Y],[x0+74,Y],[x1-82,y],[x1,y]];
      curve(path1,hot?'#8eaddd':B,2.5);
@@ -756,7 +760,7 @@ const Figures = (() => {
    const rows=[
      [tr('素数','Prime'),'p',tr('曲线上的点','Point on X'),'x'],
      [tr('伽罗瓦表示','Galois representation'),'ρ',tr('局部系统','Local system'),'ℒ'],
-     [tr('特征值','Eigenvalue'),'aₚ',tr('纤维','Fiber'),'ℒₓ'],
+     [tr('迹 · Hecke 特征值','Trace · Hecke eigenvalue'),'aₚ',tr('纤维','Fiber'),'ℒₓ'],
      [tr('函数','Function'),'f',tr('层','Sheaf'),'ℱ']
    ];
    caption(tr('算术','Arithmetic'),175,29,K,'center',23,650);
@@ -770,7 +774,8 @@ const Figures = (() => {
         c.beginPath();c.roundRect(22,y-43,716,85,15);c.fillStyle=col+'0b';c.fill()
      }
      formula(a,i===1?171:175,y-15,36,col);if(i===1)text('E',188,y-5,21,col,'left',serif);
-     caption(l,175,y+22,Q);
+     if(i===2&&mobile&&s.en)text(l,175,y+22,23,Q,'center',sans,550,true);
+     else caption(l,175,y+22,Q);
      formula(b,585,y-15,36,col);caption(r,585,y+22,Q);
      line(326,y,434,y,G,1.5,[5,6]);dot(326,y,4,col);dot(434,y,4,col);
      c.restore()
@@ -779,11 +784,60 @@ const Figures = (() => {
    formula('Tₚ f = aₚ f',175,469,32,D);
    formula('ℋₓ(ℱ) ≃ ℒₓ ⊗ ℱ',566,469,31,D)
  }
+ // The continuous-function sheaf is a first gluing example. Its two
+ // open intervals overlap on (-1, 1). Neither graph is an eigensheaf.
+ function glue(s){
+   const X=x=>380+147*x,Y=y=>392-68*y,F=x=>1+x*x/2;
+   const left=X(-1),right=X(1),green='#00786d';
+   const section=(a,b,shift,col,width=5)=>{
+     const pts=Array.from({length:81},(_,j)=>{
+       const x=mix(a,b,j/80);
+       return [X(x),Y(F(x)+shift)]
+     });
+     path(pts,col,width)
+   };
+   const shift=s.offset;
+   c.fillStyle=shift?'#fceddf85':'#dcf3edb3';c.fillRect(left,50,right-left,342);
+   for(const [y,x1,x2,col,name] of [[63,-2,1,B,'f'],[99,-1,2,R,'g']]){
+     line(X(x1),y,X(x2),y,col,4);dot(X(x1),y,6,W,col,3);dot(X(x2),y,6,W,col,3);
+     formula(name,X(x1)-23,y,31,col,'right','italic 600')
+   }
+   for(const y of [1,2,3,4])line(64,Y(y),700,Y(y),L,1.2,[5,6]);
+   for(const t of [-1,1])line(X(t),53,X(t),392,G,1.7,[6,6]);
+   arrow(60,392,713,392,Q,1.7,9);
+   for(let i=-2;i<=2;i++){
+     line(X(i),388,X(i),398,Q,1.8);
+     formula(fmt(i),X(i),416,24,Q)
+   }
+   // During the tour the two sections meet on the entire overlap.
+   const reveal=s.timed&&!motion.matches?ease((s.at-story[5].start-33)/2.8):1;
+   section(-2,-2+3*reveal,0,B);
+   section(2-3*reveal,2,shift,R);
+   dot(X(-2),Y(F(-2)),6,W,B,3);dot(X(2),Y(F(2)+shift),6,W,R,3);
+   if(reveal===1){
+     if(!shift)section(-1,1,0,green,6);
+     else{
+       dot(X(1),Y(F(1)),6,W,B,3);dot(X(-1),Y(F(-1)+1),6,W,R,3);
+     }
+     line(380,Y(1+shift),380,392,Q,1.8,[4,5]);
+     halo(380,Y(1),shift?B:green,7);
+     if(shift)halo(380,Y(2),R,7);
+     formula('1',409,Y(1),26,shift?B:green,'left');
+     if(shift)formula('2',409,Y(2),26,R,'left')
+   }
+   caption(tr('重叠区','Overlap'),380,155,shift?R:green,'center',24,600);
+   caption(shift?tr('在 0 处有两个值，无法拼接','Two values at 0. No single function.'):
+     tr('整个重叠区都吻合，可以拼成一个函数','One value at every input. The pieces fit.'),
+     380,480,shift?R:green,'center',23,600)
+ }
+
+
  // This is a schematic correspondence. The lower dots mark example
  // bundles, not points on X or the complete set of allowed modifications.
  function bundleSpace(s){
-   const collecting=s.i===8;
-   caption(tr('底曲线 X  ·  在 x 处修改','Base curve X  ·  modify at x'),380,27,D,'center',24,600);
+   const collecting=s.i===8,intro=s.timed&&!collecting;
+   const elapsed=s.at-story[5].start-story[5].cues[5][0];
+   caption(intro?tr('一整套向量空间构成丛 B','The spaces together form a bundle B'):tr('底曲线 X  ·  在 x 处修改','Base curve X  ·  modify at x'),380,27,D,'center',24,600);
    const spine=[[64,138],[255,10],[508,242],[696,114]];
    const parallel=dy=>spine.map(([x,y])=>[x,y+dy]);
    curve(spine,'#dae7fe',27);curve(parallel(-13),G,1.25);curve(parallel(13),G,1.25);
@@ -793,11 +847,21 @@ const Figures = (() => {
      if(chosen){line(x-12,y+47,x+12,y-47,R,4.2);halo(x,y,R,8);formula('x',x+38,y-41,36,R,'center','italic 600')}
      else{line(x-7,y+24,x+7,y-24,'#7199dc',1.8);dot(x,y,4,B,W,1)}
    }
+   if(intro&&!motion.matches&&elapsed<2.7)return;
    line(30,211,730,211,G,1.2,[5,7]);
    caption(tr('丛的参数空间  ·  一点代表一个丛','Space of bundles  ·  one dot per bundle'),380,241,K,'center',21,600);
    c.beginPath();c.ellipse(380,359,318,85,0,0,tau);
    c.fillStyle='#e7effa70';c.fill();c.strokeStyle='#90afd5';c.lineWidth=1.8;c.stroke();
    for(const [x,y] of [[156,331],[111,365],[225,409],[420,424],[581,356],[604,388],[632,337],[172,393],[321,292]])dot(x,y,4.5,G);
+   if(intro){
+     halo(260,359,B,9);formula('B',224,359,39,D);
+     if(motion.matches||elapsed>5.9){
+       arrow(290,359,425,359,R,3,11);
+       formula('ℱ(B)',497,359,41,R);
+       caption(tr('层 ℱ 在丛 B 处的数据','The data of the sheaf ℱ at B'),380,483,D,'center',23,600)
+     }
+     return
+   }
    const start=[227,359];
    for(const j of [-1,0,1]){
      const end=[j?464:504,359+j*49];
@@ -819,7 +883,7 @@ const Figures = (() => {
  }
 
  function copies(){
-   caption(tr('选定两条基向量','Choose a basis'),372,41,K,'center',22,600);
+   caption(tr('每个基向量对应一份 ℱ','One copy of ℱ per basis vector'),380,41,K,'center',22,600);
    const left=155,X=384,right=603,Y=194;
    for(const [x,y,col] of [[left+86,Y-37,B],[left-35,Y-94,R]]){
      arrow(left,Y,x,y,col,3.8,13);formula(col===B?'e₁':'e₂',x+(col===B?22:-18),y-16,30,col)
@@ -856,7 +920,7 @@ const Figures = (() => {
        else primeOrbits(s,s.orbitTime);
        break;
      case 4:lift(s,s.clock);break;
-     case 5:if(s.loop==='space')bundleSpace(s);else if(s.loop==='dictionary')dictionary(s);else torus(s,s.clock,s.travel/100,true);break;
+     case 5:if(s.loop==='glue')glue(s);else if(s.loop==='space')bundleSpace(s);else if(s.loop==='dictionary')dictionary(s);else torus(s,s.clock,s.travel/100,true);break;
      case 6:
        if(s.ym==='field')FieldCube.draw(s.field,{c,path,line,dot,caption,formula,mobile});
        else lattice(s,s.clock);

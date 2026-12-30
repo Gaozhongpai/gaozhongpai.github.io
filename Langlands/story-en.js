@@ -4,11 +4,11 @@ const storyEN = [
     tab:"Prelude", en:"The Langlands Program", title:"From primes<br>to quantum fields",
     text:"What connects point counts on an elliptic curve to electricity and magnetism in a quantum field? Start with an eigenvalue.",
     cues: [
-      [0,"A matrix reverses this vector and doubles its length. It stays on the same line."],
-      [8,"The multiplier, minus two, is an eigenvalue. What stays the same, and what multiplies it?"],
-      [16,"Now replace the vector by a function. Could counting points tell us its eigenvalue?"],
-      [23,"The complex points of an elliptic curve form a torus like this."],
-      [30,"Let’s solve the same equation using remainders modulo five."]
+      [0,"Watch the blue arrow. The matrix flips it and doubles its length. It stays on the same line."],
+      [8,"The multiplier, minus two, is an eigenvalue. Can something similar happen to a function?"],
+      [16,"We’ll find an eigenvalue for a function by counting points on a curve."],
+      [23,"Over the complex numbers, this elliptic curve forms a doughnut shape called a torus."],
+      [30,"Now solve the same equation using only remainders after division by five."]
     ],
     note:"Finding your way around",
     detail: [
@@ -21,11 +21,11 @@ const storyEN = [
     tab:"Points", en:"Counting Points", title:"How many points<br>on this curve?",
     text:"Use remainders modulo a prime <i>p</i> for both coordinates. Each blue dot solves the equation. One more point lies at infinity.",
     cues: [
-      [0,"Modulo five, each coordinate ranges from zero to four. Try each pair."],
-      [7,"At x equal to two we need a square with remainder one. Both one and four work."],
-      [15,"Seven blue points, plus the point at infinity, give eight in all."],
-      [22,"Five plus one minus eight gives negative two. Why call this number a trace?"],
-      [30,"A theorem explains the count. Frobenius acts on a two-dimensional space attached to the curve. Its diagonal entries sum to negative two."]
+      [0,"Working modulo five, each coordinate runs from zero to four. Try each pair."],
+      [7,"When x is two, we need a square with remainder one. Both one and four work."],
+      [15,"Count the seven blue dots. Add one special point at infinity. That makes eight."],
+      [22,"Five plus one minus eight gives minus two. So does the diagonal sum, called the trace."],
+      [30,"Frobenius raises coordinates to the fifth power. A theorem gives our difference as its trace on a two-dimensional space."]
     ],
     note:"Try the count by hand",
     detail: [
@@ -38,12 +38,12 @@ const storyEN = [
     tab:"Reciprocity", en:"Reciprocity", title:"One number,<br>two viewpoints",
     text:"Modularity pairs the curve with a highly symmetric function f. The Hecke operator Tₚ multiplies f by the trace we just computed.",
     cues: [
-      [0,"A modular form is a function with special symmetries. Break it into waves."],
-      [7,"The bars give the weights of the waves. The fifth is minus two, just like our trace."],
-      [15,"A Hecke operator combines transformed copies of the function. Here the result is the same function times minus two."],
-      [25,"That multiplier is an eigenvalue, just as for a matrix. Try another prime."],
-      [32,"At thirteen, both numbers become six. A prime is good if the reduced curve stays smooth."],
-      [41,"Modularity says that this one function matches the traces of this curve at every good prime."]
+      [0,"Now take a function with special symmetries, called a modular form. Split it into waves."],
+      [7,"Each bar shows the coefficient of one wave. Look at the fifth. There’s minus two again."],
+      [15,"A Hecke operator takes a weighted sum of transformed copies of the function. Here we get the original function times minus two."],
+      [25,"Minus two is a trace for the curve and a Hecke eigenvalue for the function."],
+      [32,"Switch to thirteen. Both sides give six. A prime is good if the curve stays smooth after reduction."],
+      [41,"Do we need a new function for each prime? The modularity theorem says one function matches every good prime."]
     ],
     note:"Where the coefficients come from",
     detail: [
@@ -59,14 +59,15 @@ const storyEN = [
     tab:"Prime orbits", en:"Prime Orbits", title:"A prime as<br>a closed loop",
     text:"In Deninger’s picture a prime has period log p. The prime and the trace also determine two complex numbers. The dial follows one of them.",
     cues: [
-      [0,"Return to five. In a proposed geometric model, one lap takes the natural log of five."],
-      [8,"Find two complex numbers. Their sum is the trace, minus two, and their product is five."],
-      [16,"A quadratic gives minus one plus or minus two i. Their directions are mirror images."],
-      [24,"At five, the three curves give different turns. Each square grows to area five."],
-      [30,"The way these orbits interlock is just a visual analogy."]
+      [0,"Back to five. In one proposed geometric model, a lap takes the natural logarithm of five."],
+      [8,"The Frobenius matrix has two eigenvalues. Their sum is the trace, minus two. Their product is five."],
+      [16,"Solving gives minus one plus or minus two i. The two directions are mirror images."],
+      [24,"Three curves turn differently. Each square grows to five times its area."],
+      [30,"The links are an analogy. Later, try Recover to identify a curve."]
     ],
     note:"Where do the period and angle come from?",
     detail: [
+      ["Whose eigenvalue is minus two?","Curve A has eight points modulo five. The difference 5 + 1 − 8 is the trace of Frobenius. Its eigenvalues are −1 + 2i and −1 − 2i. On the modular form f, the Hecke operator gives T₅ f = −2f. This is where minus two appears as an eigenvalue."],
       ["Why a loop?","One turn generates the fundamental group of a circle. Over a finite field the Frobenius map raises coordinates to their pth powers. It topologically generates the absolute Galois group, which is the profinite completion of the integers. This is a precise reason to compare the two."],
       ["Why the natural log?","Elapsed times add while prime factors multiply. With t = log p, the weight exp(−st) becomes p⁻ˢ. After m laps we get p⁻ᵐˢ, just the weight of a prime power in an L-function. This explains the length assigned in the proposed geometry."],
       ["Why this angle?","The roots of u² − aₚu + p = 0 have the form √p exp(±iθₚ), so aₚ = 2√p cos θₚ. The dial follows the positive angle. Its conjugate turns the other way. Only completed laps carry arithmetic meaning. The intermediate motion is illustrative."],
@@ -78,10 +79,10 @@ const storyEN = [
     tab:"Lifts", en:"Functoriality", title:"Two roots,<br>three products",
     text:"The same two roots give three products, α², αβ and β². Can one new object explain these triples at every good prime?",
     cues: [
-      [0,"Move both roots onto the unit circle, keeping their directions."],
-      [7,"Square each root and multiply the two together. The mixed product has angle zero."],
-      [14,"Restore the lengths. Their sum is the old trace squared minus five, giving minus one."],
-      [22,"One global object accounts for all these triples. That is functoriality here."]
+      [0,"Scale both eigenvalues down to the unit circle. Keep their directions."],
+      [7,"Squaring doubles each angle. Multiply the original pair together and their angles cancel."],
+      [14,"Restore the lengths and add all three. Minus two squared, minus five, gives minus one."],
+      [22,"One new object explains all these triples. This is an example of functoriality."]
     ],
     note:"From local data to a global lift",
     detail: [
@@ -94,17 +95,19 @@ const storyEN = [
     tab:"Transport", en:"Local Systems", title:"From a number<br>to a space",
     text:"Replace a prime by a point x on a complex curve X. In place of one number, we get a vector space at x, called a fiber. Paths let us carry vectors between fibers.",
     cues: [
-      [0,"We used an elliptic curve to study primes. Now points on a new complex curve play the role of primes."],
-      [8,"On the arithmetic side, one rule ties the Frobenius matrices together. It comes from the Galois representation of the elliptic curve."],
-      [17,"In geometry, a local system tells us how to transport vectors along paths."],
-      [25,"Minus two was a trace on a two-dimensional space. Here we keep the whole space at a point, called its fiber."],
-      [33,"The function becomes a sheaf. A function assigns numbers. A sheaf also records how local data fit together."],
-      [41,"Above is the curve. Fitting vector spaces together along it gives a bundle. Each dot below represents one bundle. The sheaf lives below."],
-      [51,"Try a one-dimensional example on a torus. Give each point a complex line. A blue loop turns a vector ninety degrees."],
-      [60,"The red loop turns it halfway around. A local system specifies what transformation each loop produces."]
+      [0,"Let’s make an analogy. Points on a complex curve will play the role of primes."],
+      [8,"In arithmetic, one rule connects the Frobenius matrices at different primes. It’s called a Galois representation."],
+      [17,"Each point has a vector space, its fiber. A local system transports vectors along paths."],
+      [25,"Minus two was a Frobenius trace and a Hecke eigenvalue. Here we keep the entire fiber."],
+      [33,"A sheaf replaces the function. For example, continuous functions that agree on the overlap glue together uniquely."],
+      [41,"Above, vector spaces fit together along a curve to form a bundle. Each dot below represents one bundle. Our sheaf lives below."],
+      [51,"Give each point on a torus a complex line. The blue loop turns a vector ninety degrees."],
+      [60,"The red loop turns it halfway around. Same starting point, different paths, different transformations."]
     ],
     note:"Two spaces and one analogy",
     detail: [
+      ["Can two graphs make one function?","Draw the blue function f(x) = 1 + x²/2 on −2 < x < 1. Use the same formula for g(x) on −1 < x < 2 in red. If their values agree everywhere on the overlap, they define a unique continuous function on the union. Shift the right graph even slightly and a single input gets two values. This illustrates the sheaf of continuous functions. The sheaves in geometric Langlands are more involved, but they too encode local data and gluing."],
+      ["What are the data at a bundle?","Above, x marks a point on the curve with its own fiber. Below, B represents an entire bundle. We write ℱ(B) for the data of the sheaf at B. In a simple example think of a vector space. More generally the data can be a complex of vector spaces connected by maps. Magnetic probes change bundles, so we compare the data at different bundles."],
       ["What lives where?","The base curve is X. On X the local system ℒ assigns a vector space ℒₓ to each point x and gives rules for transport. A second space records bundles B on X together with their symmetries. This is the moduli stack of bundles. The automorphic sheaf ℱ lives there. A dot in our sketch stands for one bundle and omits its possible symmetries."],
       ["Can a point return while a vector reverses?","A loop brings the point back. Transport around that loop acts on its fiber. The red loop acts by −1, so two laps act by (−1)² = 1. This action is called monodromy. A different local system could assign 1 to the very same loop. Intermediate angles depend on the frame."],
       ["Why a second curve?","Our arithmetic elliptic curve E gives a Galois representation ρ<sub>E</sub>, a rule turning symmetries of numbers into matrices. Its geometric counterpart is a local system ℒ. Points of the base curve X take the role of primes. We use a torus as X just to make two loops easy to see."],
@@ -118,11 +121,11 @@ const storyEN = [
     tab:"Yang–Mills", en:"Pure Yang–Mills", title:"Which loop<br>keeps its size?",
     text:"Can we construct the four-dimensional quantum theory and prove a gap above the vacuum? Start by counting matrices around a loop.",
     cues: [
-      [0,"Each link carries a transport matrix. We can also describe the field by its electric flux."],
-      [8,"Keep only electric energy and give each link two choices. The vacuum has no lit links."],
-      [15,"Each lit link costs one unit. With no external charges, a chain can’t leave free ends."],
-      [22,"The shortest loop needs four links. The empty interval between zero and four is this model’s gap."],
-      [29,"Six links cost more. The gap stays four. The continuum problem needs a separate proof."]
+      [0,"Transport also appears in physics. In this Yang–Mills lattice model, each link carries a transport matrix."],
+      [8,"Lit links show electric flux. Count only electric energy. The dark vacuum has zero energy."],
+      [15,"Each lit link costs one unit. Without external charges, flux lines cannot end here."],
+      [22,"The shortest loop needs four links. The gap stretches from zero to four."],
+      [29,"A longer loop costs more. The gap stays four. The continuum needs a separate proof."]
     ],
     note:"From a lattice to the mass gap question",
     detail: [
@@ -137,12 +140,12 @@ const storyEN = [
     tab:"Wilson", en:"The Electric Line", title:"What a line<br>brings back",
     text:"Use an electric charge as a probe. A Wilson loop takes the trace of transport around a closed path. At a special boundary in a supersymmetric theory, the Wilson line keeps the whole fiber.",
     cues: [
-      [0,"Imagine a charge probing the field. Follow what happens to two directions along its path."],
-      [7,"At the end of a loop, add the two complex numbers on the diagonal. Their sum is the Wilson loop."],
-      [15,"At ninety degrees the two terms cancel. The trace is zero, but both directions survive."],
-      [23,"Now switch to a supersymmetric theory. A boundary condition specifies how fields may behave at an edge."],
-      [31,"Fix a point on the curve. The charge traces out a Wilson line in time. Bring it to a special boundary."],
-      [40,"It attaches the whole fiber to the boundary condition. Here that fiber is a two-dimensional vector space."]
+      [0,"Back to transport. Follow two directions as a charge travels around a loop."],
+      [7,"Add the two diagonal entries of the transport matrix. Their sum gives the Wilson loop."],
+      [15,"At ninety degrees the terms cancel. The trace is zero, yet both directions are still there."],
+      [23,"Now switch to a supersymmetric theory. A boundary condition specifies how fields can behave at the edge."],
+      [31,"Fix a point. A charge traces a Wilson line in time. Bring it to a special boundary."],
+      [40,"This time the whole fiber attaches to the boundary condition. Here that fiber is a two-dimensional vector space."]
     ],
     note:"When does a Wilson line give a number?",
     detail: [
@@ -157,11 +160,11 @@ const storyEN = [
     tab:"’t Hooft", en:"The Magnetic Line", title:"A change at<br>one point",
     text:"Fit a vector space at each point into a family along the curve. This is a bundle. An ’t Hooft line changes it only at x, allowing a term like 1/z in one direction.",
     cues: [
-      [0,"In the dual theory try a magnetic probe. Recall the vector spaces fitted together over a curve. They form a bundle."],
-      [9,"The magnetic probe is an ’t Hooft line. At the marked point it allows a term like one over z in one direction."],
-      [18,"A direction here is a complex line. Each point on this sphere represents one choice."],
-      [25,"Try an extra condition. The matrix shown must preserve the line. Only two eigenlines survive."],
-      [34,"Remove that condition. Each modification yields a bundle. The sheaf gives data there. A Hecke operation gathers those data."]
+      [0,"In the dual theory, try a magnetic probe. Remember the bundle of vector spaces along our curve?"],
+      [9,"The ’t Hooft line allows a term like one over z in one direction at the marked point."],
+      [18,"A direction here is a complex line. Each point on the sphere represents one choice."],
+      [25,"Suppose we double just the first coordinate. Which lines stay fixed? Only the two coordinate axes."],
+      [34,"Remove that restriction. Each modification gives a new bundle. The Hecke operation gathers the sheaf data from these bundles back at the start."]
     ],
     note:"Why do the choices form a sphere?",
     detail: [
@@ -175,11 +178,11 @@ const storyEN = [
     tab:"Hecke", en:"Hecke Operators", title:"Paths that<br>meet again",
     text:"A Hecke operation combines the allowed changes. Try a finite example. Give each endpoint a value and add it once per path.",
     cues: [
-      [0,"A Hecke operation gathers the allowed changes. First work with numbers modulo three."],
-      [8,"There are four directions per step. Two steps give sixteen paths."],
+      [0,"How do we gather all these changes? Try a finite example, working modulo three."],
+      [8,"Each step offers four directions. Two steps give four times four, or sixteen paths."],
       [15,"Four red paths meet. Twelve blue paths end separately. That makes thirteen endpoints."],
-      [23,"How does the operator act on a function? For every path, add the value at its endpoint."],
-      [31,"Blue gets one and red two. The sum, twenty, is the new function’s value at the start."]
+      [23,"Give each endpoint a value. Add it once per path. How often does the red value count?"],
+      [31,"Each blue point gives one. Red gives two, four times. Twelve plus eight gives twenty."]
     ],
     note:"How to count paths that meet",
     detail: [
@@ -194,12 +197,12 @@ const storyEN = [
     tab:"S-duality", en:"S-Duality", title:"Electric and<br>magnetic lines",
     text:"S-duality exchanges electric and magnetic probes. A local system ℒ and its matching sheaf ℱ satisfy one relation at every point x. Gathering modifications matches tensoring with the fiber at x.",
     cues: [
-      [0,"S-duality predicts two descriptions of the same physics. An electric probe in one becomes a magnetic probe in the other."],
-      [9,"On the magnetic side, Hecke modifies bundles at one point and gathers the sheaf data at the resulting bundles."],
-      [17,"On the electric side, a Wilson line attaches the fiber of the local system at that same point to a boundary condition."],
-      [26,"The local system and its matching sheaf obey one rule at every point. The sheaf returns tensored with the fiber there."],
-      [35,"For a two-dimensional fiber, choose a basis. The result looks like two copies of the original sheaf."],
-      [43,"An eigenvalue was a number. Here a vector space takes its place. Physics motivates the correspondence. The geometric theorem has a separate mathematical proof."]
+      [0,"S-duality predicts two descriptions of the same physics. An electric probe here corresponds to a magnetic probe there."],
+      [9,"Magnetic probes modify bundles at one point. Hecke gathers the sheaf data on the new bundles."],
+      [17,"At that same point, the electric Wilson line attaches the local system’s fiber to a boundary condition."],
+      [26,"For a matching pair, the result is the original sheaf tensored with the fiber at that point."],
+      [35,"The trace can vanish. The fiber is still two-dimensional. Each basis vector gives one copy of the sheaf."],
+      [43,"A vector space takes the place of a number. Physics gives the intuition. The geometric correspondence has its own mathematical proof."]
     ],
     note:"Reading the geometric eigenvalue equation",
     detail: [

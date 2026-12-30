@@ -6,7 +6,7 @@
   <title>从素数到量子场 · 朗兰兹图谱</title>
   <meta property="og:url" content="https://gaozhongpai.github.io/Langlands/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="中英双语互动图解。给一条椭圆曲线数点，核对模形式的系数，再看 Wilson 线、’t Hooft 线与 Hecke 修改怎样相遇。">
+  <meta name="description" content="中英双语有声导览与互动图解。给一条椭圆曲线数点，核对模形式的系数，再看 Wilson 线、’t Hooft 线与 Hecke 修改怎样相遇。">
   <meta name="theme-color" content="#fbfcfe">
   <link rel="canonical" href="https://gaozhongpai.github.io/Langlands/">
   <meta property="og:title" content="从素数到量子场 · From Primes to Quantum Fields">
@@ -14,19 +14,19 @@
   <meta property="og:image" content="https://gaozhongpai.github.io/Langlands/cover.png">
   <meta property="og:description" content="Follow a single equation from prime numbers to electric and magnetic lines in a bilingual, interactive introduction to Langlands.">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="preload" as="font" href="./fonts/song.woff2?rev=recover1" crossorigin type="font/woff2">
-  <link rel="stylesheet" href="./style.css?rev=recover1">
-  <script src="./math.js?rev=recover1" defer></script>
-  <script src="./story.js?rev=recover1" defer></script>
-  <script src="./story-en.js?rev=recover1" defer></script>
-  <script src="./prime-shadow.js?rev=recover1" defer></script>
-  <script src="./prime-recovery.js?rev=recover1" defer></script>
-  <script src="./products.js?rev=recover1" defer></script>
-  <script src="./field.js?rev=recover1" defer></script>
-  <script src="./yang-mills.js?rev=recover1" defer></script>
-  <script src="./figures.js?rev=recover1" defer></script>
-  <script src="./reading.js?rev=recover1" defer></script>
-  <script src="./app.js?rev=recover1" defer></script>
+  <link rel="preload" as="font" href="./fonts/song.woff2?rev=tourvoice1" crossorigin type="font/woff2">
+  <link rel="stylesheet" href="./style.css?rev=tourvoice1">
+  <script src="./math.js?rev=tourvoice1" defer></script>
+  <script src="./story.js?rev=tourvoice1" defer></script>
+  <script src="./story-en.js?rev=tourvoice1" defer></script>
+  <script src="./prime-shadow.js?rev=tourvoice1" defer></script>
+  <script src="./prime-recovery.js?rev=tourvoice1" defer></script>
+  <script src="./products.js?rev=tourvoice1" defer></script>
+  <script src="./field.js?rev=tourvoice1" defer></script>
+  <script src="./yang-mills.js?rev=tourvoice1" defer></script>
+  <script src="./figures.js?rev=tourvoice1" defer></script>
+  <script src="./reading.js?rev=tourvoice1" defer></script>
+  <script src="./app.js?rev=tourvoice1" defer></script>
 </head>
 <body>
   <div id="app" data-scene="0">
@@ -48,7 +48,7 @@
           <p id="summary">一条椭圆曲线上的点，和量子场中的电与磁，有什么关系？</p>
           <div class="equation" id="equation"></div>
           <div class="actions" id="actions">
-            <button class="primary" id="watch"><i data-i="play"></i>播放导览<span>08:00</span></button>
+            <button class="primary" id="watch"><i data-i="play"></i>有声导览<span>08:00</span></button>
             <button class="outline" id="explore">逐幕探索</button>
           </div>
         </div>
@@ -69,7 +69,12 @@
           <span id="currentTime">00:00</span>
           <input id="seek" type="range" min="0" max="480" value="0" step=".1" aria-label="导览时间">
           <span id="totalTime">08:00</span>
-          <button id="voice" class="icon-only" aria-pressed="false" aria-label="开启中文朗读" title="开启中文朗读" hidden><i data-i="soundOff"></i></button>
+          <select id="rate" aria-label="播放速度" title="播放速度">
+            <option value="0.8">0.8×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option>
+          </select>
+          <button id="voice" class="icon-only" aria-pressed="true" aria-label="关闭旁白" title="关闭旁白"><i data-i="soundOff"></i></button>
           <button id="next" class="controlText">下一幕</button>
         </div>
       </section>

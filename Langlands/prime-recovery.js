@@ -127,7 +127,7 @@ const PrimeRecovery=(()=>{
     const r=result(f),n=r.live.length,k=r.selected.length,only=r.live[0];
     const broad=f.record==='wide',mix=f.record==='mixed',noisy=f.record==='noisy';
     const winner=f.test?r.verified:r.live;
-    const status=winner.length?ids(winner)+(winner.length===1?tr(' 唯一符合',' alone fits'):tr(' 都符合',' fit')):tr('没有候选符合','No match');
+    const status=winner.length?ids(winner)+(winner.length===1?tr(' 是表中唯一解',' alone fits this list'):tr(' 都符合',' fit')):tr('没有候选符合','No match');
     let hint;
     if(!k)hint=tr('只看面积，每条曲线给出的都是 p。选一个素数，加入它的迹。','Area always gives p. Select a prime to include its trace.');
     else if(!n)hint=tr('至少要允许 '+r.need+' 的误差。'+(mix?'去掉任意一个素数，再看交集。':'把容差调到 '+r.need+' 再试。'),'The smallest error is '+r.need+'. '+(mix?'Remove any one prime.':'Try a tolerance of '+r.need+'.'));

@@ -21,11 +21,11 @@ const icon=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="current
 $$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 const app=$('#app'),plot=$('#plot'),chapters=$('#chapters'),dlg=$('#drawer'),player=$('#director');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,shadow:PrimeShadow.fresh(),recovery:PrimeRecovery.fresh(),orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',travel:35,level:2,
+const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,shadow:PrimeShadow.fresh(),recovery:PrimeRecovery.fresh(),orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',offset:0,travel:35,level:2,
   ym:'loops',field:FieldCube.fresh(null,motion.matches),mesh:16,cut:0,mixing:50,threshold:20,delay:20,gapRun:false,
   angle:60,boundary:0,higgs:0,latitude:65,paths:2,q:3,dual:'both',
   tilt:.595,roll:-.355,spin:0,clock:0,rotating:!motion.matches,playing:false,
-  timed:false,voice:false,at:0,cue:-1,done:false};
+  timed:false,voice:true,rate:1,at:0,cue:-1,done:false};
 let gapStep=0,slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=null;
 const tr=(zh,en)=>s.en?en:zh;
 const inRecovery=()=>s.i===3&&s.orbit===5;
@@ -77,6 +77,7 @@ function localize(){
   $('#language').textContent=tr('EN','中文');$('#language').lang=tr('en','zh-Hans');
   mkLabel($('#language'),tr('Read in English','切换到中文'));
   mkLabel($('#close'),tr('关闭窗口','Close window'));
+  mkLabel($('#rate'),tr('播放速度','Playback speed'));
   mkLabel($('#seek'),tr('导览时间','Guide timeline'));
   $('#seek').max=duration;$('#totalTime').textContent=time(duration);
   $('#previous').textContent=tr('上一幕','Previous');
@@ -113,7 +114,8 @@ function controlMarkup(){
    return tools+meta
  }
  if(s.i===5){
-   const choices=switcher('loop',[['dictionary',t('对应表','Analogy')],['space',t('两个空间','Spaces')],['a',t('蓝圈','Blue')],['b',t('红圈','Red')]],t('类比与搬运','Analogy and transport'));
+   const choices=switcher('loop',[['dictionary',t('对应表','Analogy')],['glue',t('拼接','Glue')],['space',t('两个空间','Spaces')],['a',t('蓝圈','Blue')],['b',t('红圈','Red')]],t('类比与搬运','Analogy and transport'));
+   if(s.loop==='glue')return wrap(choices)+wrap(switcher('offset',[[0,t('重叠处吻合','Match')],[1,t('右段上移 1','Shift up by 1')]],t('比较两个函数','Compare the sections')));
    return wrap(choices)+(['a','b'].includes(s.loop)?wrap(switcher('travel',[[100,t('一圈','One lap')],[200,t('两圈','Two laps')]],t('圈数','Laps'))+range('travel',0,200,t('沿回路走零到两圈','Travel zero to two laps'))+'<span class="value" id="slider-display"></span>'):'')
  }
  if(s.i===6)return YangMills.controls();
@@ -124,6 +126,10 @@ function controlMarkup(){
  }
  if(s.i===9)return wrap('<span class="math">q =</span>'+switcher('q',[2,3,5],t('有限域大小','Field size'),true)+switcher('paths',[[1,t('一步','Once')],[2,t('两步','Twice')],[3,t('看重合','Shared')],[4,t('求和','Sum')]],t('修改次数','Path view')));
  if(s.i===10)return wrap(switcher('dual',[['elec',t('电侧','Electric')],['mag',t('磁侧','Magnetic')],['both',t('对偶','Both')],['result',t('两份副本','Copies')]],t('对偶两侧','Duality')));
+}
+function transportTime(){
+ const chapter=story[5],cue={dictionary:0,glue:4,space:5,a:6,b:7}[s.loop];
+ s.at=chapter.start+chapter.cues[cue][0];updateTime()
 }
 function transportValue(){
  const a=s.loop==='a',turn=s.travel/100;
@@ -139,21 +145,29 @@ function readout(){
  const z=2*Math.cos(s.angle*Math.PI/180);
  const intro=s.i===0&&s.timed&&s.cue>=0&&s.cue<3;
  const helpers=[intro?['Av = <b>−2</b> v',T('向量 v 的特征值为 −2。','The eigenvalue for v is −2.')]:null,
-  [ap+' = '+p+' + 1 − '+N+' = <b>'+fmt(a)+'</b>',s.timed&&s.cue<4?T('点按图中任一列，检查对应的解。','Select a column to inspect its solutions.'):T('右下矩阵的两项红色数字相加，等于迹。','The two red diagonal entries add up to the trace.')],
+  [ap+' = '+p+' + 1 − '+N+' = <b>'+fmt(a)+'</b>',s.timed&&s.cue<3?T('点按图中任一列，检查对应的解。','Select a column to inspect its solutions.'):T('右下矩阵的两项红色数字相加，等于迹。','The two red diagonal entries add up to the trace.')],
   ['T<sub>'+p+'</sub> f = <b>'+fmt(b)+'</b> f',s.curve==='quanta'?T('这里用点数递推展开系数。','These coefficients are reconstructed from counts.'):T('就像 Av = λv。这里第 '+p+' 个波的系数 '+fmt(b)+' 就是特征值。','As in Av = λv, the multiplier is an eigenvalue. Wave '+p+' has coefficient '+fmt(b)+'.')],
   [s.orbit===2?'Tr(F<sub>'+p+'</sub>²) = <b>'+fmt(twice)+'</b>':ap+' = 2√'+p+' cos θ = <b>'+fmt(a)+'</b>',s.orbit===2?T('在 '+p*p+' 元域上，预测有 '+(p*p+1-twice)+' 个点。','This predicts '+(p*p+1-twice)+' points over the field with '+p*p+' elements.'):T('共 '+N+' 个点，转角约 '+num(degrees,1)+'°。',N+' points give a turn of about '+num(degrees,1)+'°.')],
   [s.power===1?'α + β = <b>'+fmt(a)+'</b>':safe(a)+'² − '+p+' = <b>'+fmt(sym2)+'</b>',s.power===1?T('还原长度后，两数的乘积是 '+p+'。','At full scale, the product is '+p+'.'):T('还原长度后的迹为 '+ap+'² − '+p+'。','The full trace is '+ap+'² − '+p+'.')],
-  s.loop==='space'?['x ∈ X  ·  <b>B → B′</b>',T('x 指定在哪里改。层 ℱ 在丛的参数空间上。','The point x tells us where to modify. The sheaf ℱ lives on the space of bundles.')]:s.loop==='dictionary'?['a<sub>p</sub>  ↔  <b>ℒ<sub>x</sub></b>',T('−2 是矩阵的迹。几何类比保留整个纤维，以及沿路搬运的规则。','The trace was −2. The geometric analogy keeps the entire fiber and its transport maps.')]:transportValue(),
+  s.loop==='glue'?(s.offset?['f(0) = 1　<b>g(0) = 2</b>',T('同一个输入有两个值，不能拼成函数。','One input gives two values, so the pieces cannot glue.')]:
+    ['f = g　<b>−1 &lt; x &lt; 1</b>',T('在整个重叠区比较。试试把右边那段上移。','Check the whole overlap. Now shift the right graph up.')]):
+  s.loop==='space'&&s.timed?['x ∈ X　<b>B ↦ ℱ(B)</b>',T('一个点 x 和一整个丛 B 是两种不同的对象。','Distinguish a point x from a whole bundle B.')]:
+  s.loop==='space'?['x ∈ X  ·  <b>B → B′</b>',T('x 指定在哪里改。层 ℱ 在丛的参数空间上。','The point x tells us where to modify. The sheaf ℱ lives on the space of bundles.')]:s.loop==='dictionary'?['a<sub>p</sub>  ↔  <b>ℒ<sub>x</sub></b>',T('−2 是弗罗贝尼乌斯的迹，也是 Hecke 特征值。','−2 is both the trace of Frobenius and a Hecke eigenvalue.')]:transportValue(),
   s.i===6?YangMills.page():null,
   s.boundary===2?['1 − ½ Tr U = <b>'+num(1-z/2,3)+'</b>',s.angle===0?T('θ = 0° 时，U 是单位矩阵。这里斜率为零，取最小值。','At 0°, U is the identity. The slope is zero at this minimum.'):s.angle===180?T('θ = 180° 时，U 是负单位矩阵。斜率也为零，却是最大值。','At 180°, U is minus the identity. The slope is zero here too, at the maximum.'):T('把角度拖到两端。两端曲线都变平，哪个是最低点？','Slide to both ends. The graph flattens at each. Which is the minimum?')]:s.boundary===1?['<b>dim ℒ<sub>x</sub> = 2</b>',T('在这类边界上，保留完整的向量空间。','At this boundary the full vector space survives.')]:
     ['Tr U = 2 cos θ = <b>'+num(z,2)+'</b>',T('试试 90°，此时矩阵仍可逆。','Try 90°. The matrix is still invertible.')],
-  s.higgs===2?['ℱ(B′) → <b>ℋ<sub>x</sub>(ℱ)(B)</b>',T('图中只画了三种修改。下一幕试着把数据相加。','Three modifications are shown. Try summing data in the next scene.')]:[s.higgs?'v ∈ <b>'+(s.latitude===0?'ℂ e₁':'ℂ e₂')+'</b>':'𝒪² + <b>𝒪 z⁻¹v</b>',s.higgs?T('只留下这个矩阵保持的两条直线。','Keep only the two lines preserved by the matrix.'):T('z 是局部坐标，v 指定允许极点的方向。','z is a local coordinate and v sets the pole direction.')],
+  s.higgs===2?['ℱ(B′) → <b>ℋ<sub>x</sub>(ℱ)(B)</b>',T('图中只画了三种修改。下一幕试着把数据相加。','Three modifications are shown. Try summing data in the next scene.')]:[s.higgs?'v ∈ <b>'+(s.latitude===0?'ℂ e₁':'ℂ e₂')+'</b>':'𝒪² + <b>𝒪 z⁻¹v</b>',s.higgs?T('把第一个坐标翻倍，只有两条坐标轴保持不变。','Doubling the first coordinate preserves only the two axes.'):T('z 是局部坐标，v 指定允许极点的方向。','z is a local coordinate and v sets the pole direction.')],
   s.paths===4?['(T²f)(Λ) = '+H.unique+' + '+H.common+' × 2 = <b>'+(H.unique+2*H.common)+'</b>',T('这是新函数在起点的值。要找特征值，还需比较各点上新旧函数的倍数。','This is one output value. An eigenvalue would have to scale the whole function.')]:s.paths===1?['#ℙ¹(𝔽<sub>'+s.q+'</sub>) = <b>'+H.common+'</b>',T('每条直线给出一个选择。','Each line supplies one choice.')]:
     ['T² = T<sub>2,0</sub> + <b>'+H.common+'</b> T<sub>1,1</sub>',T('蓝色各计一次，红色要计 '+H.common+' 次。','Count each blue end once and the red end '+H.common+' times.')],
   s.dual==='result'?['ℋ<sub>x</sub>(ℱ) ≃ <b>ℱ ⊕ ℱ</b>',T('这里选了二维纤维的一组基。换基会混合两份副本。','Choose a basis in the two-dimensional fiber. A new basis mixes the copies.')]:s.dual==='mag'?['ℋ<sub>x</sub>(ℱ)',T('把所有允许的修改合在一起。','Gather every permitted modification.')]:s.dual==='elec'?['<b>ℒ<sub>x</sub></b> ⊗ ℬ',T('把纤维张量到原来的边界条件上。','Tensor the boundary condition with the fiber.')]:
     ['ℋ<sub>x</sub>(ℱ) ≃ <b>ℒ<sub>x</sub></b> ⊗ ℱ',T('层 ℱ 保留下来。原来乘一个数，现在与纤维作张量积。','The sheaf ℱ returns. In place of multiplying by a number, we tensor with the fiber.')]
  ];
- if(s.i===5)$('#summary').innerHTML=s.loop==='dictionary'?slide.text:s.loop==='space'?T('上图是一条曲线。把各点的向量空间沿它拼起来，得到一个丛 B。下图每个点代表一个丛。只在 x 处做修改，可以从 B 走到不同的 B′。','The top picture is a curve. Fitting vector spaces together along it gives a bundle B. Below, each dot represents a bundle. Changing B at x alone leads to different bundles B′.'):T('环面上每个点都带一条复直线。局部系统规定沿蓝圈搬运一周乘 i，沿红圈乘 −1。试着让同一向量走两圈。','Attach a complex line at each point of a torus. This local system multiplies by i on a blue lap and by −1 on a red lap. Try two laps.');
+ if(s.i===5){
+   const glue=s.loop==='glue';
+   $('#title').innerHTML=glue?T('两段函数，<br>能拼起来吗？','Can we join<br>the two graphs?'):slide.title;
+   $('#overline').textContent=glue?T('层的例子 · 连续函数','Sheaves · Continuous functions'):slide.en;
+   $('#summary').innerHTML=glue?T('蓝、红两段都是连续函数。它们在整个重叠区吻合时，才能拼成唯一的连续函数。','The two pieces form a single continuous function exactly when they agree everywhere on the overlap.'):s.loop==='dictionary'?slide.text:s.loop==='space'&&s.timed?T('上面是曲线，蓝色短线表示各处的向量空间。把它们沿曲线拼起来得到丛 B。下面是丛的参数空间，层 ℱ 放在这里。','The short lines stand for vector spaces along the curve. Together they form a bundle B. The sheaf ℱ lives on the space of bundles below.'):s.loop==='space'?T('上图是一条曲线。把各点的向量空间沿它拼起来，得到一个丛 B。下图每个点代表一个丛。只在 x 处做修改，可以从 B 走到不同的 B′。','The top picture is a curve. Fitting vector spaces together along it gives a bundle B. Below, each dot represents a bundle. Changing B at x alone leads to different bundles B′.'):T('环面上每个点都带一条复直线。局部系统规定沿蓝圈搬运一周乘 i，沿红圈乘 −1。试着让同一向量走两圈。','Attach a complex line at each point of a torus. This local system multiplies by i on a blue lap and by −1 on a red lap. Try two laps.');
+ }
  if(s.i===7)$('#summary').innerHTML=s.boundary===2?T('沿一个小方格依次乘四个 SU(2) 矩阵，得到 U。它的两个特征值转角相反。取迹、除以二，再用一减去它，就得到单个方格的 Wilson 项。','Multiply the four SU(2) matrices around one square to get U. Its two eigenvalues have opposite angles. Subtract half the trace from one to get the Wilson term for this square.'):slide.text;
  if(s.i===8)$('#summary').innerHTML=s.higgs===2?T('回到丛的参数空间。每次修改给出一个丛 B′。层 ℱ 在每个 B′ 上都有数据。把它们收集起来，就得到 Hecke 操作在起点 B 的结果。','Return to the space of bundles. Each modification gives a bundle B′ with data from the sheaf ℱ. Gathering those data gives the Hecke result at B.'):slide.text;
  const model=inRecovery()?PrimeRecovery.description(s.recovery):inShadow()?PrimeShadow.description(s.shadow,s.p):null;
@@ -170,7 +184,10 @@ function readout(){
      $$('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',String(s.shadow.view===b.dataset.camera)))
    }
  }
- const pair=model?model.pair:helpers[s.i];
+ let pair=model?model.pair:helpers[s.i];
+ if(s.i===3&&s.orbit===1&&s.timed&&s.cue>=1)pair=[
+   'Tr(F<sub>5</sub>) = <b>−2</b>　T<sub>5</sub> f = <b>−2</b> f',
+   T('F₅ 的两个特征值是 −1 ± 2i。相加才得到 −2。','The eigenvalues of F₅ are −1 ± 2i. Their sum is −2.')];
  if(pair)$('#equation').innerHTML=pair[0]+'<small>'+pair[1]+'</small>';
  else $('#equation').innerHTML='';
  if(s.i===3){
@@ -197,7 +214,7 @@ function readout(){
    T('傅里叶系数','Fourier coefficients')+' 1–31. a('+p+') = '+b,
    T('素数闭轨模型，周期是 ','Prime orbit model. Period ')+num(Math.log(p),2)+'. '+$('#equation').textContent,
    T('单位圆上的参数方向。','Directions on the unit circle. '),
-   s.loop==='space'?$('#summary').textContent:s.loop==='dictionary'?slide.text:T('沿回路移动，已走完 ','Loop completed ')+num(s.travel/100,2)+T(' 圈',' laps'),
+   s.loop==='glue'?$('#summary').textContent+' '+$('#equation').textContent:s.loop==='space'?$('#summary').textContent:s.loop==='dictionary'?slide.text:T('沿回路移动，已走完 ','Loop completed ')+num(s.travel/100,2)+T(' 圈',' laps'),
    s.i===6?[$('#title').textContent,$('#summary').textContent,$('#equation').textContent].join(' '):'',
    T('相位','Phase ')+s.angle+'°, Tr U = '+num(z,2)+(s.boundary===2?', 1 − cos θ = '+num(1-z/2,3):''),
    s.higgs===2?$('#summary').textContent:T('射影直线上的极角','Polar angle on the projective line ')+s.latitude+'°',
@@ -229,7 +246,7 @@ function scene(switchPage=true){
  slide=scenes()[s.i];app.dataset.scene=String(s.i);
  $('#title').innerHTML=slide.title;$('#overline').textContent=slide.en;
  $('#summary').innerHTML=slide.text;
- $('#actions').innerHTML=s.i===0?'<button class="primary" id="watch">'+icon('play')+tr('播放导览','Play tour')+'<span>'+time(duration)+'</span></button><button class="outline" id="explore">'+tr('逐幕探索','Explore')+'</button>':
+ $('#actions').innerHTML=s.i===0?'<button class="primary" id="watch">'+icon('play')+(s.voice?tr('有声导览','Play with audio'):tr('播放导览','Play tour'))+'<span>'+time(duration)+'</span></button><button class="outline" id="explore">'+tr('逐幕探索','Explore')+'</button>':
   '<button class="details" data-panel="notes" aria-haspopup="dialog">'+icon('book')+tr('看推导','How it works')+'</button>'+
   (s.i===3?'<button class="details" data-panel="angles" aria-haspopup="dialog">'+icon('more')+tr('比较转角','Compare angles')+'</button>':[1,2].includes(s.i)?'<button class="details" data-panel="compare">'+icon('more')+tr('对比 B 和 C','Compare B and C')+'</button>':s.i===10?'<button class="details" data-panel="quiz">'+icon('check')+tr('三题自测','Quick quiz')+'</button>':[4,5,7].includes(s.i)?'<button class="details" data-panel="eigen">'+icon('more')+tr('特征值','Eigenvalues')+'</button>':'');
  if(s.i===3)$('#actions').insertAdjacentHTML('beforeend','<button class="details" data-panel="product" aria-haspopup="dialog" hidden>'+tr('素数相乘','<span class="productPrefix">Prime </span>Products')+'</button>');
@@ -259,6 +276,7 @@ function url(update=true){
  }else if(s.i===3&&s.orbit>1)arr.push(s.orbit===2?'twice':'all');
  if(s.i===5&&s.loop!=='dictionary'){
     arr.push(s.loop);
+    if(s.loop==='glue'&&s.offset)arr.push('shift');
     if(['a','b'].includes(s.loop)&&s.travel===200)arr.push('twice')
  }
  if(s.i===6&&s.ym!=='loops'){
@@ -296,7 +314,7 @@ function locationState(){
     }
  }
  if([1,2,3,4].includes(s.i))setModel(Object.hasOwn(Models.curves,a[1])?a[1]:'book',allowedPrimes.includes(+a[2])?+a[2]:null);
- if(s.i===5){s.loop=['a','b','space'].includes(a[1])?a[1]:'dictionary';s.travel=a[2]==='twice'?200:100}
+ if(s.i===5){s.loop=['a','b','space','glue'].includes(a[1])?a[1]:'dictionary';s.offset=Number(a[2]==='shift');s.travel=a[2]==='twice'?200:100;transportTime()}
  if(s.i===6){
    s.ym=YangMills.views.includes(a[1])?a[1]:'loops';
    if(s.ym==='field')s.field=FieldCube.fresh(a[2],motion.matches);
@@ -334,7 +352,7 @@ function change(k,v,keep=false){
    s[k]=v;
    if(k==='p')s.column=Math.floor(v/2);
    if(k==='higgs')s.latitude=v?0:65;
-   if(k==='loop')s.travel=100;
+   if(k==='loop'){s.travel=100;s.offset=0;transportTime()}
    if(k==='ym'&&v==='field'&&s.field.run)s.field=FieldCube.fresh(null,motion.matches);
  }
  if(s.i===3){
@@ -363,28 +381,102 @@ function change(k,v,keep=false){
 
 /* A single film clock drives captions, highlights and the scrubbable controls.
    Manual exploration freezes the guide while keeping the chosen example. */
+// The selected recording is the clock. No network request is made until
+// playback is requested. A stalled or missing track must not stop a lesson.
+const recordings=new Map();
 const voiceAPI='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window?window.speechSynthesis:null;
-function narrator(){
-  if(!voiceAPI)return null;
-  const pat=s.en?/^en\b/i:/^(zh[-_]?(CN|Hans|SG)|cmn)/i;
-  const voices=voiceAPI.getVoices().filter(v=>pat.test(v.lang)&&v.localService!==false);
-  return voices.find(v=>v.default)||voices[0]||null;
-}
+let narration=null,localVoice=null;
 function updateVoice(){
- const button=$('#voice');button.hidden=!narrator();
- if(button.hidden)s.voice=false;
+ const button=$('#voice');
  button.innerHTML=icon(s.voice?'sound':'soundOff');
  button.setAttribute('aria-pressed',String(s.voice));
- mkLabel(button,s.voice?tr('关闭朗读','Mute narration'):tr('用本机语音朗读字幕','Read captions with a local voice'))
+ mkLabel(button,s.voice?tr('关闭旁白','Mute narration'):tr('开启旁白','Enable narration'));
 }
-function quiet(){if(voiceAPI&&s.voice)voiceAPI.cancel()}
-function speak(){
- const local=s.voice&&s.playing&&narrator();
- if(!local)return;
- quiet();let unit=new SpeechSynthesisUtterance(slide.cues[s.cue][1]);
- unit.lang=local.lang;unit.voice=local;unit.rate=s.en?1.06:1.01;
+function quiet(){
+ if(narration){
+   const a=narration.audio;
+   narration=null;
+   a.onloadedmetadata=a.onerror=a.onended=a.onplaying=a.onwaiting=null;
+   a.pause()
+ }
+ if(localVoice){voiceAPI.cancel();localVoice=null}
+ player.removeAttribute('aria-busy')
+}
+function speakLocal(){
+ if(!localVoice||!s.playing||!s.voice||s.cue<0)return;
+ voiceAPI.cancel();
+ const unit=new SpeechSynthesisUtterance(slide.cues[s.cue][1]);
+ unit.lang=localVoice.lang;unit.voice=localVoice;unit.rate=s.rate*(s.en?1.06:1.01);
  voiceAPI.speak(unit)
 }
+function syncNarration(){
+ quiet();
+ if(!s.playing||!s.voice)return;
+ const lang=s.en?'en':'zh';
+ let a=recordings.get(lang);
+ if(!a){
+   a=new Audio();a.preload='none';
+   a.src='./audio/tour-'+lang+'.mp3';
+   recordings.set(lang,a)
+ }
+ a.defaultPlaybackRate=a.playbackRate=s.rate;
+ // An abandoned play() may settle after a fast seek or a language switch.
+ const run=narration={audio:a,at:s.at,lastMove:performance.now()};
+ function unavailable(){
+   if(narration!==run)return;
+   quiet();recordings.delete(lang);
+   if(a.src.startsWith('blob:'))URL.revokeObjectURL(a.src);
+   const pat=s.en?/^en\b/i:/^(zh[-_]?(CN|Hans|SG)|cmn)/i;
+   localVoice=voiceAPI?.getVoices().find(v=>v.localService!==false&&pat.test(v.lang));
+   if(localVoice){
+     $('#status').textContent=tr('录音未载入，改用本机语音。','Using the local voice while recorded audio is unavailable.');
+     speakLocal()
+   }else{
+     s.voice=false;updateVoice();
+     $('#status').textContent=tr('录音未载入。点扬声器重试。','Audio unavailable. Tap the speaker to retry.')
+   }
+ }
+ run.fail=unavailable;
+ a.onerror=unavailable;
+ a.onended=()=>{if(narration===run)film(duration)};
+ a.onwaiting=()=>player.setAttribute('aria-busy','true');
+ a.onplaying=()=>player.removeAttribute('aria-busy');
+ player.setAttribute('aria-busy','true');
+ // A simple local HTTP server may serve the MP3 without byte ranges. In
+ // that case seeking silently resets to zero. Buffer just that recording.
+ function seek(){
+   if(narration!==run)return false;
+   const ranges=a.seekable;
+   if(run.at>0&&/^https?:/.test(a.src)&&(!ranges.length||ranges.end(ranges.length-1)<run.at)){
+     run.buffering=true;a.pause();
+     fetch(a.src).then(response=>{
+       if(!response.ok)throw Error('Recording unavailable');
+       return response.blob()
+     }).then(blob=>{
+       if(narration!==run)return;
+       a.src=URL.createObjectURL(blob);run.buffering=false;
+       a.play().catch(unavailable)
+     }).catch(unavailable);
+     return false
+   }
+   a.currentTime=run.at;
+   return true
+ }
+ a.onloadedmetadata=seek;
+ if(a.readyState<1||seek())a.play().catch(()=>{if(!run.buffering)unavailable()})
+}
+function filmTime(now,dt){
+ if(!narration)return s.at+dt*s.rate;
+ const a=narration.audio;
+ if(a.ended)return duration;
+ if(!a.seeking&&a.readyState>=2&&a.currentTime>s.at){
+   narration.lastMove=now;
+   return a.currentTime
+ }
+ if(now-narration.lastMove>12000)narration.fail();
+ return s.at
+}
+
 function playbackButtons(){
  let b=$('#play');
  b.innerHTML=icon(s.playing?'pause':s.done?'reset':'play');mkLabel(b,s.playing?tr('暂停导览','Pause tour'):s.done?tr('重播导览','Replay tour'):tr('播放导览','Play tour'));
@@ -430,7 +522,8 @@ function sample(delta,refresh){
  }
  if(s.i===4){setModel('book',5);s.power=part===0?1:2}
  if(s.i===5){
-   s.loop=part<5?'dictionary':part===5?'space':part===6?'a':'b';
+   s.loop=part<4?'dictionary':part===4?'glue':part===5?'space':part===6?'a':'b';
+   if(s.loop==='glue'){s.offset=0;if(delta<36.1)drawing=true}
    s.travel=Math.round(100*(part<7?steps(delta,51,58):steps(delta,60,67)));
  }
  if(s.i===6){
@@ -473,7 +566,7 @@ function film(at,restart=false){
  const delta=s.at-slide.start,prev=s.cue;
  s.cue=cueFor(delta);
  if(s.cue!==prev){
-   $('#subtitle').textContent=slide.cues[s.cue][1];speak();
+   $('#subtitle').textContent=slide.cues[s.cue][1];speakLocal();
  }
  sample(delta,s.cue!==prev||restart);updateTime();
  if(s.at>=duration){s.done=true;halt(false)}
@@ -487,7 +580,7 @@ function play(){
  if(!past)window.scrollTo({top:0,behavior:'instant'});
  player.hidden=false;$('.subtitles').hidden=false;
  if(!motion.matches)s.rotating=true;
- film(s.at,true);playbackButtons();
+ film(s.at,true);playbackButtons();syncNarration();
  if(!past&&s.i===0)$('#play').focus({preventScroll:true});
  loop()
 }
@@ -495,7 +588,7 @@ function animate(now){
  frame=0;
  const dt=lastTime?Math.min(.25,(now-lastTime)/1000):0;lastTime=now;
  if(document.hidden||dlg.open)return;
- if(s.playing)film(s.at+dt);
+ if(s.playing)film(filmTime(now,dt));
  if(s.gapRun&&s.i===6&&s.ym==='gap'){
    gapStep+=dt*10;
    const v=Math.min(80,Math.floor(gapStep));
@@ -543,13 +636,13 @@ function chooseLocation(){
 function toggleLanguage(){
  quiet();s.en=!s.en;url();localize();scene(false);
  if(s.timed&&s.cue>=0)$('#subtitle').textContent=slide.cues[s.cue][1];
- if(s.playing)speak();refresh()
+ if(s.playing)syncNarration();refresh()
 }
 function step(n){
  if(s.i===10&&n===1){panel('quiz');return}
  const next=s.i+n;
  if(next<0||next>=story.length)return;
- if(s.playing){film(story[next].start,true)}else jump(next);
+ if(s.playing){film(story[next].start,true);syncNarration()}else jump(next);
 }
 function rotateStop(){
  if(s.playing||s.timed)halt(true);
@@ -611,6 +704,7 @@ document.addEventListener('click',e=>{
  if(d.control){const val=Number.isNaN(+d.value)?d.value:+d.value;change(d.control,val);refresh();return}
  if(d.map!=null){showWorld(+d.map);return}
  if(d.sign!=null){traceTest(+d.sign);$('#product [aria-pressed=true]').focus({preventScroll:true});return}
+ if(b.id==='retryQuiz'){attempts.clear();panel('quiz');$('#inside [data-test]').focus();return}
  if(d.test!=null){answer(b);return}
  if(d.selectCurve!=null){const k=d.selectCurve;dlg.close();if(s.i>=1&&s.i<=4){change('curve',k);refresh()}else{setModel(k,s.p);jump(1)}return}
  if(d.lapCheck!=null){verifyLaps();return}
@@ -625,7 +719,7 @@ document.addEventListener('click',e=>{
  case 'explore':jump(1);break;
  case 'previous':step(-1);break;
  case 'next':step(1);break;
- case 'voice':quiet();s.voice=!s.voice;updateVoice();if(s.playing)speak();else if(s.voice)play();break;
+ case 'voice':s.voice=!s.voice;updateVoice();syncNarration();break;
  case 'orbit-toggle':{
    const fixed=s.orbitStatic;halt(true);s.orbitStatic=!fixed;
    if(inRecovery()){
@@ -662,11 +756,22 @@ $('#controls').addEventListener('input',e=>{
  }
  const k=e.target.dataset.slider;if(!k)return;change(k,+e.target.value,true);refresh()
 });
+$('#rate').addEventListener('change',e=>{
+ s.rate=Number(e.target.value);
+ if(narration)narration.audio.defaultPlaybackRate=narration.audio.playbackRate=s.rate
+});
+let resumeSeek=false;
 $('#seek').addEventListener('input',e=>{
+ resumeSeek=resumeSeek||s.playing;
  const at=+e.target.value;halt();s.done=false;
  if(s.i===0)$('#actions').hidden=true;
  $('.subtitles').hidden=false;film(at,true);playbackButtons();refresh()
 });
+$('#seek').addEventListener('change',()=>{
+ if(resumeSeek&&!s.done&&!s.playing&&s.timed&&!document.hidden&&!dlg.open)play();
+ resumeSeek=false
+});
+$('#seek').addEventListener('pointercancel',()=>{resumeSeek=false});
 function updateRecovery(announce=true){
  halt(true);s.orbitStatic=true;s.recovery.resume=false;readout();url();refresh();
  if(announce)$('#status').textContent=$('#equation').innerText
@@ -840,7 +945,7 @@ window.addEventListener('hashchange',chooseLocation);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(s.playing)halt()}else{lastTime=0;refresh()}});
 document.addEventListener('fullscreenchange',fullButton);
 motion.addEventListener('change',()=>{s.rotating=!motion.matches;s.orbitStatic=motion.matches;if(motion.matches)s.field.run=false;readout();refresh()});
-voiceAPI?.addEventListener('voiceschanged',updateVoice);
+window.addEventListener('pagehide',()=>{if(s.playing)halt()});
 new ResizeObserver(()=>{Figures.resize(plot);refresh()}).observe(plot);
 document.fonts.ready.then(refresh);
 // A dialog's close event can arrive after the reader has followed a new link.
