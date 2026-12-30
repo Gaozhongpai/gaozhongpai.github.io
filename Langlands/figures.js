@@ -486,8 +486,20 @@ const Figures = (() => {
  }
  // Unit vacuum marker at E=0. The example excitation density has
  // support [delta,∞), with exact Laplace transform exp(-delta*t)/(1+t).
+ // A step in either slider spans the same horizontal distance on the two axes.
+ const gapLeft=69,gapRight=699,gapStepWidth=(gapRight-gapLeft)/80;
+ function gapPointer(event,key){
+   const [x,y]=screenPoint(event);
+   const step=round((x-gapLeft)/gapStepWidth);
+   if(!key){
+     if(y>=43&&y<=202&&step>=-4&&step<=34)key='threshold';
+     else if(y>=310&&y<=470&&step>=-4&&step<=84)key='delay';
+     else return null
+   }
+   return {key,value:clamp(step,0,key==='threshold'?30:80)}
+ }
  function gap(s,t){
-   const d=s.threshold/20,delay=s.delay/10,x0=69,x1=699,w=x1-x0,base=185;
+   const d=s.threshold/20,delay=s.delay/10,x0=gapLeft,x1=gapRight,w=x1-x0,base=185;
    const convert=E=>x0+w*E/4,edge=convert(d);
    caption(tr('示例谱 · 高度是权重','Spectral weight'),x0,26,K,'left',21,650);
    caption(tr('激发能量','Energy')+'  E',x1,26,Q,'right');
@@ -509,7 +521,7 @@ const Figures = (() => {
    fill.addColorStop(0,'#609bf079');fill.addColorStop(1,'#609bf00d');
    path([[edge,base],...p,[x1,base]],null,0,[],true,fill);
    path(p,B,3.1);
-
+   dot(edge,base-113,mobile?11:8,B,W,2.4);
    arrow(x0,base,x1+12,base,K,1.9,9);
    for(let j=1;j<=4;j++){const x=convert(j);line(x,base,x,base+6,Q,1.4);caption(String(j),x,base+26)}
    halo(x0,base,K,7);
@@ -848,5 +860,5 @@ const Figures = (() => {
      case 10:if(s.dual==='result')copies();else dual(s,s.clock);break;
    }
  }
- return {resize,draw,hit,screenPoint}
+ return {resize,draw,hit,screenPoint,gapPointer}
 })();

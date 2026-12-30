@@ -64,11 +64,11 @@ const YangMills = (() => {
        value:'4p(1 − p) = <b>'+num(4*p*(1-p),3)+'</b>',
        small:tr('玩具模型的协方差。试试把蓝色比例 p 拖到两端。','Toy covariance. Move p to either end.')},
       {title:tr('真空之上，<br>有质量间隙吗？','Is there a gap<br>above the vacuum?'),
-       summary:tr('真空能量为零。激发这个场，最少需要多少能量？拖动 Δ 设定示例中的门槛，再增加欧氏时间 t，比较两次测量的关联。',
-         'How much energy above the vacuum does an excitation need? Set the example threshold Δ, then increase Euclidean time t to compare two correlations.'),
+       summary:tr('真空与所有激发之间，有一道正的能量门槛吗？拖动上图蓝点改变示例中的门槛 Δ，再在下图滑动，比较同一欧氏时间 t 的关联。',
+         'Is there a positive energy gap between the vacuum and all excitations? Drag the blue dot above to set Δ. Slide across the lower graph to compare correlations at Euclidean time t.'),
        value:'<span class="blue">C<sub>Δ</sub> = '+display(correlation(d,t))+'</span>　<span class="red">C<sub>0</sub> = '+display(correlation(0,t))+'</span>',
-       small:d===0?tr('Δ = 0，曲线重合。OpenAI 的构造未证明 Δ > 0。','At Δ = 0 the curves coincide. The OpenAI construction does not prove a positive gap.'):
-         tr('蓝线多一个因子 exp(−Δt)。OpenAI 的构造未证明 Δ > 0。','Blue gains a factor exp(−Δt). The OpenAI construction does not prove a positive gap.')}
+       small:d===0?tr('无隙时两条曲线重合，仍会衰减。OpenAI 的构造未证明正质量隙。','At Δ = 0 both curves still decay. The OpenAI construction does not prove a positive gap.'):
+         tr('蓝线多一个因子 exp(−Δt)。OpenAI 的构造未证明正质量隙。','Blue gains a factor exp(−Δt). The OpenAI construction does not prove a positive gap.')}
     ][step];
     const link=$('#gap-link');if(link&&link.dataset.ymPage!==s.ym){link.dataset.ymPage=s.ym;link.innerHTML=icon('more')+(s.ym==='gap'?tr('回到格点','Back to grid'):tr('质量间隙','Mass gap'))}
     if($('#title').innerHTML!==info.title)$('#title').innerHTML=info.title;

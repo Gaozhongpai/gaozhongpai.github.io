@@ -186,6 +186,7 @@ function controls(){
  $('#controls').innerHTML=controlMarkup();
  $$('#controls input').forEach(track);
  plot.className=s.i===0&&!(s.timed&&s.cue>=0&&s.cue<3)?'drag':s.i===1||s.i===2||(s.i===3&&s.orbit===3)||(s.i===8&&s.higgs!==2)?'selectable':'';
+ if(s.i===6&&s.ym==='gap')plot.className='scrub';
  plot.tabIndex=s.i<=2||(s.i===3&&s.orbit===3)?0:-1;
  readout()
 }
@@ -522,16 +523,44 @@ $('#seek').addEventListener('input',e=>{
  $('.subtitles').hidden=false;film(at,true);playbackButtons();refresh()
 });
 plot.addEventListener('pointerdown',e=>{
- if(e.button!==0||s.i!==0||!$('#motion'))return;
+ if(e.button!==0||!e.isPrimary)return;
+ if(s.i===6&&s.ym==='gap'){
+   const point=Figures.gapPointer(e);
+   if(!point)return;
+   drag={id:e.pointerId,key:point.key,x:e.clientX,y:e.clientY};
+   plot.setPointerCapture(e.pointerId);
+   return
+ }
+ if(s.i!==0||!$('#motion'))return;
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,spin:s.spin,tilt:s.tilt};
  plot.setPointerCapture(e.pointerId);rotateStop()
 });
 plot.addEventListener('pointermove',e=>{
  if(drag&&drag.id===e.pointerId){
+   if(drag.key){
+     if(s.i!==6||s.ym!=='gap')return;
+     // Leave vertical touch scrolling to the browser, move only on horizontal intent.
+     const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
+     if(!drag.moved&&e.pointerType==='touch'&&(dx<4||dx<dy))return;
+     drag.moved=true;
+     const {key,value}=Figures.gapPointer(e,drag.key);
+     if(s[key]!==value||s.gapRun){change(key,value,true);refresh()}
+     return
+   }
    s.spin=drag.spin+(e.clientX-drag.x)*.012;s.tilt=inRange(drag.tilt+(e.clientY-drag.y)*.010,-1.48,1.48);refresh()
  }
 });
-const endDrag=()=>{drag=null};
+function endDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const last=drag;drag=null;
+ if(last.key&&s.i===6&&s.ym==='gap'){
+   if(e.type==='pointerup'){
+     const {key,value}=Figures.gapPointer(e,last.key);
+     change(key,value,true);refresh()
+   }
+   if(last.moved||e.type==='pointerup')url()
+ }
+}
 for(const ev of ['pointercancel','pointerup','lostpointercapture'])plot.addEventListener(ev,endDrag);
 plot.addEventListener('click',e=>{
  if(s.i===1||s.i===2||(s.i===3&&s.orbit===3)){
