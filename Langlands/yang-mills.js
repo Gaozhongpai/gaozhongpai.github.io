@@ -2,15 +2,17 @@
    reconstruction theorems. The numerical examples below are elementary
    models of the logic, never samples of the Yang–Mills measure. */
 const YangMills = (() => {
-  const views=['loops','limit','volume','phases','gap'];
+  const views=['loops','limit','volume','phases','gap','field'];
   const source='https://raw.githubusercontent.com/yang-mills-group/YM/319ecd5274241200b27bb5b143a59133fd670ea6/docs/assessment-1.pdf';
   const pages=[5,6,7,8,13];
   const current=()=>views.indexOf(s.ym);
   function controls(){
-    const opts=views.map((key,i)=>[key,tr(['格点','连续','体积','分相','质量隙'][i],['Grid','Limit','Volume','Phases','Gap'][i])]);
+    const opts=views.slice(0,-1).map((key,i)=>[key,tr(['格点','连续','体积','分相','质量隙'][i],['Grid','Limit','Volume','Phases','Gap'][i])]);
+    opts.unshift(['field',tr('三维','3D')]);
     const nav=s.timed?'':wrap(switcher('ym',opts,tr('纯杨–米尔斯构造','Pure Yang–Mills construction')));
     let line;
     switch(s.ym){
+      case 'field':return nav+FieldCube.controls(s.field);
       case 'limit':
         line='<span class="math">L / a</span>'+switcher('mesh',[8,16,32,64],tr('每边的格子数','Cells per side'),true);break;
       case 'volume':
@@ -69,11 +71,11 @@ const YangMills = (() => {
        value:'<span class="blue">C<sub>Δ</sub> = '+display(correlation(d,t))+'</span>　<span class="red">C<sub>0</sub> = '+display(correlation(0,t))+'</span>',
        small:d===0?tr('无隙时两条曲线重合，仍会衰减。OpenAI 的构造未证明正质量隙。','At Δ = 0 both curves still decay. The OpenAI construction does not prove a positive gap.'):
          tr('蓝线多一个因子 exp(−Δt)。OpenAI 的构造未证明正质量隙。','Blue gains a factor exp(−Δt). The OpenAI construction does not prove a positive gap.')}
-    ][step];
-    const link=$('#gap-link');if(link&&link.dataset.ymPage!==s.ym){link.dataset.ymPage=s.ym;link.innerHTML=icon('more')+(s.ym==='gap'?tr('回到格点','Back to grid'):tr('质量间隙','Mass gap'))}
+    ][step]||FieldCube.page(s.field);
+    const link=$('#gap-link');if(link&&link.dataset.ymPage!==s.ym){link.dataset.ymPage=s.ym;link.innerHTML=icon('more')+(s.ym==='gap'?tr('回到格点','Back to grid'):s.ym==='field'?tr('对照衰减曲线','Compare decay'):tr('质量间隙','Mass gap'))}
     if($('#title').innerHTML!==info.title)$('#title').innerHTML=info.title;
     if($('#summary').textContent!==info.summary)$('#summary').textContent=info.summary;
-    $('#overline').textContent=['Pure Yang–Mills','OpenAI · Continuum limit','OpenAI · Infinite volume','OpenAI · Reconstruction','Yang–Mills · Mass gap'][step];
+    $('#overline').textContent=['Pure Yang–Mills','OpenAI · Continuum limit','OpenAI · Infinite volume','OpenAI · Reconstruction','Yang–Mills · Mass gap',tr('杨–米尔斯 · SU(2) 单格模型','Yang–Mills · SU(2) cube')][step];
     if($('#ym-delta')){
       const play=$('#ym-play');
       play.innerHTML=icon(s.gapRun?'pause':s.delay===80?'reset':'play');
@@ -107,9 +109,14 @@ const YangMills = (() => {
       tr('对于每一个紧单规范群，在四维时空中严格构造非平凡的量子杨–米尔斯理论，还要证明存在 Δ > 0，使哈密顿量在 (0, Δ) 中没有任何能谱。这个下界须对整个理论有效。某个观测量可能看不见低能态，单凭它快速衰减还不够。','For each compact simple gauge group, construct a nontrivial quantum Yang–Mills theory in four dimensions with the required axioms and prove that the Hamiltonian has no spectrum in (0, Δ) for some Δ > 0. The bound must hold for the entire theory. A single observable may miss low-energy states.')];
     const scope=[tr('工作组对 OpenAI 构造的评估','Assessment of the OpenAI construction'),
       tr('工作组 2026 年 11 月的报告讨论从格点局域场到连续量子场论的构造。无限体积极限只沿子列取得，极限唯一性和正质量间隙没有由该构造给出。下面的演示数列、箭头与谱密度是为讲解概念选择的例子。','The November 2026 assessment describes the construction of a continuum quantum field theory from local lattice observables. Its infinite-volume limit is subsequential. The construction does not establish uniqueness of that limit or a positive mass gap. The sequences, arrows and spectral densities here illustrate the concepts.')];
+    if(s.ym==='field')return [...FieldCube.notes(),problem];
     return [entries[current()],problem,scope,...entries.filter((v,i)=>i!==current()),...slide.detail.slice(1)]
   }
   function citation(){
+    if(s.ym==='field')return '<p class="orbit-link">'+
+      cite('https://openstax.org/books/university-physics-volume-3/pages/5-9-relativistic-energy',tr('静止能量 · 大学物理 §5.9 ↗','Rest energy · University Physics §5.9 ↗'))+'<br>'+
+      cite('https://arxiv.org/pdf/1503.02312#page=20',tr('格点电场与电通量 · 式（65）–（70）↗','Electric flux and energy · Eqs. (65)–(70) ↗'))+'<br>'+
+      cite('https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf#page=6',tr('Clay 问题原文 · 第 6 页 ↗','Clay problem statement · p. 6 ↗'))+'</p>';
     const page=pages[current()];
     return '<p class="orbit-link">'+cite('https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf#page=6',tr('Clay 问题原文 · 第 6 页 ↗','Clay problem statement · p. 6 ↗'))+'<br>'+cite(source+'#page='+page,tr('对照工作组原报告 · 第 '+page+' 页 ↗','Working group report · p. '+page+' ↗'))+'</p>'
   }

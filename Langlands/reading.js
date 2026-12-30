@@ -60,7 +60,7 @@ function drawAtlas(){
 function showWorld(j){
  const world=worlds()[j];$('#atlas').dataset.area=j;
  $$('[data-map]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.map===j)));
- $('#mapcopy').innerHTML='<h3>'+world.title+'</h3><p>'+world.desc+'</p><div class="mathline">'+world.math+'</div><div class="jumps">'+world.links.map(k=>miniJump(k)).join('')+(world.extra==='gap'?'<button class="details" data-ym-gap>'+tr('杨–米尔斯质量间隙','Yang–Mills mass gap')+'</button>':world.extra==='compare'?'<button class="details" data-panel="compare">'+tr('比较两条曲线','Compare curves')+'</button>':'')+'</div>'
+ $('#mapcopy').innerHTML='<h3>'+world.title+'</h3><p>'+world.desc+'</p><div class="mathline">'+world.math+'</div><div class="jumps">'+world.links.map(k=>k===6?miniJump(6,tr('三维规范场','3D gauge field')):miniJump(k)).join('')+(world.extra==='gap'?'<button class="details" data-ym-gap>'+tr('杨–米尔斯质量间隙','Yang–Mills mass gap')+'</button>':world.extra==='compare'?'<button class="details" data-panel="compare">'+tr('比较两条曲线','Compare curves')+'</button>':'')+'</div>'
 }
 function comparison(p){
  const keys=['eleven','quanta'],data=keys.map(key=>Models.count(key,p)),same=data[0].a===data[1].a;
@@ -150,7 +150,7 @@ function panel(kind){
    routes:['Joint measurements',tr('两次测量，能拼在一起吗？','What can two measurements reveal?')],
    map:['Langlands Atlas',tr('四个领域，一条线索','Four fields, one idea')],
    quiz:['Quick check',tr('三道题，看懂了多少？','Three questions')],
-   notes:[slide.en,slide.note],
+   notes:s.i===6&&s.ym==='field'?['Yang–Mills · SU(2)',tr('从一条边到质量间隙','From a single link to a mass gap')]:[slide.en,slide.note],
    verify:['Two laps',tr('转角能预测点数吗？','Can the angle predict a count?')],
    curves:['Elliptic curves',tr('三条曲线，怎样选？','Which curve should I choose?')],
    angles:['Frobenius angles',tr('同一素数，三条曲线','One prime, three curves')],

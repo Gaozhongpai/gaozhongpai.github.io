@@ -22,12 +22,13 @@ $$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 const app=$('#app'),plot=$('#plot'),chapters=$('#chapters'),dlg=$('#drawer'),player=$('#director');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',travel:35,level:2,
-  ym:'loops',mesh:16,cut:0,mixing:50,threshold:20,delay:20,gapRun:false,
+  ym:'loops',field:FieldCube.fresh(null,motion.matches),mesh:16,cut:0,mixing:50,threshold:20,delay:20,gapRun:false,
   angle:60,boundary:0,higgs:0,latitude:65,paths:2,q:3,dual:'both',
   tilt:.595,roll:-.355,spin:0,clock:0,rotating:!motion.matches,playing:false,
   timed:false,voice:false,at:0,cue:-1,done:false};
 let gapStep=0,slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=null;
 const tr=(zh,en)=>s.en?en:zh;
+const inCube=()=>s.i===6&&s.ym==='field';
 const scenes=()=>s.en&&typeof storyEN!=='undefined'?story.map((v,j)=>({...v,...storyEN[j]})):story;
 const num=(v,n=0)=>(Math.abs(v)<.5/(10**n)?0:v).toFixed(n).replace('-','−');
 const fmt=v=>String(v).replace(/-/g,'−');
@@ -179,6 +180,10 @@ function readout(){
    s.paths===1?H.common+T(' 条路径',' paths'):H.paths+T(' 条路径，',' paths, ')+H.total+T(' 个终点',' distinct ends'),
    T('Wilson 作用与磁修改经 S 对偶对应。','S-duality relates the Wilson action and magnetic modification.')
  ];
+ if(inCube()){
+   const f=s.field,which=f.selected<0?'':T(' 第 '+(f.selected+1)+' 条边',' Link '+(f.selected+1))+(f.mask&(1<<f.selected)?T('亮。',' on.'):T('暗。',' off.'));
+   alt[6]+=which+T(' 方向键转动，[ 和 ] 选边，空格切换。',' Arrows rotate. Brackets select links. Space toggles the selected link.');
+ }
  plot.setAttribute('aria-label',alt[s.i]);drawing=true;
 }
 function track(el){el.style.setProperty('--progress',100*(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))+'%')}
@@ -186,8 +191,10 @@ function controls(){
  $('#controls').innerHTML=controlMarkup();
  $$('#controls input').forEach(track);
  plot.className=s.i===0&&!(s.timed&&s.cue>=0&&s.cue<3)?'drag':s.i===1||s.i===2||(s.i===3&&s.orbit===3)||(s.i===8&&s.higgs!==2)?'selectable':'';
+ app.classList.toggle('isCube',inCube());
  if(s.i===6&&s.ym==='gap')plot.className='scrub';
- plot.tabIndex=s.i<=2||(s.i===3&&s.orbit===3)?0:-1;
+ if(inCube())plot.className='cube';
+ plot.tabIndex=s.i<=2||(s.i===3&&s.orbit===3)||inCube()?0:-1;
  readout()
 }
 function scene(switchPage=true){
@@ -222,6 +229,7 @@ function url(update=true){
  }
  if(s.i===6&&s.ym!=='loops'){
    arr.push(s.ym);
+   if(s.ym==='field'&&FieldCube.anchor(s.field))arr.push(FieldCube.anchor(s.field));
    if(s.ym==='gap'&&(s.threshold!==20||s.delay!==20))arr.push(String(s.threshold/20),String(s.delay/10));
  }
  if(s.i===7&&s.boundary===2)arr.push('plaquette',String(s.angle));
@@ -250,6 +258,7 @@ function locationState(){
  if(s.i===5){s.loop=['a','b','space'].includes(a[1])?a[1]:'dictionary';s.travel=a[2]==='twice'?200:100}
  if(s.i===6){
    s.ym=YangMills.views.includes(a[1])?a[1]:'loops';
+   if(s.ym==='field')s.field=FieldCube.fresh(a[2],motion.matches);
    s.threshold=Number.isFinite(+a[2])?inRange(Math.round(20*Number(a[2])),0,30):20;
    s.delay=Number.isFinite(+a[3])?inRange(Math.round(10*Number(a[3])),0,80):20;
  }
@@ -269,7 +278,7 @@ function jump(j,save=true){
  if(dlg.open)dlg.close();halt(true);s.done=false;
  s.i=j;s.at=story[j].start;s.cue=-1;
  if(s.i===5||s.i===0){resetView();s.travel=60;s.loop='dictionary'}
- if(s.i===6)s.ym='loops';
+ if(s.i===6){s.ym='field';s.field=FieldCube.fresh(null,motion.matches)}
  if(s.i===7){s.boundary=0;s.angle=60}
  if(s.i===8){s.higgs=0;s.latitude=65}
  if(s.i===3){s.orbit=1;s.orbitTime=0;s.orbitStatic=motion.matches}
@@ -285,6 +294,7 @@ function change(k,v,keep=false){
    if(k==='p')s.column=Math.floor(v/2);
    if(k==='higgs')s.latitude=v?0:65;
    if(k==='loop')s.travel=100;
+   if(k==='ym'&&v==='field'&&s.field.run)s.field=FieldCube.fresh(null,motion.matches);
  }
  if(s.i===3){s.orbitTime=0;if(k==='orbit'){plot.className=v===3?'selectable':'';plot.tabIndex=v===3?0:-1}}
  if(s.i>0&&!keep)url();
@@ -370,7 +380,23 @@ function sample(delta,refresh){
    s.loop=part<5?'dictionary':part===5?'space':part===6?'a':'b';
    s.travel=Math.round(100*(part<7?steps(delta,51,58):steps(delta,60,67)));
  }
- if(s.i===6){s.ym='loops';s.level=[1,1,2,3,4][part]}
+ if(s.i===6){
+   s.ym=part===0?'loops':'field';s.level=2;
+   if(part>0){
+     if(refresh)s.field=FieldCube.fresh(null,true);
+     const mask=FieldCube.guideMask(part,delta);
+     if(s.field.mask!==mask){
+       s.field.mask=mask;
+       if(!refresh){readout();url()}
+     }
+     if(!motion.matches){
+       s.field.clock=delta;
+       s.field.yaw=-.63+.24*Math.sin(.34*delta);
+       s.field.pitch=.41+.095*Math.sin(.47*delta);
+       drawing=true
+     }
+   }
+ }
  if(s.i===7){s.angle=delta<15?Math.round(30+60*steps(delta,2,15)):90;s.boundary=+(part>=4)}
  if(s.i===8){s.higgs=part<3?0:part===3?1:2;s.latitude=s.higgs?(delta<30?0:180):Math.round(35+100*steps(delta,3,24))}
  if(s.i===9){s.paths=[1,2,3,3,4][part];s.q=3}
@@ -429,13 +455,15 @@ function animate(now){
  }
  const orbital=s.i===3&&!s.orbitStatic&&!s.timed;
  if(orbital)s.orbitTime+=dt;
- const looping=orbital||(!motion.matches||s.i===0&&s.rotating)&&(
+ const cycling=inCube()&&!s.timed&&s.field.run;
+ if(cycling&&FieldCube.advance(s.field,dt))readout();
+ const looping=orbital||cycling||(!motion.matches||s.i===0&&s.rotating)&&(
      (s.i===0&&s.rotating&&!drag)||(s.i===5&&s.loop==='space')||(s.i===6&&s.ym==='loops')||[2,7,8,9,10].includes(s.i));
  if(looping){
    s.clock+=dt;
    if(s.i===0)s.spin+=dt*.112;
  }
- if((looping||drawing)&&(now-lastDraw>=1000/(s.i===0||s.i===5?30:45)||!looping)){
+ if((looping||drawing)&&(now-lastDraw>=1000/(s.i===0||s.i===5||inCube()?30:45)||!looping)){
    Figures.draw(s);drawing=false;lastDraw=now
  }
  if(s.playing||s.gapRun||looping||drawing)loop()
@@ -470,6 +498,9 @@ document.addEventListener('click',e=>{
  if(b.matches('a.brand')){e.preventDefault();jump(0);return}
  const d=b.dataset;
  if(d.jump!=null){jump(+d.jump);return}
+ if(d.flux){chooseFlux(FieldCube.examples[d.flux]);return}
+ if(b.id==='cube-play'){halt(true);FieldCube.play(s.field);updateCube();return}
+ if(b.id==='cube-reset'){halt(true);FieldCube.view(s.field);updateCube();return}
  if(d.ymGap!=null){jump(6);change('ym','gap');refresh();return}
  if(d.revisit!=null){
    if(+d.revisit===2)setModel('eleven',13);
@@ -522,8 +553,28 @@ $('#seek').addEventListener('input',e=>{
  if(s.i===0)$('#actions').hidden=true;
  $('.subtitles').hidden=false;film(at,true);playbackButtons();refresh()
 });
+function updateCube(announce=true){
+ readout();url();refresh();
+ if(announce)$('#status').textContent=s.field.selected>=0?plot.getAttribute('aria-label'):$('#equation').textContent
+}
+function chooseFlux(mask){
+ halt(true);FieldCube.set(s.field,mask);updateCube()
+}
+function cubeView(yaw,pitch){
+ const f=s.field;f.run=false;f.yaw=yaw;f.pitch=inRange(pitch,-1.38,1.38);f.hover=-1;
+ refresh()
+}
 plot.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary)return;
+ if(inCube()){
+   const [x,y]=Figures.screenPoint(e);
+   const f=s.field;
+   const edge=FieldCube.hit(f,x,y,e.pointerType!=='mouse'),level=FieldCube.levelAt(x,y);
+   drag={cube:true,id:e.pointerId,x:e.clientX,y:e.clientY,yaw:f.yaw,pitch:f.pitch,edge,level};
+   plot.setPointerCapture(e.pointerId);
+   halt(true);f.run=false;f.hover=-1;
+   updateCube(false);return
+ }
  if(s.i===6&&s.ym==='gap'){
    const point=Figures.gapPointer(e);
    if(!point)return;
@@ -536,7 +587,20 @@ plot.addEventListener('pointerdown',e=>{
  plot.setPointerCapture(e.pointerId);rotateStop()
 });
 plot.addEventListener('pointermove',e=>{
+ if(inCube()&&!drag&&!s.timed&&e.pointerType==='mouse'&&!s.field.run){
+   const [x,y]=Figures.screenPoint(e);
+   const hover=FieldCube.hit(s.field,x,y);
+   plot.classList.toggle('onLink',hover>=0||FieldCube.levelAt(x,y)!==undefined);
+   if(hover!==s.field.hover){s.field.hover=hover;refresh()}
+ }
  if(drag&&drag.id===e.pointerId){
+   if(drag.cube){
+     if(!inCube())return;
+     const x=e.clientX-drag.x,y=e.clientY-drag.y;
+     if(!drag.moved&&Math.hypot(x,y)<5)return;
+     drag.moved=true;cubeView(drag.yaw+x*.012,drag.pitch+y*.009);
+     return
+   }
    if(drag.key){
      if(s.i!==6||s.ym!=='gap')return;
      // Leave vertical touch scrolling to the browser, move only on horizontal intent.
@@ -550,9 +614,19 @@ plot.addEventListener('pointermove',e=>{
    s.spin=drag.spin+(e.clientX-drag.x)*.012;s.tilt=inRange(drag.tilt+(e.clientY-drag.y)*.010,-1.48,1.48);refresh()
  }
 });
+plot.addEventListener('pointerleave',()=>{
+ if(inCube()){s.field.hover=-1;plot.classList.remove('onLink');refresh()}
+});
 function endDrag(e){
  if(!drag||drag.id!==e.pointerId)return;
  const last=drag;drag=null;
+ if(last.cube&&inCube()){
+   if(!last.moved&&e.type==='pointerup'){
+     if(last.edge>=0)chooseFlux(s.field.mask^(1<<last.edge));
+     else if(last.level!==undefined)chooseFlux(FieldCube.examples[FieldCube.forLevel(last.level)])
+   }
+   return
+ }
  if(last.key&&s.i===6&&s.ym==='gap'){
    if(e.type==='pointerup'){
      const {key,value}=Figures.gapPointer(e,last.key);
@@ -574,6 +648,17 @@ plot.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||dlg.open||e.target.matches('input,select,textarea'))return;
  if(e.target===plot){
+   if(inCube()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','[',']',' ','Enter'].includes(e.key)){
+     e.preventDefault();halt(true);const f=s.field;f.run=false;f.hover=-1;
+     if(e.key==='Home')FieldCube.view(f);
+     else if(e.key==='['||e.key===']'){
+       f.selected=f.selected<0?(e.key==='['?11:0):(f.selected+(e.key==='['?11:1))%12;
+     }else if(e.key===' '||e.key==='Enter'){
+       if(f.selected<0)f.selected=0;
+       f.mask^=1<<f.selected;f.elapsed=0;
+     }else cubeView(f.yaw+(e.key==='ArrowLeft'?-.15:e.key==='ArrowRight'?.15:0),f.pitch+(e.key==='ArrowUp'?-.12:e.key==='ArrowDown'?.12:0));
+     updateCube();return
+   }
    if(s.i===0&&$('#motion')&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Home'].includes(e.key)){
      e.preventDefault();
      if(e.key==='Home'){resetView();readout()}
@@ -594,7 +679,7 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',chooseLocation);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(s.playing)halt()}else{lastTime=0;refresh()}});
 document.addEventListener('fullscreenchange',fullButton);
-motion.addEventListener('change',()=>{s.rotating=!motion.matches;s.orbitStatic=motion.matches;readout();refresh()});
+motion.addEventListener('change',()=>{s.rotating=!motion.matches;s.orbitStatic=motion.matches;if(motion.matches)s.field.run=false;readout();refresh()});
 voiceAPI?.addEventListener('voiceschanged',updateVoice);
 new ResizeObserver(()=>{Figures.resize(plot);refresh()}).observe(plot);
 document.fonts.ready.then(refresh);

@@ -1,7 +1,7 @@
 @font-face{font-family:DM;src:url(fonts/dm-sans.woff2) format('woff2');font-weight:100 1000;font-display:swap}
 @font-face{font-family:Serif;src:url(fonts/source-serif.woff2) format('woff2');font-weight:200 900;font-display:swap}
 @font-face{font-family:Serif;src:url(fonts/source-serif-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
-@font-face{font-family:Song;src:url(fonts/song.woff2?rev=atlas8b) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Song;src:url(fonts/song.woff2?rev=cube1) format('woff2');font-weight:400 900;font-display:swap}
 :root{
  --ink:#112444; --quiet:#4c5f79; --faint:#73839a; --rule:#d2ddea; --paper:#fbfcfe;
  --blue:#164dbc; --blue2:#123786; --red:#c3472a; --mist:#e7efff;
@@ -553,4 +553,38 @@ details[open] summary:after{content:'−'}
  #app[data-scene="6"]:not(.guided) .stage{padding-top:14px;gap:10px}
  #app[data-scene="6"]:not(.guided) #viz{height:36vh;min-height:260px}
  #app[data-scene="6"] #summary{font-size:16px;line-height:1.5}
+}
+
+/* Both the cube and the energy scale share one perspective drawing area. */
+canvas.cube{touch-action:none;cursor:grab}
+canvas.cube.onLink{cursor:pointer}
+canvas.cube:active{cursor:grabbing}
+#app.isCube .equation .cubeError{color:#b52b17;font:600 .87em var(--sans)}
+#app.isCube:not(.guided) #viz{height:clamp(335px,min(49vh,38vw),645px)}
+#app.isCube .equation small{min-height:3.3em}
+#app.isCube #equation{line-height:1.45}
+#app.isCube .cubeError{line-height:1.45}
+#app.isCube .cubeTools{gap:9px}
+#app.isCube .cubeTools .switch button{padding:0 12px}
+#app.isCube #equation small{max-width:28em;text-wrap:pretty}
+@media(max-width:1000px){
+ #app.isCube .cubeTools{gap:6px}
+ #app.isCube .cubeTools .switch button{padding:0 8px}
+}
+@media(max-width:670px){
+ #app.isCube:not(.guided) #viz{height:auto;aspect-ratio:1.46;min-height:0}
+ #app.isCube h1:lang(en){font-size:clamp(25px,6.9vw,33px)}
+ #app.isCube .equation small{min-height:2.9em}
+ #app[data-scene="6"] #controls .switch button{min-width:32px;padding:0 7px;font-size:14px}
+ #app.isCube #equation small{margin-inline:auto;text-wrap:balance;max-width:25em}
+ #app.isCube .cubeTools{gap:6px}
+}
+@media(max-width:395px){
+ #app[data-scene="6"] #controls .switch button{min-width:28px;padding:0 5px;font-size:13px}
+ #app.isCube #controls .mini{min-height:33px;min-width:33px}
+ #app.isCube .cubeTools{gap:4px}
+}
+@media(max-width:349px){
+ #app[data-scene="6"] #controls .switch button{min-width:25px;padding:0 4px}
+ #app.isCube #controls .mini{min-height:30px;min-width:30px}
 }

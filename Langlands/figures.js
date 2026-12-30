@@ -853,7 +853,10 @@ const Figures = (() => {
      case 3:primeOrbits(s,s.orbitTime);break;
      case 4:lift(s,s.clock);break;
      case 5:if(s.loop==='space')bundleSpace(s);else if(s.loop==='dictionary')dictionary(s);else torus(s,s.clock,s.travel/100,true);break;
-     case 6:lattice(s,s.clock);break;
+     case 6:
+       if(s.ym==='field')FieldCube.draw(s.field,{c,path,line,dot,caption,formula,mobile});
+       else lattice(s,s.clock);
+       break;
      case 7:wilson(s,s.clock);break;
      case 8:if(s.higgs===2)bundleSpace(s);else magnetic(s,s.clock);break;
      case 9:hecke(s,s.clock);break;

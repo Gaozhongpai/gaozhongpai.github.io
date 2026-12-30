@@ -118,11 +118,11 @@ const storyEN = [
     tab:"Yang–Mills", en:"Pure Yang–Mills", title:"Which loop<br>keeps its size?",
     text:"Can we construct the four-dimensional quantum theory and prove a gap above the vacuum? Start by counting matrices around a loop.",
     cues: [
-      [0,"A field assigns values, like temperatures on a map. A gauge field tells us how to compare vectors at nearby points."],
-      [8,"One way to study pure Yang–Mills theory starts with a lattice. Each directed edge carries a transport matrix."],
-      [16,"Halve the spacing. The blue square shrinks, but one lap still takes four matrices."],
-      [23,"The red loop keeps its physical size. Halve the spacing and it needs twice as many matrices."],
-      [30,"So understanding tiny squares still leaves a question about loops of fixed size."]
+      [0,"Each link carries a transport matrix. We can also describe the field by its electric flux."],
+      [8,"Keep only electric energy and give each link two choices. The vacuum has no lit links."],
+      [15,"Each lit link costs one unit. With no external charges, a chain can’t leave free ends."],
+      [22,"The shortest loop needs four links. The empty interval between zero and four is this model’s gap."],
+      [29,"Six links cost more. The gap stays four. The continuum problem needs a separate proof."]
     ],
     note:"From a lattice to the mass gap question",
     detail: [

@@ -22,11 +22,12 @@ The [eight-minute tour](https://gaozhongpai.github.io/Langlands/#en/start) has e
 - [Choose a curve](https://gaozhongpai.github.io/Langlands/#en/points/curves). A is the introductory example, B the comparison curve and C the example from the Quanta film. Switching curves keeps the prime fixed.
 - [Follow the red loop](https://gaozhongpai.github.io/Langlands/#en/transport/b). After one lap the vector points backwards. [Two laps](https://gaozhongpai.github.io/Langlands/#en/transport/b/twice) restore it.
 - [Distinguish the curve from the space of bundles](https://gaozhongpai.github.io/Langlands/#en/transport/space), then [gather the modified data](https://gaozhongpai.github.io/Langlands/#en/magnetic/bundles). Compare [pure Yang–Mills on a lattice](https://gaozhongpai.github.io/Langlands/#en/lattice) with the supersymmetric theory used by Kapustin and Witten.
+- [Build a 3D gauge-field excitation](https://gaozhongpai.github.io/Langlands/#en/lattice/field). Start from the [vacuum](https://gaozhongpai.github.io/Langlands/#en/lattice/field/vacuum). Tap links to close a loop, drag the cube to rotate it and compare the four- and six-link states. The energy scale follows from checking all 4,096 choices for a single SU(2) cube with two spins per link and only the electric term. The continuum problem remains separate.
 - [Yang–Mills and the mass gap](https://gaozhongpai.github.io/Langlands/#en/lattice/gap). Slide the spectral threshold and play the decay of correlations. Explore the [fixed-volume limit](https://gaozhongpai.github.io/Langlands/#en/lattice/limit), [a common subsequence](https://gaozhongpai.github.io/Langlands/#en/lattice/volume) and [phase decomposition](https://gaozhongpai.github.io/Langlands/#en/lattice/phases). The spectral curves are exactly solvable examples. The guide distinguishes them from the four-dimensional construction and its open questions.
 - [Change the transport angle](https://gaozhongpai.github.io/Langlands/#en/wilson/plaquette/90) to compare the minimum and maximum of a single SU(2) Wilson plaquette term.
 - [Count Hecke paths](https://gaozhongpai.github.io/Langlands/#en/hecke) and see where [S-duality](https://gaozhongpai.github.io/Langlands/#en/duality) enters the physical account of the Hecke eigencondition.
 
-中文导览从[特征向量](https://gaozhongpai.github.io/Langlands/#eigen)和[模 5 数点](https://gaozhongpai.github.io/Langlands/#points)开始。在[杨–米尔斯质量间隙](https://gaozhongpai.github.io/Langlands/#lattice/gap)里，拖动 Δ 改变示例谱，再播放两种关联的衰减。用「数学地图」切换领域，用「阅读资料」查术语和原文。每一幕的「看推导」都从一个可以手算的例子讲起。
+中文导览从[特征向量](https://gaozhongpai.github.io/Langlands/#eigen)和[模 5 数点](https://gaozhongpai.github.io/Langlands/#points)开始。在[三维规范场](https://gaozhongpai.github.io/Langlands/#lattice/field)里，点亮立方体的边，找出真空以上能量最低的闭环。再到[杨–米尔斯质量间隙](https://gaozhongpai.github.io/Langlands/#lattice/gap)里，拖动 Δ 改变示例谱，再播放两种关联的衰减。用「数学地图」切换领域，用「阅读资料」查术语和原文。每一幕的「看推导」都从一个可以手算的例子讲起。
 
 ## Arithmetic Tensor Geometry and Arithmetic Intersections
 
@@ -86,7 +87,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [the local homepage](http://127.0.0.1:8000/), [the Langlands tour](http://127.0.0.1:8000/Langlands/), [the research map](http://127.0.0.1:8000/ATG/#map) or [the digit and color experiment](http://127.0.0.1:8000/TensorGeometry/#digits). No build step is required.
 
-The [Langlands Atlas](Langlands/) keeps the calculations in [math.js](Langlands/math.js) and the diagrams in [figures.js](Langlands/figures.js). Keep the scene order and cue times aligned between [Chinese](Langlands/story.js) and [English](Langlands/story-en.js). The two eta-product examples compute the coefficients independently of the point counts. The Quanta example uses the counts to reconstruct the series.
+The [Langlands Atlas](Langlands/) keeps the calculations in [math.js](Langlands/math.js) and the diagrams in [figures.js](Langlands/figures.js). The [3D cube](Langlands/field.js) checks the vertex constraints and computes the allowed energies. The [other Yang–Mills views](Langlands/yang-mills.js) cover limits, phases and decay. Keep the scene order and cue times aligned between [Chinese](Langlands/story.js) and [English](Langlands/story-en.js). The two eta-product examples compute the coefficients independently of the point counts. The Quanta example uses the counts to reconstruct the series.
 
 GitHub Pages serves the root of the `main` branch. Push changes to `main` and check the [Pages deployment](https://github.com/Gaozhongpai/gaozhongpai.github.io/actions). Keep [`TG/`](TG/) as the short redirect to [`TensorGeometry/`](TensorGeometry/).
 
