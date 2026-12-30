@@ -16,6 +16,7 @@ The [eight-minute tour](https://gaozhongpai.github.io/Langlands/#en/start) has e
 
 - [Count points](https://gaozhongpai.github.io/Langlands/#en/points). Compare curves 11.a2 and 124912.c1 at 31 and 5. The first prime gives the same trace on both curves. The second separates them.
 - [Compare prime orbits](https://gaozhongpai.github.io/Langlands/#en/orbits/all). Follow the proposed periods log p, then switch to one lap and change the curve to see which angle the point count predicts.
+- [See how three turns give the same area](https://gaozhongpai.github.io/Langlands/#en/orbits/shadow). Scrub one lap at 5, drag the three squares, then [overlay them](https://gaozhongpai.github.io/Langlands/#en/orbits/shadow/overlay/t1000). All three have area 5. The arrows show what the determinant forgets. Height records progress through the animation.
 - [Compare three angles](https://gaozhongpai.github.io/Langlands/#en/orbits/angles) and [verify a two-lap prediction](https://gaozhongpai.github.io/Langlands/#en/orbits/twice/verify). The browser counts solutions over the quadratic extension directly.
 - [Explore the four fields](https://gaozhongpai.github.io/Langlands/#en/map). Select Hecke in the center to see how a matrix eigenvalue grows into a family of vector spaces.
 - [Change the parameters](https://gaozhongpai.github.io/Langlands/#en/lift). The symmetric square turns two roots into three products.
@@ -27,7 +28,7 @@ The [eight-minute tour](https://gaozhongpai.github.io/Langlands/#en/start) has e
 - [Change the transport angle](https://gaozhongpai.github.io/Langlands/#en/wilson/plaquette/90) to compare the minimum and maximum of a single SU(2) Wilson plaquette term.
 - [Count Hecke paths](https://gaozhongpai.github.io/Langlands/#en/hecke) and see where [S-duality](https://gaozhongpai.github.io/Langlands/#en/duality) enters the physical account of the Hecke eigencondition.
 
-中文导览从[特征向量](https://gaozhongpai.github.io/Langlands/#eigen)和[模 5 数点](https://gaozhongpai.github.io/Langlands/#points)开始。在[三维规范场](https://gaozhongpai.github.io/Langlands/#lattice/field)里，点亮立方体的边，找出真空以上能量最低的闭环。再到[杨–米尔斯质量间隙](https://gaozhongpai.github.io/Langlands/#lattice/gap)里，拖动 Δ 改变示例谱，再播放两种关联的衰减。用「数学地图」切换领域，用「阅读资料」查术语和原文。每一幕的「看推导」都从一个可以手算的例子讲起。
+中文导览从[特征向量](https://gaozhongpai.github.io/Langlands/#eigen)和[模 5 数点](https://gaozhongpai.github.io/Langlands/#points)开始。到[素数闭轨的三维演示](https://gaozhongpai.github.io/Langlands/#orbits/shadow)走完一圈，再[叠放三个正方形](https://gaozhongpai.github.io/Langlands/#orbits/shadow/overlay/t1000)，看看转角不同的变换怎样留下同一个面积 5。在[三维规范场](https://gaozhongpai.github.io/Langlands/#lattice/field)里，点亮立方体的边，找出真空以上能量最低的闭环。再到[杨–米尔斯质量间隙](https://gaozhongpai.github.io/Langlands/#lattice/gap)里，拖动 Δ 改变示例谱，再播放两种关联的衰减。用「数学地图」切换领域，用「阅读资料」查术语和原文。每一幕的「看推导」都从一个可以手算的例子讲起。
 
 ## Arithmetic Tensor Geometry and Arithmetic Intersections
 

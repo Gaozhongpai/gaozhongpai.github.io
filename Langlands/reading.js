@@ -150,7 +150,7 @@ function panel(kind){
    routes:['Joint measurements',tr('两次测量，能拼在一起吗？','What can two measurements reveal?')],
    map:['Langlands Atlas',tr('四个领域，一条线索','Four fields, one idea')],
    quiz:['Quick check',tr('三道题，看懂了多少？','Three questions')],
-   notes:s.i===6&&s.ym==='field'?['Yang–Mills · SU(2)',tr('从一条边到质量间隙','From a single link to a mass gap')]:[slide.en,slide.note],
+   notes:inShadow()?['Frobenius · det',tr('整数怎样成为几何的影子？','How can geometry leave a number?')]:s.i===6&&s.ym==='field'?['Yang–Mills · SU(2)',tr('从一条边到质量间隙','From a single link to a mass gap')]:[slide.en,slide.note],
    verify:['Two laps',tr('转角能预测点数吗？','Can the angle predict a count?')],
    curves:['Elliptic curves',tr('三条曲线，怎样选？','Which curve should I choose?')],
    angles:['Frobenius angles',tr('同一素数，三条曲线','One prime, three curves')],
@@ -168,7 +168,7 @@ function panel(kind){
    el.innerHTML='<div id="atlas">'+drawAtlas()+'</div><section id="mapcopy" aria-live="polite"></section><div class="foottools"><button data-panel="routes">'+icon('map')+tr('五条算术路线','Five research routes')+'</button><button data-panel="book">'+icon('book')+tr('术语与资料','Glossary and sources')+'</button><button data-panel="quiz">'+icon('check')+tr('三题自测','Quick quiz')+'</button></div>';
    showWorld(s.i<=1?0:s.i<=4?1:s.i===5||s.i===9?2:3);
  }else if(kind==='notes'){
-   el.innerHTML=(s.i===6?YangMills.notes():[extraLessons()[s.i],...slide.detail]).map(([title,desc],i)=>'<section class="'+(i?'lesson':'worked')+'"><h3>'+title+'</h3><p>'+desc+'</p></section>').join('')+(s.i===6?YangMills.citation():s.i===3?'<p class="orbit-link">'+cite('https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=9',tr('对照 Scholze 第 9 页的原图 ↗','See Scholze’s illustration on page 9 ↗'))+'</p>':'')+'<div class="foottools"><button data-panel="book">'+icon('book')+tr('术语与原文','Glossary and sources')+'</button><button data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button>'+(s.i<10?miniJump(s.i+1,tr('下一幕','Next scene')):'<button class="outline" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button>')+'</div>';
+   el.innerHTML=(inShadow()?PrimeShadow.notes(s.p):s.i===6?YangMills.notes():[extraLessons()[s.i],...slide.detail]).map(([title,desc],i)=>'<section class="'+(i?'lesson':'worked')+'"><h3>'+title+'</h3><p>'+desc+'</p></section>').join('')+(inShadow()?PrimeShadow.citation():s.i===6?YangMills.citation():s.i===3?'<p class="orbit-link">'+cite('https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=9',tr('对照 Scholze 第 9 页的原图 ↗','See Scholze’s illustration on page 9 ↗'))+'</p>':'')+'<div class="foottools"><button data-panel="book">'+icon('book')+tr('术语与原文','Glossary and sources')+'</button><button data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button>'+(s.i<10?miniJump(s.i+1,tr('下一幕','Next scene')):'<button class="outline" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button>')+'</div>';
  }else if(kind==='curves'){
    el.innerHTML=whichCurve()
  }else if(kind==='verify'){
@@ -280,7 +280,7 @@ function angles(p,focus=false){
  div.innerHTML='<div class="quickChoice"><span>p =</span>'+ps.map(k=>'<button data-angular="'+k+'" aria-pressed="'+(p===k)+'">'+k+'</button>').join('')+'</div>'+
    '<div aria-live="polite"><p>'+lead+'</p><div class="dials">'+cards+'</div><p class="conclusion">'+comment+'</p></div>'+
    '<section class="lesson"><h3>'+tr('用计算器核对','Check on a calculator')+'</h3><p>'+tr('先算 aₚ = p + 1 − N，再算 θ = arccos(aₚ / (2√p))。角度取 0° 到 180°。点选表盘，回到对应的闭轨。','Compute aₚ = p + 1 − N, then θ = arccos(aₚ / (2√p)). Choose angles between 0° and 180°. Select a dial to follow that orbit.')+'</p></section>'+
-   '<div class="foottools"><button data-panel="compare">'+tr('核对两条曲线的点数','Check two point counts')+'</button><button data-panel="notes">'+tr('看推导','How it works')+'</button></div>';
+   '<div class="foottools"><button data-shadow-prime="'+p+'">'+tr('看三维影子','See the 3D shadow')+'</button><button data-panel="compare">'+tr('核对两条曲线的点数','Check two point counts')+'</button><button data-panel="notes">'+tr('看推导','How it works')+'</button></div>';
  if(focus)div.querySelector('[data-angular][aria-pressed=true]')?.focus({preventScroll:true})
 }
 

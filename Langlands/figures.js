@@ -850,7 +850,10 @@ const Figures = (() => {
      case 0:if(s.timed&&s.cue>=0&&s.cue<3)firstVector(s);else torus(s,s.clock,0,false);break;
      case 1:grid(s,s.clock);break;
      case 2:fourier(s,s.clock);break;
-     case 3:primeOrbits(s,s.orbitTime);break;
+     case 3:
+       if(s.orbit===4)PrimeShadow.draw(s.shadow,s.p,{c,path,line,dot,caption,formula,mobile});
+       else primeOrbits(s,s.orbitTime);
+       break;
      case 4:lift(s,s.clock);break;
      case 5:if(s.loop==='space')bundleSpace(s);else if(s.loop==='dictionary')dictionary(s);else torus(s,s.clock,s.travel/100,true);break;
      case 6:

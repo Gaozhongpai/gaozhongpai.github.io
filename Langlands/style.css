@@ -1,7 +1,7 @@
 @font-face{font-family:DM;src:url(fonts/dm-sans.woff2) format('woff2');font-weight:100 1000;font-display:swap}
 @font-face{font-family:Serif;src:url(fonts/source-serif.woff2) format('woff2');font-weight:200 900;font-display:swap}
 @font-face{font-family:Serif;src:url(fonts/source-serif-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
-@font-face{font-family:Song;src:url(fonts/song.woff2?rev=cube1) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Song;src:url(fonts/song.woff2?rev=shadow1) format('woff2');font-weight:400 900;font-display:swap}
 :root{
  --ink:#112444; --quiet:#4c5f79; --faint:#73839a; --rule:#d2ddea; --paper:#fbfcfe;
  --blue:#164dbc; --blue2:#123786; --red:#c3472a; --mist:#e7efff;
@@ -587,4 +587,74 @@ canvas.cube:active{cursor:grabbing}
 @media(max-width:349px){
  #app[data-scene="6"] #controls .switch button{min-width:25px;padding:0 4px}
  #app.isCube #controls .mini{min-height:30px;min-width:30px}
+}
+
+/* The orbit comparison uses three synchronised orthographic views. */
+#app.isShadow:not(.guided) #viz{height:clamp(320px,min(45vh,37vw),615px)}
+#app.isShadow figcaption{gap:7px}
+#app.isShadow .equation small{min-height:3.3em;max-width:28em;text-wrap:pretty}
+#app.isShadow .shadowTime{order:-1;gap:12px}
+.shadowTime button{font-size:14px;color:#34547d}
+.shadowTime button:hover{color:var(--blue)}
+.shadowTime #shadowSeek{width:clamp(170px,18vw,350px)}
+#app.isShadow .shadowViews{gap:17px}
+#app.isShadow .shadowPrime{gap:8px}
+.shadowPrime select{min-width:64px}
+.shadowPrime .math{font-size:17px}
+.shadowTable table{font:500 16px/1.5 var(--sans);border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums;margin:15px auto}
+.shadowTable td,.shadowTable th{padding:6px 2px;border-bottom:1px solid var(--rule)}
+.shadowTable th{font-weight:650}
+.shadowTable tr:nth-child(1) th[scope]{color:#1046b9}
+.shadowTable tr:nth-child(2) th[scope]{color:#b33319}
+.shadowTable tr:nth-child(3) th[scope]{color:#006e61}
+#app[data-scene="3"] .switch button[data-control="orbit"]{padding-inline:11px}
+#app.isShadow.guided .shadowTime,#app.isShadow.guided .shadowViews{display:none}
+@media(max-width:1040px){
+ #app[data-scene="3"] .switch button[data-control="orbit"]{padding-inline:8px;font-size:14px}
+}
+@media(max-width:900px){
+ #app.isShadow:not(.guided) #viz{height:clamp(285px,min(44svh,53vw),485px)}
+}
+@media(max-width:670px){
+ #app.isShadow:not(.guided) #viz{height:auto;aspect-ratio:1.46}
+ #app.isShadow .equation small{min-height:2.95em;max-width:24em;text-wrap:balance;margin-inline:auto}
+ #app.isShadow .stage{padding-top:16px}
+ #app.isShadow #controls{gap:5px;margin-top:2px}
+ #app.isShadow figure{margin-top:3px}
+ #app.isShadow h1:lang(en){font-size:clamp(24px,7vw,35px)}
+ #app.isShadow h1:lang(en) br{display:none}
+ #app.isShadow .shadowTime{gap:9px}
+ .shadowTime #shadowSeek{width:min(47vw,266px)}
+ #app.isShadow .shadowViews{gap:10px}
+ #app[data-scene="3"] .switch button[data-control="orbit"],#app.isShadow .shadowCameras button{padding-inline:8px;min-width:30px}
+ #app[data-scene="3"] #controls .controls-line:has([data-control=orbit]){gap:7px}
+ .shadowTable table{font-size:14px}
+}
+@media(max-width:427px){
+ #app[data-scene="3"] .switch button[data-control="orbit"]:lang(en){font-size:13px;padding-inline:6px}
+}
+@media(max-width:375px){
+ #app[data-scene="3"] .switch button[data-control="orbit"]{padding-inline:6px}
+ #app[data-scene="3"] .switch button[data-control="orbit"]:lang(en){font-size:12px;padding-inline:4px}
+ #app[data-scene="3"] #controls .mini{min-width:32px;min-height:32px}
+ #app.isShadow .shadowCameras button{font-size:14px;padding-inline:6px}
+}
+
+/* Keep the four orbit choices and playback in a single row on a phone. */
+.switch button[data-control=orbit]{gap:0}
+.orbitSuffix{white-space:pre}
+@media(max-width:375px){
+ .orbitSuffix{display:none}
+ #app.isShadow .stage{padding-top:10px}
+ #app.isShadow #summary{font-size:15px}
+ #app.isShadow .equation{margin-top:4px}
+}
+@media(min-width:671px) and (max-width:900px) and (max-height:925px){
+ #app.isShadow:not(.guided) .stage{padding-block:14px;gap:9px}
+ #app.isShadow:not(.guided) #viz{height:clamp(268px,36svh,382px)}
+ #app.isShadow .copy{row-gap:6px}
+ #app.isShadow .equation small{min-height:0}
+}
+@media(min-width:671px) and (max-width:950px){
+ #app.isShadow:lang(en) h1{font-size:clamp(31px,4.42vw,41px)}
 }

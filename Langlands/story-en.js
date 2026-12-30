@@ -62,7 +62,7 @@ const storyEN = [
       [0,"Return to five. In a proposed geometric model, one lap takes the natural log of five."],
       [8,"Find two complex numbers. Their sum is the trace, minus two, and their product is five."],
       [16,"A quadratic gives minus one plus or minus two i. Their directions are mirror images."],
-      [24,"The upper angle is about 117 degrees. Other primes can give different turns."],
+      [24,"At five, the three curves give different turns. Each square grows to area five."],
       [30,"The way these orbits interlock is just a visual analogy."]
     ],
     note:"Where do the period and angle come from?",

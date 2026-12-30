@@ -21,13 +21,14 @@ const icon=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="current
 $$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 const app=$('#app'),plot=$('#plot'),chapters=$('#chapters'),dlg=$('#drawer'),player=$('#director');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',travel:35,level:2,
+const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,shadow:PrimeShadow.fresh(),orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',travel:35,level:2,
   ym:'loops',field:FieldCube.fresh(null,motion.matches),mesh:16,cut:0,mixing:50,threshold:20,delay:20,gapRun:false,
   angle:60,boundary:0,higgs:0,latitude:65,paths:2,q:3,dual:'both',
   tilt:.595,roll:-.355,spin:0,clock:0,rotating:!motion.matches,playing:false,
   timed:false,voice:false,at:0,cue:-1,done:false};
 let gapStep=0,slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=null;
 const tr=(zh,en)=>s.en?en:zh;
+const inShadow=()=>s.i===3&&s.orbit===4;
 const inCube=()=>s.i===6&&s.ym==='field';
 const scenes=()=>s.en&&typeof storyEN!=='undefined'?story.map((v,j)=>({...v,...storyEN[j]})):story;
 const num=(v,n=0)=>(Math.abs(v)<.5/(10**n)?0:v).toFixed(n).replace('-','−');
@@ -100,7 +101,12 @@ function controlMarkup(){
    const choose='<label class="select curveChoice"><span aria-hidden="true">'+curveName(s.curve)+'</span><select id="curvePick" aria-label="'+t('选择曲线','Choose a curve')+'">'+Object.entries(Models.curves).map(([k,v])=>'<option value="'+k+'" '+(s.curve===k?'selected':'')+'>'+curveName(k)+' · '+curveUse(k)+'</option>').join('')+'</select>'+icon('next')+'</label>';
    const meta='<button class="whichCurve" data-panel="curves" aria-haspopup="dialog" title="'+t('这三条曲线是什么？','Which curve is which?')+'"><span>'+curveUse(s.curve)+'</span><span class="math">'+activeCurve().eq+'</span><b aria-hidden="true">?</b></button>';
    let tools=wrap(choose+'<span class="math">p =</span>'+switcher('p',primes,t('素数','Prime'),true));
-   if(s.i===3)tools=wrap(switcher('orbit',[[1,t('一圈','One lap')],[2,t('两圈','Two laps')],[3,t('多素数','Linked orbits')]],t('闭轨图','Orbit view'))+'<button class="mini" id="orbit-toggle"></button>')+tools;
+   if(s.i===3){
+     const opts=[[1,t('一圈','One lap')],[2,t('两圈','Two laps')],[3,t('多素数','Linked<span class="orbitSuffix"> orbits</span>')],[4,t('三维影子','3D shadow')]];
+     const nav=wrap(switcher('orbit',opts,t('闭轨图','Orbit view'))+'<button class="mini" id="orbit-toggle"></button>');
+     if(inShadow())return nav+PrimeShadow.controls(s.shadow,primes,s.p);
+     tools=nav+tools
+   }
    if(s.i===4)tools=wrap(switcher('power',[[1,t('原来的两个数','Original pair')],[2,t('对称平方','Symmetric square')]],t('参数变换','Transform')))+tools;
    return tools+meta
  }
@@ -148,7 +154,20 @@ function readout(){
  if(s.i===5)$('#summary').innerHTML=s.loop==='dictionary'?slide.text:s.loop==='space'?T('上图是一条曲线。把各点的向量空间沿它拼起来，得到一个丛 B。下图每个点代表一个丛。只在 x 处做修改，可以从 B 走到不同的 B′。','The top picture is a curve. Fitting vector spaces together along it gives a bundle B. Below, each dot represents a bundle. Changing B at x alone leads to different bundles B′.'):T('环面上每个点都带一条复直线。局部系统规定沿蓝圈搬运一周乘 i，沿红圈乘 −1。试着让同一向量走两圈。','Attach a complex line at each point of a torus. This local system multiplies by i on a blue lap and by −1 on a red lap. Try two laps.');
  if(s.i===7)$('#summary').innerHTML=s.boundary===2?T('沿一个小方格依次乘四个 SU(2) 矩阵，得到 U。它的两个特征值转角相反。取迹、除以二，再用一减去它，就得到单个方格的 Wilson 项。','Multiply the four SU(2) matrices around one square to get U. Its two eigenvalues have opposite angles. Subtract half the trace from one to get the Wilson term for this square.'):slide.text;
  if(s.i===8)$('#summary').innerHTML=s.higgs===2?T('回到丛的参数空间。每次修改给出一个丛 B′。层 ℱ 在每个 B′ 上都有数据。把它们收集起来，就得到 Hecke 操作在起点 B 的结果。','Return to the space of bundles. Each modification gives a bundle B′ with data from the sheaf ℱ. Gathering those data gives the Hecke result at B.'):slide.text;
- let pair=helpers[s.i];
+ const model=inShadow()?PrimeShadow.description(s.shadow,s.p):null;
+ if(s.i===3){
+   const title=model?model.title:slide.title;
+   const tag=model?model.label:slide.en;
+   const summary=model?model.summary:slide.text;
+   if($('#title').innerHTML!==title)$('#title').innerHTML=title;
+   if($('#overline').textContent!==tag)$('#overline').textContent=tag;
+   if($('#summary').innerHTML!==summary)$('#summary').innerHTML=summary;
+   if(model){
+     PrimeShadow.updateTime(s.shadow,s.p);
+     $$('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',String(s.shadow.view===b.dataset.camera)))
+   }
+ }
+ const pair=model?model.pair:helpers[s.i];
  if(pair)$('#equation').innerHTML=pair[0]+'<small>'+pair[1]+'</small>';
  else $('#equation').innerHTML='';
  if(s.i===3){
@@ -156,7 +175,7 @@ function readout(){
     more.dataset.panel=s.orbit===2?'verify':'angles';
     more.innerHTML=icon(s.orbit===2?'check':'more')+(s.orbit===2?T('直接数点','Check the count'):T('比较转角','Compare angles'));
  }
- if(s.i===3&&$('#orbit-toggle')){const bt=$('#orbit-toggle');bt.innerHTML=icon(s.orbitStatic?'play':'pause');mkLabel(bt,s.orbitStatic?T('播放闭轨','Animate orbits'):T('暂停闭轨','Pause orbits'))}
+ if(s.i===3&&$('#orbit-toggle')){const bt=$('#orbit-toggle');bt.innerHTML=icon(s.orbitStatic?'play':'pause');mkLabel(bt,model?(s.orbitStatic?T('播放三维变化','Play the transformation'):T('暂停三维变化','Pause the transformation')):s.orbitStatic?T('播放闭轨','Animate orbits'):T('暂停闭轨','Pause orbits'))}
  if($('#slider-display')){
     const value=num(s.travel/100,2)+T(' 圈',s.travel===100?' lap':' laps');
     $('#slider-display').textContent=value;
@@ -184,6 +203,7 @@ function readout(){
    const f=s.field,which=f.selected<0?'':T(' 第 '+(f.selected+1)+' 条边',' Link '+(f.selected+1))+(f.mask&(1<<f.selected)?T('亮。',' on.'):T('暗。',' off.'));
    alt[6]+=which+T(' 方向键转动，[ 和 ] 选边，空格切换。',' Arrows rotate. Brackets select links. Space toggles the selected link.');
  }
+ if(model)alt[3]=model.alt;
  plot.setAttribute('aria-label',alt[s.i]);drawing=true;
 }
 function track(el){el.style.setProperty('--progress',100*(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))+'%')}
@@ -192,9 +212,11 @@ function controls(){
  $$('#controls input').forEach(track);
  plot.className=s.i===0&&!(s.timed&&s.cue>=0&&s.cue<3)?'drag':s.i===1||s.i===2||(s.i===3&&s.orbit===3)||(s.i===8&&s.higgs!==2)?'selectable':'';
  app.classList.toggle('isCube',inCube());
+ app.classList.toggle('isShadow',inShadow());
+ if(inShadow())plot.className='drag';
  if(s.i===6&&s.ym==='gap')plot.className='scrub';
  if(inCube())plot.className='cube';
- plot.tabIndex=s.i<=2||(s.i===3&&s.orbit===3)||inCube()?0:-1;
+ plot.tabIndex=s.i<=2||(s.i===3&&s.orbit===3)||inShadow()||inCube()?0:-1;
  readout()
 }
 function scene(switchPage=true){
@@ -222,7 +244,11 @@ function scene(switchPage=true){
 function url(update=true){
  let arr=[story[s.i].id];if(s.en)arr.unshift('en');
  if(s.i>=1&&s.i<=4&&!(s.curve==='book'&&s.p===5))arr.push(s.curve,String(s.p));
- if(s.i===3&&s.orbit>1)arr.push(s.orbit===2?'twice':'all');
+ if(inShadow()){
+    arr.push('shadow');
+    if(s.shadow.view!=='space')arr.push(s.shadow.view);
+    if(s.orbitStatic&&!s.timed)arr.push('t'+Math.round(s.shadow.t*1000))
+ }else if(s.i===3&&s.orbit>1)arr.push(s.orbit===2?'twice':'all');
  if(s.i===5&&s.loop!=='dictionary'){
     arr.push(s.loop);
     if(['a','b'].includes(s.loop)&&s.travel===200)arr.push('twice')
@@ -252,7 +278,11 @@ function locationState(){
  s.i=Math.max(0,idx);s.at=story[s.i].start;s.cue=-1;s.done=false;
  if(s.i===3){
     const view=a[a.length-1];
-    s.orbit=view==='twice'?2:view==='all'?3:1;s.orbitTime=0;s.orbitStatic=motion.matches
+    s.orbit=a.includes('shadow')?4:view==='twice'?2:view==='all'?3:1;s.orbitTime=0;s.orbitStatic=motion.matches;
+    if(inShadow()){
+      s.shadow=PrimeShadow.fresh(a.includes('overlay')?'overlay':a.includes('top')?'top':'space');
+      if(/^t\d{1,4}$/.test(view)){s.orbitStatic=true;PrimeShadow.seek(s.shadow,+view.slice(1)/1000)}
+    }
  }
  if([1,2,3,4].includes(s.i))setModel(Object.hasOwn(Models.curves,a[1])?a[1]:'book',allowedPrimes.includes(+a[2])?+a[2]:null);
  if(s.i===5){s.loop=['a','b','space'].includes(a[1])?a[1]:'dictionary';s.travel=a[2]==='twice'?200:100}
@@ -296,10 +326,16 @@ function change(k,v,keep=false){
    if(k==='loop')s.travel=100;
    if(k==='ym'&&v==='field'&&s.field.run)s.field=FieldCube.fresh(null,motion.matches);
  }
- if(s.i===3){s.orbitTime=0;if(k==='orbit'){plot.className=v===3?'selectable':'';plot.tabIndex=v===3?0:-1}}
+ if(s.i===3){
+   s.orbitTime=0;
+   if(k==='orbit'&&v===4){s.shadow=PrimeShadow.fresh();s.orbitStatic=motion.matches}
+   if(k==='p'&&inShadow())PrimeShadow.seek(s.shadow,1)
+ }
  if(s.i>0&&!keep)url();
- if(!keep&&['higgs','p','curve','loop','ym'].includes(k)){
-   controls();if(k==='p')$('#controls [data-control=p][aria-pressed=true]')?.focus({preventScroll:true});
+ if(!keep&&['higgs','p','curve','loop','ym','orbit'].includes(k)){
+   controls();
+   if(k==='p')$('#controls [data-control=p][aria-pressed=true],#shadowPrime')?.focus({preventScroll:true});
+   if(k==='orbit')$('#controls [data-control=orbit][aria-pressed=true]')?.focus({preventScroll:true});
    if(k==='ym')$('#controls [data-control=ym][aria-pressed=true]')?.focus({preventScroll:true});
    if(k==='higgs')$('#controls [data-control=higgs][aria-pressed=true]')?.focus({preventScroll:true});
    if(k==='loop')$('#controls [data-control=loop][aria-pressed=true]')?.focus({preventScroll:true});
@@ -372,7 +408,12 @@ function sample(delta,refresh){
    setModel('book',part<4?5:13)
  }
  if(s.i===3){
-   setModel('book',5);s.orbit=part<4?1:3;
+   setModel('book',5);s.orbit=part===3?4:part<3?1:3;
+   if(inShadow()){
+     if(refresh)s.shadow=PrimeShadow.fresh();
+     PrimeShadow.seek(s.shadow,motion.matches?1:steps(delta,24,27.5));
+     if(!refresh)PrimeShadow.updateTime(s.shadow,s.p)
+   }
    s.orbitTime=motion.matches?0:part<4?Math.min(delta,2.65*Math.log(5)):delta-30;drawing=true
  }
  if(s.i===4){setModel('book',5);s.power=part===0?1:2}
@@ -454,10 +495,15 @@ function animate(now){
    }
  }
  const orbital=s.i===3&&!s.orbitStatic&&!s.timed;
- if(orbital)s.orbitTime+=dt;
+ const cameraMoving=inShadow()&&s.shadow.move!==null;
+ if(inShadow()&&(orbital||cameraMoving)){
+   PrimeShadow.advance(s.shadow,dt,orbital);
+   PrimeShadow.updateTime(s.shadow,s.p);
+   drawing=true
+ }else if(orbital)s.orbitTime+=dt;
  const cycling=inCube()&&!s.timed&&s.field.run;
  if(cycling&&FieldCube.advance(s.field,dt))readout();
- const looping=orbital||cycling||(!motion.matches||s.i===0&&s.rotating)&&(
+ const looping=orbital||cameraMoving||cycling||(!motion.matches||s.i===0&&s.rotating)&&(
      (s.i===0&&s.rotating&&!drag)||(s.i===5&&s.loop==='space')||(s.i===6&&s.ym==='loops')||[2,7,8,9,10].includes(s.i));
  if(looping){
    s.clock+=dt;
@@ -498,6 +544,19 @@ document.addEventListener('click',e=>{
  if(b.matches('a.brand')){e.preventDefault();jump(0);return}
  const d=b.dataset;
  if(d.jump!=null){jump(+d.jump);return}
+ if(d.shadowPrime!=null){
+    if(dlg.open)dlg.close();
+    if(s.i!==3)jump(3);
+    setModel(s.curve,+d.shadowPrime);change('orbit',4);refresh();return
+ }
+ if(d.camera||d.position!=null){
+    halt(true);
+    if(d.camera){
+      if(!s.orbitStatic)PrimeShadow.seek(s.shadow,1);
+      PrimeShadow.turn(s.shadow,d.camera,motion.matches)
+    }else PrimeShadow.seek(s.shadow,+d.position);
+    s.orbitStatic=true;readout();url();refresh();return
+ }
  if(d.flux){chooseFlux(FieldCube.examples[d.flux]);return}
  if(b.id==='cube-play'){halt(true);FieldCube.play(s.field);updateCube();return}
  if(b.id==='cube-reset'){halt(true);FieldCube.view(s.field);updateCube();return}
@@ -538,6 +597,10 @@ document.addEventListener('click',e=>{
  case 'voice':quiet();s.voice=!s.voice;updateVoice();if(s.playing)speak();else if(s.voice)play();break;
  case 'orbit-toggle':{
    const fixed=s.orbitStatic;halt(true);s.orbitStatic=!fixed;
+   if(inShadow()){
+     if(!s.orbitStatic&&s.shadow.t===1)PrimeShadow.seek(s.shadow,0);
+     url()
+   }
    readout();break;
  }
  case 'reset':resetView();readout();break;
@@ -546,8 +609,18 @@ document.addEventListener('click',e=>{
  }
  refresh()
 });
-$('#controls').addEventListener('change',e=>{if(e.target.dataset.slider)url();if(e.target.id==='curvePick'){change('curve',e.target.value);refresh()}});
-$('#controls').addEventListener('input',e=>{const k=e.target.dataset.slider;if(!k)return;change(k,+e.target.value,true);refresh()});
+$('#controls').addEventListener('change',e=>{
+ if(e.target.dataset.slider||e.target.id==='shadowSeek')url();
+ if(e.target.id==='shadowPrime'){change('p',+e.target.value);refresh()}
+ if(e.target.id==='curvePick'){change('curve',e.target.value);refresh()}
+});
+$('#controls').addEventListener('input',e=>{
+ if(e.target.id==='shadowSeek'){
+   if(s.timed)halt(true);
+   s.orbitStatic=true;PrimeShadow.seek(s.shadow,+e.target.value/1000);readout();refresh();return
+ }
+ const k=e.target.dataset.slider;if(!k)return;change(k,+e.target.value,true);refresh()
+});
 $('#seek').addEventListener('input',e=>{
  const at=+e.target.value;halt();s.done=false;
  if(s.i===0)$('#actions').hidden=true;
@@ -566,6 +639,12 @@ function cubeView(yaw,pitch){
 }
 plot.addEventListener('pointerdown',e=>{
  if(e.button!==0||!e.isPrimary)return;
+ if(inShadow()){
+   if(s.timed)halt(true);
+   const f=s.shadow;
+   drag={shadow:true,id:e.pointerId,x:e.clientX,y:e.clientY,yaw:f.yaw,pitch:f.pitch};
+   plot.setPointerCapture(e.pointerId);return
+ }
  if(inCube()){
    const [x,y]=Figures.screenPoint(e);
    const f=s.field;
@@ -594,6 +673,14 @@ plot.addEventListener('pointermove',e=>{
    if(hover!==s.field.hover){s.field.hover=hover;refresh()}
  }
  if(drag&&drag.id===e.pointerId){
+   if(drag.shadow){
+     if(!inShadow())return;
+     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+     if(!drag.moved&&Math.hypot(dx,dy)<4)return;
+     PrimeShadow.drag(s.shadow,drag.yaw+dx*.012,drag.pitch-dy*.009);
+     if(!drag.moved){drag.moved=true;readout();url()}
+     refresh();return
+   }
    if(drag.cube){
      if(!inCube())return;
      const x=e.clientX-drag.x,y=e.clientY-drag.y;
@@ -620,6 +707,7 @@ plot.addEventListener('pointerleave',()=>{
 function endDrag(e){
  if(!drag||drag.id!==e.pointerId)return;
  const last=drag;drag=null;
+ if(last.shadow)return;
  if(last.cube&&inCube()){
    if(!last.moved&&e.type==='pointerup'){
      if(last.edge>=0)chooseFlux(s.field.mask^(1<<last.edge));
@@ -648,6 +736,15 @@ plot.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||dlg.open||e.target.matches('input,select,textarea'))return;
  if(e.target===plot){
+   if(inShadow()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home',' '].includes(e.key)){
+     e.preventDefault();
+     if(e.key===' '){$('#orbit-toggle').click();return}
+     if(s.timed)halt(true);
+     const f=s.shadow;
+     if(e.key==='Home')PrimeShadow.turn(f,'space',motion.matches);
+     else PrimeShadow.drag(f,f.yaw+(e.key==='ArrowLeft'?-.13:e.key==='ArrowRight'?.13:0),f.pitch+(e.key==='ArrowUp'?.105:e.key==='ArrowDown'?-.105:0));
+     readout();url();refresh();return
+   }
    if(inCube()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','[',']',' ','Enter'].includes(e.key)){
      e.preventDefault();halt(true);const f=s.field;f.run=false;f.hover=-1;
      if(e.key==='Home')FieldCube.view(f);
