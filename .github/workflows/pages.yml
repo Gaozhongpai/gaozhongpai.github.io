@@ -1,8 +1,10 @@
-name: Publish guides and preserve NDSplat links
+name: Publish guides and NDSplat projects
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
 
 permissions:
   contents: read
@@ -12,7 +14,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  source:
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.check.outputs.revision }}
+    steps:
+      - id: check
+        name: Find the current NDSplat revision
+        shell: bash
+        run: |
+          revision=$(git ls-remote --exit-code https://github.com/Gaozhongpai/ndsplat.git refs/heads/main | cut -f1)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            published=$(curl -fsS --retry 2 https://gaozhongpai.github.io/ndsplat-revision.txt || true)
+            if [[ "$published" == "$revision" ]]; then
+              echo "NDSplat is up to date"
+              exit 0
+            fi
+          fi
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
   build:
+    needs: source
+    if: needs.source.outputs.revision != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -22,15 +45,17 @@ jobs:
         run: |
           mkdir _site
           git archive HEAD -- . ':!.github' | tar -x -C _site
-      - name: Read the original NDSplat asset snapshot
+      - name: Read NDSplat projects
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Gaozhongpai/ndsplat
-          ref: 26b3fdae14b5d07a922619843167f1b4f0c831d7
-          path: _snapshot
+          ref: ${{ needs.source.outputs.revision }}
+          path: _ndsplat
           persist-credentials: false
-      - name: Keep old file URLs working
-        run: python3 .github/legacy_assets.py _snapshot _site
+      - name: Publish projects directly at their original addresses
+        run: |
+          python3 .github/publish_projects.py _ndsplat _site
+          git -C _ndsplat rev-parse HEAD > _site/ndsplat-revision.txt
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: _site

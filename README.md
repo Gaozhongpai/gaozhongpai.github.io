@@ -104,9 +104,8 @@ The two ATG demonstrations use [`ATG/lab.js`](ATG/lab.js) and [`ATG/lab.css`](AT
 
 The Tensor Geometry home page keeps old section links working, including links with a saved camera code. When moving an experiment, check the fragment redirects in [index.html](TensorGeometry/index.html), the gallery and the paper previews in [papers.js](TensorGeometry/papers.js).
 
+## NDSplat projects
 
-## Legacy NDSplat URLs
+Edit all eight project pages, the XClipGS demo and their assets in [Gaozhongpai/ndsplat](https://github.com/Gaozhongpai/ndsplat). The [overview](https://gaozhongpai.github.io/ndsplat/) links directly to the original addresses, including [DDGS](https://gaozhongpai.github.io/ddgs/) and [6DGS](https://gaozhongpai.github.io/6dgs/).
 
-The eight project sites and XClipGS demo are maintained in [Gaozhongpai/ndsplat](https://github.com/Gaozhongpai/ndsplat). The small landing pages here forward old links to the corresponding project, preserving queries and fragments. Keep the original capitalization, including `XClipGS` and `FactorSplat`.
-
-The deployment workflow restores the original media and download paths in the published artifact from a pinned NDSplat snapshot. The three guides remain independent of the snapshot for local development. Only change the snapshot if the original downloads remain available.
+Each deployment reads the local directories in `tools/projects.json` from the latest NDSplat main branch. [The exporter](.github/publish_projects.py) copies them into the Pages artifact alongside the guides. Keep the original capitalization and download paths. The workflow checks for new NDSplat commits every 30 minutes. For an immediate refresh, [run the workflow](https://github.com/Gaozhongpai/gaozhongpai.github.io/actions/workflows/pages.yml) on main.
