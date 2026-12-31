@@ -109,6 +109,7 @@ function refs(){
    [yt+'490s','Quanta Magazine · '+tr('模 31 的点数','Counting modulo 31')+' · 08:10'],
    [yt+'631s','Quanta Magazine · '+tr('费马大定理','Fermat’s last theorem')+' · 10:31'],
    ['https://x.com/petergostev/status/2137940720379920646','Peter Gostev · '+tr('从模形式读回点数','From coefficients back to points')])+
+ block('OpenAI · '+TensorCurve.title(),...TensorCurve.sources())+
  block(tr('算术与自守形式','Arithmetic and automorphic forms'),
    ['https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=7','Scholze · '+tr('素数与闭轨，第 7–10 页','Primes and closed orbits, pp. 7–10')],
    ['https://math.uchicago.edu/~may/REU2016/REUPapers/Zimmerman.pdf#page=20','Zimmerman · '+tr('有限域扩张上的点数，第 20 页','Point counts over extensions, p. 20')],
@@ -197,6 +198,7 @@ function panel(kind){
  if(s.playing||s.gapRun)halt();
  dlg.dataset.mode=kind;
  const data={
+   atc:['OpenAI · Langlands',TensorCurve.title()],
    eigen:['Eigenvectors',tr('特征值的三种读法','One equation, three settings')],
    routes:['Joint measurements',tr('两次测量，能拼在一起吗？','What can two measurements reveal?')],
    map:['Langlands Atlas',tr('四个领域，一条线索','Four fields, one idea')],
@@ -215,12 +217,14 @@ function panel(kind){
  if(!data[kind])return;
  $('#drawer-tag').textContent=data[kind][0];$('#drawer-title').textContent=data[kind][1];
  const el=$('#inside');
- if(kind==='eigen'){
+ if(kind==='atc'){
+   TensorCurve.open(el);
+ }else if(kind==='eigen'){
    el.innerHTML='<div id="algebra"></div>';eigenDiagram();
  }else if(kind==='routes'){
    el.innerHTML=routes();traceTest(1)
  }else if(kind==='map'){
-   el.innerHTML='<div id="atlas">'+drawAtlas()+'</div><section id="mapcopy" aria-live="polite"></section><div class="foottools"><button data-panel="routes">'+icon('map')+tr('五条算术路线','Five research routes')+'</button><button data-panel="book">'+icon('book')+tr('术语与资料','Glossary and sources')+'</button><button data-panel="quiz">'+icon('check')+tr('三题自测','Quick quiz')+'</button></div>';
+   el.innerHTML='<div id="atlas">'+drawAtlas()+'</div><section id="mapcopy" aria-live="polite"></section><div class="foottools">'+TensorCurve.link()+'<button data-panel="routes">'+icon('map')+tr('五条算术路线','Five research routes')+'</button><button data-panel="book">'+icon('book')+tr('术语与资料','Glossary and sources')+'</button><button data-panel="quiz">'+icon('check')+tr('三题自测','Quick quiz')+'</button></div>';
    showWorld(s.i<=1?0:s.i<=4?1:s.i===5||s.i===9?2:3);
  }else if(kind==='inverse'){
    el.innerHTML=PrimeRecovery.research(inRecovery()?s.recovery:PrimeRecovery.fresh('first',true))
@@ -228,6 +232,9 @@ function panel(kind){
    PrimeProducts.open(el,kind)
  }else if(kind==='notes'){
    el.innerHTML=(s.i===2?reciprocityNotes():'')+(inRecovery()?PrimeRecovery.notes(s.recovery):inShadow()?PrimeShadow.notes(s.p):s.i===6?YangMills.notes():s.i===2?slide.detail:[extraLessons()[s.i],...slide.detail]).map(([title,desc],i)=>'<section class="'+(i||s.i===2?'lesson':'worked')+'"><h3>'+title+'</h3><p>'+desc+'</p></section>').join('')+(inRecovery()?PrimeRecovery.links():inShadow()?PrimeShadow.citation()+'<div class="jumps"><button class="details" data-record="first">'+tr('反过来找曲线','Recover the curve')+'</button><button class="details" data-panel="volume">'+tr('四维的 16','16 in four dimensions')+'</button></div>':s.i===6?YangMills.citation():s.i===3?'<p class="orbit-link">'+cite('https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=9',tr('对照 Scholze 第 9 页的原图 ↗','See Scholze’s illustration on page 9 ↗'))+'</p>':'')+'<div class="foottools"><button data-panel="book">'+icon('book')+tr('术语与原文','Glossary and sources')+'</button><button data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button>'+(s.i<10?miniJump(s.i+1,tr('下一幕','Next scene')):'<button class="outline" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button>')+'</div>';
+   if(s.i>=2&&s.i<=5&&!inShadow()&&!inRecovery()){
+     el.querySelector('.worked,.lesson')?.insertAdjacentHTML('afterend','<div class="jumps">'+TensorCurve.link()+'</div>');
+   }
  }else if(kind==='curves'){
    el.innerHTML=whichCurve()
  }else if(kind==='verify'){
@@ -242,7 +249,7 @@ function panel(kind){
    for(const [j,k] of attempts)answer(el.querySelector('[data-test="'+j+'"][data-option="'+k+'"]'));
  }
  else{
-   el.innerHTML='<p class="intro">'+tr('从矩阵的特征值开始，只需要微积分、复数和线性代数。每一幕的「看推导」都附有一个能手算的例子。','Basic calculus, complex numbers and linear algebra are enough to start. Each “How it works” opens with a calculation you can do by hand.')+'</p><div class="jumps">'+'<button class="outline" data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button><button class="outline" data-panel="map">'+tr('数学地图','Open map')+'</button><button class="details" data-panel="routes">'+tr('五条算术路线','Research routes')+'</button><button class="details" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button></div><h3 class="section-head">'+tr('随手查词','Glossary')+'</h3><div class="glossary">'+basics()+'</div>'+refs()+'<section class="references"><h3>'+tr('下载导览录音','Download the audio tour')+'</h3><a href="./audio/tour-zh.mp3?rev=rim2" download>普通话 · MP3 · 08:00</a><a href="./audio/tour-en.mp3?rev=rim2" download>English · MP3 · 08:00</a></section><p class="credits">'+tr('左右方向键切换章节，K 键播放或暂停。点 1× 可调速，点扬声器可以静音。普通话和英语旁白由 ElevenLabs 合成。','Use the arrow keys to change scenes and K to play or pause. Change speed with 1× and mute with the speaker. Mandarin and English narration generated with ElevenLabs.')+'</p>'
+   el.innerHTML='<p class="intro">'+tr('从矩阵的特征值开始，只需要微积分、复数和线性代数。每一幕的「看推导」都附有一个能手算的例子。','Basic calculus, complex numbers and linear algebra are enough to start. Each “How it works” opens with a calculation you can do by hand.')+'</p><div class="jumps">'+'<button class="outline" data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button><button class="outline" data-panel="map">'+tr('数学地图','Open map')+'</button>'+TensorCurve.link()+'<button class="details" data-panel="routes">'+tr('五条算术路线','Research routes')+'</button><button class="details" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button></div><h3 class="section-head">'+tr('随手查词','Glossary')+'</h3><div class="glossary">'+basics()+'</div>'+refs()+'<section class="references"><h3>'+tr('下载导览录音','Download the audio tour')+'</h3><a href="./audio/tour-zh.mp3?rev=atc1" download>普通话 · MP3 · 08:00</a><a href="./audio/tour-en.mp3?rev=atc1" download>English · MP3 · 08:00</a></section><p class="credits">'+tr('左右方向键切换章节，K 键播放或暂停。点 1× 可调速，点扬声器可以静音。普通话和英语旁白由 ElevenLabs 合成。','Use the arrow keys to change scenes and K to play or pause. Change speed with 1× and mute with the speaker. Mandarin and English narration generated with ElevenLabs.')+'</p>'
  }
  if(!dlg.open)dlg.showModal();url();$('#close').focus({preventScroll:true});dlg.scrollTop=0;el.scrollTop=0;
 }
@@ -261,7 +268,7 @@ function routes(){
  '</p><h3 class="section-head">'+tr('五条路线分别提供什么？','What does each route contribute?')+'</h3><div class="glossary">'+
  row('Scholze · '+tr('多点修改','Several modifications'),tr('在有限域曲线上，shtuka 允许在标记点修改丛，并把末端和一开始的 Frobenius 拉回联系起来。多点共用一个对象。怎样把这套几何搬到整数上，是讲义提出的研究方向。','On a curve over a finite field, a shtuka combines modifications at marked points with a closing condition using Frobenius pullback. All legs belong to one object. The notes ask how to realize such geometry over the integers.'),'https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=19','Jugendtraum · Def. 2.5')+
  row('constantterm/gln · '+tr('数域互反','Number fields'),tr('同一个全局表示要在各个好素数处给出相配的参数。上面两条不同曲线在 31 处碰巧相同，说明为什么只核对一个素数远远不够。','One global representation must deliver matching parameters at every good prime. Two different curves agreeing at 31 illustrate how little a single match guarantees.'),'https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Challenge.lean#L4389-L4402','Challenge.lean · '+tr('互反命题','Reciprocity'))+
- row('OpenAI ATG · '+tr('共同截面','Common sections'),tr('给两个位置施加限制，先限制哪边、再沿哪边取截面，都要核实比较的是同一个对象。这样才能对同一个度数给出上下界。这里讨论算术张量几何，和前面的纯规范场构造是两项工作。','Restrict in one direction and take sections in the other. After reversing the construction, one must compare the same object to bound a single degree from both sides. This arithmetic tensor geometry argument is distinct from the pure gauge theory construction.'),'https://github.com/openai/math/blob/82134501e62799757b9ca899d24403885c3dd1bf/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/build/main.tex#L45809-L45868','OpenAI · '+tr('椭圆曲线与对称幂','Elliptic curves and symmetric powers'))+
+ row('OpenAI ATG · '+tr('共同截面与算术张量曲线','Common sections and the arithmetic tensor curve'),tr('给两个位置施加限制，先限制哪边、再沿哪边取截面，都要核实比较的是同一个对象。这样才能对同一个度数给出上下界。算术张量曲线把各处的读数放进同一个带时间流的空间。','Restrict in one direction and take sections in the other. After reversing the construction, one must compare the same object to bound a single degree from both sides. The arithmetic tensor curve organizes readings at all places in one space with a time flow.'),'https://github.com/openai/math/blob/82134501e62799757b9ca899d24403885c3dd1bf/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/build/main.tex#L45809-L45868','OpenAI · '+tr('椭圆曲线与对称幂','Elliptic curves and symmetric powers'))+
  row('Le Blanc · '+tr('格与映射链','Lattices and maps'),tr('把一串整数格之间的映射保存在带分次的对象中，能读回每个映射。若只知道每个核的大小，丢掉的是哪些方向互相对应。','An encoding in a graded object can retain the maps along a chain of lattices. Keeping only the kernel sizes loses information about which directions correspond.'),'https://hexagonmath.org/pdf/2612.03516v1#page=25','Le Blanc · Thm. 10.4')+
  row('Gao · '+tr('恢复与稳定性','Recovery and stability'),tr('已知一批受误差影响的读数，还能判断目标量的符号吗？算术相交的研究比较两件事，恢复误差有多大，改变符号至少需要多大的扰动。','Can imperfect observations determine the sign of a quantity? The arithmetic intersection approach compares a recovery error with the smallest perturbation capable of flipping the sign.'),'../ATG/#map',tr('算术张量几何研究图','Arithmetic Tensor Geometry map'))+
  '</div><section class="lesson"><h3>'+tr('从多处回到一处','A local example')+'</h3><p>'+tr('Shurui Liu 的例子在同一个地方让同一参数取多个值。用交换映射 τ，能把上面的乘积迹写成 tr((A ⊗ B)τ)。这个恒等式不提供不同素数之间的天然换基。','In Shurui Liu’s local setting, several values belong to one parameter at a single place. With the swap map τ the trace of the product equals tr((A ⊗ B)τ). The identity alone supplies no common basis across different primes.')+' '+cite('https://srliu.com/math_papers/categorical_local_langlands.pdf#page=132','§8.1 · pp. 132–133')+'</p></section><div class="foottools"><button data-panel="map">'+icon('map')+tr('数学地图','Map')+'</button><button data-panel="compare">'+tr('比较两条曲线','Compare curves')+'</button><button data-record="first">'+tr('从影子重建','Recover a curve')+'</button></div>'
@@ -334,7 +341,7 @@ function angles(p,focus=false){
    </button>`;
  }).join('');
  const ps=[...new Set([...primeMenu,p])].sort((a,b)=>a-b);
- const lead=tr('三条轨道的模型周期都是 ','All three model periods equal ')+
+ const lead=tr('三条曲线共用同一个周期 ','All three curves share the same period of ')+
    '<span class="math">log '+p+' ≈ '+num(Math.log(p),2)+'</span>'+tr('。每条曲线的点数 N 决定转角。','. The count N on each curve determines its turn.');
  const comment=same?tr('有两条曲线在这里读数相同。试试 p = 5。','Two curves agree at this prime. Try p = 5.'):
    tr('这次，三个转角互不相同。换成 p = 31，看看哪两个会重合。','The three turns differ. At p = 31, which two coincide?');

@@ -303,7 +303,7 @@ function url(update=true){
 function locationState(){
  let a=location.hash.slice(1).split('/');
  s.en=!a[0]||a[0]==='en';if(s.en||a[0]==='zh')a.shift();
- const name=['map','eigen','notes','book','quiz','routes','compare','curves','angles','verify','inverse','product','volume'].includes(a[a.length-1])?a.pop():null;
+ const name=['map','atc','eigen','notes','book','quiz','routes','compare','curves','angles','verify','inverse','product','volume'].includes(a[a.length-1])?a.pop():null;
  PrimeProducts.restore(name==='product'||name==='volume'?a:[]);
  const idx=story.findIndex(k=>k.id===a[0]);
  s.i=Math.max(0,idx);s.at=story[s.i].start;s.cue=-1;s.done=false;
@@ -426,7 +426,7 @@ function syncNarration(){
  let a=recordings.get(lang);
  if(!a){
    a=new Audio();a.preload='none';
-   a.src='./audio/tour-'+lang+'.mp3?rev=rim2';
+   a.src='./audio/tour-'+lang+'.mp3?rev=atc1';
    recordings.set(lang,a)
  }
  a.defaultPlaybackRate=a.playbackRate=s.rate;

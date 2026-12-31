@@ -1,0 +1,80 @@
+/* The diagram uses the point count of E at p. Its angles do not come from the period. */
+const TensorCurve = (() => {
+ const root='https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/';
+ const title=()=>tr('算术张量曲线','The arithmetic tensor curve');
+ const sources=()=>[
+   [root+'guide/guide.tex#L88-L111',tr('导读 · 标记位置与周期','Guide · Marked positions and periods')],
+   [root+'guide/guide.tex#L215-L260',tr('构造 · 运动群与局部比较','Construction · Motions and local comparison')],
+   [root+'VIII/paper.tex#L206-L246',tr('第八篇 · 局部与全局互反','Part VIII · Local and global reciprocity')],
+   [root+'guide/guide.tex#L900-L912',tr('导读 · 一般线性群的函子性','Guide · Functoriality for GLₙ')],
+   [root+'guide/guide.tex#L1137-L1147',tr('一个应用 · 综合算术上同调','An application of synthetic arithmetic cohomology')]
+ ];
+ const link=()=>'<button type="button" class="details" data-panel="atc">'+tr('算术张量曲线 · 两圈和对称平方','Tensor curve · Two laps vs. symmetric square')+'</button>';
+
+ function dial(theta,mode){
+   const t=mode===0?theta:2*theta, x=72*Math.cos(t), y=72*Math.sin(t);
+   const ray=(x,y,color)=>`<path d="M0 0 L${x} ${y}" stroke="${color}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="5" fill="${color}"/>`;
+   return `<svg viewBox="-101 -94 202 188" aria-hidden="true">
+    <circle r="72" fill="white" stroke="#9db4d7" stroke-width="1.5"/>
+    <path d="M-81 0H81 M0 -81V81" stroke="#cdd9e8" stroke-dasharray="3 3"/>
+    ${ray(x,y,'var(--blue)')}
+    ${Math.abs(y)<1e-8?'<text x="-71" y="-12" fill="var(--blue)">×2</text>':ray(x,-y,'var(--blue)')}
+    ${mode===2?ray(72,0,'var(--red)')+'<text x="66" y="-12" fill="var(--red)">1</text>':''}
+    <circle r="3" fill="var(--ink)"/>
+   </svg>`;
+ }
+
+ function open(el){
+   let key=s.curve,p=s.p,mode=1;
+   const labels=[tr('一圈','One lap'),tr('两圈','Two laps'),tr('对称平方','Symmetric square')];
+   const choices=(id,label,items)=>`<div role="group" aria-label="${label}" class="quickChoice">${items.map(([k,name])=>`<button type="button" data-${id}="${k}">${name}</button>`).join('')}</div>`;
+   el.innerHTML=`<p>${tr('在 ℚ 的算术张量曲线上，每个素数 p 标记一条周期为 log p 的闭轨，无穷处是固定点。固定 p，再换一条椭圆曲线 E。周期不变，为什么转角会变？','On the arithmetic tensor curve for ℚ, each prime p marks a closed orbit of period log p. The place at infinity stays fixed. Keep p and change the elliptic curve E. Why can the angle change while the period stays the same?')}</p>
+   <div class="tensor-lab">
+    <div class="tensor-inputs">
+     ${choices('model',tr('椭圆曲线','Elliptic curve'),Object.entries(Models.curves).map(([k,v])=>[k,v.letter]))}
+     ${choices('prime',tr('好素数','Good prime'),[...new Set([...primeMenu,p])].sort((a,b)=>a-b).map(q=>[q,q]))}
+    </div>
+    <p class="tensor-count"></p>
+    ${choices('op',tr('选择运算','Operation'),labels.map((v,i)=>[i,v]))}
+    <div class="tensor-result" aria-live="polite" aria-atomic="true"></div>
+   </div>
+   <p>${tr('数点给出迹 aₚ。两个根 α、β 的和是 aₚ，积是 p。绕两圈只把两个根分别平方。对称平方只绕一圈，却多了中间项 αβ，所以迹恰好多 p。','Counting points gives the trace aₚ. The two roots α and β add to aₚ and multiply to p. Two laps square each root. The symmetric square takes just one lap but includes the extra product αβ, so its trace is larger by exactly p.')}</p>
+   <div class="glossary tensor-notes">
+    <details><summary>${tr('这个圆画的是什么？','What does the circle show?')}</summary><p>${tr('蓝点标出两个根的方向。一圈时除以 √p，两圈或取对称平方时除以 p，所有点就都落在单位圆上。橙点是 αβ/p = 1。两个蓝点重合时仍算两次。动画只演示方向，数学读数取自完整的回归。','Blue dots show the directions of the roots or their squares. Divide the roots by √p and the products by p to put them on the unit circle. The orange dot is αβ/p = 1. Coincident blue dots still count twice. The motion is illustrative. Only the completed return gives the reading.')}</p></details>
+    <details><summary>${tr('两条曲线有什么区别？','Why are there two curves?')}</summary><p>${tr('椭圆曲线 E 给出要数的点。OpenAI 的算术张量曲线把所有素数处的数据放在一个带时间流的空间里。它是一个保留对称信息的商叠。标记位置的闭轨实现了 Deninger 图景的一部分。Scholze 图中的管面与这个构造的局部关系仍待证明。','The elliptic curve E supplies the points we count. OpenAI’s arithmetic tensor curve organizes data at all primes in one space with a time flow. It is a quotient stack, a space that remembers symmetries. The marked orbits realize part of Deninger’s picture. A local comparison with the Fargues–Fontaine geometry in Scholze’s sketch remains open.')}</p></details>
+    <details><summary>${tr('张量和上同调各做什么？','Where do tensors and cohomology enter?')}</summary><p>${tr('构造从渐近张量几何出发。先选定一套衡量张量代价的规则，用它约束各处的取值，再把相容的取值组织成曲线。综合算术上同调在论文中还有另一项用途。例如导读用它借助 Selmer 群的维数给出秩的上界。','The construction starts with asymptotic tensor geometry. A rule for measuring the cost of a tensor constrains evaluations at different places. Compatible evaluations help build the curve. Synthetic arithmetic cohomology also has a distinct use in the papers. In one application it bounds a rank in terms of the dimension of a Selmer group.')}</p></details>
+    <details><summary>${tr('从一次回归到全局互反','From one return to global reciprocity')}</summary>
+     <p>${tr('对数域 F，有限处 v 的周期是 log N(v)。运动群 Z<sub>F</sub> = ℝ × K<sub>F</sub> 同时记录时间和紧群给出的对称性。一个表示把这些运动变成矩阵。闭轨回归给出共轭类，换基不会改变迹。','For a number field F the period at a finite place v is log N(v). The group of motions Z<sub>F</sub> = ℝ × K<sub>F</sub> records time and a compact group of symmetries. A representation turns motions into matrices. A return gives a conjugacy class, so the trace is independent of basis.')}</p>
+     <p>${tr('第八篇的互反定理将 Z<sub>F</sub> 的 n 维不可约酉表示与 GLₙ(𝔸<sub>F</sub>) 的酉尖点自守表示按同构类一一配对。正向回归 g 提升算术 Frobenius。在非分歧处，系数 V<sub>π</sub> 在 g 上与对偶参数在 g⁻¹ 上有相同的特征值。','Part VIII pairs irreducible n-dimensional unitary representations of Z<sub>F</sub> with unitary cuspidal automorphic representations of GLₙ(𝔸<sub>F</sub>), up to isomorphism. A positive return g lifts arithmetic Frobenius. At an unramified place the coefficient V<sub>π</sub> at g and its dual parameter at g⁻¹ have the same eigenvalues.')}</p>
+     <p>${tr('对称平方是另一步。Gelbart 和 Jacquet 的提升把各处的三元组拼成一个 GL₃ 自守表示。第八篇给出更一般的 GLₙ 转移。转移后参数不可约，当且仅当所得表示仍为尖点表示。曲线 A 有复乘，对称平方会分解。','Taking the symmetric square is a separate step. The Gelbart–Jacquet lift realizes the triples together on GL₃. Part VIII gives a more general transfer for general linear groups. The result is cuspidal exactly when the new parameter is irreducible. Curve A has complex multiplication, so its symmetric square decomposes.')}</p>
+    </details>
+   </div>
+   <section class="references"><h3>OpenAI · The arithmetic tensor curve</h3>${sources().map(a=>cite(...a)).join('')}</section>`;
+   const lab=el.querySelector('.tensor-lab');
+   function render(){
+     const {N,a,theta,degrees,period,twice,sym2}=Models.orbit(key,p);
+     const trace=[a,twice,sym2][mode],laps=mode===1?2:1;
+     const formula=['α + β = aₚ','α² + β² = aₚ² − 2p','α² + αβ + β² = aₚ² − p'][mode];
+     const scale=mode===0?Math.sqrt(p):p;
+     for(const [id,value] of Object.entries({model:key,prime:p,op:mode})){
+       for(const b of lab.querySelectorAll('[data-'+id+']'))b.setAttribute('aria-pressed',b.dataset[id]===String(value));
+     }
+     lab.querySelector('.tensor-count').textContent=Models.curves[key].eq+'   ·   aₚ = '+p+' + 1 − '+N+' = '+num(a)+'   ·   θ ≈ '+num(degrees,1)+'°';
+     lab.querySelector('.tensor-result').innerHTML=`${dial(theta,mode)}
+       <div><small>${labels[mode]} · t = ${laps===2?'2 ':''}log ${p} ≈ ${num(laps*period,3)}</small>
+       <strong>${formula} = ${num(trace)}</strong>
+       <span>${tr('归一化迹','Normalized trace')} ≈ ${num(trace/scale,3)}</span>
+       <small>${tr('两圈与对称平方的迹分别为 ','Two laps and Sym² give ')}${num(twice)}${tr(' 和 ',' and ')}${num(sym2)}${tr('。','.')}</small></div>`;
+   }
+   lab.addEventListener('click',e=>{
+     const b=e.target.closest('button');
+     if(!b)return;
+     if(b.dataset.model)key=b.dataset.model;
+     if(b.dataset.prime)p=+b.dataset.prime;
+     if(b.dataset.op!=null)mode=+b.dataset.op;
+     render();
+   });
+   render();
+ }
+ return {title,sources,link,open};
+})();

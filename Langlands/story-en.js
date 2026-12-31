@@ -50,16 +50,16 @@ const storyEN = [
       ["What does Tₚ do?","This linear operator changes the input to f in several prescribed ways and takes a weighted sum of the resulting functions. Our f has a special property. The sum is a scalar multiple of f. Modularity pairs one curve with one such function."],
       ["Two independent calculations","For y² = x³ − x we expand η(4z)²η(8z)². For 11.a2 we expand η(z)²η(11z)². Here q = exp(2πiz) and η(z) = q<sup>1/24</sup> ∏<sub>m≥1</sub>(1 − q<sup>m</sup>). Neither expansion uses the grid. For the Quanta example the site builds the series from point counts, so agreement is built in."],
       ["Why prime coefficients matter","These forms are eigenvectors of the Hecke operators Tₚ. With a₁ = 1, the eigenvalue is aₚ. We have a<sub>mn</sub> = aₘaₙ when m and n are coprime. At good primes these examples also satisfy a<sub>p²</sub> = aₚ² − p. For the first curve, a₂₅ = (−2)² − 5 = −1."],
-      ["What modularity proves","For each elliptic curve over the rationals, a single modular form called a weight-two newform matches the traces at every good prime. Langlands reciprocity seeks a wider match between Galois representations, which encode arithmetic symmetries, and automorphic representations, which generalize modular forms."],
+      ["From modularity to reciprocity","A single weight-two newform matches the traces of an elliptic curve over ℚ at every good prime. OpenAI’s Part VIII gives a wider correspondence for GLₙ over number fields. It uses a group that records both time and arithmetic symmetries."],
       ["The link to Fermat’s Last Theorem","A counterexample would give a semistable elliptic curve called a Frey curve. Ribet’s work would rule out its modularity. Andrew Wiles, in part with Richard Taylor, proved modularity for semistable curves. Breuil, Conrad, Diamond and Taylor later completed the proof for all elliptic curves over the rationals."],
       ["What is a good prime?","At a good prime, reducing the equation still gives a smooth elliptic curve. Our menu uses only primes that work for all three equations."]
     ]
   },
   {
     tab:"Prime orbits", en:"Prime Orbits", title:"A prime as<br>a closed loop",
-    text:"In Deninger’s picture a prime has period log p. The prime and the trace also determine two complex numbers. The dial follows one of them.",
+    text:"On the <button type=\"button\" data-panel=\"atc\" aria-haspopup=\"dialog\">arithmetic tensor curve</button>, p sets the lap time log p. Counting points on the elliptic curve gives the angle.",
     cues: [
-      [0,"Back to five. In one proposed geometric model, a lap takes the natural logarithm of five."],
+      [0,"Back to five. A lap takes the natural logarithm of five."],
       [8,"The Frobenius matrix has two eigenvalues. Their sum is the trace, minus two. Their product is five."],
       [16,"Solving gives minus one plus or minus two i. The two directions are mirror images."],
       [24,"Three curves turn differently. Each square grows to five times its area."],
@@ -69,10 +69,10 @@ const storyEN = [
     detail: [
       ["Whose eigenvalue is minus two?","Curve A has eight points modulo five. The difference 5 + 1 − 8 is the trace of Frobenius. Its eigenvalues are −1 + 2i and −1 − 2i. On the modular form f, the Hecke operator gives T₅ f = −2f. This is where minus two appears as an eigenvalue."],
       ["Why a loop?","One turn generates the fundamental group of a circle. Over a finite field the Frobenius map raises coordinates to their pth powers. It topologically generates the absolute Galois group, which is the profinite completion of the integers. This is a precise reason to compare the two."],
-      ["Why the natural log?","Elapsed times add while prime factors multiply. With t = log p, the weight exp(−st) becomes p⁻ˢ. After m laps we get p⁻ᵐˢ, just the weight of a prime power in an L-function. This explains the length assigned in the proposed geometry."],
+      ["Why the natural log?","Times add and prime factors multiply. With t = log p, the weight exp(−st) becomes p⁻ˢ. After m laps it becomes p⁻ᵐˢ. In OpenAI’s arithmetic tensor curve this period is part of the construction."],
       ["Why this angle?","The roots of u² − aₚu + p = 0 have the form √p exp(±iθₚ), so aₚ = 2√p cos θₚ. The dial follows the positive angle. Its conjugate turns the other way. Only completed laps carry arithmetic meaning. The intermediate motion is illustrative."],
       ["What happens after two laps?","Squaring each root and adding gives aₚ² − 2p, the trace of Frobenius squared. The symmetric square in the next scene adds the mixed product p once more."],
-      ["How to read Scholze’s sketch","In Deninger’s proposed picture the prime orbit has period log p. Pale tubes suggest p-adic regions, with local transverse slices. A tube surface near a prime stands for the Fargues–Fontaine curve for ℚₚ. Orange marks the region near infinity and gray a generic orbit. The crossings encode no computed arithmetic relation."]
+      ["How to read Scholze’s sketch","This sketch illustrates Deninger’s proposal. Pale tubes suggest p-adic regions, with local transverse slices. A tube surface near a prime stands for the Fargues–Fontaine curve for ℚₚ. Orange marks the region near infinity and gray a generic orbit. The crossings are illustrative. A local comparison with the arithmetic tensor curve remains open."]
     ]
   },
   {
@@ -88,7 +88,7 @@ const storyEN = [
     detail: [
       ["Why a circle?","At a good prime, α and β are the roots of u² − aₚu + p = 0. They are complex conjugates of absolute value √p. To plot directions on the unit circle we divide each root by √p and each product by p."],
       ["Why subtract p?","Scale x by α and y by β. The quadratic terms x², xy and y² scale by α², αβ and β². Their factors add up to (α + β)² − αβ = aₚ² − p. If aₚ = 0, the two squares coincide and still count twice."],
-      ["The step from GL₂ to GL₃","GL₂ and GL₃ are groups of invertible matrices of sizes two and three. The algebra gives a triple at each good prime. The symmetric square theorem of Gelbart and Jacquet gives one automorphic representation of GL₃ that realizes all these triples. The lift need not be cuspidal, meaning it can have contributions from smaller groups."]
+      ["The step from GL₂ to GL₃","GL₂ and GL₃ are groups of invertible matrices of sizes two and three. The algebra gives a triple at each good prime. The symmetric square theorem of Gelbart and Jacquet gives one automorphic representation of GL₃ that realizes all these triples. For curve A, complex multiplication makes the lift split into pieces of ranks one and two. OpenAI’s Part VIII treats the more general question of which transfers stay cuspidal."]
     ]
   },
   {
@@ -106,6 +106,7 @@ const storyEN = [
     ],
     note:"Two spaces and one analogy",
     detail: [
+      ["What comes back after a loop?","Here a path on a complex curve carries a vector back to its starting fiber. On the arithmetic tensor curve a prime return acts by a matrix once we choose a representation. Comparing these actions helps explain the analogy. The spaces are different."],
       ["Can two graphs make one function?","Draw the blue function f(x) = 1 + x²/2 on −2 < x < 1. Use the same formula for g(x) on −1 < x < 2 in red. If their values agree everywhere on the overlap, they define a unique continuous function on the union. Shift the right graph even slightly and a single input gets two values. This illustrates the sheaf of continuous functions. The sheaves in geometric Langlands are more involved, but they too encode local data and gluing."],
       ["What are the data at a bundle?","Above, x marks a point on the curve with its own fiber. Below, B represents an entire bundle. We write ℱ(B) for the data of the sheaf at B. In a simple example think of a vector space. More generally the data can be a complex of vector spaces connected by maps. Magnetic probes change bundles, so we compare the data at different bundles."],
       ["What lives where?","The base curve is X. On X the local system ℒ assigns a vector space ℒₓ to each point x and gives rules for transport. A second space records bundles B on X together with their symmetries. This is the moduli stack of bundles. The automorphic sheaf ℱ lives there. A dot in our sketch stands for one bundle and omits its possible symmetries."],
