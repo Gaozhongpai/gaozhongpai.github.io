@@ -263,7 +263,10 @@
    a.href=href;
    return a
  }
- function route(id){return '#l-functions/'+(lang?'zh/':'')+id}
+ function route(id){
+   const prefix=lang?'zh/':document.documentElement.lang.startsWith('zh')?'en/':'';
+   return '#l-functions/'+prefix+id
+ }
  function entry(id,summary,cls=''){
    const f=families[id], b=button(()=>choose(id,true),'lf-node '+cls);
    b.id='lf-'+id;
@@ -427,6 +430,11 @@
    b.focus({preventScroll:true});
    b.scrollIntoView({block:'center'})
  };
+ addEventListener('guide:language', e => {
+   lang=Number(e.detail.zh);
+   translate();
+   if (!e.detail.initial && location.hash.startsWith('#l-functions/')) history.replaceState(history.state,'',route(selected));
+ });
  $('lf-lang').onclick=()=>{
    lang=1-lang;
    translate();
@@ -436,9 +444,10 @@
    if(location.hash==='#l-functions'){
      all=false;track=0;selected='grand';translate();return
    }
-   const m=location.hash.match(/^#l-functions\/(zh\/)?([a-z]+)$/);
+   const m=location.hash.match(/^#l-functions\/(?:(zh|en)\/)?([a-z]+)$/);
    if(!m||!Object.hasOwn(families,m[2]))return;
-   lang=m[1]?1:0;selected=m[2];
+   lang=Number(m[1]?m[1]==='zh':document.documentElement.lang.startsWith('zh'));
+   selected=m[2];
    all=false;track=0;
    translate();
    if(scroll)requestAnimationFrame(()=>{

@@ -1,12 +1,12 @@
 # Interactive mathematics guides
 
-Explore [three interactive guides](https://gaozhongpai.github.io/) by [Zhongpai Gao](https://sites.google.com/site/gaozhongpai/home). Start with a bilingual introduction to the Langlands program or try an experiment from either research guide.
+Explore [three interactive guides](https://gaozhongpai.github.io/) by [Zhongpai Gao](https://sites.google.com/site/gaozhongpai/home). All three guides are available in English and [简体中文](https://gaozhongpai.github.io/#zh). The guide menu keeps your language when you switch sites.
 
 | Guide | Question | Try it |
 | --- | --- | --- |
-| [Langlands Atlas](https://gaozhongpai.github.io/Langlands/#en/start) · [朗兰兹图谱](https://gaozhongpai.github.io/Langlands/) | What connects counting points to electric and magnetic lines? | [Compare coefficients](https://gaozhongpai.github.io/Langlands/#en/match/eleven/31) · [Follow the paths](https://gaozhongpai.github.io/Langlands/#en/hecke) |
-| [Arithmetic Tensor Geometry](https://gaozhongpai.github.io/ATG/) | Which weights detect zeros, and how accurately can we recover Hecke data? | [Explore the research map](https://gaozhongpai.github.io/ATG/#map) · [Try the demo](https://gaozhongpai.github.io/ATG/#demo) |
-| [Tensor Geometry of Shared Representations](https://gaozhongpai.github.io/TensorGeometry/) | What does sharing cost when one model must read a digit and name its color? | [Try the models](https://gaozhongpai.github.io/TensorGeometry/#digits) · [Explore the theory map](https://gaozhongpai.github.io/TensorGeometry/#map) |
+| [Langlands Atlas](https://gaozhongpai.github.io/Langlands/#en/start) · [朗兰兹图谱](https://gaozhongpai.github.io/Langlands/#start) | What connects counting points to electric and magnetic lines? | [Compare coefficients](https://gaozhongpai.github.io/Langlands/#en/match/eleven/31) · [Follow the paths](https://gaozhongpai.github.io/Langlands/#en/hecke) |
+| [Arithmetic Tensor Geometry](https://gaozhongpai.github.io/ATG/) · [算术张量几何](https://gaozhongpai.github.io/ATG/?lang=zh) | Which weights detect zeros, and how accurately can we recover Hecke data? | [Explore the research map](https://gaozhongpai.github.io/ATG/#map) · [Try the demo](https://gaozhongpai.github.io/ATG/#demo) |
+| [Tensor Geometry of Shared Representations](https://gaozhongpai.github.io/TensorGeometry/) · [共享表示的张量几何](https://gaozhongpai.github.io/TensorGeometry/?lang=zh) | What does sharing cost when one model must read a digit and name its color? | [Try the models](https://gaozhongpai.github.io/TensorGeometry/#digits) · [Explore the theory map](https://gaozhongpai.github.io/TensorGeometry/#map) |
 
 ## From primes to quantum fields · 从素数到量子场
 

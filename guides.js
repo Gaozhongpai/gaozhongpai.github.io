@@ -29,17 +29,15 @@
     toggle.setAttribute('aria-label', toggle.title);
     panel.setAttribute('aria-label', zh ? '互动数学导读' : 'Interactive mathematics');
     panel.innerHTML = guides.map(([id, en, cn]) => {
-      const hash = id === 'Langlands' && !zh ? '#en/start' : '';
-      return `<a href="../${id}/${hash}" ${id === current ? 'aria-current="true"' : ''}>
+      const target = id === 'Langlands' ? (zh ? '#start' : '#en/start') : (zh ? '?lang=zh' : '');
+      return `<a href="../${id}/${target}" ${id === current ? 'aria-current="true"' : ''}>
         <img src="../${id}/mark.svg" alt="" width="26" height="26">
         <span>${zh ? cn : en}</span>
       </a>`;
     }).join('') + `<a href="../${zh ? '#zh' : '#en'}">${zh ? '全部导读' : 'All guides'} <span aria-hidden="true">→</span></a>`;
   }
   localize();
-  if (current === 'Langlands') {
-    new MutationObserver(localize).observe(document.documentElement, {attributeFilter:['lang']});
-  }
+  new MutationObserver(localize).observe(document.documentElement, {attributeFilter:['lang']});
 
   function setOpen(open) {
     panel.hidden = !open;

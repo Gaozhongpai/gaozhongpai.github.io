@@ -71,3 +71,54 @@
   #app .guide-picker .brand:lang(en) { font-size: 15px; gap: 3px }
   #app .mast nav { gap: 6px }
 }
+
+/* Language control on the two research guides. */
+.mast .site-language {
+  min-height: 38px;
+  font: 620 14px/1 var(--sans);
+  white-space: nowrap;
+  color: var(--blue);
+}
+.mast .site-language:hover { text-decoration: underline; text-underline-offset: 4px }
+.mast .pdf + .site-language { margin-left: 14px }
+html:lang(zh) body:has(.site-language) :is(h1,h2,h3,h4,.lead,summary,.brand) {
+  letter-spacing: .005em;
+  line-height: 1.36;
+  text-wrap: pretty;
+}
+html:lang(zh) .headline h1,html:lang(zh) .opening h1 {
+  font-family: 'Songti SC','Noto Serif CJK SC',serif;
+  font-weight: 620;
+  font-size: clamp(38px,4.85vw,67px);
+  line-height: 1.24;
+}
+html:lang(zh) .headline h1 :is(em,span) { font-style: normal; font-weight: inherit; letter-spacing: inherit }
+html:lang(zh) .intro .headline h1 br { display: none }
+html:lang(zh) .headline .lead { line-height: 1.62 }
+html:lang(zh) body:has(.site-language) :is(h2,h3) { font-weight: 610 }
+html:lang(zh) body:has(.site-language) p:not(#l-functions *) { line-height: 1.72 }
+@media (max-width: 1200px) {
+  .mast #nav { gap: 1.55vw; margin-left: 0 }
+  .mast #nav a { font-size: 14px; white-space: nowrap }
+}
+@media (min-width: 701px) and (max-width: 980px) {
+  .mast .pdf { display: none }
+}
+@media (min-width: 701px) and (max-width: 785px) {
+  .mast #nav { gap: 9px }
+  .mast #nav a { font-size: 13px }
+  .mast .pdf + .site-language { margin-left: 0 }
+}
+@media (max-width: 700px) {
+  .mast #nav { gap: 0 }
+  .mast .site-language { font-size: 13px }
+}
+@media (max-width: 475px) {
+  .mast .guide-picker .guide-name { display: none }
+  .mast .guide-picker .guide-short { display: inline; font-size: 17px }
+}
+@media (max-width: 359px) {
+  .mast nav:has(.site-language) .paper-link { display: none }
+  .mast .pdf { display: none }
+  .mast .pdf + .site-language { margin-left: auto }
+}

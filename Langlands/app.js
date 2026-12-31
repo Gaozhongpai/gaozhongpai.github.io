@@ -302,7 +302,7 @@ function url(update=true){
 }
 function locationState(){
  let a=location.hash.slice(1).split('/');
- s.en=a[0]==='en';if(s.en||a[0]==='zh')a.shift();
+ s.en=!a[0]||a[0]==='en';if(s.en||a[0]==='zh')a.shift();
  const name=['map','eigen','notes','book','quiz','routes','compare','curves','angles','verify','inverse','product','volume'].includes(a[a.length-1])?a.pop():null;
  PrimeProducts.restore(name==='product'||name==='volume'?a:[]);
  const idx=story.findIndex(k=>k.id===a[0]);

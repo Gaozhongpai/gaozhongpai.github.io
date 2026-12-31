@@ -2,84 +2,124 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interactive mathematics · Zhongpai Gao</title>
-<meta name="description" content="Explore Langlands, arithmetic tensor geometry and shared representations through interactive illustrations and worked examples.">
+<meta name="description" content="Explore how a point count matches a wave, how weights reveal zeros of L-functions, and how two tasks share the same features in a neural network.">
 <link rel="canonical" href="https://gaozhongpai.github.io/">
-<link rel="icon" href="./Langlands/mark.svg" type="image/svg+xml">
-<style>
-@font-face{font-family:DM;src:url(Langlands/fonts/dm-sans.woff2);font-weight:100 1000;font-display:swap}
-@font-face{font-family:Source;src:url(Langlands/fonts/source-serif.woff2);font-weight:200 900;font-display:swap}
-@font-face{font-family:Source;src:url(Langlands/fonts/source-serif-italic.woff2);font-weight:200 900;font-style:italic;font-display:swap}
-@font-face{font-family:Song;src:url(Langlands/fonts/song.woff2);font-weight:400 900;font-display:swap}
-*{box-sizing:border-box}
-:root{color:#122441;background:#fcfdff;--navy:#1447ac;--line:#d3dfee;--serif:Source,Song,'Songti SC',serif;font:17px/1.55 DM,'PingFang SC','Microsoft YaHei',sans-serif}
-body{margin:0 auto;width:min(89%,1370px);min-height:100svh;display:flex;flex-direction:column}
-a{color:inherit;text-decoration:none}
-a:hover,button:hover{color:var(--navy)}
-:focus-visible{outline:3px solid #2760ca;outline-offset:7px}
-header,footer{display:flex;align-items:center;justify-content:space-between;min-height:86px;font-size:16px;gap:14px;flex-wrap:wrap}
-header{border-bottom:1px solid var(--line)}
-header a{display:flex;align-items:center;font:610 24px var(--serif);gap:13px;letter-spacing:-.04em}
-header button{border:0;background:transparent;color:var(--navy);font:inherit;font-weight:650;min-height:44px;cursor:pointer}
-main{flex:auto;padding:clamp(48px,9vh,120px) 0}
-h1{font:460 clamp(48px,5.65vw,90px)/1.1 var(--serif);letter-spacing:-.057em;margin:0 0 clamp(40px,7vh,84px)}
-:lang(zh-Hans) h1{font-size:clamp(42px,5vw,78px);letter-spacing:.03em}
-em{font-weight:450;color:var(--navy)}
-.grid a{display:flex;flex-direction:column;align-items:flex-start}.grid figure{width:100%}.grid p{flex:auto}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(21px,2.5vw,40px)}
-figure{margin:0;aspect-ratio:1200/630;overflow:hidden;background:#fbfcff;border:1px solid #d3deed}
-figure img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .36s}
-main a:hover img{transform:scale(1.035)}
-h2{font:570 clamp(23px,2.05vw,33px)/1.2 var(--serif);letter-spacing:-.034em;margin:25px 0 12px}
-:lang(zh-Hans) h2{letter-spacing:0}
-p{color:#4e6078;margin:0;font-size:17px;line-height:1.66;max-width:39ch;text-wrap:pretty}
-small{display:block;font-size:14px;margin-top:17px;font-weight:600;color:#174398}
-footer{border-top:1px solid var(--line);color:#566883;font-size:15px}
-html:lang(en) main [lang=zh-Hans],html:lang(zh-Hans) main [lang=en],html:lang(en) footer [lang=zh-Hans],html:lang(zh-Hans) footer [lang=en]{display:none}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:850px){.grid{grid-template-columns:1fr;gap:38px}main{padding:35px 0 55px}header,footer{min-height:70px}header a{font-size:21px}h2{margin-top:18px}h1{font-size:clamp(42px,9.9vw,70px);margin-bottom:35px}small{margin-top:9px}p{max-width:60ch}}
-</style>
+<link rel="icon" href="Langlands/mark.svg" type="image/svg+xml">
+<link rel="preload" href="Langlands/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css">
+<script defer src="illustrations.js"></script>
 </head>
 <body>
-<header><a href="https://sites.google.com/site/gaozhongpai/home"><img src="Langlands/mark.svg" alt="" width="38" height="38">Zhongpai Gao</a><button id="lang" type="button">中文</button></header>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="arrow" viewBox="0 0 20 20"><path d="M2 10h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+</svg>
+<header>
+  <a class="brand" href="https://sites.google.com/site/gaozhongpai/home"><img src="Langlands/mark.svg" alt="" width="37" height="37">Zhongpai Gao</a>
+  <nav>
+    <a href="#connections" id="explain" aria-haspopup="dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M6.5 15.4 10.5 8m3 0 4 7.4M8 18h8"/></svg>
+      <span lang="en">How they connect</span><span lang="zh-Hans">三者的联系</span>
+    </a>
+    <a id="lang" href="#zh" lang="zh-Hans">中文</a>
+  </nav>
+</header>
+
 <main>
-<h1><span lang="en">Interactive <em>mathematics</em></span><span lang="zh-Hans">互动数学导读</span></h1>
-<div class="grid">
-<a href="Langlands/#en/start" id="atlas">
- <figure><img src="Langlands/cover.png" alt=""></figure>
- <h2><span lang="en">Langlands Atlas</span><span lang="zh-Hans">从素数到量子场</span></h2>
- <p lang="en">Count points on a curve, hear the same number in a wave and follow two lines into quantum field theory.</p>
- <p lang="zh-Hans">给曲线数点，在一串波里找到同一个数，再沿电、磁两条线走进量子场论。</p>
- <small lang="en">8 min · English and Chinese</small><small lang="zh-Hans">8 分钟 · 中英双语</small>
-</a>
-<a href="ATG/">
- <figure><img src="ATG/critical-line-card.png" alt=""></figure>
- <h2><span lang="en">Arithmetic Tensor Geometry</span><span lang="zh-Hans">算术张量几何</span></h2>
- <p lang="en">Rotate a quadratic cone and see which measurements recover the sign of an arithmetic sum.</p>
- <p lang="zh-Hans">旋转二次锥，观察哪些测量能恢复算术和的符号。</p>
- <small lang="en">Research map · English</small><small lang="zh-Hans">研究地图 · 英文</small>
-</a>
-<a href="TensorGeometry/">
- <figure><img src="TensorGeometry/cover.png" alt=""></figure>
- <h2><span lang="en">Tensor Geometry</span><span lang="zh-Hans">共享表示的张量几何</span></h2>
- <p lang="en">Ask one model to read a digit and name its color. How much does sharing a representation cost?</p>
- <p lang="zh-Hans">让同一个模型读出数字并识别颜色。共用一份表示需要付出多少代价？</p>
- <small lang="en">Interactive experiments · English</small><small lang="zh-Hans">交互实验 · 英文</small>
-</a>
-</div>
+  <div class="intro">
+    <h1 lang="en">Interactive <em>mathematics</em></h1>
+    <h1 lang="zh-Hans">互动<em>数学</em>导读</h1>
+    <p lang="en">From prime numbers to neural networks, how much can a few observations reveal?</p>
+    <p lang="zh-Hans">从素数到神经网络，几次局部观测能告诉我们什么？</p>
+  </div>
+  <div class="guides">
+    <article>
+      <a class="entry" href="Langlands/#en/start" data-atlas="start">
+        <figure><canvas width="800" height="500" aria-hidden="true"></canvas></figure>
+        <div class="topic">01 <span lang="en">Correspondence</span><span lang="zh-Hans">对应</span></div>
+        <h2><span lang="en">Langlands Atlas</span><span lang="zh-Hans">朗兰兹图谱</span></h2>
+        <p lang="en">How does the number of points on an elliptic curve predict a coefficient of a modular form?</p>
+        <p lang="zh-Hans">数一数椭圆曲线上的点，怎样就能算出模形式的一个傅里叶系数？</p>
+        <div class="enter"><span lang="en">Explore the atlas</span><span lang="zh-Hans">进入图谱</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+          <small lang="en">8 min · Audio</small><small lang="zh-Hans">8 分钟 · 有声</small>
+        </div>
+      </a>
+    </article>
+    <article>
+      <a class="entry" href="ATG/">
+        <figure><canvas width="800" height="500" aria-hidden="true"></canvas></figure>
+        <div class="topic">02 <span lang="en">Recovery</span><span lang="zh-Hans">恢复</span></div>
+        <h2><span lang="en">Arithmetic Tensor Geometry</span><span lang="zh-Hans">算术张量几何</span></h2>
+        <p lang="en">What can a weighted sum of Hecke coefficients at primes tell us about the zeros of an <i>L</i>-function?</p>
+        <p lang="zh-Hans">把不同素数处的 Hecke 系数加权求和，能读出 <i>L</i> 函数零点的位置吗？</p>
+        <div class="enter"><span lang="en">Explore the theory</span><span lang="zh-Hans">探索理论</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+          <small lang="en">Research map</small><small lang="zh-Hans">研究地图</small>
+        </div>
+      </a>
+    </article>
+    <article>
+      <a class="entry" href="TensorGeometry/">
+        <figure><canvas width="800" height="500" aria-hidden="true"></canvas></figure>
+        <div class="topic">03 <span lang="en">Sharing</span><span lang="zh-Hans">共享</span></div>
+        <h2><span lang="en">Tensor Geometry</span><span lang="zh-Hans">共享表示的张量几何</span></h2>
+        <p lang="en">One model reads a digit and names its color. Which features can the two tasks share without losing accuracy?</p>
+        <p lang="zh-Hans">同一个模型既要读出数字，又要辨认颜色。哪些特征可以共用，同时保持两项任务的准确率？</p>
+        <div class="enter"><span lang="en">Try the models</span><span lang="zh-Hans">体验模型</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+          <small lang="en">6 experiments</small><small lang="zh-Hans">6 个实验</small>
+        </div>
+      </a>
+    </article>
+  </div>
 </main>
-<footer><a href="https://github.com/Gaozhongpai/gaozhongpai.github.io">GitHub</a><a href="Langlands/"><span lang="en">Langlands in Chinese</span><span lang="zh-Hans">朗兰兹图谱 · 中文版</span></a></footer>
+
+<dialog id="connections" aria-labelledby="relation">
+  <form method="dialog"><button autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg><span lang="en">Close</span><span lang="zh-Hans">关闭</span></button></form>
+  <h2 id="relation"><span lang="en">How they connect</span><span lang="zh-Hans">三者的联系</span></h2>
+  <p lang="en">Start with a prime. In the atlas, counting points on an elliptic curve gives a number that you can also read from a modular form. This number is a Hecke eigenvalue.</p>
+  <p lang="zh-Hans">先选一个素数。图谱里，从椭圆曲线的点数算出的那个数，也能从相应的模形式中读出。它就是一个 Hecke 特征值。</p>
+  <a href="Langlands/#en/match" data-atlas="match"><span lang="en">Compare the two numbers</span><span lang="zh-Hans">核对两个数</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  <p lang="en">Arithmetic Tensor Geometry asks what survives when you combine data from many primes. Try changing the weights to see how a sum can detect zeros of an <i>L</i>-function.</p>
+  <p lang="zh-Hans">算术张量几何接着问，把许多素数处的信息合在一起，还能看出什么？改变权重，看看加权和怎样探测 <i>L</i> 函数的零点。</p>
+  <a href="ATG/#demo"><span lang="en">Change the weights</span><span lang="zh-Hans">改变权重</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  <p lang="en">Tensor Geometry asks a similar question in machine learning. When two tasks share a small set of features, what can each still recover from the same image?</p>
+  <p lang="zh-Hans">张量几何在机器学习里问了一个类似的问题。两个任务共用少量特征时，各自还能从同一张图片中读出什么？</p>
+  <a href="TensorGeometry/#digits"><span lang="en">Compare the predictions</span><span lang="zh-Hans">比较预测结果</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</dialog>
+<footer>
+  <a href="https://sites.google.com/site/gaozhongpai/home"><span lang="en">About Zhongpai Gao</span><span lang="zh-Hans">关于作者</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+  <a href="https://github.com/Gaozhongpai/gaozhongpai.github.io">GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
+</footer>
+
 <script>
-const toggle=document.querySelector('#lang');
-function localize(){
- const zh=location.hash==='#zh'||(!location.hash&&navigator.language.startsWith('zh'));
- document.documentElement.lang=zh?'zh-Hans':'en';
- document.title=zh?'互动数学导读 · Zhongpai Gao':'Interactive mathematics · Zhongpai Gao';
- toggle.textContent=zh?'English':'中文';toggle.lang=zh?'en':'zh-Hans';
- document.querySelector('#atlas').href=zh?'Langlands/':'Langlands/#en/start';
+const toggle = document.getElementById('lang');
+const dialog = document.getElementById('connections');
+const researchLinks = document.querySelectorAll('a[href^="ATG/"],a[href^="TensorGeometry/"]');
+function localize() {
+  const zh = location.hash === '#zh';
+  document.documentElement.lang = zh ? 'zh-Hans' : 'en';
+  document.title = zh ? '互动数学导读 · Zhongpai Gao' : 'Interactive mathematics · Zhongpai Gao';
+  toggle.textContent = zh ? 'English' : '中文';
+  toggle.lang = zh ? 'en' : 'zh-Hans';
+  toggle.href = zh ? '#en' : '#zh';
+  for (const link of researchLinks) {
+    link.search = zh ? '?lang=zh' : '';
+  }
+  document.querySelectorAll('[data-atlas]').forEach(a => {
+    a.href = 'Langlands/#' + (zh ? '' : 'en/') + a.dataset.atlas;
+  });
 }
-toggle.addEventListener('click',()=>{location.hash=document.documentElement.lang==='en'?'zh':'en';localize()});
-window.addEventListener('hashchange',localize);localize();
+window.addEventListener('hashchange', localize);
+localize();
+document.getElementById('explain').addEventListener('click', e => {
+  e.preventDefault();
+  dialog.showModal();
+});
+dialog.addEventListener('click', e => {
+  const b = dialog.getBoundingClientRect();
+  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
+});
 </script>
 </body>
 </html>

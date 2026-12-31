@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>从素数到量子场 · 朗兰兹图谱</title>
+  <title>From primes to quantum fields · Langlands Atlas</title>
   <meta property="og:url" content="https://gaozhongpai.github.io/Langlands/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="中英双语有声导览与互动图解。给一条椭圆曲线数点，核对模形式的系数，再看 Wilson 线、’t Hooft 线与 Hecke 修改怎样相遇。">
+  <meta name="description" content="An interactive tour of the Langlands program in English and Chinese. Count points on an elliptic curve, compare modular forms and explore Hecke modifications.">
   <meta name="theme-color" content="#fbfcfe">
   <link rel="canonical" href="https://gaozhongpai.github.io/Langlands/">
-  <meta property="og:title" content="从素数到量子场 · From Primes to Quantum Fields">
+  <meta property="og:title" content="From Primes to Quantum Fields · 从素数到量子场">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://gaozhongpai.github.io/Langlands/cover.png">
   <meta property="og:description" content="Follow a single equation from prime numbers to electric and magnetic lines in a bilingual, interactive introduction to Langlands.">
@@ -27,69 +27,69 @@
   <script src="./reciprocity.js?rev=rim2" defer></script>
   <script src="./figures.js?rev=rim2" defer></script>
   <script src="./reading.js?rev=rim2" defer></script>
-  <script src="./app.js?rev=rim2" defer></script>
-<link rel="stylesheet" href="../guides.css">
-<script defer src="../guides.js" data-guide="Langlands"></script>
+  <script src="./app.js?rev=locale1" defer></script>
+<link rel="stylesheet" href="../guides.css?v=2">
+<script defer src="../guides.js?v=2" data-guide="Langlands"></script>
 </head>
 <body>
   <div id="app" data-scene="0">
     <header class="mast">
-      <a class="brand" href="#start" aria-label="朗兰兹图谱，回到序幕"><img src="./mark.svg" width="44" height="44" alt="">朗兰兹图谱</a>
-      <nav aria-label="学习工具">
-        <button data-panel="map" aria-haspopup="dialog"><i data-i="map"></i><span id="map-label">数学地图</span></button>
-        <button data-panel="book" aria-haspopup="dialog"><i data-i="book"></i><span id="book-label">阅读资料</span></button>
+      <a class="brand" href="#en/start" aria-label="Langlands Atlas, return to the opening"><img src="./mark.svg" width="44" height="44" alt="">Langlands Atlas</a>
+      <nav aria-label="Study tools">
+        <button data-panel="map" aria-haspopup="dialog"><i data-i="map"></i><span id="map-label">Map</span></button>
+        <button data-panel="book" aria-haspopup="dialog"><i data-i="book"></i><span id="book-label">Reading</span></button>
         <span class="vline"></span>
-        <button id="language" lang="en">EN</button>
-        <button class="icon-only" id="full" aria-label="进入全屏" title="进入全屏"><i data-i="full"></i></button>
+        <button id="language" lang="zh-Hans">中文</button>
+        <button class="icon-only" id="full" aria-label="Enter full screen" title="Enter full screen"><i data-i="full"></i></button>
       </nav>
     </header>
     <main id="main">
       <div class="stage">
         <div class="copy">
           <div class="eyebrow" id="overline">The Langlands Program</div>
-          <h1 id="title" tabindex="-1">从素数<br>到量子场</h1>
-          <p id="summary">一条椭圆曲线上的点，和量子场中的电与磁，有什么关系？</p>
+          <h1 id="title" tabindex="-1">From primes<br>to quantum fields</h1>
+          <p id="summary">What connects point counts on an elliptic curve to electricity and magnetism in a quantum field? Start with an eigenvalue.</p>
           <div class="equation" id="equation"></div>
           <div class="actions" id="actions">
-            <button class="primary" id="watch"><i data-i="play"></i>有声导览<span>08:00</span></button>
-            <button class="outline" id="explore">逐幕探索</button>
+            <button class="primary" id="watch"><i data-i="play"></i>Play with audio<span>08:00</span></button>
+            <button class="outline" id="explore">Explore</button>
           </div>
         </div>
         <figure>
           <div id="viz">
-            <canvas id="plot" width="760" height="540" role="img" aria-label="复椭圆曲线的两条基本闭路"></canvas>
+            <canvas id="plot" width="760" height="540" role="img" aria-label="Two fundamental cycles of a complex elliptic curve"></canvas>
             <div id="floating"></div>
           </div>
           <figcaption id="controls"></figcaption>
           <span class="sr" id="description"></span>
         </figure>
       </div>
-      <section id="director" aria-label="导览播放器" hidden>
+      <section id="director" aria-label="Guided tour" hidden>
         <div class="subtitles" hidden><span id="subtitle"></span></div>
         <div class="transport">
-          <button id="previous" class="controlText">上一幕</button>
-          <button id="play" class="player-icon" aria-label="播放导览"><i data-i="play"></i></button>
+          <button id="previous" class="controlText">Previous</button>
+          <button id="play" class="player-icon" aria-label="Play tour"><i data-i="play"></i></button>
           <span id="currentTime">00:00</span>
-          <input id="seek" type="range" min="0" max="480" value="0" step=".1" aria-label="导览时间">
+          <input id="seek" type="range" min="0" max="480" value="0" step=".1" aria-label="Guide timeline">
           <span id="totalTime">08:00</span>
-          <select id="rate" aria-label="播放速度" title="播放速度">
+          <select id="rate" aria-label="Playback speed" title="Playback speed">
             <option value="0.8">0.8×</option>
             <option value="1" selected>1×</option>
             <option value="1.25">1.25×</option>
           </select>
-          <button id="voice" class="icon-only" aria-pressed="true" aria-label="关闭旁白" title="关闭旁白"><i data-i="soundOff"></i></button>
-          <button id="next" class="controlText">下一幕</button>
+          <button id="voice" class="icon-only" aria-pressed="true" aria-label="Mute narration" title="Mute narration"><i data-i="soundOff"></i></button>
+          <button id="next" class="controlText">Next</button>
         </div>
       </section>
     </main>
     <footer>
-      <nav id="chapters" aria-label="选择章节"></nav>
+      <nav id="chapters" aria-label="Choose a chapter"></nav>
     </footer>
     <div class="sr" id="status" role="status" aria-live="polite"></div>
   </div>
   <dialog id="drawer" aria-labelledby="drawer-title">
     <div class="dialogTop"><div><span class="eyebrow" id="drawer-tag"></span><h2 id="drawer-title"></h2></div>
-      <button id="close" class="icon-only" aria-label="关闭窗口" autofocus><i data-i="close"></i></button>
+      <button id="close" class="icon-only" aria-label="Close window" autofocus><i data-i="close"></i></button>
     </div>
     <div id="inside"></div>
   </dialog>

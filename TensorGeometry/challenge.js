@@ -153,7 +153,9 @@
   get('reveal').onclick=()=>{selected=0;update('1001');compare.focus({preventScroll:true});};
   get('share-code').onclick=async()=>{
     const link=new URL(location.href);
-    link.search='';link.searchParams.set('bits',bits);
+    link.search='';
+    if (document.documentElement.lang.startsWith('zh')) link.searchParams.set('lang','zh');
+    link.searchParams.set('bits',bits);
     if(selected)link.searchParams.set('scene',selected);
     link.hash='challenge';
     try {

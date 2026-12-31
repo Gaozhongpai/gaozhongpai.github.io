@@ -30,14 +30,21 @@
   };
   const panel = map.querySelector('#paper-preview');
   const nodes = [];
+  const related = map.querySelector('#related');
+  function localizeLink() {
+    if (related.pathname.endsWith('.html')) {
+      related.search = document.documentElement.lang.startsWith('zh') ? '?lang=zh' : '';
+    }
+  }
+  addEventListener('guide:language',localizeLink);
   function select(id) {
     const [question, answer, href, label] = papers[id];
     for (const node of nodes) node.setAttribute('aria-pressed',String(node.value===id));
     map.querySelector('#paper-id').textContent=id;
     map.querySelector('#paper-question').textContent=question;
     map.querySelector('#paper-answer').textContent=answer;
-    const related = map.querySelector('#related');
     related.href=href;
+    localizeLink();
     related.textContent=label+' ↗';
     const paper = map.querySelector('#open-paper');
     paper.href='./'+id+'.pdf';
