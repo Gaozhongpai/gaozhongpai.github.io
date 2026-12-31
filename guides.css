@@ -1,0 +1,73 @@
+.guide-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 14px;
+}
+.guide-picker .guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  min-height: 36px;
+  border: 1px solid #ced9e2;
+  border-radius: 9px;
+  color: var(--ink);
+  font: 600 14px/1 var(--sans);
+}
+.guide-toggle:hover, .guide-toggle[aria-expanded="true"] {
+  background: #eaf2fb;
+  color: var(--blue);
+}
+.guide-toggle[aria-expanded="true"] svg { transform: rotate(180deg) }
+#guide-links {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 9px);
+  left: 0;
+  width: min(303px, 89vw);
+  max-height: calc(100dvh - 86px);
+  overflow-y: auto;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #d7e0eb;
+  border-radius: 14px;
+  box-shadow: 0 10px 36px #0f294821, 0 2px 6px #0f29480a;
+}
+#guide-links a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 9px;
+  color: var(--ink);
+  font: 550 15px/1.3 var(--sans);
+  text-decoration: none;
+}
+#guide-links a[aria-current] { background: #edf4fb; color: var(--blue) }
+#guide-links a[aria-current]::after { content: '✓'; margin-left: auto }
+#guide-links a:last-child {
+  justify-content: space-between;
+  margin-top: 5px;
+  padding-inline: 13px;
+  box-shadow: 0 -1px #e1e8ee;
+  color: var(--blue);
+  font-size: 14px;
+}
+#guide-links a:hover, #guide-links a:focus-visible { background: #e3eff8; outline-offset: -2px }
+@media (max-width: 1160px) {
+  .guide-picker { gap: 3px }
+  .guide-picker .guide-toggle { border: 0; padding: 0; width: 34px }
+  .guide-toggle span { display: none }
+}
+@media print { .guide-toggle, #guide-links { display: none !important } }
+@media (max-width: 420px) {
+  .guide-picker .guide-name { display: none }
+  .guide-picker .guide-short { display: inline; font-size: 17px }
+}
+@media (max-width: 342px) {
+  #app .guide-picker .brand:lang(en) { font-size: 15px; gap: 3px }
+  #app .mast nav { gap: 6px }
+}
