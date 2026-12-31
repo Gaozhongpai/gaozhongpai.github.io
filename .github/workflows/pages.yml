@@ -3,8 +3,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '13,43 * * * *'
 
 permissions:
   contents: read
@@ -14,28 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  source:
-    runs-on: ubuntu-latest
-    outputs:
-      revision: ${{ steps.check.outputs.revision }}
-    steps:
-      - id: check
-        name: Find the current NDSplat revision
-        shell: bash
-        run: |
-          revision=$(git ls-remote --exit-code https://github.com/Gaozhongpai/ndsplat.git refs/heads/main | cut -f1)
-          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            published=$(curl -fsS --retry 2 https://gaozhongpai.github.io/ndsplat-revision.txt || true)
-            if [[ "$published" == "$revision" ]]; then
-              echo "NDSplat is up to date"
-              exit 0
-            fi
-          fi
-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
   build:
-    needs: source
-    if: needs.source.outputs.revision != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -49,7 +26,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Gaozhongpai/ndsplat
-          ref: ${{ needs.source.outputs.revision }}
+          ref: main
           path: _ndsplat
           persist-credentials: false
       - name: Publish projects directly at their original addresses
