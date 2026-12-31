@@ -56,10 +56,10 @@ const storyEN = [
     ]
   },
   {
-    tab:"Prime orbits", en:"Prime Orbits", title:"A prime as<br>a closed loop",
-    text:"On the <button type=\"button\" data-panel=\"atc\" aria-haspopup=\"dialog\">arithmetic tensor curve</button>, p sets the lap time log p. Counting points on the elliptic curve gives the angle.",
+    tab:"Prime orbits", en:"Prime Orbits", title:"One orbit,<br>three curves",
+    text:"On the <button type=\"button\" data-panel=\"atc\" aria-haspopup=\"dialog\">arithmetic tensor curve</button>, one lap takes log p. Switch between elliptic curves A, B and C. The angle can change, but the period stays the same.",
     cues: [
-      [0,"Back to five. A lap takes the natural logarithm of five."],
+      [0,"On the arithmetic tensor curve, the orbit of five closes after a time of log five."],
       [8,"The Frobenius matrix has two eigenvalues. Their sum is the trace, minus two. Their product is five."],
       [16,"Solving gives minus one plus or minus two i. The two directions are mirror images."],
       [24,"Three curves turn differently. Each square grows to five times its area."],

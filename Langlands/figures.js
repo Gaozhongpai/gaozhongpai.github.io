@@ -229,7 +229,7 @@ const Figures = (() => {
    caption('x = '+s.column+'      '+(ys.length?'y = '+ys.join(tr(' 或 ',' or ')):tr('没有解','no solution')),360,500,B,'center',20);
  }
  function primeOrbits(s,t){
-   const {p,theta,period}=Models.orbit(s.curve,s.p);
+   const {p,a,theta,period,twice,sym2}=Models.orbit(s.curve,s.p);
    if(s.orbit===3){archipelago(s,t);return}
    const laps=s.orbit,oneLap=2.65*period,run=oneLap*laps;
    const step=s.orbitStatic&&s.orbitTime===0?laps:s.timed?clamp(s.orbitTime/oneLap,0,laps):clamp((s.orbitTime%(run+2))/oneLap,0,laps);
@@ -257,19 +257,22 @@ const Figures = (() => {
    arrow(x,y,x+56*cos(angle),y-56*sin(angle),R,3.5,12);halo(x,y,K,6.7);
    formula('p = '+p,231,230,42,K,'center','italic 500');
    formula('log '+p+' ≈ '+num(period,2),226,280,25,D);
-   caption(tr('闭轨模型','Orbit model'),224,37,K,'center',20);
-   caption(laps===1?tr('一圈后','After one lap'):tr('两圈后','After two laps'),X,74,K,'center',20);
+   caption(tr('算术张量曲线','Arithmetic tensor curve'),224,37,B,'center',21,600);
+   caption(curveName(s.curve),X,37,R,'center',21,600);
+   caption(laps===1?tr('一圈后','After one lap'):tr('两圈后','After two laps'),X,82,Q,'center',19);
    axis(X,Y,r);arc(X,Y,r*.44,0,-angle,R,2.2);
    line(X,Y,X+r*cos(final),Y-r*sin(final),R,2.2,[5,5]);dot(X+r*cos(final),Y-r*sin(final),5,W,R,2);
    arrow(X,Y,X+r*cos(angle),Y-r*sin(angle),R,3.9,12);dot(X,Y,5,K);
    formula((laps===1?'θ':'2θ')+' ≈ '+num(final*180/pi,1)+'°',X,393,29,R);
-   const a=Models.count(s.curve,p).a;
    const im=Math.sqrt(4*p-a*a)/2;
    const z=(a?fmt(a/2)+' ':'')+'± '+(Number.isInteger(im)?fmt(im):'√'+(4*p-a*a)+' / 2');
    if(laps===1){
      formula('α, β = '+z+' i',380,452,30,K);
      formula('α + β = '+fmt(a)+'         αβ = '+p,380,496,27,D)
-   }else formula('α² + β² = '+fmt(a*a-2*p),380,483,27,K);
+   }else{
+     formula('α² + β² = '+fmt(twice),380,452,30,K);
+     formula('α² + αβ + β² = '+fmt(twice)+' + '+p+' = '+fmt(sym2),380,496,27,D);
+   }
  }
  function archipelago(s,t){
    const ps=[5,13,31];if(!ps.includes(s.p))ps[1]=s.p;

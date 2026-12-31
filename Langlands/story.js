@@ -57,10 +57,10 @@ const story = [
     ]
   },
   {
-    id:"orbits", tab:"素数闭轨", en:"Prime orbits", title:"一个素数，<br>一条闭轨", seconds:36,
-    text:"在<button type=\"button\" data-panel=\"atc\" aria-haspopup=\"dialog\">算术张量曲线</button>上，素数 p 决定一圈的时间 log p。转角则要靠椭圆曲线上的点数来算。",
+    id:"orbits", tab:"素数闭轨", en:"Prime orbits", title:"一条闭轨，<br>三条曲线", seconds:36,
+    text:"在<button type=\"button\" data-panel=\"atc\" aria-haspopup=\"dialog\">算术张量曲线</button>上，绕一圈用时 log p。切换椭圆曲线 A、B、C，闭轨的周期不变，点数和转角却可能改变。",
     cues: [
-      [0,"回到素数五。绕一圈的时间是五的自然对数。"],
+      [0,"在算术张量曲线上，素数五对应一条闭轨。绕一圈的时间是五的自然对数。"],
       [8,"弗罗贝尼乌斯矩阵有两个特征值。它们的和是迹，等于负二，乘积是五。"],
       [16,"解出来是负一加减二 i。复平面上，两个方向上下对称。"],
       [24,"三条曲线，转角各异。边长乘根号五，面积就乘五。"],

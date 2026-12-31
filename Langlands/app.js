@@ -103,7 +103,10 @@ function controlMarkup(){
    const choose='<label class="select curveChoice"><span aria-hidden="true">'+curveName(s.curve)+'</span><select id="curvePick" aria-label="'+t('选择曲线','Choose a curve')+'">'+Object.entries(Models.curves).map(([k,v])=>'<option value="'+k+'" '+(s.curve===k?'selected':'')+'>'+curveName(k)+' · '+curveUse(k)+'</option>').join('')+'</select>'+icon('next')+'</label>';
    const meta='<button class="whichCurve" data-panel="curves" aria-haspopup="dialog" title="'+t('这三条曲线是什么？','Which curve is which?')+'"><span>'+curveUse(s.curve)+'</span><span class="math">'+activeCurve().eq+'</span><b aria-hidden="true">?</b></button>';
    if(Reciprocity.active())return Reciprocity.toolbar(choose);
-   let tools=wrap(choose+'<span class="math">p =</span>'+switcher('p',primes,t('素数','Prime'),true));
+   const picker=s.i===3&&s.orbit<=2
+     ?switcher('curve',Object.entries(Models.curves).map(([key,c])=>[key,c.letter]),t('椭圆曲线','Elliptic curve'),true)
+     :choose;
+   let tools=wrap(picker+'<span class="math">p =</span>'+switcher('p',primes,t('素数','Prime'),true));
    if(s.i===3){
      const opts=[[1,t('一圈','<span class="lapWord">One lap</span><span class="lapNum">1 lap</span>')],[2,t('两圈','<span class="lapWord">Two laps</span><span class="lapNum">2 laps</span>')],[3,t('多素数','Linked<span class="orbitSuffix"> orbits</span>')],[4,t('<span class="orbitSuffix">三维</span>影子','<span class="orbitSuffix">3D </span>Shadow')],[5,t('重建','Recover')]];
      const nav=wrap(switcher('orbit',opts,t('闭轨图','Orbit view'))+'<button class="mini" id="orbit-toggle"></button>');
@@ -173,9 +176,13 @@ function readout(){
  if(s.i===8)$('#summary').innerHTML=s.higgs===2?T('回到丛的参数空间。每次修改给出一个丛 B′。层 ℱ 在每个 B′ 上都有数据。把它们收集起来，就得到 Hecke 操作在起点 B 的结果。','Return to the space of bundles. Each modification gives a bundle B′ with data from the sheaf ℱ. Gathering those data gives the Hecke result at B.'):slide.text;
  const model=inRecovery()?PrimeRecovery.description(s.recovery):inShadow()?PrimeShadow.description(s.shadow,s.p):null;
  if(s.i===3){
-   const title=model?model.title:slide.title;
+   const title=model?model.title:s.orbit===3?T('不同素数，<br>不同周期','Different primes,<br>different periods'):s.orbit===2?T('两圈与<br>对称平方','Two laps and<br>the symmetric square'):slide.title;
    const tag=model?model.label:slide.en;
-   const summary=model?model.summary:slide.text;
+   const summary=model?model.summary:s.orbit===3
+     ?T('每个素数有自己的周期 log p。无穷处固定不动。图中各条轨道怎样穿插只为示意。','Each prime has its own period log p. The place at infinity stays fixed. The way these orbits cross is illustrative.')
+     :s.orbit===2
+       ?T('绕两圈，两个根各自平方。<button type="button" data-panel="atc">对称平方</button>只绕一圈，但多算了一个乘积 αβ = p。','Two laps square each root. The <button type="button" data-panel="atc">symmetric square</button> takes one lap and adds the mixed product αβ = p.')
+       :slide.text;
    if($('#title').innerHTML!==title)$('#title').innerHTML=title;
    if($('#overline').textContent!==tag)$('#overline').textContent=tag;
    if($('#summary').innerHTML!==summary)$('#summary').innerHTML=summary;
@@ -189,7 +196,7 @@ function readout(){
  if(s.i===3&&s.orbit===1&&s.timed&&s.cue>=1)pair=[
    'Tr(F<sub>5</sub>) = <b>−2</b>　T<sub>5</sub> f = <b>−2</b> f',
    T('F₅ 的两个特征值是 −1 ± 2i。相加才得到 −2。','The eigenvalues of F₅ are −1 ± 2i. Their sum is −2.')];
- if(pair)$('#equation').innerHTML=pair[0]+'<small>'+pair[1]+'</small>';
+ if(pair)$('#equation').innerHTML=pair[0]+' <small>'+pair[1]+'</small>';
  else $('#equation').innerHTML='';
  if(s.i===3){
     const more=$('#actions button:nth-child(2)');
@@ -213,7 +220,7 @@ function readout(){
    intro?T('矩阵把向量 v 变成负二倍的 v。','The matrix sends v to negative two times v.'):T('椭圆曲线的复点构成环面。蓝色与红色曲线代表两条基本回路。用方向键旋转，空格暂停。','A torus with two basic cycles. Use the arrow keys to rotate and Space to pause.'),
    T('方程','Equation ')+activeCurve().eq+T('，模 ',' modulo ')+p+T('。总点数 ',' has ')+N+T('。当前列 x = ',' points including infinity. At x = ')+s.column+', y = '+(read().columns[s.column]?.ys.join(', ')||'∅'),
    T('傅里叶系数','Fourier coefficients')+' 1–31. a('+p+') = '+b,
-   T('素数闭轨模型，周期是 ','Prime orbit model. Period ')+num(Math.log(p),2)+'. '+$('#equation').textContent,
+   T('算术张量曲线上的闭轨，周期是 ','Prime orbit on the arithmetic tensor curve. Period ')+num(Math.log(p),2)+'. '+curveName(s.curve)+'. '+$('#equation').textContent+(s.orbit===2?T('对称平方的迹为 ',' Symmetric square trace ')+fmt(sym2):''),
    T('单位圆上的参数方向。','Directions on the unit circle. '),
    s.loop==='glue'?$('#summary').textContent+' '+$('#equation').textContent:s.loop==='space'?$('#summary').textContent:s.loop==='dictionary'?slide.text:T('沿回路移动，已走完 ','Loop completed ')+num(s.travel/100,2)+T(' 圈',' laps'),
    s.i===6?[$('#title').textContent,$('#summary').textContent,$('#equation').textContent].join(' '):'',
@@ -366,7 +373,8 @@ function change(k,v,keep=false){
    if(k==='ym'&&v==='field'&&s.field.run)s.field=FieldCube.fresh(null,motion.matches);
  }
  if(s.i===3){
-   s.orbitTime=0;
+   // Changing E changes the return angle, never the prime's clock.
+   if(k!=='curve')s.orbitTime=0;
    if(k==='orbit'&&v===5){s.recovery=PrimeRecovery.fresh('first',motion.matches);s.orbitStatic=motion.matches}
    if(k==='orbit'&&v===4){s.shadow=PrimeShadow.fresh();s.orbitStatic=motion.matches}
    if(k==='p'&&inShadow())PrimeShadow.seek(s.shadow,1)
@@ -374,6 +382,7 @@ function change(k,v,keep=false){
  if(s.i>0&&!keep)url();
  if(!keep&&['higgs','p','curve','loop','ym','orbit'].includes(k)){
    controls();
+   if(k==='curve')$('#controls [data-control=curve][aria-pressed=true],#curvePick')?.focus({preventScroll:true});
    if(k==='p')$('#controls [data-control=p][aria-pressed=true],#shadowPrime')?.focus({preventScroll:true});
    if(k==='orbit')$('#controls [data-control=orbit][aria-pressed=true]')?.focus({preventScroll:true});
    if(k==='ym')$('#controls [data-control=ym][aria-pressed=true]')?.focus({preventScroll:true});
@@ -384,7 +393,7 @@ function change(k,v,keep=false){
    $$('button[data-control]').forEach(el=>el.setAttribute('aria-pressed',String(s[el.dataset.control])===el.dataset.value?'true':'false'));
    $$('input[data-slider]').forEach(el=>{el.value=s[el.dataset.slider];track(el)});readout()
  }
- if(!keep)$('#status').textContent=plot.getAttribute('aria-label')+' '+$('#equation').textContent;
+ if(!keep)$('#status').textContent=plot.getAttribute('aria-label')+(s.i===3?'':' '+$('#equation').textContent);
  drawing=true
 }
 
@@ -426,7 +435,7 @@ function syncNarration(){
  let a=recordings.get(lang);
  if(!a){
    a=new Audio();a.preload='none';
-   a.src='./audio/tour-'+lang+'.mp3?rev=atc1';
+   a.src='./audio/tour-'+lang+'.mp3?rev=atc2';
    recordings.set(lang,a)
  }
  a.defaultPlaybackRate=a.playbackRate=s.rate;
