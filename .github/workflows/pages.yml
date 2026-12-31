@@ -1,0 +1,49 @@
+name: Publish guides and preserve NDSplat links
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Export the main site
+        run: |
+          mkdir _site
+          git archive HEAD -- . ':!.github' | tar -x -C _site
+      - name: Read the original NDSplat asset snapshot
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: Gaozhongpai/ndsplat
+          ref: 26b3fdae14b5d07a922619843167f1b4f0c831d7
+          path: _snapshot
+          persist-credentials: false
+      - name: Keep old file URLs working
+        run: python3 .github/legacy_assets.py _snapshot _site
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

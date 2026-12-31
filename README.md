@@ -98,8 +98,15 @@ Open [the local homepage](http://127.0.0.1:8000/), [the Langlands tour](http://1
 
 The [Langlands Atlas](Langlands/) keeps the calculations in [math.js](Langlands/math.js) and the diagrams in [figures.js](Langlands/figures.js). [Prime recovery](Langlands/prime-recovery.js) fits a finite list in the maximum norm. [Prime products](Langlands/products.js) assembles independent planes and local projective coordinates. The [3D cube](Langlands/field.js) checks the vertex constraints and computes the allowed energies. The [other Yang–Mills views](Langlands/yang-mills.js) cover limits, phases and decay. Keep the scene order and cue times aligned between [Chinese](Langlands/story.js) and [English](Langlands/story-en.js). The two eta-product examples compute the coefficients independently of the point counts. The Quanta example uses the counts to reconstruct the series.
 
-GitHub Pages serves the root of the `main` branch. Push changes to `main` and check the [Pages deployment](https://github.com/Gaozhongpai/gaozhongpai.github.io/actions). Keep [`TG/`](TG/) as the short redirect to [`TensorGeometry/`](TensorGeometry/).
+The [Pages workflow](.github/workflows/pages.yml) publishes the static files from `main`. Push changes to `main` and check the [Pages deployment](https://github.com/Gaozhongpai/gaozhongpai.github.io/actions). Keep [`TG/`](TG/) as the short redirect to [`TensorGeometry/`](TensorGeometry/).
 
 The two ATG demonstrations use [`ATG/lab.js`](ATG/lab.js) and [`ATG/lab.css`](ATG/lab.css). The map labels and no-script summary live in [`ATG/index.html`](ATG/index.html). [`ATG/map.js`](ATG/map.js) contains the connections, explanations and source links. [`ATG/map.css`](ATG/map.css) controls the desktop and mobile layouts. When changing the paper version, check the bibliography numbers, theorem references and PDF page links together.
 
 The Tensor Geometry home page keeps old section links working, including links with a saved camera code. When moving an experiment, check the fragment redirects in [index.html](TensorGeometry/index.html), the gallery and the paper previews in [papers.js](TensorGeometry/papers.js).
+
+
+## Legacy NDSplat URLs
+
+The eight project sites and XClipGS demo are maintained in [Gaozhongpai/ndsplat](https://github.com/Gaozhongpai/ndsplat). The small landing pages here forward old links to the corresponding project, preserving queries and fragments. Keep the original capitalization, including `XClipGS` and `FactorSplat`.
+
+The deployment workflow restores the original media and download paths in the published artifact from a pinned NDSplat snapshot. The three guides remain independent of the snapshot for local development. Only change the snapshot if the original downloads remain available.
