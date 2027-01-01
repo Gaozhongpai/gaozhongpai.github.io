@@ -61,3 +61,53 @@
  .access-picture{padding:6px;font-size:13px}
  .lab .cost{padding:10px;font-size:14px}
 }
+
+/* Keep the roadmap short, with the experiment one jump away. */
+.concept-key{margin:24px 0;background:#f2f8f6;border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden}
+.concept-key caption{font-size:16px;font-weight:640;text-align:left;color:var(--teal);padding-bottom:10px}
+.concept-key :is(td,th){text-align:left;vertical-align:middle;padding:11px 16px;border-color:#d4e6e3}
+.concept-key th{font-weight:620;color:#f6fffe;background:#154451}
+.concept-key td+td{width:35%;font-weight:620}
+.concept-key tr:last-child td{border-bottom:0}
+.essay :is(.training,.spectrum-lab) .switches{margin:6px 0 16px}
+.pipeline{display:flex;align-items:center;justify-content:space-evenly;text-align:center;gap:5px;color:#174952;background:#edf5f6;border-radius:8px;font-weight:580;padding:12px 8px;margin-bottom:18px}
+.pipeline i{color:#577f84;font-style:normal}
+.lab-label{color:var(--muted);font-size:14px;font-weight:590}
+.train-readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:14px;margin:20px 0 16px;text-align:center}
+.train-readout div{display:flex;flex-direction:column;justify-content:space-between;background:#f1f5f6;border-radius:8px;padding:9px 2px}
+.train-readout div:first-child{background:#edf5fe;color:#165e9f}
+.train-readout div:nth-child(2){background:#fff3e7;color:#90380a}
+.train-readout b{display:block;font-size:clamp(20px,4.2vw,28px);line-height:1.2}
+.loss-key{display:flex;align-items:center;justify-content:center;gap:10px 20px;flex-wrap:wrap;font-size:14px}
+.loss-key span:before{content:'';display:inline-block;width:20px;border-top:3px solid #155fa3;vertical-align:middle;margin-right:6px}
+.loss-key span+span:before{border-top:2px dashed #b34511}
+.essay .lab .training-plot{max-width:520px;margin:10px auto}
+.training-plot text{font-size:11px;fill:#475f6a}
+.training-plot path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.grid-line{stroke:#dae4e6}
+#floor-line{stroke:#b34511;stroke-width:1.6;stroke-dasharray:4 5}
+#loss-line{stroke:#155fa3;stroke-width:2.7}
+#loss-dot{fill:#155fa3;stroke:white;stroke-width:1.4}
+.step-control{display:flex;align-items:center;gap:12px;margin:16px 0}
+.step-control input{min-width:0;flex:1;accent-color:#155fa3}
+.step-control label{white-space:nowrap}
+.step-control label b{display:inline-block;min-width:2.2em;text-align:right}
+.step-control button{min-width:74px}
+#loss-caption{font-size:16px;line-height:1.55;padding:13px 16px;background:#edf8f4;color:#114e50;border-radius:7px}
+.scores-row.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+.triple b{font-size:clamp(16px,3vw,22px)}
+.lab .cost+.cost{margin-top:6px}
+#code-set{display:flex;gap:6px;align-items:center;justify-content:center;margin:22px 0}
+#code-set b{background:#eff5f9;color:#0c536b;padding:10px 14px;border-radius:6px;font:600 20px ui-monospace,monospace}
+@media(max-width:560px){
+ .concept-key :is(td,th){padding:9px 10px}
+ .concept-key td+td{width:38%}
+ .lab .switches button{font-size:13px}
+ .loss-key,.train-readout,.pipeline,.lab .triple{font-size:12px}
+ .loss-key{gap:4px 12px}
+ .lab .triple b{font-size:15px}
+ .training .step-control{gap:6px;font-size:14px}
+ .training .step-control button{padding:5px;min-width:60px}
+ .spectrum-lab .switches{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+ #code-set b{padding:10px}
+}
