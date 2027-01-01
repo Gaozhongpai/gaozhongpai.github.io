@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffefa">
+
+<title>From one-hot labels to the Riemann hypothesis · Tensor Geometry for Machine Learning</title>
+<meta name="description" content="Follow four classes from one-hot labels to the two competing bounds in OpenAI’s proposed proof of RH and ERH.">
+<link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/one-more-bit.html">
+<link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
+<meta property="og:title" content="From one-hot labels to the Riemann hypothesis · Tensor Geometry for Machine Learning">
+<meta property="og:description" content="Follow four classes from one-hot labels to the two competing bounds in OpenAI’s proposed proof of RH and ERH.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
+<meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/one-more-bit.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
+<link rel="stylesheet" href="./reading.css?rev=32">
+<link rel="stylesheet" href="./guide.css?rev=29">
+<link rel="stylesheet" href="../guides.css?v=2">
+<link rel="stylesheet" href="./why-one-half.css?v=3">
+<link rel="stylesheet" href="./one-more-bit.css?v=1">
+<script defer src="./guide.js?rev=29"></script>
+<script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
+<script defer src="./zh.js?rev=37"></script>
+<script defer src="./why-one-half-zh.js?v=3"></script>
+<script defer src="../language.js"></script>
+<script defer src="./one-more-bit.js?v=1"></script>
+<noscript><style>.controls-live {display:none!important}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#article">Skip to content</a>
+<header class="mast">
+ <a href="./" class="brand" aria-label="Tensor Geometry for Machine Learning"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture><span class="guide-name">Tensor Geometry for Machine Learning</span><span class="guide-short" hidden>TG for ML</span></a>
+ <nav class="project-nav" aria-label="Main">
+  <a class="home-nav" href="./">Home</a>
+  <a class="blog-nav" href="#top" aria-current="page">Blog</a>
+  <a class="compare-nav" href="./atg-and-ml.html">ATG &amp; ML</a>
+  <a class="paper-link" href="https://arxiv.org/abs/2612.37997">arXiv <span aria-hidden="true">↗</span></a>
+ </nav>
+</header>
+<main id="article">
+<div class="folio">
+<nav id="pocket-nav" aria-label="Jump to a section" hidden>
+ <label for="jump">Explore</label><select id="jump"></select><a href="#top" aria-label="Back to top">↑</a>
+</nav>
+<aside aria-label="On this page">
+<nav id="outline" aria-label="Sections">
+<p>Reading guide</p>
+<a href="#labels">Four digits</a>
+<a href="#side">The extra bit</a>
+<a href="#placement">Why a tensor?</a>
+<a href="#product">Counting collisions</a>
+<a href="#zeros-to-primes">Zeros and primes</a>
+<a href="#bounds">Two bounds</a>
+<a href="#erh">From RH to ERH</a>
+</nav>
+</aside>
+<article class="essay">
+<nav class="trilogy" aria-label="Three essays for ML readers">
+ <a href="#top" aria-current="page">I · RH &amp; ERH</a>
+ <a href="./from-constraints.html">II · Arithmetic geometry</a>
+ <a href="./why-one-half.html">III · Grand RH</a>
+</nav>
+<section id="labels">
+<div class="eyebrow">Part I · RH and ERH</div>
+<h1>From one-hot labels to the Riemann hypothesis</h1>
+<p class="standfirst">An encoder gives two different digits the same code. How much information does the correct label add back?</p>
+<p>Imagine a balanced dataset of four handwritten digits, numbered 0 through 3. Each image has a perfect class label y. An encoder keeps only parity. It sends even digits to 0 and odd digits to 1.</p>
+<figure class="lab label-lab" aria-labelledby="lab-heading">
+ <h3 id="lab-heading">Can you still tell 0 from 2?</h3>
+ <div class="switches controls-live" role="group" aria-label="Encoder output">
+  <button type="button" data-code="full">Full label</button><button type="button" data-code="parity" aria-pressed="true">Parity only</button>
+ </div>
+ <div class="label-pair">
+  <div><span>Image</span><span>Code</span><span>One-hot row</span></div>
+  <div id="label-rows" class="rows"></div>
+ </div>
+ <div class="scores-row"><div><span>Matrix rank</span><b id="basic-rank">2</b></div><div><span>Best accuracy</span><b id="accuracy">50%</b></div></div>
+ <figcaption id="basic-note" aria-live="polite">The same row represents 0 and 2. Even a perfect decoder must guess between them. The same holds for 1 and 3.</figcaption>
+</figure>
+<p>One-hot encoding gives each possible code its own column. In each row, put a 1 in the column for that code and zeros elsewhere. Different codes give perpendicular rows. Repeated rows add no new direction. Here the rank is exactly the number of distinct codes.</p>
+<p>Now append the true label to the parity code. Two distinct rows become four. The gain in log rank is</p>
+<div class="formula focus">Δ = log₂ 4 − log₂ 2 = 1 bit.</div>
+<p>We will keep asking how much the last label adds. The same question lies at the heart of OpenAI’s proposed proof of the Riemann hypothesis. The authors construct a tensor in which extra labels must add a growing amount. If a zero lay off the critical line, arithmetic would leave almost no room for that increase.</p>
+<p class="provenance">This is a reading guide to the December 11 preprint. We can check the small examples here. The full proof and its verification are separate from these experiments. <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf">Original preprint</a> · <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/README.md#L3-L12">Verification note</a></p>
+</section>
+<section id="side">
+<div class="eyebrow">The same four classes</div>
+<h2>Two encoders of rank four. Only one recovers the label.</h2>
+<p>Write y = u + 2v. The low bit u tells us even or odd. The high bit v tells us whether the digit is in the upper half, 2 or 3. For example, the digit 2 has u = 0 and v = 1.</p>
+<p>Add a binary feature c. In the first encoder c is the high bit. In the second, an independent fair coin b decides whether to flip it. The decoder sees u and c, but never sees the coin. Each digit now has two equally likely rows, one per coin outcome.</p>
+<figure class="lab side-lab" aria-labelledby="side-heading">
+ <h3 id="side-heading">Pick the extra feature</h3>
+ <div class="switches controls-live" role="group" aria-label="Auxiliary feature">
+  <button type="button" data-side="direct">High bit</button>
+  <button type="button" data-side="masked" aria-pressed="true">Randomly flipped bit</button>
+ </div>
+ <div class="case-focus"><span>Fix a visible code (u, c)</span><div class="switches controls-live" role="group" aria-label="Visible pair"><button type="button" data-pair="0" aria-pressed="true">00</button><button type="button" data-pair="1">01</button><button type="button" data-pair="2">10</button><button type="button" data-pair="3">11</button></div></div>
+ <table class="case-table"><thead><tr><th scope="col">Digit y</th><th scope="col">Coin b</th><th scope="col">Visible (u, c)</th><th scope="col">With label</th></tr></thead><tbody id="coin-rows"></tbody></table>
+ <div class="rank-steps"><div>u<b>2</b></div><div>(u, c)<b id="code-rank">4</b></div><div>(u, c, y)<b id="final-rank">8</b></div></div>
+ <div class="cost"><span>Gain from revealing y</span><b id="rank-gain">1 bit</b></div>
+ <figcaption aria-live="polite" id="pair-note">The visible pair 00 can come from 0 or 2. Appending the label separates them.</figcaption>
+</figure>
+<p>Read the three ranks from left to right. If c = v, the pair already determines y. The ranks go 2 → 4 → 4. If c is the flipped bit, they go 2 → 4 → 8. The two encoders use the same number of codes. What changes is which examples share a code.</p>
+<details><summary>How can four classes give rank eight?</summary>
+<p>We make one column for every distinct tuple (u, c, y). Each y can occur with either value of c in the second encoder. That makes eight tuples but still only four classes. The log rank measures the number of possibilities on a log scale. It need not equal Shannon entropy for a nonuniform dataset.</p></details>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L729-L799">§2 · The original label matrices</a></p>
+</section>
+<section id="placement">
+<div class="eyebrow">Why tensors?</div>
+<h2>Who can read the coin?</h2>
+<p>Give the decoder the coin as well. It can undo the flip and recover every label. But imagine the coin and the flipped bit stored at different sites. If each site may only transform its own input, neither one can undo the flip alone. A matrix with one combined column label would silently give them joint access.</p>
+<figure class="lab access-lab" aria-labelledby="access-heading">
+ <h3 id="access-heading">Give both readers the same data?</h3>
+ <div class="switches controls-live" role="group" aria-label="Access rule"><button type="button" data-access="split" aria-pressed="true">Separate sites</button><button type="button" data-access="joint">One site</button></div>
+ <div class="access-picture" id="access-map"><div><b>c</b><span>Flipped bit</span></div><span class="join-symbol" id="join-symbol">∥</span><div><b>b</b><span>Coin</span></div></div>
+ <div class="cost"><span>Can one site read v?</span><b id="recover-v">No</b></div>
+ <figcaption id="access-note" aria-live="polite">Either input alone leaves both values of v possible. This tests local access only.</figcaption>
+</figure>
+<p>Give each feature its own index. For every example i, put a 1 at its tuple of indices and zeros elsewhere. That is a tensor. Locations tell us which indices may be processed together. The paper allows a linear map at each location. Even a lookup such as undoing a bit flip is linear on the one-hot basis of the joint pair.</p>
+<p>A geometric price H measures a resource that cannot increase under those local maps. At two sites one unit apart it is log rank. With more sites, moving a copy of a label can matter. This is why the proof tracks both the values and their locations.</p>
+<p>Here is how to use a price. If a proposed encoder could produce a target by local maps, the target’s price could be at most the starting price. A higher price rules the encoder out. In the proof we will compare the price before and after copying labels.</p>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L799-L819">§2 · Separate indices</a><a href="./atg-and-ml.html#experiment">Try the triangle</a></p>
+</section>
+<section id="product">
+<div class="eyebrow">Arithmetic tensor geometry · ATG</div>
+<h2>How much can disappear at different primes?</h2>
+<p>Take the very same labels 0, 1, 2, 3 and multiply the six positive pairwise differences. Their product is the absolute value of a Vandermonde determinant.</p>
+<div class="formula focus">1 · 2 · 3 · 1 · 2 · 1 = 12.</div>
+<figure class="lab prime-lab" aria-labelledby="mod-heading">
+ <h3 id="mod-heading">Which labels coincide after reduction?</h3>
+ <div class="switches controls-live" role="group" aria-label="Reduce modulo"><button type="button" data-mod="2" aria-pressed="true">mod 2</button><button type="button" data-mod="3">mod 3</button><button type="button" data-mod="5">mod 5</button></div>
+ <div id="mod-edges" class="difference-grid"></div>
+ <div class="cost"><span>Contribution to log 12</span><b id="prime-share">2 log 2</b></div>
+ <figcaption id="mod-note" aria-live="polite">Two pairs coincide modulo 2. Each contributes one factor of 2.</figcaption>
+</figure>
+<p>At 2 we see the same collisions as the parity encoder. At 3 we see a different collision. Both are paid for by one integer. Counting each prime factor with its multiplicity gives</p>
+<div class="formula">2 log 2 + log 3 = log 12.</div>
+<p>Now replace the integer by a nonzero integral tensor U. In the normalization used for RH, H(U) is its geometric price and Bₚ(U) is its local price at p. The drop at one prime is nonnegative. The drops together satisfy</p>
+<div class="formula focus">∑<sub>p</sub> [H(U) − B<sub>p</sub>(U)] ≤ log ‖U‖₂.</div>
+<p>The right side uses the ordinary Euclidean size of all entries. Each prime may use its own change of basis, but all must use the same U and H. Counting collisions in a four-row matrix illustrates divisibility. The tensor inequality is a theorem of ATG and needs its own proof.</p>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L983-L1008">§2 · The product formula</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2342-L2415">§4 · Full hypotheses</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf">ATG preprint</a></p>
+</section>
+<section id="zeros-to-primes">
+<div class="eyebrow">Where RH enters</div>
+<h2>What would a zero off the line do to prime counts?</h2>
+<p>We now have a way to add constraints from different primes. To see where the constraints come from, start with the Riemann zeta function. For real s greater than one, unique prime factorization gives</p>
+<div class="formula split"><span>ζ(s) = ∑<sub>n≥1</sub> n<sup>−s</sup></span><span>= ∏<sub>p</sub> (1 − p<sup>−s</sup>)<sup>−1</sup>.</span></div>
+<p>Analytic continuation extends the function beyond that region. RH says that every zero ρ = β + it in the strip 0 &lt; β &lt; 1 has β = ½. By symmetry, a counterexample would give a zero with β &gt; ½.</p>
+<p>Think of a prime count as a trend plus oscillations. An explicit formula relates the oscillations to zeros. In a familiar weighted count, a zero contributes a term proportional to X raised to ρ. Its size grows like X raised to β, and its phase moves with t log X.</p>
+<div class="formula">X<sup>ρ</sup> = X<sup>β</sup> e<sup>it log X</sup>.</div>
+<p>A larger amplitude alone proves nothing. A wave can change sign and different waves can cancel. The authors smooth on the log scale, isolate a contribution and choose a union of intervals E. Inside these intervals a weighted prime count beats its baseline. Crucially, the same E works over a range of shifts.</p>
+<details><summary>Which count, and why does the excess need to persist?</summary>
+<p>For RH the sum is over primes p with rp/X in E. We use r for the dilation to keep it distinct from the complex argument s. The logarithmic length of E is at most log q, where q is a fixed auxiliary prime.</p>
+<div class="formula split"><span>S(X,r;E) = ∑<sub>rp/X ∈ E</sub></span><span>(p − 1) log p / p².</span></div>
+<p>If we chose E after seeing a single shift, a few tiny intervals could capture all the sampled primes. The proof needs one family of intervals with controlled lengths and gaps that works for all the dilations used by a single tensor.</p>
+</details>
+<p>The proof now amplifies the excess. It arranges m local contributions at each relevant prime. Here m measures multiplicity. For a fixed small ξ &gt; 0 the scaled count satisfies</p>
+<div class="formula focus">m S(X,r;E) ≥ m log q + m<sup>ξ</sup>.</div>
+<p>The main term pays for m base-q digits. The surplus grows faster than the cost of a few extra digits. We are ready to ask what those digits can still tell us.</p>
+<details><summary>Why does the exponent ½ appear here?</summary>
+<p>For intuition, divide a wave of size X raised to β by the scale X of the main term. If β exceeds ½, a multiplier just below √X can still turn that relative fluctuation into a growing surplus. Take δ between 0 and β − ½.</p>
+<div class="formula split"><span>m ≍ X<sup>½−δ</sup>,</span><span>m X<sup>β−1</sup> ≍ X<sup>β−½−δ</sup>.</span></div>
+<p>Why not use an even larger multiplier? The construction needs about m signals per output, each already costing about m in the basic estimate. Its budget must fit below X. With the choice above even m² times a sufficiently small extra power of m fits. At β = ½ this particular amplification stops working. The actual estimates also have to control cancellation and the geometry of the signals.</p>
+<a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L3024-L3051">§5 · The scale comparison</a></details>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L664-L726">§2 · From a zero to an excess</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1533-L1599">§3 · Why several shifts matter</a></p>
+</section>
+<section id="bounds">
+<div class="eyebrow">Return to the classifier</div>
+<h2>How much can the last label add?</h2>
+<p>Keep the low bit u. Replace the one hidden bit by A independent bits, written together as the integer v. There are now 2 to the power A possible high parts. Reveal v directly or flip each bit with a fresh fair coin. Predict the rank increase before moving the slider.</p>
+<figure class="lab grow-lab" aria-labelledby="grow-title">
+ <h3 id="grow-title">Repeat the bit experiment</h3>
+ <div class="switches controls-live" role="group" aria-label="Auxiliary feature">
+  <button type="button" data-side="direct">High bits</button>
+  <button type="button" data-side="masked" aria-pressed="true">Randomly flipped bits</button>
+ </div>
+ <label class="range-label" for="extra"><span>Extra bits A</span><b id="a-value">1</b></label>
+ <input class="controls-live" type="range" min="1" max="8" value="1" id="extra">
+ <div class="bit-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="rank-steps"><div>u<b>2</b></div><div>(u, c)<b id="many-code">4</b></div><div>(u, c, y)<b id="many-label">8</b></div></div>
+ <div class="cost"><span>Gain in log rank</span><b id="many-gain">1 bit</b></div>
+ <figcaption id="many-note" aria-live="polite">With one flipped bit there are two possible labels per code.</figcaption>
+</figure>
+<p>In the flipped case every visible code is consistent with every high part. Appending y multiplies rank by 2 to the power A, a gain of exactly A bits. If the high bits were already given, the gain stays zero.</p>
+<h3>What the preprint must actually bound</h3>
+<p>The experiment stops here. In the proof q is a sufficiently large fixed prime, logarithms are natural, and the tensor must pass extra arithmetic and geometric tests. A grows slowly with m. Even the cost of the auxiliary features must be deducted.</p>
+<p>Replace the low bit in y = u + 2v by a block of m base-q digits. Keep A more digits in v. Here is the same split in the construction for RH.</p>
+<div class="formula split"><span>y = u + q<sup>m</sup>v,</span><span>0 ≤ u &lt; q<sup>m</sup>,</span><span>0 ≤ v &lt; q<sup>A</sup>.</span></div>
+<p>Why match the number of low digits to the multiplicity m? For a positive label, log y is less than (m + A) log q. The prime sum with m repetitions covers the first m log q exactly at baseline. Its surplus must cover the remaining A log q. Taking A = ⌊√(log m)⌋ makes that last cost smaller than any fixed positive power of m, while still letting A grow.</p>
+<p>The flipped bit also has a direct counterpart. With one extra digit, split y into two numbers w and z. Choose a random digit b and put it at a different site.</p>
+<div class="formula split"><span>w = u + q<sup>m</sup>(v − b),</span><span>z = q<sup>m</sup>b,</span><span>w + z = y.</span></div>
+<p>Reading w modulo q raised to (m + 1) gives u and the masked digit c = (v − b) mod q. At q = 2 and m = 1 this is our coin experiment. Together w and z recover y. The proof has to keep the copies apart while passing the tests at the other primes.</p>
+<p>Now count only the gain left after all allowances. The paper calls this excess per output e(T).</p>
+<div class="formula focus split"><span>e(T) = [ J(T⁺) − H(T)</span><span>− B<sub>low</sub> ] / n.</span></div>
+<dl class="tests ledger">
+<div><dt>H(T)</dt><dd>The starting price, before appending any new labels.</dd></div>
+<div><dt>J(T⁺)</dt><dd>The price after adding auxiliary residues and exact outputs, evaluated over the fixed field of q elements. This q stays fixed while we sum over primes p. Only coefficients are reduced. The exact labels 0 and q stay distinct.</dd></div>
+<div><dt>B<sub>low</sub></dt><dd>The full allowance for copying the auxiliary residues, even if they use less.</dd></div>
+<div><dt>n</dt><dd>The number of output slots. Dividing by n gives the excess per output.</dd></div>
+</dl>
+<p>Why is this harder than our rank calculation? Reducing the coefficients can lower the initial price. Copying the residues may use less than the allowance. A gain in the last step has to survive both losses.</p>
+<p>Call a family admissible if it meets the paper’s size, placement and multiplicity conditions. The last test requires enough copies in the right places to justify all m local contributions. This is what links the layout of a tensor to the weighted count of primes.</p>
+<div class="two-bounds">
+ <div><strong>Arithmetic · every admissible family</strong><b>lim sup e(T) ≤ 0</b><p>Assuming the persistent excess of primes, even the best construction has no positive gain left in the limit.</p></div>
+ <div><strong>Geometry · one admissible family</strong><b>e(T) ≥ c A − o(A)</b><p>For a fixed c &gt; 0, the authors construct a family that retains a gain growing with A. This step only uses the shapes of the intervals.</p></div>
+</div>
+<p>Apply the first statement to the very family in the second. The intervals, prices and tensors are the same on both sides. The lower bound grows without limit. The upper limit is at most zero. If the two estimates hold, this contradiction rules out a zero off the line.</p>
+<details><summary>How do the primes control a tensor price?</summary>
+<p>A one-hot vector has only zeros and ones. Where would prime factors enter? The authors first encode an output z through its powers. Expanding (Y + z) to degree ℓ produces terms with integer coefficients involving powers of z. They group the terms by degree and use the same nearly optimal group as the tensor U at every prime.</p>
+<p>The reason for the weight (p − 1)/p² is a divisibility estimate. The authors use the congruence below to correct a power series. In degree j the correction coefficient contains at least j(p − 1)/p² powers of p, measured by its p-adic valuation.</p>
+<div class="formula">z<sup>p</sup> ≡ z (mod p).</div>
+<p>Each successful placement test lets the authors lower the score by (p − 1) log p / p² per power. The paper calls this a tag. Getting m such reductions at once is a separate theorem. Merely copying the same row m times would not achieve it.</p>
+<p>In the single-power calculation of §2, an output z raised to the k-th power can cost at most k(m log q + o(log m)) in log size. At the primes, the construction gets a saving of kmS. This uses congruences such as zᵖ ≡ z modulo p together with a multiplicity test. The excess leaves a deficit of at least kR with R = (m^ξ)/2, for large m.</p>
+<p>A binomial coefficient from expanding a power of degree ℓ must cover the deficit for a term with k positive to compete. But</p>
+<div class="formula split"><span>kR ≤ log C(ℓ, k)</span><span>≤ k log(eℓ/k).</span></div>
+<p>Thus k/ℓ ≤ exp(1 − R). Vanishingly little of the degree can go to the extra output. One exponent illustrates the constraint. A tensor has many such exponents at once.</p>
+<p>Each group earns a bonus proportional to its exponent. The best score as a function of the bonus rate has slope equal to the winning exponent per copy wherever differentiable. Bounding that slope limits how much extra score the output can earn. The paper applies this first at scales covered by the prime excess. It uses the Frobenius power map to pass the bounds to smaller scales. Interpolation in characteristic zero then converts the powers into one-hot labels. Reducing first would make 0 and q indistinguishable.</p>
+</details>
+<details><summary>Why does the lower bound need geometry?</summary>
+<p>Compare the flipped bit again. Give away the coin b together with c and the gain vanishes. In the proof the authors split an output into summands and put them at different sites. Each summand must still support the required multiplicity at other primes, without letting the auxiliary copies reveal the high digits too soon. Arranging both properties is the technical work behind the lower bound.</p>
+<p>Try reading the eight rows in reverse order. Fix y = 2 first. With a fresh coin, c still takes both values. So even if we reveal the answer first, we still have to pay for the auxiliary feature. This explains why deducting its cost does not wipe out the gain. In the paper, independent tensors play the role of fresh coins at successive digit positions. The authors bound the accumulated loss per output by o(A).</p>
+</details>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1009-L1058">The two bounds</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1087-L1173">Powers and multiplicity</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1174-L1227">The single-power calculation</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1228-L1296">Keeping digits independent</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2969-L3051">§5 · The contradiction</a></p>
+</section>
+<section id="erh">
+<div class="eyebrow">From RH to ERH</div>
+<h2>What if the excess hides in one class?</h2>
+<p>A classifier can have the right overall prediction frequency and still overpredict one class and underpredict another. A similar cancellation can hide an excess of primes. In a quadratic number field, for example, one can count split and inert primes separately.</p>
+<p>The extended Riemann hypothesis here concerns the Dedekind zeta function of every number field. For each such function, all zeros in the open critical strip must have real part ½. Its product runs over prime ideals, with their norms replacing ordinary primes. For the rational numbers this is exactly the original zeta function.</p>
+<p>The authors reduce a hypothetical failure to a Galois extension of degree d. They group unramified primes by Frobenius class, which records how primes behave in the extension. After weighting the selected class, the baseline becomes (log q)/d. The leading size of each digit also drops by the same factor d. The leading terms cancel again. The authors still have to find a persistent excess in a Frobenius class and establish both estimates over the relevant fields.</p>
+<details><summary>Where does the factor 1/d come from?</summary>
+<p>A class C has density ∣C∣/d. Give its primes weight 1/∣C∣ and all others zero. The average is 1/d. On the size side, the paper chooses representatives of m digits whose log width is m(log q)/d up to a bounded error depending on the field. Both leading terms cancel, leaving the amplified excess.</p>
+</details>
+<p>The RH and ERH argument ends here. No arithmetic tensor curve is needed for this contradiction. The next essay starts a different construction. It asks how much two constraints overlap when their rank alone cannot tell us.</p>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1533-L1603">§3 · Frobenius classes</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1687-L1706">The precise excess lemma</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L3024-L3051">The two scales</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L85-L122">Main theorem</a></p>
+</section>
+<nav class="series-end" aria-label="Continue reading"><a href="#top">Back to top ↑</a><a href="./from-constraints.html">II · Arithmetic geometry →</a></nav>
+</article>
+</div>
+</main>
+<footer><a href="https://sites.google.com/site/gaozhongpai/home">Zhongpai Gao</a>
+<a class="flow-link" href="./flow.svg?v=amber" aria-label="View the animated Tensor Geometry logo" title="View the animated logo"><img src="./icon.svg?v=amber" width="32" height="32" alt=""></a>
+<a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#fffefa">
 
 <title>Why one half? An ML reader’s guide to Grand RH · Tensor Geometry for Machine Learning</title>
-<meta name="description" content="Work through a shared linear head, a tensor price and four interactive calculations to read OpenAI’s proposed route to the grand Riemann hypothesis and Langlands reciprocity.">
+<meta name="description" content="How a time shift, a trace formula and a common representation lead to the proposed Grand RH result and Langlands reciprocity.">
 <link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/why-one-half.html">
 <link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
-<meta property="og:title" content="Why one half? From a shared prediction head to the critical line">
-<meta property="og:description" content="A reading guide to the arithmetic tensor curve through constrained optimization, for machine learning readers.">
+<meta property="og:title" content="Why one half? An ML reader’s guide to Grand RH · Tensor Geometry for Machine Learning">
+<meta property="og:description" content="How a time shift, a trace formula and a common representation lead to the proposed Grand RH result and Langlands reciprocity.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
 <meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/why-one-half.html">
@@ -20,13 +20,23 @@
 <link rel="stylesheet" href="./reading.css?rev=32">
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
-<link rel="stylesheet" href="./why-one-half.css?v=2">
+<link rel="stylesheet" href="./why-one-half.css?v=3">
+<script>
+  // Preserve published deep links to the experiments now in Part II.
+  function followMovedSection() {
+    if (/^#(fit|price|places|collision|time|euler|head-title|noise|res-title)$/.test(location.hash)) {
+      location.replace('./from-constraints.html' + location.search + location.hash);
+    }
+  }
+  window.addEventListener('hashchange', followMovedSection);
+  followMovedSection();
+</script>
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=2"></script>
+<script defer src="./why-one-half-zh.js?v=3"></script>
 <script defer src="../language.js"></script>
-<script defer src="./why-one-half.js?v=2"></script>
+<script defer src="./why-one-half.js?v=3"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -35,7 +45,7 @@
  <a href="./" class="brand" aria-label="Tensor Geometry for Machine Learning"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture><span class="guide-name">Tensor Geometry for Machine Learning</span><span class="guide-short" hidden>TG for ML</span></a>
  <nav class="project-nav" aria-label="Main">
   <a class="home-nav" href="./">Home</a>
-  <a class="blog-nav" href="#top" aria-current="page">Blog</a>
+  <a class="blog-nav" href="./one-more-bit.html">Blog</a>
   <a class="compare-nav" href="./atg-and-ml.html">ATG &amp; ML</a>
   <a class="paper-link" href="https://arxiv.org/abs/2612.37997">arXiv <span aria-hidden="true">↗</span></a>
  </nav>
@@ -51,11 +61,6 @@
 <a href="#half">Why one half?</a>
 <a href="#concepts">ML glossary</a>
 <a href="#route">The proof map</a>
-<a href="#fit">One shared head</a>
-<a href="#price">A price for a tensor</a>
-<a href="#places">Arithmetic geometry</a>
-<a href="#collision">When constraints meet</a>
-<a href="#time">Primes and time</a>
 <a href="#zeros">Counting every zero</a>
 <a href="#common">One solution for all</a>
 <a href="#reciprocity">The reverse direction</a>
@@ -64,11 +69,16 @@
 </nav>
 </aside>
 <article class="essay">
+<nav class="trilogy" aria-label="Three essays for ML readers">
+ <a href="./one-more-bit.html">I · RH &amp; ERH</a>
+ <a href="./from-constraints.html">II · Arithmetic geometry</a>
+ <a href="#top" aria-current="page">III · Grand RH</a>
+</nav>
 <section id="half">
-<div class="eyebrow">Reading OpenAI’s preprints <span>·</span> January 2027</div>
+<div class="eyebrow">Part III · Grand RH and reciprocity</div>
 <h1>Why exactly one half?</h1>
-<p class="standfirst">From a shared prediction head to the grand Riemann hypothesis, through the eyes of an ML researcher.</p>
-<p>You want to know where an L-function vanishes. Within a few pages the authors are pricing tensors. What does a price have to do with a zero?</p>
+<p class="standfirst">If the squared length of a vector must quadruple, its length must double. How could that locate a zero of an L-function?</p>
+<p>Part I introduced the arithmetic bound on tensor prices. Part II followed the construction of a geometry with a time flow. Here we start from its scaling law. You can read this argument first and follow the links back to the construction.</p>
 <p>An L-function packages data from many primes into one function. Complete it by including the factors at infinity and a scale factor. Write a possible zero as s = σ + it. The grand Riemann hypothesis predicts that for the family we will discuss, in this normalization, every such zero has σ = ½.</p>
 <p class="refs"><a href="#concepts">Start with the ML glossary ↓</a></p>
 <p>Start with the last calculation in the argument. Imagine a vector multiplied by <span class="inline">e<sup>sx</sup></span>. The imaginary part t sets the rotation rate. The real part σ controls growth. What if geometry already tells us how fast the squared length must grow?</p>
@@ -106,12 +116,12 @@
 <table class="concepts">
  <thead><tr><th scope="col">ML intuition</th><th scope="col">Math concept</th><th scope="col">Question to ask</th></tr></thead>
  <tbody>
-  <tr><th scope="row">Aggregating signals</th><td><a href="#euler">L-function</a></td><td>How can a single function encode data from many primes?</td></tr>
-  <tr><th scope="row">Shared weights</th><td><a href="#fit">A common solution</a></td><td>Can one choice of parameters pass every test at once?</td></tr>
-  <tr><th scope="row">Bottleneck width</th><td><a href="#price">Spectral point</a></td><td>Which score proves a proposed width is too small?</td></tr>
-  <tr><th scope="row">Compression budget</th><td><a href="#places">Tensor price · ATG</a></td><td>With a smaller budget, how accurate can we stay across different metrics?</td></tr>
-  <tr><th scope="row">Redundant constraints</th><td><a href="#collision">Intersection · SAC</a></td><td>When two tests overlap, how much does the second one add?</td></tr>
-  <tr><th scope="row">Recurrent dynamics</th><td><a href="#time">Prime orbit · ATC</a></td><td>What comes back after a time of log p, and what do we read out?</td></tr>
+  <tr><th scope="row">Aggregating signals</th><td><a href="./from-constraints.html#euler">L-function</a></td><td>How can a single function encode data from many primes?</td></tr>
+  <tr><th scope="row">Shared weights</th><td><a href="./from-constraints.html#fit">A common solution</a></td><td>Can one choice of parameters pass every test at once?</td></tr>
+  <tr><th scope="row">Bottleneck width</th><td><a href="./from-constraints.html#price">Spectral point</a></td><td>Which score proves a proposed width is too small?</td></tr>
+  <tr><th scope="row">Compression budget</th><td><a href="./from-constraints.html#places">Tensor price · ATG</a></td><td>With a smaller budget, how accurate can we stay across different metrics?</td></tr>
+  <tr><th scope="row">Redundant constraints</th><td><a href="./from-constraints.html#collision">Intersection · SAC</a></td><td>When two tests overlap, how much does the second one add?</td></tr>
+  <tr><th scope="row">Recurrent dynamics</th><td><a href="./from-constraints.html#time">Prime orbit · ATC</a></td><td>What comes back after a time of log p, and what do we read out?</td></tr>
   <tr><th scope="row">Eigenvectors of a linear layer</th><td><a href="#zeros">Modes in H¹</a></td><td>If squared length grows fourfold, how much can a mode grow in length?</td></tr>
   <tr><th scope="row">One model for many tasks</th><td><a href="#common">A global representation</a></td><td>Can one representation reproduce the data at all primes?</td></tr>
   <tr><th scope="row">An invertible encoding</th><td><a href="#reciprocity">Langlands reciprocity</a></td><td>Does every allowed representation come from a unique source, up to equivalence?</td></tr>
@@ -125,11 +135,11 @@
 <p class="provenance">The series takes earlier preprint claims about the zeros of Dedekind zeta functions and the holomorphy of Artin L-functions as inputs. The proposed extension reaches a wider family of L-functions. The short calculation above cannot prove classical RH on its own.</p>
 <figure class="proof-map" aria-label="Reading map of the argument">
  <div class="twin">
-  <a href="#places"><b>ATG</b><span>Bound the cost of local approximations</span></a>
-  <a href="#collision"><b>SAC</b><span>Compute the cost of intersecting conditions</span></a>
+  <a href="./from-constraints.html#places"><b>ATG</b><span>Bound the cost of local approximations</span></a>
+  <a href="./from-constraints.html#collision"><b>SAC</b><span>Compute the cost of intersecting conditions</span></a>
  </div>
  <div class="join" aria-hidden="true"></div>
- <a href="#time" class="trunk"><b>ATC I–IV</b><span>Build a geometry where zeros are counted by modes</span></a>
+ <a href="./from-constraints.html#time" class="trunk"><b>ATC I–IV</b><span>Build a geometry where zeros are counted by modes</span></a>
  <div class="down" aria-hidden="true">↓</div>
  <a href="#common" class="trunk joint"><b>ATC VII</b><span>Fit the given prime data with one representation</span></a>
  <div class="join out" aria-hidden="true"></div>
@@ -141,202 +151,6 @@
 </figure>
 <p>Start with the left branch at the bottom. If every function built on the curve has its zeros on the line, and our target function equals one of them, we are done. The reverse question on the right can wait until then.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=1">Series guide · overview · p. 1</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=8">Guide · What VII establishes · p. 8</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VIII/paper.pdf#page=2">The two directions in VIII · p. 2</a></p>
-</section>
-
-<section id="fit">
-<div class="eyebrow">A calculation you can check</div>
-<h2>Can one head fit both digits?</h2>
-<p>Show a model two handwritten digits, a 2 and a 7. Ask it “Is this a 7?” The target score is zero for the 2 and one for the 7.</p>
-<p>Suppose the encoder outputs just one number z per image. Put the feature of the 2 at zero on a number line. Put the feature of the 7 at m ≥ 0. The gap m measures how far apart the two images are in feature space.</p>
-<p>A shared prediction head sees only z. To fit both images, the same line f(z) = a + bz must pass through (0, 0) and (m, 1).</p>
-<div class="formula focus split"><span>f(0) = a = 0,</span><span>f(m) = a + bm = 1.</span></div>
-<p>Subtract the equations to get bm = 1. For any nonzero m, the real weights a = 0 and b = 1/m fit both images exactly. At m = 0 the two features coincide. The head must give both images the same score, and ½ minimizes the mean squared error.</p>
-<p>Separate heads can each output a constant and make no errors. So the cost of sharing Γ, the extra loss from using one head, equals the minimum mean squared error on the two clean images.</p>
-<figure class="lab linear" aria-labelledby="head-title">
- <h3 id="head-title">Fit the two clean examples</h3>
- <div class="switches controls-live" role="group" aria-label="Feature gap m">
-  <button type="button" data-gap="0">m = 0</button><button type="button" data-gap="0.001" aria-pressed="true">m = 0.001</button><button type="button" data-gap="1">m = 1</button><button type="button" data-gap="6">m = 6</button><button type="button" data-gap="12">m = 12</button>
- </div>
- <div class="prediction-flow">
-  <div class="pred-col">
-   <span>Input</span>
-   <svg class="digit" role="img" aria-label="Handwritten two" viewBox="0 0 54 54"><path d="M10 17C13 0 50 4 39 21Q36 27 12 43Q32 40 42 44"/></svg>
-   <svg class="digit seven" role="img" aria-label="Handwritten seven" viewBox="0 0 54 54"><path d="M11 12Q22 13 43 9Q29 24 20 45"/></svg>
-  </div>
-  <div class="pred-col"><span>Feature</span><b>0</b><b id="feature">0.001</b></div>
-  <div class="pred-col function"><span>Same head</span><b id="model">f(z) = 1000z</b></div>
-  <div class="pred-col"><span>Score</span><b id="first-score">0</b><b id="last-score">1</b></div>
-  <div class="pred-col"><span>Target</span><b>0</b><b>1</b></div>
- </div>
- <div class="cost"><span>Minimum loss on clean inputs</span><b id="gamma">Γ = 0</b></div>
- <div class="noise-test">
-  <h3>Now perturb the 2</h3>
-  <p>Fit a head for each gap m. Then freeze its weights and shift the feature of the 2 from zero to δ. Compare m = 0.001 and m = 1 at the same δ.</p>
-  <label for="noise" class="range-label"><span>Feature shift δ</span><b id="noise-value">0.001</b></label>
-  <input id="noise" class="controls-live" type="range" min="0" max="0.001" step="0.0001" value="0.001">
-  <div class="noise-results" aria-live="polite" aria-atomic="true">
-   <div><span>Sensitivity |b|</span><b id="gain">1000×</b></div>
-   <div><span>Score for the 2</span><b id="noisy-score">0 → 1</b></div>
-  </div>
-  <div class="score-scale" aria-hidden="true"><i id="score-fill"></i></div>
-  <div class="scale-ends" aria-hidden="true"><span>0 · Target for 2</span><span>1 · Target for 7</span></div>
- </div>
- <figcaption id="fitting" aria-live="polite">The 2 now has the same feature as the clean 7. Both get a score of 1.</figcaption>
-</figure>
-<p>For m > 0 the score changes by δ/m. A feature error of 0.001 shifts the score by 1 when m = 0.001, but by only 0.001 when m = 1. Both heads fit the clean data perfectly. Their sensitivity to noise differs by a factor of 1,000.</p>
-<p>The two predictions can also be written as a matrix acting on the weights θ = (a, b). We will use the same matrix to see what changes when we restrict the weights.</p>
-<div class="matrix-row" aria-label="The two predictions are a and a plus m times b. The targets are zero and one.">
- <span>A<sub>m</sub>θ =</span><span class="matrix"><span>1</span><span>0</span><span>1</span><span>m</span></span><span class="matrix vec"><span>a</span><span>b</span></span><span class="wish">≟</span><span class="matrix vec"><span>0</span><span>1</span></span><span>= y</span>
-</div>
-<details><summary>A one-line dual certificate for Γ = ¼</summary>
-<p>Subtract the first row from the second. At m = 0 the predicted difference is always zero, while the target difference is one.</p>
-<p>For the residual r = y − A₀θ, take λ = (−1, 1). Then λᵀA₀ = 0 and λᵀr = 1. Cauchy–Schwarz gives</p>
-<div class="formula">1 = |λᵀr|² ≤ ‖λ‖² ‖r‖² = 2‖r‖².</div>
-<p>Thus the mean loss ‖r‖²/2 is at least ¼. The constant prediction ½ attains it. A single linear test proves that no other head can do better.</p>
-</details>
-<p>Remove the noise and try m = 6. The slope 1/6 reduces any feature perturbation sixfold. Now require integer weights. The two scores must differ by 6b, a multiple of six. No integer b can make that difference equal to one.</p>
-<p>A single subtraction rules out every pair of integer weights. Can we find an equally simple test that rules out all tensor representations below a given width? We will return to divisibility in arithmetic tensor geometry.</p>
-</section>
-<section id="price">
-<div class="eyebrow">From rank to a spectral point</div>
-<h2>What does a tensor price measure?</h2>
-<p>Suppose a layer has to realize a matrix M as UVᵀ through a bottleneck of width d. Can d = 8 work? If M has rank 9, the answer is no, no matter how long we train. A rank factorization shows that width 9 suffices. The optimization problem here is to find the smallest feasible width.</p>
-<p>Insert a d-by-d identity matrix between U and Vᵀ. The identity gives both sides the same index j. Replace the two sides by three and ask for one index shared by all three. The identity becomes a diagonal tensor.</p>
-<div class="formula">D(d) = ∑<sub>j=1</sub><sup>d</sup> e<sub>j</sub> ⊗ e<sub>j</sub> ⊗ e<sub>j</sub>.</div>
-<p>Each party may independently apply a linear map to its own copy. If the resulting tensor has to be T, how large must d be?</p>
-<p><strong>A spectral point is one rule for assigning a number φ(T) to every tensor on these sites.</strong> The word “point” means a member of this collection of rules. No eigenvalues are needed to define one. A valid rule passes three tests.</p>
-<dl class="tests">
- <div><dt>T → U</dt><dd>Local linear maps cannot increase the score. If T can produce U, then φ(T) ≥ φ(U).</dd></div>
- <div><dt>T ⊕ U</dt><dd>A direct sum with separate blocks at every site adds the scores. Each site can tell which block it sees.</dd></div>
- <div><dt>T ⊗ U</dt><dd>Running the two constructions side by side multiplies their scores.</dd></div>
-</dl>
-<p>Normalize the zero tensor to 0 and one elementary nonzero tensor to 1. The d blocks of D(d) give φ(D(d)) = d. If D(d) can produce T, every such rule gives a lower bound.</p>
-<div class="formula focus">d ≥ φ(T).</div>
-<p>For matrices, reversible row and column operations force every rule to be rank. For more sites, a single score need not settle feasibility. This is where the optimization analogy is useful. Every test can rule out widths, even if passing one test cannot produce the weights.</p>
-<h3>Why take a logarithm? Why draw a triangle?</h3>
-<p>Two independent indices of sizes 4 and 8 have 32 joint values. In bits that reads 2 + 3 = 5. Taking a log makes the price additive. A compatible Euclidean family also accounts for where the parties sit. For a nonzero tensor on a fixed set S of at least two distinct sites it uses</p>
-<div class="formula">H(T) = w(S) log φ<sub>S</sub>(T).</div>
-<p>Two sites at distance one give a unit weight. For one common bit on the vertices of a unit equilateral triangle, the planar theorem gives half the perimeter, or 1.5 in base two. Three independent bits, one per edge, cost 3. Same triangle, different sharing.</p>
-<p>This price measures a resource for a specified tensor transformation. The loss Γ measures mistakes relative to a baseline. No conversion from bits to errors is automatic.</p>
-<p class="refs"><a href="./atg-and-ml.html#experiment">Try the triangle</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=13">ATC I · definitions · pp. 13–14</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf#page=2">Euclidean theorem · p. 2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=2">ATG · geometric prices · pp. 2–3</a></p>
-</section>
-
-<section id="places">
-<div class="eyebrow">Arithmetic tensor geometry · ATG</div>
-<h2>Can a rank-two matrix look like rank one?</h2>
-<p>Return to the digits, now with a positive integer gap m. Both 6 and 12 give rank two over the reals. Neither allows an exact fit with integer weights. What distinguishes the two cases?</p>
-<p>The rows of our matrix differ only in the last entry, by m. They agree modulo 2 if m is even, and modulo 4 if m is divisible by four. Both 6 and 12 pass the first test. Only 12 passes the second.</p>
-<p>At a prime p, the number of successive agreements is the exponent vₚ(m) of p in m. The p-adic distance from m to zero is p raised to the negative of that exponent. More agreements mean a smaller distance.</p>
-<figure class="lab residues" aria-labelledby="res-title">
- <h3 id="res-title">How long do the rows agree?</h3>
- <p>Set m to zero to get A₀. Only the bottom right entry changes, so we just need the remainder of m.</p>
- <div class="two-switch controls-live">
-  <div class="switches" role="group" aria-label="Nonzero feature gap"><button type="button" data-integer="6">m = 6</button><button type="button" data-integer="12" aria-pressed="true">m = 12</button></div>
-  <div class="switches" role="group" aria-label="Choose a prime"><button type="button" data-prime="2" aria-pressed="true">p = 2</button><button type="button" data-prime="3">p = 3</button><button type="button" data-prime="5">p = 5</button></div>
- </div>
- <div class="res-grid">
-  <div class="yes"><span>mod 2</span><b>0</b><small>Same rows</small></div>
-  <div class="yes"><span>mod 4</span><b>0</b><small>Same rows</small></div>
-  <div><span>mod 8</span><b>4</b><small>Different rows</small></div>
- </div>
- <div class="cost" aria-live="polite"><span>Layers of agreement <b id="layers">2</b></span><span>Distance <b id="adic">|12|₂ = ¼</b></span></div>
- <div class="local-price" aria-live="polite"><span>Local price at unit scale</span><b id="place-value">log(1 + ¼) ≈ 0.223</b></div>
- <figcaption>Compare 6 and 12 at p = 2, then at p = 3. The extra factor of two changes only one of those two measurements.</figcaption>
-</figure>
-<p>Doubling the gap from 6 to 12 halves the sensitivity to ordinary feature noise. It also makes the rows agree for one more power of 2. The 2-adic distance to A₀ falls from ½ to ¼. Both matrices still have rank two over the 2-adic field, but the rank-one matrix A₀ now gives a closer approximation.</p>
-<p>Subtract the first row from the second. The resulting diagonal matrix has entries 1 and m. Ordinary rank gives both directions weight one. At a prime p and unit scale, the arithmetic price gives them weights 1 and |m|ₚ, then takes the log of their sum.</p>
-<div class="formula split"><span>H(A<sub>m</sub>) = log 2,</span><span>P<sub>p,1</sub>(A<sub>m</sub>) = log(1 + |m|<sub>p</sub>).</span></div>
-<p>At p = 2, changing 6 to 12 takes the local price from log(3/2) to log(5/4). Both matrices have zero best prediction loss over the reals. A task, a representation width and a local arithmetic price answer three different questions.</p>
-<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf#page=1">Adelic comparison · matrix comparison at a prime · p. 1</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf#page=3">Adelic comparison · why the diagonal form works · p. 3</a></p>
-<h3>Can we be that accurate everywhere?</h3>
-<p>Number theorists call a way of measuring size a place. For a nonzero rational number the usual absolute value and all the prime-based ones multiply to 1. At 12 only three factors matter.</p>
-<div class="formula">|12|<sub>∞</sub> · |12|<sub>2</sub> · |12|<sub>3</sub> = 12 × ¼ × ⅓ = 1.</div>
-<p>The tensor question is subtler. Different places may use different approximations. What stops us from compressing the same target extremely well at all of them? A version of the arithmetic comparison theorem bounds the sum of the accuracy exponents.</p>
-<div class="formula focus">∑<sub>v</sub> a<sub>v</sub> ≤ h(T).</div>
-<p>Here is the optimization problem over the rationals. Take k tensor copies of T. At every chosen place v, insist on a price saving of at least kδ and ask for relative error at most exp(−kaᵥ). If this works simultaneously for arbitrarily large k, the total rate is bounded by the height h(T) of the original coefficients.</p>
-<details><summary>Precise assumptions and a compression you can build</summary>
-<p>Fix a nonzero rational tensor, a placement, an admissible price as in ATC I, a finite set of places and fixed positive δ and aᵥ. For each common k in an unbounded sequence, the approximants Dᵥ may differ but must be rational and of the same format as the target power.</p>
-<div class="formula split"><span>H(D<sub>v</sub>) ≤ k(H(T) − δ),</span><span>‖T<sup>⊗k</sup> − D<sub>v</sub>‖<sub>v</sub> ≤ ‖T‖<sub>v</sub><sup>k</sup> e<sup>−kaᵥ</sup>.</span></div>
-<p>The height sums the logs of the norms of T at all places. The norm is Euclidean at infinity and the largest absolute entry at each prime. Logs here are natural. The admissibility requirement is an extra test on reduction modulo powers of 2. An arbitrary ML score need not pass it.</p>
-<p>For T = A₁₂ at two sites one unit apart, the height is log √146. Label each column of the tensor power by a string of k choices of the first or second column. Keep the columns that use the second at most k/4 times and zero out the rest.</p>
-<p>The original columns are independent. The kept rank is at most (4/3³ᐟ⁴)ᵏ, strictly less than 2ᵏ at an exponential rate. To see the bound, weight each string with j second choices by 3⁻ʲ. Every kept string weighs at least 3⁻ᵏᐟ⁴ and all strings together weigh (1 + 1/3)ᵏ.</p>
-<p>Every discarded entry is a multiple of 12 raised to an integer power greater than k/4. Thus a₂ = (log 4)/4 and a₃ = (log 3)/4 work for the very same compressed matrix. Their sum is (log 12)/4. This example realizes a saving. The theorem limits even the best separate constructions.</p>
-</details>
-<p>Why does a bound on compression enter the construction of a curve? Think of a model that performs well on average but fails on a rare class. If a class has weight 1%, an average error of 1% can conceal a 100% error there.</p>
-<p>Paper I faces a similar problem with rank. A small error relative to total rank can overwhelm a small component. Starting from the price bound, the authors develop exact matrix inequalities that still apply to these components. This lets them build one system of compatible evaluations across primes. They will use degrees to define length later.</p>
-<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=13">ATC I · Theorem 2.2 · pp. 13–15</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=2">Guide · From the bound to the curve · p. 2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.tex#L843-L868">I · Rank on small components</a></p>
-</section>
-<section id="collision">
-<div class="eyebrow">Synthetic arithmetic cohomology · SAC</div>
-<h2>What remains when we eliminate the weights?</h2>
-<p>Keep the same head but require a and b to be integers. You can prescribe two integer scores u and v exactly when v − u is a multiple of m. So the part the model cannot change is the remainder of v − u modulo m.</p>
-<p>Group target pairs together if they differ by an achievable pair. The remaining classes form the cokernel of the evaluation map. For m positive, subtraction identifies this group exactly.</p>
-<div class="formula">ℤ² / A<sub>m</sub>ℤ² ≅ ℤ/mℤ.</div>
-<p>In the two-term complex with parameters in degree zero and targets in degree one, that quotient is H¹. At 12 the obstruction has two layers at 2 and one layer at 3. A single rank measurement modulo 2 could never tell us the first number.</p>
-<p>Here our example touches the actual construction. The two rows (1, 0) and (1, m) span a lattice of index m in the integer plane. Its fundamental parallelogram has area m. The arithmetic degree of this lattice is −log m. When we change 6 to 12, rank stays at two but degree drops by log 2. Paper I begins with the case m = p.</p>
-<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=3">ATC I · why degree sees more than rank · p. 3</a></p>
-<h3>Where geometry enters</h3>
-<p>Consider two graphs y = 0 and y = m over the integers. A function a + by takes the two values from our matrix. The graphs meet modulo primes dividing m. Counting how many prime-power layers agree gives the local intersection length.</p>
-<p>This explains “synthetic.” The authors build spaces of sections and maps evaluating them, the data one would want from an arithmetic surface. They can then calculate intersections without starting with the hoped-for surface itself.</p>
-<p>Take all sections that give zero wherever we impose a condition. They form the kernel of the evaluation map. Counting its independent directions gives a rank. For the families treated in SAC, the arithmetic cost also includes a sum of squared Fourier coefficients. That extra term detects how the conditions overlap as we shift them in time.</p>
-<details><summary>What exactly does ATC I import from SAC?</summary>
-<p>SAC I, Theorem 27.1 treats suitable families of evaluation maps at a finite Galois level. A profile p records the orders of the imposed conditions. Above the width threshold, the normalized negative degree of their kernel is</p>
-<div class="formula">−deg K<sub>a</sub>(p) = (a − μ(p))ν(p) + Q(√R p).</div>
-<p>The first term is the remaining rank times a rate set by the profile. Q is half a sum of squared Fourier norms at frequencies supplied by the Artin zero measures. ATC I explicitly uses the trivial-group case in its scalar cost formula. Later the harmonic realization theorem constructs actual spaces of modes. Our two-row quotient illustrates just the evaluation mechanism.</p>
-</details>
-<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf#page=1">SAC I · intersections · pp. 1–2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf#page=203">SAC I · Theorem 27.1 · p. 203</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=154">ATC I · Proposition 8.9 · pp. 154–155</a></p>
-</section>
-
-<section id="time">
-<div class="eyebrow">The arithmetic tensor curve · ATC</div>
-<h2>Why does a prime have a period?</h2>
-<details id="euler"><summary>First encounter with L-functions? Start with ζ.</summary>
-<p>For real s greater than one, form the product below. Expanding each factor as a geometric series lets us choose a power of each prime. Every positive integer has a unique prime factorization, so each integer appears once.</p>
-<div class="formula split"><span>ζ(s) = ∏<sub>p</sub> (1 − p<sup>−s</sup>)<sup>−1</sup></span><span>= ∑<sub>n≥1</sub> n<sup>−s</sup>.</span></div>
-<p>Other L-functions change what data each prime contributes. Analytic continuation lets us ask about zeros far outside the region where this product converges. Substituting s = ½ into the displayed series would give a divergent sum.</p>
-</details>
-<p>There is a useful trick in sequence modeling. Encode a delay as a shift in time. Then repeated applications of one operation occur at evenly spaced times. The same trick explains why a prime power should appear as a return on an orbit.</p>
-<p>For the Riemann zeta function, each prime p contributes a factor 1/(1 − p⁻ˢ). On the half-plane where the product converges absolutely, take the negative logarithmic derivative. Products turn into sums and this one factor contributes</p>
-<div class="formula split"><span>(log p) [e<sup>−s log p</sup> + e<sup>−2s log p</sup> + e<sup>−3s log p</sup> + ⋯].</span></div>
-<p>The terms occur at times log p, 2 log p, 3 log p. Now the choice of clock is forced by the arithmetic. Multiplication by p adds one period log p.</p>
-<figure class="lab clock">
- <h3>Two primes on one clock</h3>
- <svg viewBox="0 0 460 147" role="img" aria-label="The logarithms of 2, 4, 8 and 16 are equally spaced. The logarithms of 3, 9 and 27 have a different constant spacing.">
-  <path d="M54 9V109M54 46H438M54 99H438" fill="none" stroke="#91abae" stroke-width="1.4"/>
-  <g text-anchor="middle" fill="#124e68">
-   <text x="22" y="51">p = 2</text>
-   <g stroke="#11607b" stroke-width="1.4"><path d="M54 46H371.46"/></g>
-   <g fill="#11607b"><circle cx="133.36" cy="46" r="5"/><circle cx="212.73" cy="46" r="5"/><circle cx="292.09" cy="46" r="5"/><circle cx="371.46" cy="46" r="5"/></g>
-   <text x="133.36" y="32">2</text><text x="212.73" y="32">4</text><text x="292.09" y="32">8</text><text x="371.46" y="32">16</text>
-  </g>
-  <g text-anchor="middle" fill="#a54120">
-   <text x="22" y="104">p = 3</text>
-   <path d="M54 99H431.37" stroke="#b45c37" stroke-width="1.4"/>
-   <path d="M179.79 92l7 7-7 7-7-7ZM305.58 92l7 7-7 7-7-7ZM431.37 92l7 7-7 7-7-7Z"/>
-   <text x="179.79" y="85">3</text><text x="305.58" y="85">9</text><text x="431.37" y="85">27</text>
-  </g>
-  <g text-anchor="middle" fill="#496775"><path d="M54 117H438M54 117v5M168.5 117v5M283 117v5M397.5 117v5" stroke="currentColor" fill="none"/>
-   <text x="54" y="140">0</text><text x="168.5" y="140">1</text><text x="283" y="140">2</text><text x="397.5" y="140">3</text><text x="437" y="140">x</text>
-  </g>
- </svg>
- <figcaption>Each label is a prime power. Its horizontal position is the natural log of that number. The point marked 8 is the third return of 2.</figcaption>
-</figure>
-<div class="orbit-example">
-<h3>What comes back at log 5?</h3>
-<p>In the Langlands Atlas, the curve y² = x³ − x has seven solutions modulo 5. Add the point at infinity and the count is eight. Subtracting eight from 5 + 1 gives the trace −2.</p>
-<p>The prime sets the return time log 5. The curve supplies a number to read at that return. Here −2 is the trace in the usual point-counting convention. It is neither the time nor a zero of an L-function.</p>
-<p class="refs"><a data-atlas-scene="points" href="../Langlands/#en/points">Count the points mod 5</a><a data-atlas-scene="orbits" href="../Langlands/#en/orbits">Watch the return at log 5</a></p>
-</div>
-<p>That calculation tells us what the geometry should reproduce. Drawing circles of the right lengths would still leave out which transformations can operate at all primes at once.</p>
-<p>Think of a section as one shared choice of parameters. Evaluating it at different positions gives different readings of the same choice. Paper I builds the positions from compatible evaluations. Their geometry tracks both rank and degree, just as our two rows had both a rank and a lattice area.</p>
-<p>Here is how the two inputs meet. Ask a section to vanish on two separate time intervals. The number of independent conditions can stay fixed as we slide one interval. But when the gap is log p, evaluation at one interval is related to the other by the p-th power map in characteristic p, called Frobenius. A coincidence at p can change the degree while leaving the rank alone. This is the continuous-time counterpart of our two rows.</p>
-<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=3">ATC I · moving an interval · pp. 3–4</a></p>
-<p>The curve keeps both the positions and their symmetries. Time moves the positions. On the marked positions, a finite prime of norm q returns after log q. Infinite places give fixed points. Paper III identifies more of the local symmetry, including the data one needs when a plain matrix does not capture a bad prime.</p>
-<details><summary>What does a representation of the motion group do?</summary>
-<p>For a number field F, write the motion group as Z_F = ℝ × K_F. The real coordinate tracks time. The compact group K_F keeps track of symmetries. A unitary coefficient V assigns a finite-dimensional unitary matrix to each motion, continuously and respecting composition. Read the same V on a return at each prime to obtain local matrices.</p>
-<p>At a good prime the local factor becomes det(I − q⁻ˢA)⁻¹. Its negative log derivative gives the k-th return the weight (log q) tr(Aᵏ). The identity follows by expanding the scalar factors for the eigenvalues, where the series converge.</p>
-</details>
-<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=1">Guide · The time flow · p. 1</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=2">Guide · How positions arise · p. 2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=6">Guide · Local symmetries and periods · p. 6</a></p>
 </section>
 <section id="zeros">
 <div class="eyebrow">The spectral argument · ATC II and IV</div>
@@ -374,13 +188,13 @@
 
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/II/paper.pdf#page=1">ATC II · the norm · pp. 1–2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=5">Guide · The trace and earlier inputs · p. 5</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/IV/paper.pdf#page=1">ATC IV · Theorem 1.1 · pp. 1–2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/IV/paper.tex#L488-L527">IV · Growth in the three degrees</a></p>
 </section>
-
 <section id="common">
 <div class="eyebrow">The forward direction · ATC VII</div>
 <h2>One solution for every prime</h2>
 <p>We have learned something about the functions made by the curve. But the function we were handed came from a different construction. We have to connect the two.</p>
 <p>The input is a unitary cuspidal automorphic representation π of GLₙ over a number field. For a first reading, think of a single global source of matrix data. At a good prime v, commuting averaging operators called Hecke operators tell us the eigenvalues of a matrix Bᵥ. Those eigenvalues specify a local factor of the L-function.</p>
-<p>Remember the trace −2 at the prime 5? For the same elliptic curve, the fifth Fourier coefficient of its modular form is also −2. At 13 both calculations give 6. The point of this classical example is that one form works across primes. Matching a handful of numbers would never establish that.</p>
+<p>For a concrete example, count points on y² = x³ − x modulo 5. Including the point at infinity gives eight, so the trace is 5 + 1 − 8 = −2.</p>
+<p>The corresponding modular form also has fifth Fourier coefficient −2. At 13 both calculations give 6. The key is that one form works at every good prime. A handful of checks cannot prove that.</p>
 <p class="refs"><a data-atlas-scene="match" href="../Langlands/#en/match">Compare the two calculations at 5 and 13</a></p>
 <p>Imagine fitting every local test with a separate parameter vector. Even zero error on each test says little about what happens if we tie the weights.</p>
 <figure class="lab angle" aria-labelledby="angle-title">
@@ -451,7 +265,6 @@
 </details>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VIII/paper.pdf#page=2">VIII · Theorems 1.1–1.2 · p. 2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=10">Guide · The converse argument · p. 10</a><a href="../Langlands/" id="atlas-reader">Explore the Langlands Atlas</a></p>
 </section>
-
 <section id="takeaway">
 <div class="eyebrow">Back to machine learning</div>
 <h2>What could a loss curve tell us about a model?</h2>
@@ -482,6 +295,7 @@
 <p class="refs"><a href="../Langlands/" id="atlas-end">Langlands Atlas</a><a href="../ATG/" id="atg-reader">Arithmetic Tensor Geometry</a><a href="./">Tensor Geometry for Machine Learning</a></p>
 <p class="back-home"><a href="../#en" id="hub-reader">All three interactive guides</a> <span>·</span> <a href="#half">Back to the first calculation</a></p>
 </section>
+<nav class="series-end" aria-label="Continue reading"><a href="./from-constraints.html">← Previous essay</a><a href="./one-more-bit.html">Return to Part I →</a></nav>
 </article>
 </div>
 </main>

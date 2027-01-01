@@ -15,7 +15,7 @@
 
   // At x = ln 4 the squared length multiplier is 4^(2 sigma).
   const point = v => [33 + 420 * v, 158 - 9 * 4 ** (2 * v)];
-  $('growth').setAttribute('d', Array.from({length: 201}, (_, i) =>
+  if ($('growth')) $('growth').setAttribute('d', Array.from({length: 201}, (_, i) =>
     (i ? 'L' : 'M') + point(i / 200).map(x => x.toFixed(3)).join(' ')).join(''));
   function energy() {
     const s = Number($('sigma').value) / 100;
@@ -126,20 +126,20 @@
     document.querySelectorAll('[data-atlas-scene]').forEach(link => {
       link.href = atlas + link.dataset.atlasScene;
     });
-    $('atlas-reader').href = atlas + 'start';
-    $('atlas-end').href = $('atlas-reader').href;
-    $('atg-reader').href = say('../ATG/', '../ATG/?lang=zh');
-    $('hub-reader').href = say('../#en', '../#zh');
-    energy();
-    fit();
-    residues();
-    joint();
+    if ($('atlas-reader')) $('atlas-reader').href = atlas + 'start';
+    if ($('atlas-end')) $('atlas-end').href = atlas + 'start';
+    if ($('atg-reader')) $('atg-reader').href = say('../ATG/', '../ATG/?lang=zh');
+    if ($('hub-reader')) $('hub-reader').href = say('../#en', '../#zh');
+    if ($('sigma')) energy();
+    if ($('noise')) { fit(); residues(); }
+    if ($('angle')) joint();
   }
   for (const [id, update] of [['sigma',energy], ['angle',joint]]) {
+    if (!$(id)) continue;
     $(id).addEventListener('input', update);
     bind(id, v => { $(id).value = v; update(); });
   }
-  $('noise').addEventListener('input', noiseTest);
+  $('noise')?.addEventListener('input', noiseTest);
   bind('gap', v => { gap = v; fit(); });
   bind('integer', v => { m = v; residues(); });
   bind('prime', v => { p = v; residues(); });

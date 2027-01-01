@@ -244,3 +244,23 @@
  .concepts tbody td:last-child{grid-column:1/-1;padding-top:0;color:#405663}
  .orbit-example{padding:14px 15px}
 }
+
+/* Keep the series switcher separate from the current article's outline. */
+.essay .trilogy,.essay .series-end{
+ display:flex;align-items:stretch;gap:6px;font:620 15px/1.35 var(--sans)
+}
+.essay .trilogy{margin:0 0 clamp(25px,4vw,41px);padding:5px;background:#f1f5f3;border-radius:11px}
+.essay .trilogy a{
+ flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+ padding:10px 6px;border:0;text-decoration:none;text-align:center;border-radius:8px
+}
+.essay .trilogy a:hover{background:#dcedea}
+.essay .trilogy [aria-current=page]{background:#134453;color:white}
+.essay .series-end{justify-content:space-between;margin-top:40px;padding-top:18px;border-top:1px solid var(--line)}
+.essay .series-end a:last-child{text-align:right}
+.folio .essay h1{font-size:clamp(34px,5.3vw,55px);text-wrap:balance}
+@media(max-width:540px){
+ .essay .trilogy,.essay .series-end{font-size:13px;gap:3px}
+ .essay .trilogy a{padding:7px 4px;flex:1 1 30%;text-wrap:balance}
+ .essay .trilogy a:nth-child(2){flex-basis:40%}
+}
