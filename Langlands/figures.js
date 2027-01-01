@@ -317,8 +317,9 @@ const Figures = (() => {
    caption(tr('模形式','Modular form')+'  f'+form.letter+'   ·   '+tr('Hecke 特征值','Hecke eigenvalues'),380,478,'#93471d','center',23,600);
    rows.forEach(({p,a,b,period},j)=>{
      const x=135+245*j,y=202,rx=98,ry=73,col=inks[j],active=s.p===p;
-     const lapSeconds=(s.timed?1.22:2.65)*period;
-     const phase=t/lapSeconds, u=phase%1, after=(phase>=1?u*lapSeconds:-1);
+     const lapSeconds=linkedSpeed(s.timed)*period;
+     // A return always reads F, never its successive powers.
+     const u=still?1:clamp(t/lapSeconds), after=still?2:t-lapSeconds;
      const lit=after>=.5&&after<1.35, match=a===b;
      const point=v=>[x-rx*sin(tau*v),y+ry*cos(tau*v)];
      const rail=(end,width,color)=>{
@@ -342,7 +343,7 @@ const Figures = (() => {
      halo(...point(u),col,active?8.5:7);
      // A pulse leaves the common source on the same branch as its prime.
      const lead=(1-u)*lapSeconds;
-     if(!still&&lead<.65){
+     if(!still&&lead>0&&lead<.65){
        const [px,py]=cubic([380,62],[380,94],[x,94],[x,126],1-lead/.65);
        halo(px,py,col,6)
      }
@@ -760,7 +761,7 @@ const Figures = (() => {
    caption(tr('算术','Arithmetic'),175,29,K,'center',23,650);
    caption(tr('几何','Geometry'),585,29,K,'center',23,650);
    caption(tr('类比','Analogy'),380,29,Q);
-   const stage=s.timed?[0,1,1,2,3][s.cue]:3;
+   const stage=s.timed?[0,0,0,1,2,3,3,3][s.cue]:3;
    rows.forEach(([l,a,r,b],i)=>{
      const y=99+i*89,col=[K,D,R,B][i],dim=i>stage;
      c.save();if(dim)c.globalAlpha=.25;
@@ -804,7 +805,7 @@ const Figures = (() => {
      formula(fmt(i),X(i),416,24,Q)
    }
    // During the tour the two sections meet on the entire overlap.
-   const reveal=s.timed&&!motion.matches?ease((s.at-story[5].start-33)/2.8):1;
+   const reveal=s.timed&&!motion.matches?ease((s.at-story[5].start-story[5].cues[5][0])/2.8):1;
    section(-2,-2+3*reveal,0,B);
    section(2-3*reveal,2,shift,R);
    dot(X(-2),Y(F(-2)),6,W,B,3);dot(X(2),Y(F(2)+shift),6,W,R,3);
@@ -830,7 +831,7 @@ const Figures = (() => {
  // bundles, not points on X or the complete set of allowed modifications.
  function bundleSpace(s){
    const collecting=s.i===8,intro=s.timed&&!collecting;
-   const elapsed=s.at-story[5].start-story[5].cues[5][0];
+   const elapsed=s.at-story[5].start-story[5].cues[6][0];
    caption(intro?tr('一整套向量空间构成丛 B','The spaces together form a bundle B'):tr('底曲线 X  ·  在 x 处修改','Base curve X  ·  modify at x'),380,27,D,'center',24,600);
    const spine=[[64,138],[255,10],[508,242],[696,114]];
    const parallel=dy=>spine.map(([x,y])=>[x,y+dy]);
@@ -841,7 +842,7 @@ const Figures = (() => {
      if(chosen){line(x-12,y+47,x+12,y-47,R,4.2);halo(x,y,R,8);formula('x',x+38,y-41,36,R,'center','italic 600')}
      else{line(x-7,y+24,x+7,y-24,'#7199dc',1.8);dot(x,y,4,B,W,1)}
    }
-   if(intro&&!motion.matches&&elapsed<2.7)return;
+   if(intro&&!motion.matches&&elapsed<7.7)return;
    line(30,211,730,211,G,1.2,[5,7]);
    caption(tr('丛的参数空间  ·  一点代表一个丛','Space of bundles  ·  one dot per bundle'),380,241,K,'center',21,600);
    c.beginPath();c.ellipse(380,359,318,85,0,0,tau);
@@ -849,7 +850,7 @@ const Figures = (() => {
    for(const [x,y] of [[156,331],[111,365],[225,409],[420,424],[581,356],[604,388],[632,337],[172,393],[321,292]])dot(x,y,4.5,G);
    if(intro){
      halo(260,359,B,9);formula('B',224,359,39,D);
-     if(motion.matches||elapsed>5.9){
+     if(motion.matches||elapsed>11.3){
        arrow(290,359,425,359,R,3,11);
        formula('ℱ(B)',497,359,41,R);
        caption(tr('层 ℱ 在丛 B 处的数据','The data of the sheaf ℱ at B'),380,483,D,'center',23,600)

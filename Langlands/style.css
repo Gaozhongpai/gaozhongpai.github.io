@@ -1269,3 +1269,10 @@ canvas.cube:active{cursor:grabbing}
   #app[data-scene="3"] .switch:has([data-control=orbit]){flex-wrap:wrap;justify-content:center;max-width:100%}
   #app[data-scene="3"] .switch button[data-control=orbit]{padding-inline:3px}
 }
+/* Keep both orbit controls beside the prime choices on narrow phones. */
+@container (max-width: 330px){
+  #app[data-scene="3"] #controls .controls-line:has(.orbit-playback){gap:3px}
+  #app[data-scene="3"] #controls .controls-line:has(.orbit-playback) .math{display:none}
+  #app[data-scene="3"] #controls .controls-line:has(.orbit-playback) .digits{gap:1px;padding:2px}
+  #app[data-scene="3"] #controls .controls-line:has(.orbit-playback) .digits button{min-width:24px;padding-inline:3px}
+}

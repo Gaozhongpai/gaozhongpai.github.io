@@ -30,7 +30,11 @@ let gapStep=0,slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=nul
 const tr=(zh,en)=>s.en?en:zh;
 const inRecovery=()=>s.i===3&&s.orbit===5;
 const inLinked=()=>s.i===3&&s.orbit===3;
-const linkedStart=()=>story[3].start+story[3].cues[4][0];
+const linkedCue=3;
+const linkedStart=()=>story[3].start+story[3].cues[linkedCue][0];
+// Prime 31 is always the longest of the three displayed orbits.
+const linkedSpeed=guided=>guided?1.85:2.65;
+const linkedEnd=guided=>Math.log(31)*linkedSpeed(guided)+1.35;
 const inDial=()=>s.i===3&&[1,2,6].includes(s.orbit);
 const inShadow=()=>s.i===3&&s.orbit===4;
 const inCube=()=>s.i===6&&s.ym==='field';
@@ -127,7 +131,7 @@ function controlMarkup(){
    return tools+meta
  }
  if(s.i===5){
-   const choices=switcher('loop',[['dictionary',t('对应表','Analogy')],['glue',t('拼接','Glue')],['space',t('两个空间','Spaces')],['a',t('蓝圈','Blue')],['b',t('红圈','Red')]],t('类比与搬运','Analogy and transport'));
+   const choices=switcher('loop',[['dictionary',t('对应表','Analogy')],['a',t('蓝圈','Blue')],['b',t('红圈','Red')],['glue',t('拼接','Glue')],['space',t('两个空间','Spaces')]],t('类比与搬运','Analogy and transport'));
    if(s.loop==='glue')return wrap(choices)+wrap(switcher('offset',[[0,t('重叠处吻合','Match')],[1,t('右段上移 1','Shift up by 1')]],t('比较两个函数','Compare the sections')));
    return wrap(choices)+(['a','b'].includes(s.loop)?wrap(switcher('travel',[[100,t('一圈','One lap')],[200,t('两圈','Two laps')]],t('圈数','Laps'))+range('travel',0,200,t('沿回路走零到两圈','Travel zero to two laps'))+'<span class="value" id="slider-display"></span>'):'')
  }
@@ -141,7 +145,7 @@ function controlMarkup(){
  if(s.i===10)return wrap(switcher('dual',[['elec',t('电侧','Electric')],['mag',t('磁侧','Magnetic')],['both',t('对偶','Both')],['result',t('两份副本','Copies')]],t('对偶两侧','Duality')));
 }
 function transportTime(){
- const chapter=story[5],cue={dictionary:0,glue:4,space:5,a:6,b:7}[s.loop];
+ const chapter=story[5],cue={dictionary:0,glue:5,space:6,a:1,b:2}[s.loop];
  s.at=chapter.start+chapter.cues[cue][0];updateTime()
 }
 function transportValue(){
@@ -157,22 +161,22 @@ function readout(){
  ap='a<sub>'+p+'</sub>';
  const z=2*Math.cos(s.angle*Math.PI/180);
  const intro=s.i===0&&s.timed&&s.cue>=0&&s.cue<3;
- const helpers=[intro?['Av = <b>−2</b> v',T('向量 v 的特征值为 −2。','The eigenvalue for v is −2.')]:null,
+ const helpers=[intro?['Av = <b>−2</b> v',T('先用一个简单矩阵。换成函数，能找到这样的倍数吗？','A first example. Can a function also come back scaled by a number?')]:null,
   [ap+' = '+p+' + 1 − '+N+' = <b>'+fmt(a)+'</b>',s.timed&&s.cue<3?T('点按图中任一列，检查对应的解。','Select a column to inspect its solutions.'):T('右下矩阵的两项红色数字相加，等于迹。','The two red diagonal entries add up to the trace.')],
   ['T<sub>'+p+'</sub> f = <b>'+fmt(b)+'</b> f',s.curve==='quanta'?T('这里用点数递推展开系数。','These coefficients are reconstructed from counts.'):T('就像 Av = λv。这里第 '+p+' 个波的系数 '+fmt(b)+' 就是特征值。','As in Av = λv, the multiplier is an eigenvalue. Wave '+p+' has coefficient '+fmt(b)+'.')],
   [s.orbit===2?'Tr(F<sub>'+p+'</sub>²) = <b>'+fmt(twice)+'</b>':ap+' = 2√'+p+' cos θ = <b>'+fmt(a)+'</b>',s.orbit===2?T('在 '+p*p+' 元域上，预测有 '+(p*p+1-twice)+' 个点。','This predicts '+(p*p+1-twice)+' points over the field with '+p*p+' elements.'):T('共 '+N+' 个点，转角约 '+num(degrees,1)+'°。',N+' points give a turn of about '+num(degrees,1)+'°.')],
-  [s.power===1?'α + β = <b>'+fmt(a)+'</b>':safe(a)+'² − '+p+' = <b>'+fmt(sym2)+'</b>',s.power===1?T('还原长度后，两数的乘积是 '+p+'。','At full scale, the product is '+p+'.'):T('还原长度后的迹为 '+ap+'² − '+p+'。','The full trace is '+ap+'² − '+p+'.')],
+  [s.power===1?'α + β = <b>'+fmt(a)+'</b>':safe(a)+'² − '+p+' = <b>'+fmt(sym2)+'</b>',s.power===1?T('还原长度后，两数的乘积是 '+p+'。','At full scale, the product is '+p+'.'):T('两圈得 '+fmt(twice)+'。对称平方多出 αβ = '+p+'。','Two laps give '+fmt(twice)+'. The symmetric square adds αβ = '+p+'.')],
   s.loop==='glue'?(s.offset?['f(0) = 1　<b>g(0) = 2</b>',T('同一个输入有两个值，不能拼成函数。','One input gives two values, so the pieces cannot glue.')]:
     ['f = g　<b>−1 &lt; x &lt; 1</b>',T('在整个重叠区比较。试试把右边那段上移。','Check the whole overlap. Now shift the right graph up.')]):
   s.loop==='space'&&s.timed?['x ∈ X　<b>B ↦ ℱ(B)</b>',T('一个点 x 和一整个丛 B 是两种不同的对象。','Distinguish a point x from a whole bundle B.')]:
-  s.loop==='space'?['x ∈ X  ·  <b>B → B′</b>',T('x 指定在哪里改。层 ℱ 在丛的参数空间上。','The point x tells us where to modify. The sheaf ℱ lives on the space of bundles.')]:s.loop==='dictionary'?['a<sub>p</sub>  ↔  <b>ℒ<sub>x</sub></b>',T('−2 是弗罗贝尼乌斯的迹，也是 Hecke 特征值。','−2 is both the trace of Frobenius and a Hecke eigenvalue.')]:transportValue(),
+  s.loop==='space'?['x ∈ X  ·  <b>B → B′</b>',T('x 指定在哪里改。层 ℱ 在丛的参数空间上。','The point x tells us where to modify. The sheaf ℱ lives on the space of bundles.')]:s.loop==='dictionary'?['a<sub>p</sub>  ↔  <b>ℒ<sub>x</sub></b>',T('曲线上的点扮演素数。蓝圈和红圈用来搬运向量。','Points play the role of primes. Loops carry vectors.')]:transportValue(),
   s.i===6?YangMills.page():null,
   s.boundary===2?['1 − ½ Tr U = <b>'+num(1-z/2,3)+'</b>',s.angle===0?T('θ = 0° 时，U 是单位矩阵。这里斜率为零，取最小值。','At 0°, U is the identity. The slope is zero at this minimum.'):s.angle===180?T('θ = 180° 时，U 是负单位矩阵。斜率也为零，却是最大值。','At 180°, U is minus the identity. The slope is zero here too, at the maximum.'):T('把角度拖到两端。两端曲线都变平，哪个是最低点？','Slide to both ends. The graph flattens at each. Which is the minimum?')]:s.boundary===1?['<b>dim ℒ<sub>x</sub> = 2</b>',T('在这类边界上，保留完整的向量空间。','At this boundary the full vector space survives.')]:
-    ['Tr U = 2 cos θ = <b>'+num(z,2)+'</b>',T('试试 90°，此时矩阵仍可逆。','Try 90°. The matrix is still invertible.')],
+    ['Tr U = 2 cos θ = <b>'+num(z,2)+'</b>',s.angle===90?T('曲线 A 在 31 处也有这两个方向，i 和 −i。相加为零。','Curve A at 31 has these same normalized directions. The sum of i and −i is zero.'):T('试试 90°，此时矩阵仍可逆。','Try 90°. The matrix is still invertible.')],
   s.higgs===2?['ℱ(B′) → <b>ℋ<sub>x</sub>(ℱ)(B)</b>',T('图中只画了三种修改。下一幕试着把数据相加。','Three modifications are shown. Try summing data in the next scene.')]:[s.higgs?'v ∈ <b>'+(s.latitude===0?'ℂ e₁':'ℂ e₂')+'</b>':'𝒪² + <b>𝒪 z⁻¹v</b>',s.higgs?T('把第一个坐标翻倍，只有两条坐标轴保持不变。','Doubling the first coordinate preserves only the two axes.'):T('z 是局部坐标，v 指定允许极点的方向。','z is a local coordinate and v sets the pole direction.')],
-  s.paths===4?['(T²f)(Λ) = '+H.unique+' + '+H.common+' × 2 = <b>'+(H.unique+2*H.common)+'</b>',T('这是新函数在起点的值。要找特征值，还需比较各点上新旧函数的倍数。','This is one output value. An eigenvalue would have to scale the whole function.')]:s.paths===1?['#ℙ¹(𝔽<sub>'+s.q+'</sub>) = <b>'+H.common+'</b>',T('每条直线给出一个选择。','Each line supplies one choice.')]:
-    ['T² = T<sub>2,0</sub> + <b>'+H.common+'</b> T<sub>1,1</sub>',T('蓝色各计一次，红色要计 '+H.common+' 次。','Count each blue end once and the red end '+H.common+' times.')],
-  s.dual==='result'?['ℋ<sub>x</sub>(ℱ) ≃ <b>ℱ ⊕ ℱ</b>',T('这里选了二维纤维的一组基。换基会混合两份副本。','Choose a basis in the two-dimensional fiber. A new basis mixes the copies.')]:s.dual==='mag'?['ℋ<sub>x</sub>(ℱ)',T('把所有允许的修改合在一起。','Gather every permitted modification.')]:s.dual==='elec'?['<b>ℒ<sub>x</sub></b> ⊗ ℬ',T('把纤维张量到原来的边界条件上。','Tensor the boundary condition with the fiber.')]:
+  s.paths===4?['(T²f)(Λ) = '+H.unique+' + '+H.common+' × 2 = <b>'+(H.unique+2*H.common)+'</b>',T('这是新函数在起点的值。要找特征值，还需比较各点上新旧函数的倍数。','This is one output value. An eigenvalue would have to scale the whole function.')]:s.paths===1?['#ℙ¹(𝔽<sub>'+s.q+'</sub>) = <b>'+H.common+'</b>',T('坐标模 '+s.q+'。路径条数按普通整数算。','Coordinates are modulo '+s.q+'. Count paths with ordinary integers.')]:
+    [H.common+' × '+H.common+' = <b>'+H.paths+'</b>　'+T('终点 ','Endpoints ')+H.total,T('蓝色各计一次，红色要计 '+H.common+' 次。','Count each blue end once and the red end '+H.common+' times.')],
+  s.dual==='result'?['ℋ<sub>x</sub>(ℱ) ≃ <b>ℱ ⊕ ℱ</b>',T('这里选了二维纤维的一组基。换基会混合两份副本。','Choose a basis in the two-dimensional fiber. A new basis mixes the copies.')]:s.dual==='mag'?['ℋ<sub>x</sub>(ℱ)',T('把所有允许的修改合在一起。','Gather every permitted modification.')]:s.dual==='elec'?['<b>ℒ<sub>x</sub></b> ⊗ ℬ',T('边界条件和这个点的整个纤维组合起来。','Pair the boundary condition with the full fiber at this point.')]:
     ['ℋ<sub>x</sub>(ℱ) ≃ <b>ℒ<sub>x</sub></b> ⊗ ℱ',T('层 ℱ 保留下来。原来乘一个数，现在与纤维作张量积。','The sheaf ℱ returns. In place of multiplying by a number, we tensor with the fiber.')]
  ];
  if(s.i===5){
@@ -181,7 +185,7 @@ function readout(){
    $('#overline').textContent=glue?T('层的例子 · 连续函数','Sheaves · Continuous functions'):slide.en;
    $('#summary').innerHTML=glue?T('蓝、红两段都是连续函数。它们在整个重叠区吻合时，才能拼成唯一的连续函数。','The two pieces form a single continuous function exactly when they agree everywhere on the overlap.'):s.loop==='dictionary'?slide.text:s.loop==='space'&&s.timed?T('上面是曲线，蓝色短线表示各处的向量空间。把它们沿曲线拼起来得到丛 B。下面是丛的参数空间，层 ℱ 放在这里。','The short lines stand for vector spaces along the curve. Together they form a bundle B. The sheaf ℱ lives on the space of bundles below.'):s.loop==='space'?T('上图是一条曲线。把各点的向量空间沿它拼起来，得到一个丛 B。下图每个点代表一个丛。只在 x 处做修改，可以从 B 走到不同的 B′。','The top picture is a curve. Fitting vector spaces together along it gives a bundle B. Below, each dot represents a bundle. Changing B at x alone leads to different bundles B′.'):T('环面上每个点都带一条复直线。局部系统规定沿蓝圈搬运一周乘 i，沿红圈乘 −1。试着让同一向量走两圈。','Attach a complex line at each point of a torus. This local system multiplies by i on a blue lap and by −1 on a red lap. Try two laps.');
  }
- if(s.i===7)$('#summary').innerHTML=s.boundary===2?T('沿一个小方格依次乘四个 SU(2) 矩阵，得到 U。它的两个特征值转角相反。取迹、除以二，再用一减去它，就得到单个方格的 Wilson 项。','Multiply the four SU(2) matrices around one square to get U. Its two eigenvalues have opposite angles. Subtract half the trace from one to get the Wilson term for this square.'):slide.text;
+ if(s.i===7)$('#summary').innerHTML=s.boundary===1?T('在超对称理论中，让电荷沿时间画出一条线。当它移到这类边界时，整个二维纤维都参与运算。','In a supersymmetric theory a charge traces a line through time. At this kind of boundary, the operation uses the full two-dimensional fiber.'):s.boundary===2?T('沿一个小方格依次乘四个 SU(2) 矩阵，得到 U。它的两个特征值转角相反。取迹、除以二，再用一减去它，就得到单个方格的 Wilson 项。','Multiply the four SU(2) matrices around one square to get U. Its two eigenvalues have opposite angles. Subtract half the trace from one to get the Wilson term for this square.'):slide.text;
  if(s.i===8)$('#summary').innerHTML=s.higgs===2?T('回到丛的参数空间。每次修改给出一个丛 B′。层 ℱ 在每个 B′ 上都有数据。把它们收集起来，就得到 Hecke 操作在起点 B 的结果。','Return to the space of bundles. Each modification gives a bundle B′ with data from the sheaf ℱ. Gathering those data gives the Hecke result at B.'):slide.text;
  const shared=inLinked()?Models.linked(s.curve,p,s.otherForm):null;
  const model=inRecovery()?PrimeRecovery.description(s.recovery):inShadow()?PrimeShadow.description(s.shadow,s.p):null;
@@ -191,7 +195,7 @@ function readout(){
    const summary=model?model.summary:shared
      ?s.otherForm
        ?T('保留曲线 '+shared.curve.letter+'，换成模形式 '+shared.form.letter+'。只要有一处不相等，这两个对象就不对应。','Keep curve '+shared.curve.letter+' and try form '+shared.form.letter+'. One disagreement at a good prime rules out this pairing.')
-       :T('每条闭轨的周期是 log p。同一个伽罗瓦表示给出蓝色的迹，同一个模形式给出棕色的特征值。每个好素数处，两数都相等。','Each orbit returns after log p. One Galois representation gives the blue traces. One modular form gives the brown eigenvalues. They agree at every good prime.')
+       :T('每条轨道走一圈就停。蓝色数字来自同一套矩阵规则，棕色数字来自同一个函数。换了素数，两边还相等吗？','Each orbit stops after one lap. One rule gives the blue matrix traces. One function gives the brown coefficients. Do they still match as the prime changes?')
      :s.orbit===2
        ?T('左边的点绕两圈，右边的蓝点从 ±θ 继续转到 ±2θ。试试<button type="button" data-panel="atc">对称平方</button>，看看多出哪一项。','The dot on the left makes two laps. The blue dots pass ±θ and finish at ±2θ. Compare this with the <button type="button" data-panel="atc">symmetric square</button>.')
      :s.orbit===6
@@ -219,7 +223,7 @@ function readout(){
  if(s.i===3&&s.orbit===6)pair=[
    'Tr(Sym² F<sub>'+p+'</sub>) = <b>'+fmt(sym2)+'</b>',
    T('两圈的迹是 '+fmt(twice)+'。加上 αβ = '+p+'，得到 '+fmt(sym2)+'。','Two laps give '+fmt(twice)+'. Adding αβ = '+p+' gives '+fmt(sym2)+'.')];
- if(s.i===3&&s.orbit===1&&s.timed&&s.cue>=1)pair=[
+ if(s.i===3&&s.orbit===1&&s.timed&&s.cue>=2)pair=[
    'Tr(F<sub>5</sub>) = <b>−2</b>　T<sub>5</sub> f = <b>−2</b> f',
    T('F₅ 的两个特征值是 −1 ± 2i。相加才得到 −2。','The eigenvalues of F₅ are −1 ± 2i. Their sum is −2.')];
  if(pair)$('#equation').innerHTML=pair[0]+' <small>'+pair[1]+'</small>';
@@ -412,6 +416,8 @@ function change(k,v,keep=false){
  if(s.i===3){
    // Changing E changes the return angle, never the prime's clock.
    if(k==='orbit'||k==='curve')s.otherForm=false;
+   if(inLinked()&&['orbit','curve','p'].includes(k)){s.orbitTime=0;s.orbitStatic=motion.matches}
+   if(k==='orbit'&&inDial())s.orbitStatic=motion.matches;
    if(k==='orbit'){
      s.at=inLinked()?linkedStart():story[3].start;
      updateTime()
@@ -477,7 +483,7 @@ function syncNarration(){
  let a=recordings.get(lang);
  if(!a){
    a=new Audio();a.preload='none';
-   a.src='./audio/tour-'+lang+'.mp3?rev=linked1';
+   a.src='./audio/tour-'+lang+'.mp3?rev=tour11a';
    recordings.set(lang,a)
  }
  a.defaultPlaybackRate=a.playbackRate=s.rate;
@@ -566,7 +572,7 @@ function cueFor(delta){
 function sample(delta,refresh){
  const part=s.cue,curve=s.curve,p=s.p;
  const steps=(v,lo,hi)=>inRange((v-lo)/(hi-lo),0,1);
- const was=[s.orbit,s.power,s.level,s.angle,s.loop,s.travel,s.boundary,s.latitude,s.paths,s.higgs,s.dual,s.column,s.q].join();
+ const was=[s.orbitStatic,s.orbit,s.power,s.level,s.angle,s.loop,s.travel,s.boundary,s.latitude,s.paths,s.higgs,s.dual,s.column,s.q].join();
  if(s.i===1){
    setModel('book',5);s.column=part===1?2:part===0?0:4
  }
@@ -579,20 +585,21 @@ function sample(delta,refresh){
    return
  }
  if(s.i===3){
-   if(!inLinked()||part!==4)setModel('book',5);
-   s.otherForm=false;s.orbit=part===3?4:part<3?1:3;
-   if(inShadow()){
-     if(refresh)s.shadow=PrimeShadow.fresh();
-     PrimeShadow.seek(s.shadow,motion.matches?1:steps(delta,24,27.5));
-     if(!refresh)PrimeShadow.updateTime(s.shadow,s.p)
-   }
-   s.orbitTime=motion.matches?0:part<4?Math.min(delta,2.65*Math.log(5)):delta-30;drawing=true
+   // Narration refers to curve A, even if the visitor just tried a mismatch.
+   setModel('book',5);
+   s.otherForm=false;s.orbit=part<linkedCue?1:3;
+   s.orbitTime=motion.matches?0:inLinked()?s.at-linkedStart():Math.min(delta,2.65*Math.log(5));
+   s.orbitStatic=motion.matches||(inLinked()&&s.orbitTime>=linkedEnd(true));
+   drawing=true
  }
  if(s.i===4){setModel('book',5);s.power=part===0?1:2}
  if(s.i===5){
-   s.loop=part<4?'dictionary':part===4?'glue':part===5?'space':part===6?'a':'b';
-   if(s.loop==='glue'){s.offset=0;if(delta<36.1)drawing=true}
-   s.travel=Math.round(100*(part<7?steps(delta,51,58):steps(delta,60,67)));
+   s.loop=['dictionary','a','b','dictionary','dictionary','glue','space','space'][part];
+   if(s.loop==='glue'){s.offset=0;drawing=true}
+   if(s.loop==='a'||s.loop==='b'){
+     const from=slide.cues[part][0],to=slide.cues[part+1][0];
+     s.travel=motion.matches?100:Math.round(100*steps(delta,from+(part===1?2.8:.4),to-1.5))
+   }
  }
  if(s.i===6){
    s.ym=part===0?'loops':'field';s.level=2;
@@ -614,9 +621,9 @@ function sample(delta,refresh){
  if(s.i===7){s.angle=delta<15?Math.round(30+60*steps(delta,2,15)):90;s.boundary=+(part>=4)}
  if(s.i===8){s.higgs=part<3?0:part===3?1:2;s.latitude=s.higgs?(delta<30?0:180):Math.round(35+100*steps(delta,3,24))}
  if(s.i===9){s.paths=[1,2,3,3,4][part];s.q=3}
- if(s.i===10)s.dual=['both','mag','elec','both','result','both'][part];
+ if(s.i===10)s.dual=['both','mag','elec','result','both','both'][part];
  if(refresh||s.curve!==curve||s.p!==p){controls();url()}
- else if(was!==[s.orbit,s.power,s.level,s.angle,s.loop,s.travel,s.boundary,s.latitude,s.paths,s.higgs,s.dual,s.column,s.q].join()){
+ else if(was!==[s.orbitStatic,s.orbit,s.power,s.level,s.angle,s.loop,s.travel,s.boundary,s.latitude,s.paths,s.higgs,s.dual,s.column,s.q].join()){
    $$('button[data-control]').forEach(el=>el.setAttribute('aria-pressed',String(s[el.dataset.control])===el.dataset.value?'true':'false'));
    $$('input[data-slider]').forEach(el=>{el.value=s[el.dataset.slider];track(el)});readout()
  }
@@ -680,7 +687,10 @@ function animate(now){
  }else if(inRecovery()&&(orbital||transitioning)){
    if(PrimeRecovery.advance(s.recovery,dt,orbital,motion.matches))readout();
    drawing=true
- }else if(orbital)s.orbitTime+=dt;
+ }else if(orbital){
+   s.orbitTime+=dt;
+   if(inLinked()&&s.orbitTime>=linkedEnd()){s.orbitStatic=true;readout()}
+ }
  const cycling=inCube()&&!s.timed&&s.field.run;
  if(cycling&&FieldCube.advance(s.field,dt))readout();
  const paired=Reciprocity.advance(dt);
@@ -797,7 +807,8 @@ document.addEventListener('click',e=>{
  case 'orbit-replay':
    halt(true);s.orbitTime=0;s.orbitStatic=false;readout();break;
  case 'orbit-toggle':{
-   if(inLinked()&&s.timed)s.orbitTime*=2.65/1.22;
+   if(inLinked()&&s.timed)s.orbitTime*=linkedSpeed(false)/linkedSpeed(true);
+   if(inLinked()&&s.orbitTime>=linkedEnd()){s.orbitTime=0;s.orbitStatic=true}
    const fixed=s.orbitStatic;halt(true);s.orbitStatic=!fixed;
    if(inRecovery()){
      if(!s.orbitStatic&&!s.recovery.resume)PrimeRecovery.replay(s.recovery,motion.matches);
