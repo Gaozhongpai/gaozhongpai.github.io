@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=2">
+<link rel="stylesheet" href="./one-more-bit.css?v=3">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=5"></script>
+<script defer src="./why-one-half-zh.js?v=6"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=2"></script>
+<script defer src="./one-more-bit.js?v=3"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -75,15 +75,16 @@
 <caption>Four questions to follow through the essay</caption>
 <thead><tr><th scope="col">ML question</th><th scope="col">Mathematical tool</th></tr></thead>
 <tbody>
-<tr><td>How low can the loss go with these features?</td><td><a href="#train">Optimal loss</a></td></tr>
+<tr><td>How low can the loss go with these features?</td><td><a href="#train">Optimal loss and bounds</a></td></tr>
 <tr><td>How many codes does the encoder distinguish?</td><td><a href="#rank">One-hot matrix rank</a></td></tr>
-<tr><td>Can a local readout recover the target?</td><td><a href="#spectrum">Spectral point</a></td></tr>
+<tr><td>Can we rule out every local decoder at once?</td><td><a href="#spectrum">Spectral point</a></td></tr>
 <tr><td>How much can many local constraints rule out together?</td><td><a href="#product">ATG product formula</a></td></tr>
 </tbody></table>
-<p>We will first prove a limit on every possible classifier head. Then we will follow a similar strategy in OpenAI’s proposed proof of the Riemann hypothesis. A zero off the critical line would bound the gain in every allowed tensor construction. One carefully chosen construction would exceed it.</p>
+<p>A training run tells us what one set of weights can do. To know when to stop, we also need a bound that holds for every set of weights. We will use these two ways of thinking all the way to OpenAI’s proposed proof of the Riemann hypothesis.</p>
 <p class="provenance">This is a reading guide to the December 11 preprint. We can check the small examples here. The full proof and its verification are separate from these experiments. <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf">Original preprint</a> · <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/README.md#L3-L12">Verification note</a></p>
 <h2 id="train">Run the training loop</h2>
 <p>The head outputs four probabilities. Cross-entropy charges −log₂ p bits when the true digit gets probability p. A uniform guess costs 2 bits. Putting half the probability on the correct answer costs 1 bit. We average over the four images.</p>
+<p>Suppose training gets the loss down to 1.074 bits. That proves the optimum is at most 1.074. Even a curve that looks perfectly flat cannot tell us whether a different optimizer could reach 0.5. What would settle that question?</p>
 <figure class="lab training" aria-labelledby="train-title">
 <h3 id="train-title">Can the head fit four images?</h3>
 <div class="pipeline"><span>Four images</span><i>→</i><span>Frozen encoder</span><i>→</i><span>Trainable head</span></div>
@@ -115,12 +116,22 @@
  <input id="steps" min="0" max="100" type="range" value="20">
  <button type="button" id="replay">Replay</button>
 </div>
-<div id="loss-caption" aria-live="polite"></div>
-<figcaption>Move to step 100. Keep the same head and change only the encoder. Each setting starts from uniform predictions. Loss is in bits per image.</figcaption>
+<div class="interval">
+  <span>Where can the optimum be?</span>
+  <div><b id="bound-low"></b> ≤ L* ≤ <b id="bound-high"></b></div>
+ </div>
+ <div id="loss-caption" aria-live="polite"></div>
+<figcaption>The left number is a guarantee for every head of this type. The right uses the current weights. Both loss readouts round up to three decimals. Loss is in bits per image.</figcaption>
 </figure>
-<p>With parity alone, the head receives exactly the same input for 0 and 2. If it raises the probability of 0 above half, it has less than half left for 2. Training on one image then hurts the other. Call this even code Z = 0. The optimal head g* gives both images the following probabilities, in digit order 0, 1, 2, 3.</p>
+<h3>Can any optimizer beat the dashed line?</h3>
+<p>Keep only parity. The head must predict the same distribution for 0 and 2. Even if it spends all its probability on those two answers, giving one more than half forces the other below half. Cross-entropy penalizes that trade more than it rewards it. The best split is half and half. In digit order 0, 1, 2, 3 the optimal prediction for an even image is</p>
 <div class="formula focus split"><span>g*(Z = 0) =</span> <span>(½, 0, ½, 0)</span></div>
-<p>The odd pair has the same problem. Even with unlimited training, the best accuracy is 50% and the loss floor is 1 bit. The gap between the blue curve and the dashed line is what training can still improve. To move the dashed line itself, try preserving the digit.</p>
+<p>The odd pair works the same way. Two facts now meet. Every head loses at least 1 bit on average. We can also write down a prediction rule that achieves 1 bit, by splitting probability equally within each pair. The best accuracy is 50%. No training run was needed to find the optimum.</p>
+<p>A set of weights proves what is attainable. A certificate proves a limit on every set of weights. Here each collision forces a shared prediction. Equal frequencies within each pair and the product inequality below give the sharp limit of one bit. At step 20 in the default setting, less than 0.074 bits remain to be gained. Reaching 0.5 would require changing the information available to the head.</p>
+<details><summary>Why is an even split optimal?</summary>
+<p>The average loss of 0 and 2 is minus one half the log₂ of the product of their predicted probabilities. The product is largest at an equal split, since the probabilities sum to at most one. The same inequality applies to the odd pair.</p>
+<div class="formula">p₀ p₂ ≤ ((p₀ + p₂)/2)² ≤ ¼.</div>
+<p>An unrestricted head can give exact zeros to the other two classes. A finite softmax can approach this distribution arbitrarily closely. We use the loss floor for both.</p></details>
 <details><summary>What exactly is trained? Why is the bound sharp?</summary>
 <p>Let Z be the code and Y the true class. For the flexible head, assign one row of four logits to each code. A softmax turns each row into probabilities. The smaller head shares a single row across all codes. For either head, let R denote the row selected for an image.</p>
 <div class="formula split"><span>L(g) = H₂(Y ∣ R)</span><span>+ E<sub>R</sub> D<sub>KL,2</sub>(P(Y ∣ R) ‖ g(R)).</span></div>
@@ -195,11 +206,15 @@
 <p>The rule is that each site may apply a linear map to its own indices. At one site a joint one-hot code for (c, b) permits any lookup, including undoing a flip. At separate sites that lookup would require access to the other site.</p>
 <p>Return to the four original images. Suppose a decoder must turn the parity matrix X into the four label vectors of the identity matrix I₄. Each code has its own column, so even an arbitrary lookup on the codes can be written as a matrix W. Exact recovery would require XW = I₄. The identity has rank four, yet the output has rank at most two.</p>
 <div class="formula focus">rank(XW) ≤ rank(X) = 2 &lt; 4.</div>
-<p>One inequality eliminates every W. It says perfect decoding is impossible. To get the precise loss of 1 bit we also needed the frequencies and the loss function.</p>
+<p>We have eliminated all possible weights W without trying a single one. Rank is a certificate for this feasibility problem. It rules out exact decoding. Only the earlier argument about class frequencies and cross-entropy gave us the precise loss.</p>
 </section>
 <section id="spectrum">
 <div class="eyebrow">From linear algebra to tensor geometry</div>
 <h2>What replaces rank when the data live at several sites?</h2>
+<p>Now let the encoder weights change too. How narrow can a linear bottleneck be if we must reproduce the four target vectors exactly? Factor the identity into an encoder A with r columns and a decoder B with r rows.</p>
+<div class="formula focus split"><span>min r</span> <span>subject to AB = I₄.</span></div>
+<p>Width four works by copying the input. Width three fails because the product has rank at most three. The construction and the certificate meet at four. This is a requirement on exact vectors. A classifier asked only for the winning class can have a very different minimum width.</p>
+<p>With several sites, we could keep searching for better local weights. The optimization viewpoint suggests another search. Can we find one inequality that every choice of local weights has to satisfy?</p>
 <p>Try to design a score F that could rule out a proposed transformation from a source B to a target A. We want F(A) ≤ F(B) whenever the transformation is allowed. To handle large systems we also want to know how scores combine.</p>
 <figure class="lab spectrum-lab" aria-labelledby="spec-title">
 <h3 id="spec-title">Combine two binary features</h3>
@@ -215,9 +230,14 @@
 <p>For matrices, rank adds across block diagonals and multiplies across tensor products. A duplicate feature is neither operation. It still carries only the original choices.</p>
 <div class="formula split"><span>F(A ⊕ B) = F(A) + F(B),</span><span>F(A ⊗ B) = F(A) F(B).</span></div>
 <p>In Strassen’s asymptotic spectrum, a spectral point assigns each tensor a nonnegative number. It obeys both rules, respects the order given by local linear maps, and assigns 0 to zero and 1 to the unit. The word “point” refers to one entire scoring rule. You do not need to compute any eigenvalues here.</p>
-<p>The paper also specifies where the indices live. On a fixed set of sites S of positive diameter, a geometric functional H gives a spectral point F by the relation below. W(S) measures the cost of placing a common label across S, per unit of log label count. Two sites one unit apart have scale 1, and H is then log rank.</p>
+<details><summary>Where does duality enter?</summary>
+<p>In the primal problem we look for local maps that build a target tensor. On the certificate side we look for a spectral point assigning the target a higher score than the source. One such witness suffices to rule out the maps. Strassen’s duality goes further in the asymptotic setting, where we allow many tensor copies and subexponential overhead. There the full set of spectral points characterizes the asymptotic restriction order. This conclusion does not follow for a single finite training run.</p>
+</details>
+<p class="provenance">This optimization perspective follows <a href="https://www.mmaaz.ca/writings/tensorgeometry.html" lang="en">Muhammad Maaz, An optimization view on tensor geometry</a>.</p>
+<p>The paper also specifies where the indices live. On a fixed set of sites S of positive diameter, a geometric functional H gives a spectral point F by the relation below. The paper calls H a price. W(S) measures the cost of placing a common label across S, per unit of log label count. Two sites one unit apart have scale 1, and H is then log rank.</p>
 <div class="formula focus split"><span>H(T) = W(S) log F(T)</span> <span>(T ≠ 0).</span></div>
-<p>The authors call H a price. A higher target price can rule out a transformation. Passing one such test does not generally prove that the transformation exists.</p>
+<p>Why bring geometry into the search? For a binary index shared at two sites, the price in bits equals the distance between them. Moving the sites changes the price of that connection. A layout therefore lets us specify many related prices at once. The ATG step is harder. Those prices also have to work across primes.</p>
+<p>Compare two nonzero tensors at the same sites with the same H. If the target costs more than the source, local linear maps cannot build it. Passing a single price test does not generally guarantee a construction.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2328-L2340">§4 · Definition of a spectral point</a><a href="./atg-and-ml.html#experiment">Try the triangle</a></p>
 </section>
 <section id="product">
@@ -318,6 +338,7 @@
  <div><strong>Arithmetic · every admissible family</strong><b>lim sup<sub>X→∞</sub> e(T) ≤ 0</b><p>Assuming the persistent excess of primes, even the best construction has no positive gain left in the limit.</p></div>
  <div><strong>Geometry · one admissible family</strong><b>e(T) ≥ c A − o(A)</b><p>For a fixed c &gt; 0, the authors construct a family that retains a gain growing with A. This step only uses the shapes of the intervals.</p></div>
 </div>
+<p>In training, a lower bound of 1 and a prediction with loss 1 agreed. Here the order reverses. Imagine someone claiming to prove that no model in a class can exceed 50% accuracy, then exhibiting a model in that class that gets every example right. Those two statements cannot coexist.</p>
 <p>Here is the contradiction, conditional on the preprint’s steps. A zero off the critical line must first yield a persistent prime excess on E. The ATG comparison then has to give the upper bound for every admissible family. The lower construction uses just the shape of the same E and the same prices H and J, without assuming the excess. For that family the same e(T) would grow without bound and yet have upper limit at most zero.</p>
 <p>The two hardest steps are below. The upper bound encodes labels by powers, uses divisibility to limit the degrees that can contribute, then reconstructs the labels by interpolation. The lower bound keeps the extra digits hidden until the last read.</p>
 <details><summary>How do the primes control a tensor price?</summary>

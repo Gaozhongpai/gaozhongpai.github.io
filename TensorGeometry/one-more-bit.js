@@ -69,8 +69,12 @@
     const t = Number($('steps').value);
     const {loss, accuracy} = run.history[t];
     set('step-value', t);
-    set('current-loss', loss.toFixed(3));
+    const upper = (Math.ceil(loss * 1000) / 1000).toFixed(3);
+    set('current-loss', upper);
     set('loss-floor', run.floor.toFixed(3));
+    // Round outward so the displayed interval still encloses the infimum.
+    set('bound-low', (Math.floor(run.floor * 1000) / 1000).toFixed(3));
+    set('bound-high', upper);
     set('train-acc', percent(accuracy));
     $('loss-line').setAttribute('d', run.history.slice(0,t+1).map(({loss}, i) =>
       (i ? 'L' : 'M') + curveX(i) + ' ' + curveY(loss)).join(''));
