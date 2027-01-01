@@ -9,7 +9,6 @@
 .game-intro .section-tag{margin:0}
 .game-intro+#challenge{border:0;padding:0;margin-top:0}
 #challenge+.folio{margin-top:22px}
-.mast nav a:first-child{color:var(--blue)}
 #challenge .bench-top h2{line-height:1.12}
 .next-guide{border-top:1px solid var(--line);max-width:var(--page);width:calc(100% - 2*var(--inset));display:flex;gap:26px;align-items:center;justify-content:space-between;padding-top:22px;margin:50px auto 0;font:630 16px/1.36 var(--sans)}
 .next-guide a{text-decoration:none;padding:8px 0}
@@ -38,8 +37,6 @@
  .all-scenes .light-control{gap:3px;flex-wrap:wrap}
 }
 @media(max-width:380px){
- .mast nav{gap:10px;font-size:12px}
- .brand{gap:5px;font-size:15px}
  #frame-test{padding:13px 9px}
  .frame-options button{padding-inline:3px}
 }

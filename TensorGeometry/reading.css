@@ -15,12 +15,41 @@ input[type=range]{width:100%;margin:0;accent-color:var(--blue);min-height:30px}
 .skip:focus{padding:12px;position:absolute;top:0;left:0;background:white;z-index:2}
 .mast,footer{display:flex;align-items:center;justify-content:space-between;font:560 15px/1.2 var(--sans);max-width:1140px;margin:0 auto;padding:21px 0;border-bottom:1px solid var(--line)}
 .mast a,footer a{text-decoration:none}
-.mast nav,.brand{display:flex;align-items:center;gap:30px}
-.brand{gap:11px;font-size:19px;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
 .brand img{display:block}
-.mast nav>a:first-child{color:var(--muted)}
-.mast nav>a:hover{color:var(--rust)}
+/* Project links keep the same destinations on the homepage and all guides.
+   On narrow screens the language control shares the first row with the brand. */
+.mast{position:relative;width:min(1140px,calc(100% - 2 * var(--inset)));padding-block:16px;gap:12px}
+.project-nav{display:flex;align-items:center;gap:clamp(14px,1.8vw,25px);white-space:nowrap}
+.project-nav>a{display:inline-flex;align-items:center;min-height:38px}
+.project-nav>a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px #088478}
+.project-nav .paper-link{gap:4px;padding:8px 13px;border:1px solid #c0d2d5;border-radius:7px}
+.project-nav .paper-link:hover{background:white;color:var(--ink);border-color:var(--ink)}
 .paper-link span{font-size:1.13em}
+.mast-map b{display:none}
+@media(max-width:1040px){
+ .mast{padding-block:12px}
+ .project-nav{gap:13px;font-size:14px}
+ .project-nav .paper-link{border:0;padding:0}
+ .project-nav .paper-link span{display:none}
+}
+@media(min-width:721px) and (max-width:960px), (max-width:440px){
+ .mast .guide-name:lang(en){display:none}
+ .mast .guide-short[hidden]:lang(en){display:inline;white-space:nowrap;font-size:16px}
+}
+@media(max-width:720px){
+ .mast{flex-wrap:wrap;gap:6px 0;padding:8px 0 4px}
+ .project-nav{flex:1 0 100%;justify-content:space-between;gap:4px;font-size:13px}
+ .project-nav .site-language{position:absolute;top:8px;right:0;min-width:38px}
+ .mast-map span{display:none}
+ .mast-map b{display:inline;font-weight:inherit}
+ .mast .guide-picker .guide-name:lang(zh){display:inline}
+ .mast .guide-picker .guide-short[hidden]:lang(zh){display:none}
+}
+@media(max-width:360px){
+ .project-nav{font-size:12px}
+ header.mast nav.project-nav .paper-link{display:inline-flex}
+}
 .folio{position:relative;max-width:var(--page);margin:0 auto}
 aside{position:absolute;height:100%;right:calc(100% + 56px);width:173px;top:0;padding-top:298px}
 #outline{position:sticky;top:56px;font:470 14px/1.38 var(--sans)}
@@ -98,11 +127,11 @@ th:first-child,td:first-child{text-align:left}
 pre{font:13px/1.6 "SFMono-Regular",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .flow-link{display:grid;place-items:center;width:44px;height:44px}
 footer{margin-top:48px;padding:30px 0 48px;border:0;border-top:1px solid var(--line)}
-@media(max-width:1230px){aside{display:none}.mast,footer{margin-inline:var(--inset)}}
+@media(max-width:1230px){aside{display:none}footer{margin-inline:var(--inset)}}
 @media(max-width:800px){body{font-size:19px}.folio{margin-inline:var(--inset)}article{padding-top:44px}h1{font-size:clamp(40px,7.7vw,57px)}.sheet{padding-inline:18px}}
 @media(max-width:570px){
- body{font-size:18px;line-height:1.57}.mast{padding:16px 0}.mast nav{gap:13px}
- .mast nav{font-size:13px}.brand{font-size:16px;gap:8px}.brand img{width:32px;height:32px}
+ body{font-size:18px;line-height:1.57}
+ .brand{font-size:16px;gap:8px}.brand img{width:32px;height:32px}
  article{padding-top:34px}h1{letter-spacing:-.04em;font-size:clamp(38px,9.5vw,48px);margin-top:14px;margin-bottom:18px}
  .byline{font-size:14px}.lead{font-size:1.16em;margin-bottom:23px}
  .sheet{margin:1.15em -6px 1.35em;padding:14px 12px;font-size:14px}
@@ -119,7 +148,7 @@ footer{margin-top:48px;padding:30px 0 48px;border:0;border-top:1px solid var(--l
  .pager button{width:46px;height:38px}
  section+section{margin-top:38px;padding-top:30px}h2{font-size:1.75em}.eq.large{font-size:1.18em}
 }
-@media(max-width:360px){.mast{margin-inline:12px}.mast nav{gap:9px;font-size:12px}.brand{font-size:15px}.scores{font-size:11px}.figid{display:none}.identity{font-size:1.4em}.sheet{padding-inline:9px}}
+@media(max-width:360px){.brand{font-size:15px}.scores{font-size:11px}.figid{display:none}.identity{font-size:1.4em}.sheet{padding-inline:9px}}
 @media print{.mast,aside,footer,button,input,.slider,.seg,.instruction,.presets,.pager{display:none!important}.folio{max-width:none}body{font-size:11pt}article{padding-top:0}h1{font-size:32pt}h2,h3{break-after:avoid}.sheet,details,table{break-inside:avoid}a{color:inherit}svg{max-height:240pt}.sheet{margin:10px 0}.scores strong{font-size:17pt}*{print-color-adjust:exact}}
 
 /* The new exercises share the original essay's type scale and controls. */
@@ -463,11 +492,6 @@ aside{padding-top:451px}
 
 /* The camera and its one-bit challenge share a wider opening spread. */
 body{background:radial-gradient(ellipse 45% 480px at 75% 260px,#e2f4f345,transparent),var(--paper)}
-.mast{padding-block:19px}
-.mast nav{gap:24px}
-.mast-map b{display:none}
-.mast .paper-link{padding:9px 15px;border:1px solid #c0d2d5;border-radius:7px}
-.mast .paper-link:hover{background:white;color:var(--ink);border-color:var(--ink)}
 .opening,#challenge{max-width:1140px;width:calc(100% - 2*var(--inset));margin-inline:auto;transform:none}
 .opening{position:relative;padding-top:clamp(28px,3vw,46px);margin-bottom:36px}
 .opening h1{font-size:clamp(45px,5.8vw,76px);font-weight:560;line-height:1.01;letter-spacing:-.05em;margin:18px 0}
@@ -587,10 +611,6 @@ article{padding-top:54px}
  #code-loss{font-size:38px}
 }
 @media(max-width:700px){
- .mast .mast-map span,.mast .paper-link span{display:none}
- .mast .mast-map b{display:inline;font-weight:inherit}
- .mast .paper-link{border:none;padding:0}
- .mast nav{gap:13px}
  .opening{align-items:stretch;margin-bottom:22px;padding-top:24px}
  .opening .lead{max-width:none;font-size:18px}
  .optics{align-self:center;width:min(100%,420px)}
@@ -643,8 +663,6 @@ article{padding-top:54px}
  article{padding-top:35px}
 }
 @media(max-width:375px){
- .mast nav{gap:9px}
- .mast nav a[href="#cite"]{display:none}
  .opening .author-copy{font-size:12px;gap:9px}
  .author-copy .start{padding-inline:8px}
  .bench{padding:16px 12px}
@@ -752,17 +770,4 @@ article{padding-top:54px}
  .route-change{align-self:start}
  .six-lab .digit{font-size:22px}
  .bench .lens-note{font-size:13px}
-}
-
-/* Keep the project name visible without pushing the guide controls off screen. */
-.mast .guide-name { text-wrap:balance }
-@media (max-width:1010px) {
- .mast .guide-name:lang(en) { max-width:10em; line-height:1.12 }
-}
-@media (max-width:610px) {
- .mast .guide-name { display:none }
- .mast .guide-short[hidden] { display:inline; white-space:nowrap; font-size:15px }
-}
-@media (max-width:360px) {
- .mast .guide-picker .guide-short[hidden] { font-size:13px }
 }
