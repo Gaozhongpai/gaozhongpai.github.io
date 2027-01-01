@@ -394,27 +394,11 @@
  .comparison-link svg { display:none }
  .encoder-loss { font-size:15px }
 }
-.featured-essay{
- display:flex;align-items:center;justify-content:center;gap:13px;padding:11px 15px;margin:18px auto 0;
- width:min(1140px,calc(100% - var(--inset)*2));border:1px solid #e4d4bc;background:#fff8ec;
- border-radius:10px;font:520 15px/1.4 var(--sans);color:#334653;text-decoration:none;
-}
-.essay-badge{padding:4px 8px;color:#8d3a1c;background:#fbe4cd;font:680 12px/1.3 var(--sans);letter-spacing:.045em;text-transform:uppercase;border-radius:5px;white-space:nowrap}
-.essay-titles strong{font:610 20px/1.35 var(--book);letter-spacing:-.018em;color:var(--ink);margin-right:6px}
-.essay-titles:lang(zh) strong{font:630 18px/1.4 var(--sans);letter-spacing:.01em}
-.featured-essay>span:last-child{font-size:22px;color:var(--rust)}
-.featured-essay:hover{border-color:#bb6e48;color:var(--ink)}
-.featured-essay:hover strong{text-decoration:underline;text-underline-offset:.15em}
 @media(min-width:1024px){
- .wide-guide>.featured-essay,.wide-guide>.opening,.wide-guide>#digits{width:100%}
+ .wide-guide>.opening,.wide-guide>#digits{width:100%}
  .wide-guide>.chapter{width:min(100%,900px)}
  .wide-guide>.opening{padding-top:22px}
  .wide-guide .opening h1{font-size:clamp(48px,5.1vw,74px)}
  .wide-guide .opening .lead{font-size:clamp(18px,1.49vw,22px)}
  .wide-guide .opening .author-copy{flex-wrap:wrap;gap:10px 16px}
-}
-@media(max-width:740px){
- .featured-essay{justify-content:flex-start;margin-top:14px;gap:10px;padding:9px 12px;font-size:14px}
- .featured-essay .essay-titles strong{font-size:17px;display:block}
- .featured-essay>span:last-child{margin-left:auto}
 }
