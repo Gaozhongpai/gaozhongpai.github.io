@@ -753,3 +753,16 @@ article{padding-top:54px}
  .six-lab .digit{font-size:22px}
  .bench .lens-note{font-size:13px}
 }
+
+/* Keep the project name visible without pushing the guide controls off screen. */
+.mast .guide-name { text-wrap:balance }
+@media (max-width:1010px) {
+ .mast .guide-name:lang(en) { max-width:10em; line-height:1.12 }
+}
+@media (max-width:610px) {
+ .mast .guide-name { display:none }
+ .mast .guide-short[hidden] { display:inline; white-space:nowrap; font-size:15px }
+}
+@media (max-width:360px) {
+ .mast .guide-picker .guide-short[hidden] { font-size:13px }
+}

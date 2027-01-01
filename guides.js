@@ -5,7 +5,7 @@
   const guides = [
     ['Langlands', 'Langlands Atlas', '朗兰兹图谱'],
     ['ATG', 'Arithmetic Tensor Geometry', '算术张量几何'],
-    ['TensorGeometry', 'Tensor Geometry', '共享表示的张量几何']
+    ['TensorGeometry', 'Tensor Geometry for Machine Learning', '面向机器学习的张量几何']
   ];
   const group = document.createElement('div');
   group.className = 'guide-picker';

@@ -385,3 +385,27 @@
  .digit-bench p{font-size:1.98vw}
  #models button{min-height:6vw}
 }
+
+.encoder-loss { font:500 1.05em/1.65 var(--book); margin:1em auto; text-align:center; color:var(--ink) }
+.encoder-loss span { display:block }
+.comparison-link {
+ display:flex; align-items:center; gap:clamp(15px,3vw,30px); padding:20px 24px;
+ color:var(--ink); border:1px solid #bdd9d7; border-radius:12px;
+ background:linear-gradient(115deg,#e6f5f2,#f8faf8); text-decoration:none;
+}
+.comparison-link svg { width:94px; flex:none }
+.comparison-link strong { font:585 23px/1.2 var(--book); letter-spacing:-.02em }
+.comparison-link small { display:block; margin-top:4px; color:var(--muted); font:480 15px/1.45 var(--sans) }
+.comparison-link i { margin-left:auto; font:500 25px/1 var(--sans); color:var(--blue) }
+.comparison-link:hover { border-color:var(--blue); color:var(--blue) }
+@media(max-width:720px){
+ .mast .compare-nav { display:none }
+ .comparison-link { padding:16px }
+ .comparison-link strong { font-size:20px }
+ .comparison-link small { font-size:14px }
+ .comparison-link svg { width:65px }
+}
+@media(max-width:520px) {
+ .comparison-link svg { display:none }
+ .encoder-loss { font-size:15px }
+}

@@ -197,7 +197,7 @@
     const row=model.rows[scene];
     if(digits){
       const t=sceneTime()/period;
-      const feedback=started?(t<.30?'Input · '+row.label:t<.78?'Model '+row.image:'Output · '+row.verdict+' '+row.pixel):'Three images';
+      const feedback=started?(t<.30?'Input · '+row.label:t<.78?'Encoder '+row.image:'Output · '+row.verdict+' '+row.pixel):'Three images';
       if(answer.textContent!==feedback)answer.textContent=feedback;
       return;
     }

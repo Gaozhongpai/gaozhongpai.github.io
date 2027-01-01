@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffefa">
-<title>What does a video model forget? · Tensor Geometry</title>
+<title>What does a video model forget? · Tensor Geometry for Machine Learning</title>
 <meta name="description" content="A synthetic video experiment. Measure the cost of sharing from pairs of clips and compare three training objectives over twelve matched runs.">
 <link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/prediction.html">
 <link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
-<meta property="og:title" content="What does a video model forget? · Tensor Geometry">
+<meta property="og:title" content="What does a video model forget? · Tensor Geometry for Machine Learning">
 <meta property="og:description" content="A synthetic video experiment. Measure the cost of sharing from pairs of clips and compare three training objectives over twelve matched runs.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
-<meta property="og:image:alt" content="Tensor Geometry of Shared Representations. Three input ribbons meet in a shared diamond and branch into two outputs.">
+<meta property="og:image:alt" content="Tensor Geometry for Machine Learning. Three input ribbons meet in a shared diamond and branch into two outputs.">
 <meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/prediction.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=28">
+<link rel="stylesheet" href="./reading.css?rev=30">
 <link rel="stylesheet" href="./models.css?rev=28">
 <link rel="stylesheet" href="./paired.css?rev=28">
 <link rel="stylesheet" href="./guide.css?rev=28">
@@ -26,14 +26,14 @@
 <noscript><style>#paired .pc-signs,#paired .pc-tabs,#pc-runs,#paired .pc-tap,#paired .pc-readout,#paired .pc-summary,#paired .pc-chart,#paired .pc-legend{display:none}</style></noscript>
 <noscript><style>.sheet,.start,#jump,.runpanel{display:none!important}</style></noscript>
 <link rel="stylesheet" href="../guides.css?v=2">
-<script defer src="../guides.js?v=2" data-guide="TensorGeometry"></script>
-<script defer src="./zh.js"></script>
+<script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
+<script defer src="./zh.js?rev=30"></script>
 <script defer src="../language.js"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to content</a>
 <header class="mast">
- <a href="./" class="brand" aria-label="Tensor Geometry"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture><span class="guide-name">Tensor Geometry</span><span class="guide-short" hidden>TG</span></a>
+ <a href="./" class="brand" aria-label="Tensor Geometry for Machine Learning"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture><span class="guide-name">Tensor Geometry for Machine Learning</span><span class="guide-short" hidden>TG for ML</span></a>
  <nav aria-label="Main"><a href="./#experiments">Experiments</a><a class="mast-map" href="./#map"><span>Theory map</span><b>Map</b></a></nav>
 </header>
 <main id="article">
@@ -106,7 +106,7 @@
 <details><summary>What replaces the table of 4,096 probabilities?</summary>
 <p>First we look for the two hidden groups of three changes using 8,192 separate pairs. We measure 21 correlations across time, one for each of the 20 triples and one for the product of all six signs. In all 32 trials, the three strongest correlations picked out the two hidden triples and their product.</p>
 <p>We then freeze the questions and encoders. On fresh pairs we estimate the moments needed to fit each reader. A simultaneous bound on these squared errors gives the interval for Γ. It uses the known range of the simulator’s signals and noise scale. The larger sample includes the smaller one.</p>
-<p>This calculation estimates a difference of weighted losses. Learning how much even an ideal predictor could infer from the entire first clip can require repeated copies of that clip with independently drawn futures. See <a href="./T8.pdf#page=12">T8, Theorem 9</a> for the paired estimation idea.</p>
+<p>This calculation estimates a difference of weighted losses. Learning how much even an ideal predictor could infer from the entire first clip can require repeated copies of that clip with independently drawn futures. See <a href="./T8.pdf?v=3#page=12">T8, Theorem 9</a> for the paired estimation idea. For a fixed feature dictionary with refitted heads, <a href="./T8.pdf?v=3#page=72">T8, Theorem 32</a> gives the sample size needed to detect a small sharing cost.</p>
 </details>
 
 <h2 id="retrain">Would another training run help?</h2>

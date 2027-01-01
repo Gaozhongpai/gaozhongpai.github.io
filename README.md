@@ -6,7 +6,7 @@ Explore [three interactive guides](https://gaozhongpai.github.io/) by [Zhongpai 
 | --- | --- | --- |
 | [Langlands Atlas](https://gaozhongpai.github.io/Langlands/#en/start) · [朗兰兹图谱](https://gaozhongpai.github.io/Langlands/#start) | What connects counting points to electric and magnetic lines? | [Compare coefficients](https://gaozhongpai.github.io/Langlands/#en/match/eleven/31) · [Follow the paths](https://gaozhongpai.github.io/Langlands/#en/hecke) |
 | [Arithmetic Tensor Geometry](https://gaozhongpai.github.io/ATG/) · [算术张量几何](https://gaozhongpai.github.io/ATG/?lang=zh) | Which weights detect zeros, and how accurately can we recover Hecke data? | [Explore the research map](https://gaozhongpai.github.io/ATG/#map) · [Try the demo](https://gaozhongpai.github.io/ATG/#demo) |
-| [Tensor Geometry of Shared Representations](https://gaozhongpai.github.io/TensorGeometry/) · [共享表示的张量几何](https://gaozhongpai.github.io/TensorGeometry/?lang=zh) | What does sharing cost when one model must read a digit and name its color? | [Try the models](https://gaozhongpai.github.io/TensorGeometry/#digits) · [Explore the theory map](https://gaozhongpai.github.io/TensorGeometry/#map) |
+| [Tensor Geometry for Machine Learning](https://gaozhongpai.github.io/TensorGeometry/) · [面向机器学习的张量几何](https://gaozhongpai.github.io/TensorGeometry/?lang=zh) | How much loss does a shared encoder add to digit and color classification? | [Compare encoders](https://gaozhongpai.github.io/TensorGeometry/#digits) · [Explore the theory map](https://gaozhongpai.github.io/TensorGeometry/#map) |
 
 ## From primes to quantum fields · 从素数到量子场
 
@@ -66,13 +66,15 @@ The [L-function map](https://gaozhongpai.github.io/ATG/#l-functions) distinguish
 
 [Main results](https://gaozhongpai.github.io/ATG/#results) · [Companion papers and citation](https://gaozhongpai.github.io/ATG/#papers) · [Site files](ATG/)
 
-## Tensor Geometry of Shared Representations
+## Tensor Geometry for Machine Learning
 
 [![Two signals pass through a shared representation](TensorGeometry/cover.png)](https://gaozhongpai.github.io/TensorGeometry/)
 
-[Choose a model](https://gaozhongpai.github.io/TensorGeometry/#digits) to make six predictions on three images. Compare its mistakes with the best shared and separate choices to find [the cost of sharing, Γ](https://gaozhongpai.github.io/TensorGeometry/#gamma). [Hide the model names](https://gaozhongpai.github.io/TensorGeometry/#gst) to see how much that comparison depends on pairing the scores correctly.
+[Choose an encoder](https://gaozhongpai.github.io/TensorGeometry/#digits) to make six predictions on three images. Compare its mistakes with the best shared and separate choices to find [the cost of sharing, Γ](https://gaozhongpai.github.io/TensorGeometry/#gamma). [Hide the encoder identities](https://gaozhongpai.github.io/TensorGeometry/#gst) to see how much that comparison depends on pairing the scores correctly.
 
-The [theory map](https://gaozhongpai.github.io/TensorGeometry/#map) connects [TG](TensorGeometry/framework.pdf) and its [applications supplement](TensorGeometry/applications.pdf) to [GST](TensorGeometry/GST.pdf) and [T1–T8](https://gaozhongpai.github.io/TensorGeometry/#papers). The site uses the author's PDFs for page links.
+The [theory map](https://gaozhongpai.github.io/TensorGeometry/#map) connects [TG](TensorGeometry/framework.pdf) and its [applications supplement](TensorGeometry/applications.pdf) to [GST](TensorGeometry/GST.pdf) and [T1–T8](https://gaozhongpai.github.io/TensorGeometry/#papers). [RTG](TensorGeometry/RTG.pdf) asks when a single tensor spectral point can reproduce geodesic distances.
+
+[Compare OpenAI’s ATG with machine learning](https://gaozhongpai.github.io/TensorGeometry/atg-and-ml.html). Change the number of symbols available to two classifiers and the distance between two tensor sites. The two controls separate the price of a wire from the errors of the best shared code. Follow the proof links to [T4 on precision](https://gaozhongpai.github.io/TensorGeometry/T4.pdf?v=4#page=60), [T6 on training budgets](https://gaozhongpai.github.io/TensorGeometry/T6.pdf?v=3#page=109) and [T8 on paired samples](https://gaozhongpai.github.io/TensorGeometry/T8.pdf?v=3#page=69). Page numbers refer to the copies hosted on this site.
 
 The [104-page GST revision](https://gaozhongpai.github.io/TensorGeometry/GST.pdf) asks which measurements determine Γ. The [illustrated guide](https://gaozhongpai.github.io/TensorGeometry/#gst-guide) starts with three tests on two features. Theorems [17](https://gaozhongpai.github.io/TensorGeometry/GST.pdf#page=30), [18](https://gaozhongpai.github.io/TensorGeometry/GST.pdf#page=31) and [19](https://gaozhongpai.github.io/TensorGeometry/GST.pdf#page=32) cover joint loss moments, reconstruction error and chosen tests. [Appendix E](https://gaozhongpai.github.io/TensorGeometry/GST.pdf#page=86) asks when a single source can explain all the measurements.
 

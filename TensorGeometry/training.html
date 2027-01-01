@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffefa">
-<title>How much is a learned sign worth? · Tensor Geometry</title>
+<title>How much is a learned sign worth? · Tensor Geometry for Machine Learning</title>
 <meta name="description" content="Compare what real and integer coefficients can learn from a clue, then see what short tests can tell us about a long training run.">
 <link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/training.html">
 <link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
-<meta property="og:title" content="How much is a learned sign worth? · Tensor Geometry">
+<meta property="og:title" content="How much is a learned sign worth? · Tensor Geometry for Machine Learning">
 <meta property="og:description" content="Compare what real and integer coefficients can learn from a clue, then see what short tests can tell us about a long training run.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
-<meta property="og:image:alt" content="Tensor Geometry of Shared Representations. Three input ribbons meet in a shared diamond and branch into two outputs.">
+<meta property="og:image:alt" content="Tensor Geometry for Machine Learning. Three input ribbons meet in a shared diamond and branch into two outputs.">
 <meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/training.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
-<link rel="stylesheet" href="./reading.css?rev=28">
+<link rel="stylesheet" href="./reading.css?rev=30">
 <link rel="stylesheet" href="./models.css?rev=28">
 <link rel="stylesheet" href="./guide.css?rev=28">
 <script defer src="./experiment.js?rev=28"></script>
@@ -26,14 +26,14 @@
 <script defer src="./guide.js?rev=28"></script>
 <noscript><style>.sheet,.start,#jump,.runpanel{display:none!important}</style></noscript>
 <link rel="stylesheet" href="../guides.css?v=2">
-<script defer src="../guides.js?v=2" data-guide="TensorGeometry"></script>
-<script defer src="./zh.js"></script>
+<script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
+<script defer src="./zh.js?rev=30"></script>
 <script defer src="../language.js"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to content</a>
 <header class="mast">
- <a href="./" class="brand" aria-label="Tensor Geometry"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture><span class="guide-name">Tensor Geometry</span><span class="guide-short" hidden>TG</span></a>
+ <a href="./" class="brand" aria-label="Tensor Geometry for Machine Learning"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture><span class="guide-name">Tensor Geometry for Machine Learning</span><span class="guide-short" hidden>TG for ML</span></a>
  <nav aria-label="Main"><a href="./#experiments">Experiments</a><a class="mast-map" href="./#map"><span>Theory map</span><b>Map</b></a></nav>
 </header>
 <main id="article">
@@ -92,7 +92,7 @@
  <p id="run-caption" aria-live="polite"></p>
 </div>
 <p>Each point in blue is one possible pair of normalized squared losses. The orange line measures distance from equal losses. The blue line reaches farther because sharing compares two decisions, a common choice and a private one. They can move in opposite directions.</p>
-<p>Here the feature matrix stays fixed during training and the scaled spectrum lies in [0, 1]. With all tests involving up to <i>h</i> features, a fixed small worst-case tolerance takes order √<i>T</i> for <i>T</i> steps. This counts the length of a test, not how many tests must be run. See the <a href="./framework.pdf#page=133">one-step proof</a>, then <a href="./T7.pdf#page=15">T7 on measurement</a> and <a href="./T6.pdf#page=104">T6 on choosing a run</a>.</p>
+<p>Here the feature matrix stays fixed during training and the scaled spectrum lies in [0, 1]. With all tests involving up to <i>h</i> features, a fixed small worst-case tolerance takes order √<i>T</i> for <i>T</i> steps. This counts the length of a test, not how many tests must be run. See the <a href="./framework.pdf#page=133">one-step proof</a>, then <a href="./T7.pdf#page=15">T7 on measurement</a> and <a href="./T6.pdf?v=3#page=104">T6 on choosing a run</a>. For a sharp example where training reverses the order of two feature banks, see <a href="./T6.pdf?v=3#page=110">T6, Theorem 58</a>.</p>
 </section>
 <section id="test">
 <h2>An experiment to try</h2>

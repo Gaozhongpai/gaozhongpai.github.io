@@ -1,0 +1,165 @@
+#article {
+ width: min(1040px, calc(100% - 2 * var(--inset)));
+ margin: clamp(26px, 2.5vw, 40px) auto 0;
+}
+.compare-heading { max-width: 960px; margin: 0 auto 26px; text-align: center }
+.compare-heading .section-tag { justify-content: center; color: #0e686e }
+.compare-heading h1 { font-size: clamp(40px, 5.1vw, 64px); line-height: 1.08; margin: 16px 0 }
+.compare-heading em { display:inline-block; color: #076e7e; font-weight: 470 }
+.compare-heading .lead { font-size: clamp(19px, 1.68vw, 23px); max-width: 72ch; margin-inline: auto }
+.compare-lab {
+ --mint: #abf0df;
+ --gold: #ffca92;
+ --rule: #bed9ed37;
+ border: 1px solid #0b3544;
+ border-radius: 18px;
+ background: radial-gradient(ellipse at 12% 34%, #184960, transparent 65%), #0d293a;
+ color: white;
+ box-shadow: 0 9px 30px #112e4810;
+ font: 510 16px/1.45 var(--sans);
+ font-variant-numeric: tabular-nums;
+ overflow: hidden;
+}
+.compare-controls,.compare-controls fieldset,.compare-controls fieldset div,.result-line,.compare-caption {
+ display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.compare-controls {
+ padding: 15px clamp(18px, 3.5vw, 42px);
+ background: #061d2b57;
+ border-bottom: 1px solid var(--rule);
+}
+.compare-controls fieldset {
+ padding: 0; margin: 0; min-width: 0; border: 0;
+}
+.compare-controls legend { float:left; padding:0; font-weight: 620 }
+.compare-controls legend i { font: italic 1.17em var(--book); padding-left: 3px; color: var(--mint) }
+.compare-controls fieldset div { gap: 3px; padding: 4px; background: #03182299; border: 1px solid var(--rule); border-radius: 10px }
+.compare-controls label { cursor: pointer; position: relative }
+.compare-controls input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; inset: 0 }
+.compare-controls label span {
+ display: grid; place-items: center; width: 49px; height: 38px;
+ border-radius: 6px; font-size: 17px; font-weight: 680; color: #c3e6ed;
+}
+.compare-controls label:hover span { background: #20556b; color: white }
+.compare-controls input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px }
+.compare-controls input:checked + span { background: var(--mint); color: #093041 }
+.sides { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.sides > div {
+ padding: 28px clamp(22px,3.5vw,42px) 21px;
+ display: grid; grid-template-rows: auto auto 1fr auto; align-items: start;
+}
+.sides .task-side { border-left: 1px solid var(--rule) }
+.sides h2 { display: flex; align-items: center; font: 520 clamp(24px,2.65vw,34px)/1.2 var(--book); color: white; margin-bottom: 10px; letter-spacing: -.03em }
+.sides h2 span {
+ display: inline-block; font: 720 13px/1.25 var(--sans); letter-spacing: .04em;
+ color: var(--mint); background: #91e6d71a; border: 1px solid #91e6d74a;
+ border-radius: 6px; padding: 5px 9px; margin-right: 11px;
+}
+.task-side h2 span { color: var(--gold); background: #ffbc6e13; border-color: #ffbc6e52 }
+.sides p { font-size: 16px; color: #c9dfe9; margin: 0; min-height: 3em; text-wrap: pretty }
+.wire-plot,.prediction-grid { align-self: center; margin-block: 16px }
+.wire-plot svg { display: block; width: 100%; height: auto }
+.wire-plot text { text-anchor: middle; font: 520 18px var(--book) }
+.wire-plot .rail { transform-origin: 50% 50% }
+.left-site { color: #91e6d7 }
+.right-site { color: #ffc280 }
+.compare-lab:not([data-distance="2"]) .rail { transform: scaleX(.5) }
+.compare-lab:not([data-distance="2"]) .left-site { transform: translateX(80px) }
+.compare-lab:not([data-distance="2"]) .right-site { transform: translateX(-80px) }
+@media (prefers-reduced-motion:no-preference) {
+ .wire-plot :is(.rail,.left-site,.right-site) { transition: transform .36s ease }
+}
+.prediction-grid table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0; font: 540 15px/1.3 var(--sans) }
+.prediction-grid :is(th,td) { height: auto; padding: 5px 0; text-align: center; background: none; border: 0; color: white }
+.prediction-grid tr > th:first-child { width: 19%; text-align: left; color: #bfd5de; font-size: 14px; font-weight: 520 }
+.prediction-grid .sample { max-width: 46px; margin: 0 auto }
+.prediction-grid tbody tr:first-child { border-block: 1px solid var(--rule) }
+#symbol-row td { font-weight: 690; color: var(--mint) }
+.prediction-grid .miss { color: var(--gold) }
+.prediction-grid .miss b { margin-left: 3px }
+.result-line { padding-top: 14px; border-top: 1px solid var(--rule); font: 520 clamp(20px,2vw,25px)/1.25 var(--book) }
+.result-line strong { color: var(--mint); font: 610 clamp(25px,2.7vw,36px)/1.2 var(--sans); letter-spacing: -.03em }
+.task-side .result-line strong { color: var(--gold) }
+.compare-caption { border-top: 1px solid var(--rule); padding: 17px clamp(18px,3.5vw,42px); font-size: 15px; color: #d8ecf3; background: #051d2980 }
+#summary-stats { font-weight: 620; white-space: nowrap; color: var(--mint) }
+#example-note { text-align: right }
+.comparison-body,.proofs,.read-next { max-width: 820px; margin-inline: auto }
+.comparison-body { margin-top: 36px }
+.comparison-body details { border: 1px solid #c7dfde; background: #f5faf9; border-radius: 12px; padding: 0 22px }
+.comparison-body details + details { margin-top: 12px }
+.comparison-body details[open] { padding-bottom: 18px }
+.comparison-body summary { padding-block: 16px }
+.comparison-body details h3 { font-size: 23px; margin: 18px 0 12px }
+.comparison-body details p { font-size: 18px }
+.compare-formula { font: 540 22px/1.44 var(--book); color: #0c5262; text-align: center; margin: 18px 0; text-wrap: balance }
+.proofs,.read-next { margin-top: 55px; padding-top: 44px; border-top: 1px solid var(--line) }
+.proof-list > div { display: grid; grid-template-columns: 66px minmax(0,1fr); gap: 20px; margin: 35px 0; scroll-margin-top: 35px }
+.proof-tag { color: #066570; font: 680 16px/1.3 var(--sans); background: #dbf2ec; border-radius: 6px; align-self: start; padding: 8px 5px; text-align: center }
+.proof-list h3 { margin: 0 0 10px; font-size: 27px }
+.proof-list p { font-size: 19px; margin-bottom: 12px }
+.proof-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 630 15px/1.45 var(--sans) }
+.related-papers { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 28px }
+.related-papers a { display: flex; flex-direction: column; gap: 10px; border: 1px solid #ccdedd; border-radius: 12px; text-decoration: none; background: white; padding: 20px; font: 540 16px/1.42 var(--sans) }
+.related-papers a:hover { border-color: currentColor; background: #f7fbfa }
+.related-papers strong { font: 580 23px/1.15 var(--book); color: var(--ink); letter-spacing: -.03em }
+.related-papers span { color: var(--muted); font-weight: 460; margin-bottom: 6px }
+.related-papers small { margin-top: auto; font: 650 14px/1.45 var(--sans) }
+@media (max-width:840px) {
+ .compare-controls fieldset { flex-direction: column; align-items:flex-start; gap:6px }
+ .compare-controls { justify-content: space-around; padding-block: 15px }
+ .compare-controls legend { font-size: 14px }
+ .sides > div { padding: 22px 18px 16px }
+ .sides p { font-size: 15px }
+ .compare-caption { font-size: 14px }
+ .prediction-grid .miss b { margin-left: 1px }
+ .related-papers { gap: 9px }
+ .related-papers a { padding: 15px }
+}
+@media (max-width:700px) {
+ .compare-heading { text-align: left; margin-bottom: 24px }
+ .compare-heading .section-tag { justify-content: start; font-size: 11px; letter-spacing: .07em }
+ .compare-heading h1 { margin-top: 11px }
+ .compare-heading .lead { margin-bottom: 16px }
+ .sides { grid-template-columns: 1fr }
+ .sides .task-side { border: 0; border-top: 1px solid var(--rule) }
+ .compare-controls { gap: 8px; padding-inline: 12px }
+ .compare-controls label span { width: clamp(35px,11vw,44px) }
+ .compare-controls legend { font-size: 13px }
+ .sides > div { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto 1fr auto; padding: 15px 16px }
+ .sides h2 { font-size: 22px; margin: 0 }
+ .sides h2 span { font-size: 11px; padding: 4px 6px; margin-right: 7px }
+ .sides p { margin-top: 8px; font-size: 14px; grid-column: 1/-1; min-height: 0 }
+ .wire-plot,.prediction-grid { grid-column: 1/-1; margin: 10px 0 0 }
+ .wire-plot svg { height: 112px }
+ .prediction-grid table { font-size: 14px }
+ .prediction-grid .sample { max-width: 37px }
+ .result-line { font-size: 18px; padding-top: 7px; margin-top: 7px }
+ .result-line strong { font-size: 23px }
+ .compare-caption { display: block; font-size: 14px; padding: 14px 16px }
+ #summary-stats { display: block; margin-bottom: 6px }
+ #example-note { text-align: left }
+ .comparison-body { margin-top: 24px }
+ .comparison-body details { padding-inline: 14px }
+ .compare-formula { font-size: 18px }
+ .proofs,.read-next { margin-top: 36px; padding-top: 32px }
+ .proof-list > div { display: block; margin-block: 26px }
+ .proof-tag { display: inline-block; padding: 4px 8px; margin-bottom: 8px; font-size: 13px }
+ .proof-list h3 { font-size: 24px }
+ .proof-list p { font-size: 18px }
+ .related-papers { grid-template-columns: 1fr; gap: 13px }
+ footer { font-size: 13px; gap: 10px }
+}
+@media (max-width:430px) {
+ .mast a[href="#results"] { display: none }
+}
+@media (max-width:380px) {
+ .sides h2 { font-size: 19px }
+ .compare-controls legend { font-size: 12px }
+ .result-line strong { font-size: 19px }
+ .prediction-grid table,.prediction-grid tr > th:first-child { font-size: 12px }
+ footer { font-size: 12px }
+}
+@media print {
+ .compare-lab { break-inside: avoid }
+ .proof-list > div { break-inside: avoid }
+}

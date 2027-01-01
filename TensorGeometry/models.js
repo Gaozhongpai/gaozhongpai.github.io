@@ -72,8 +72,8 @@
     });
     const isA = group === 'A';
     lab.querySelector('#lineup-note').textContent = isA
-      ? 'A1 is perfect at both tasks. Can a single model in B do that too?'
-      : 'B1 reads every digit. B3 gets every color. Try B2 to see the trade-off.';
+      ? 'A1 minimizes both losses. Switch to B to separate the two optima.'
+      : 'B1 minimizes digit error. B3 minimizes color error. B2 splits the errors evenly.';
     flip.firstChild.textContent = isA ? 'Try B ' : 'Back to A ';
     show();
   }
@@ -99,7 +99,7 @@
     document.querySelector('.plot-pair').hidden = blind;
     document.querySelector('.pair-note').hidden = blind;
     document.getElementById('plot-caption').textContent = blind
-      ? 'Rank the four models separately on each task. Count errors out of three.'
-      : 'Each dot is one model. Rings mark the lowest totals.';
+      ? 'Rank the four encoders separately on each task. Count errors out of three.'
+      : 'Each point represents one encoder. Rings mark the shared optima.';
   }));
 })();

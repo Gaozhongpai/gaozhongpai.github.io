@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffefa">
+<title>OpenAI’s ATG and machine learning · Tensor Geometry for Machine Learning</title>
+<meta name="description" content="Change a shared alphabet and a wire length. Compare OpenAI’s geometric price with the optimal excess classification loss, then trace the proof dependencies in TG, T4 and RTG.">
+<link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/atg-and-ml.html">
+<link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
+<meta property="og:title" content="One shared index, two kinds of cost">
+<meta property="og:description" content="How does OpenAI’s Arithmetic Tensor Geometry enter bounds on shared representations? Try a four-input classification problem.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
+<meta property="og:image:alt" content="Two signals pass through a shared representation.">
+<meta property="og:url" content="https://gaozhongpai.github.io/TensorGeometry/atg-and-ml.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/source-serif.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/dm-sans.woff2">
+<link rel="stylesheet" href="./reading.css?rev=30">
+<link rel="stylesheet" href="./models.css?rev=28">
+<link rel="stylesheet" href="../guides.css?v=2">
+<link rel="stylesheet" href="./atg-and-ml.css">
+<script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
+<script defer src="./zh.js?rev=30"></script>
+<script defer src="../language.js"></script>
+<script defer src="./atg-and-ml.js"></script>
+<noscript><style>.compare-controls{display:none}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#article">Skip to content</a>
+<header class="mast">
+ <a href="./" class="brand" aria-label="Tensor Geometry for Machine Learning"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture><span class="guide-name">Tensor Geometry for Machine Learning</span><span class="guide-short" hidden>TG for ML</span></a>
+ <nav aria-label="Main"><a href="./#map" class="mast-map"><span>Theory map</span><b>Map</b></a><a href="#results">Proofs</a><a href="./#experiments">Experiments</a></nav>
+</header>
+<main id="article">
+<header class="compare-heading">
+ <div class="section-tag">OpenAI’s Arithmetic Tensor Geometry &amp; ML</div>
+ <h1>One shared index, <em>two kinds of cost</em></h1>
+ <p class="lead">A larger alphabet raises the geometric price of a shared tensor index. How much can it lower the loss of a shared encoder?</p>
+</header>
+<section class="compare-lab" aria-label="Compare a tensor wire and a shared encoder">
+ <div class="compare-controls">
+  <fieldset>
+   <legend>Number of symbols <i>d</i></legend>
+   <div><label><input type="radio" name="size" value="2" checked><span>2</span></label><label><input type="radio" name="size" value="3"><span>3</span></label><label><input type="radio" name="size" value="4"><span>4</span></label></div>
+  </fieldset>
+  <fieldset>
+   <legend>Site distance <i>s</i></legend>
+   <div><label><input type="radio" name="distance" value="1" checked><span>1</span></label><label><input type="radio" name="distance" value="2"><span>2</span></label></div>
+  </fieldset>
+ </div>
+ <div class="sides">
+  <div class="wire-side">
+   <h2><span>ATG</span> Geometric price</h2>
+   <p>Two tensor factors use the same index j. The wire joins their sites, a distance s apart.</p>
+   <div class="wire-plot" aria-hidden="true">
+    <svg viewBox="0 0 400 155" fill="none">
+     <defs>
+      <pattern id="wire-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#abdded" opacity=".24"/></pattern>
+      <linearGradient id="wire-color" gradientUnits="userSpaceOnUse" x1="40" x2="360" y1="67" y2="67"><stop stop-color="#57dac8"/><stop offset=".5" stop-color="#fffad7"/><stop offset="1" stop-color="#ffc280"/></linearGradient>
+     </defs>
+     <rect width="400" height="155" fill="url(#wire-grid)"/>
+     <g class="rail">
+      <path d="M40 67H360" stroke="url(#wire-color)" stroke-width="10" opacity=".13"/>
+      <path d="M40 67H360" stroke="url(#wire-color)" stroke-width="2.5"/>
+      <path d="M40 89V112 M360 89V112" stroke="#7f9eac" stroke-dasharray="3 3"/>
+      <path d="M40 112H360" stroke="#95b3bf"/>
+     </g>
+     <g class="left-site" fill="#91e6d7"><circle cx="40" cy="67" r="16" fill-opacity=".16" stroke="currentColor"/><circle cx="40" cy="67" r="7"/><text x="40" y="37">x</text></g>
+     <g class="right-site" fill="#ffc280"><circle cx="360" cy="67" r="16" fill-opacity=".16" stroke="currentColor"/><circle cx="360" cy="67" r="7"/><text x="360" y="37">y</text></g>
+     <g fill="#f6faff"><text x="200" y="46" id="index-set">j ∈ {A, B}</text><text x="200" y="138" id="wire-distance">s = 1</text></g>
+    </svg>
+   </div>
+   <div class="result-line"><span>H = s log₂ d</span><strong id="wire-total">1</strong></div>
+  </div>
+  <div class="task-side">
+   <h2><span>ML</span> Sharing cost</h2>
+   <p>The two heads see only the encoder’s output symbol. Each of the eight labels has weight 1/8.</p>
+   <div class="prediction-grid">
+    <table>
+     <caption class="sr">An optimal shared encoder and its predictions</caption>
+     <thead><tr><th scope="col">Input</th>
+      <th scope="col"><span class="sample blue-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M15 18 Q36 18 55 15 Q37 39 28 63"/></svg></span><span class="sr">Blue 7</span></th>
+      <th scope="col"><span class="sample blue-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M16 24 C23 4 61 9 50 31 C44 42 26 53 16 61 Q32 58 55 60"/></svg></span><span class="sr">Blue 2</span></th>
+      <th scope="col"><span class="sample red-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M15 18 Q36 18 55 15 Q37 39 28 63"/></svg></span><span class="sr">Red 7</span></th>
+      <th scope="col"><span class="sample red-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M16 24 C23 4 61 9 50 31 C44 42 26 53 16 61 Q32 58 55 60"/></svg></span><span class="sr">Red 2</span></th>
+     </tr></thead>
+     <tbody>
+      <tr id="symbol-row"><th scope="row">Code</th><td>A</td><td>B</td><td>A</td><td>B</td></tr>
+      <tr><th scope="row">Digit</th><td>7</td><td>2</td><td>7</td><td>2</td></tr>
+      <tr id="color-row"><th scope="row">Color</th><td>Blue</td><td>Blue</td><td class="miss">Blue <b>×</b></td><td class="miss">Blue <b>×</b></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div class="result-line"><span>Γ = <span id="shared-total">2</span>/8 − 0/8</span><strong id="cost-total">0.25</strong></div>
+  </div>
+ </div>
+ <div class="compare-caption" aria-live="polite" aria-atomic="true">
+  <span id="summary-stats">d = 2 · s = 1 · H = 1 · Γ = 0.25</span>
+  <span id="example-note">With two symbols, the encoder preserves the digit and loses both red labels.</span>
+ </div>
+ <noscript><p>The diagram shows two symbols at unit distance. Enable JavaScript to vary either parameter.</p></noscript>
+</section>
+<div class="comparison-body">
+ <p>Increasing the alphabet raises the geometric price and lowers the optimal classification error in this example. Doubling the distance changes only the price. The two calculations share a parameter, d, and use different units.</p>
+ <details>
+  <summary>Why these two formulas are exact</summary>
+  <h3>The tensor calculation</h3>
+  <p>For two sites the diagonal tensor is the d × d identity. In the planar normalization, the price is the half-perimeter of the sites’ convex hull times log₂ d. A segment has half-perimeter s. This gives H = s log₂ d, measured in bits times distance.</p>
+  <p><a href="https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=2">OpenAI · Arithmetic Tensor Geometry, Theorem 1.1</a></p>
+  <h3>The classification calculation</h3>
+  <p><a href="./#digits">The opening experiment</a> compares four fixed encoders on three images. Here the four digit–color pairs are equally likely, and we optimize over all discrete encoders and both prediction heads. We average the two 0–1 losses.</p>
+  <p>Separate encoders can each encode their binary target exactly. With a shared encoder, every symbol decodes to one label pair. At most d of the four pairs can be correct on both tasks, so at least 4 − d labels must be wrong.</p>
+  <p>The table attains this bound. Give the first d inputs distinct symbols. Map each remaining input to a symbol for the same digit and the other color. Each such input then incurs exactly one error.</p>
+  <div class="compare-formula">Γ = E* − I* = (4 − d) / 8, &nbsp; d ∈ {2, 3, 4}.</div>
+ </details>
+ <details>
+  <summary>What does arithmetic add to the price?</summary>
+  <p>Place the two factors of the matrix diag(1, 2) one unit apart. Both diagonal entries are nonzero, so the geometric price is log₂ 2 = 1. At the prime 2, the second entry is divisible by 2 and has 2-adic absolute value 1/2. At scale λ = 1, the local price in bits becomes</p>
+  <div class="compare-formula">P = log₂(1 + 1/2) ≈ 0.585.</div>
+  <p>At every odd prime both entries have absolute value 1, so the local price stays at 1. This extra information about divisibility matters for the finite-precision bounds in T4.</p>
+  <p><a href="https://github.com/openai/math/blob/c2ab1aacf3956511db957253dc2a81f987ce529a/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=25">OpenAI · The Arithmetic Tensor Curve I, Example 3.2</a></p>
+ </details>
+</div>
+<section class="proofs" id="results" aria-labelledby="where">
+ <div class="section-tag">Proof dependencies</div>
+ <h2 id="where">Where does ATG enter the proofs?</h2>
+ <p>The four-input calculation only needs counting. A harder problem asks whether a network with two routes can reproduce a tensor when both tasks must use the same layout. Here geometric prices can rule out accurate predictions.</p>
+ <div class="proof-list">
+  <div id="tg">
+   <div class="proof-tag">TG</div>
+   <div>
+    <h3>One layout for two prediction tasks</h3>
+    <p>Both tasks must use the same permutation of the output entries. The two routes have channel budgets with growth exponents α and ω. Inside the region below, Theorem 10 gives E* = Γ → ½ as the problem size grows.</p>
+    <div class="compare-formula">max(α − 1, 0)² + ω² &lt; 1</div>
+    <p>When α + ω &lt; 2, rank and entropy suffice. For α + ω ≥ 2, the lower bound assumes the geometric results listed in hypothesis (G). For example, α = 1.5 and ω = 0.7 give 0.74 on the left and require (G).</p>
+    <div class="proof-links"><a href="./routing.html#width">Try the width boundary</a><a href="./framework.pdf#page=5">Theorem 10</a><a href="./framework.pdf#page=61">Geometric inputs</a></div>
+   </div>
+  </div>
+  <div id="precision">
+   <div class="proof-tag">T4</div>
+   <div>
+    <h3>How much can extra precision buy?</h3>
+    <p>Fix how the two routes pair the tensor indices. An integer correction divisible by a power of two preserves the low bits of a prediction. OpenAI’s arithmetic inequalities constrain divisibility and real approximation error together. T4 groups channels with shared factors to bound the gain from extra precision at this fixed crossing.</p>
+    <div class="proof-links"><a href="./T4.pdf?v=4#page=60">Lemma D.1</a><a href="./T4.pdf?v=4#page=63">Theorem D.3</a><a href="https://github.com/openai/math/blob/c2ab1aacf3956511db957253dc2a81f987ce529a/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=15">OpenAI · The Arithmetic Tensor Curve I</a></div>
+   </div>
+  </div>
+  <div id="rtg">
+   <div class="proof-tag">RTG</div>
+   <div>
+    <h3>Can one spectral point price every pair?</h3>
+    <p>A spectral point assigns a value to each tensor, coherently across sums, products and restrictions. RTG asks when a single such rule, after taking logs and applying one common scale, can recover all distances between sampled points on a curved space.</p>
+    <p>For independent geodesic directions with negative sectional curvature on every pair of directions at the center, any fixed finite pattern works after sufficient shrinking. RTG constructs an isometric embedding into a product of tripods and lines. OpenAI’s product prices then give the spectral point.</p>
+    <div class="proof-links"><a href="./RTG.pdf#page=2">Theorem 1 and Proposition 4</a><a href="./RTG.pdf">RTG paper PDF</a><a href="./#RTG">Paper record</a></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="read-next" aria-labelledby="decision">
+ <div class="section-tag">Learning from measurements</div>
+ <h2 id="decision">What can we estimate from data?</h2>
+ <p>The ML results below use joint losses, optimization and sampling. Each has its own assumptions. The geometric price of a wire alone cannot determine Γ.</p>
+ <div class="related-papers">
+  <a href="./#gst"><b>GST</b><strong>Joint loss</strong><span>Why can identical task histograms hide different shared optima?</span><small>Compare encoder sets →</small></a>
+  <a href="./T6.pdf?v=3#page=109"><b>T6</b><strong>Training budget</strong><span>Can ten gradient steps reverse the ranking of two feature banks?</span><small>Section 20 · PDF ↗</small></a>
+  <a href="./T8.pdf?v=3#page=69"><b>T8</b><strong>Paired samples</strong><span>How many observations reveal a small sharing cost for a new target?</span><small>Section 69 · PDF ↗</small></a>
+ </div>
+</section>
+</main>
+<footer><a href="./">← <span>Back to TG</span></a><a href="./#directory">All 11 papers &amp; PDFs</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
