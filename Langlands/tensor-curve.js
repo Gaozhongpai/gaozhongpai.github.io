@@ -11,21 +11,21 @@ const TensorCurve = (() => {
  ];
  const link=()=>'<button type="button" class="details" data-panel="atc">'+tr('算术张量曲线 · 两圈和对称平方','Tensor curve · Two laps vs. symmetric square')+'</button>';
 
- function dial(theta,mode){
-   const t=mode===0?theta:2*theta, x=72*Math.cos(t), y=72*Math.sin(t);
-   const ray=(x,y,color)=>`<path d="M0 0 L${x} ${y}" stroke="${color}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="5" fill="${color}"/>`;
+ function dial(square){
+   const ray=color=>`<g class="tensor-ray"><path d="M0 0H72" stroke="${color}" stroke-width="2.5"/><circle cx="72" r="5" fill="${color}"/></g>`;
    return `<svg viewBox="-101 -94 202 188" aria-hidden="true">
     <circle r="72" fill="white" stroke="#9db4d7" stroke-width="1.5"/>
     <path d="M-81 0H81 M0 -81V81" stroke="#cdd9e8" stroke-dasharray="3 3"/>
-    ${ray(x,y,'var(--blue)')}
-    ${Math.abs(y)<1e-8?'<text x="-71" y="-12" fill="var(--blue)">×2</text>':ray(x,-y,'var(--blue)')}
-    ${mode===2?ray(72,0,'var(--red)')+'<text x="66" y="-12" fill="var(--red)">1</text>':''}
+    ${ray('var(--blue)')}${ray('#397cdf')}
+    ${square?'<path d="M0 0H72" stroke="var(--red)" stroke-width="2.5"/><circle cx="72" r="5" fill="var(--red)"/><text x="66" y="-12" fill="var(--red)">1</text>':''}
+    <text x="-71" y="-12" fill="var(--blue)" visibility="hidden" class="multiplicity">×2</text>
     <circle r="3" fill="var(--ink)"/>
    </svg>`;
  }
 
  function open(el){
-   let key=s.curve,p=s.p,mode=1;
+   let key=s.curve,p=s.p,mode=s.i===3&&s.orbit===6?2:s.i===3&&s.orbit===1?0:1;
+   let running=!motion.matches,elapsed=0,last=0,request=0,atEnd=false,paint;
    const labels=[tr('一圈','One lap'),tr('两圈','Two laps'),tr('对称平方','Symmetric square')];
    const choices=(id,label,items)=>`<div role="group" aria-label="${label}" class="quickChoice">${items.map(([k,name])=>`<button type="button" data-${id}="${k}">${name}</button>`).join('')}</div>`;
    el.innerHTML=`<p>${tr('在 ℚ 的算术张量曲线上，每个素数 p 标记一条周期为 log p 的闭轨，无穷处是固定点。固定 p，再换一条椭圆曲线 E。周期不变，为什么转角会变？','On the arithmetic tensor curve for ℚ, each prime p marks a closed orbit of period log p. The place at infinity stays fixed. Keep p and change the elliptic curve E. Why can the angle change while the period stays the same?')}</p>
@@ -37,6 +37,11 @@ const TensorCurve = (() => {
     <p class="tensor-count"></p>
     ${choices('op',tr('选择运算','Operation'),labels.map((v,i)=>[i,v]))}
     <div class="tensor-result" aria-live="polite" aria-atomic="true"></div>
+    <div class="tensor-playback">
+      <button type="button" data-run></button>
+      <button type="button" data-replay>${icon('reset')}${tr('重播','Replay')}</button>
+      <span class="lap-progress" aria-hidden="true"></span>
+    </div>
    </div>
    <p>${tr('数点给出迹 aₚ。两个根 α、β 的和是 aₚ，积是 p。绕两圈只把两个根分别平方。对称平方只绕一圈，却多了中间项 αβ，所以迹恰好多 p。','Counting points gives the trace aₚ. The two roots α and β add to aₚ and multiply to p. Two laps square each root. The symmetric square takes just one lap but includes the extra product αβ, so its trace is larger by exactly p.')}</p>
    <div class="glossary tensor-notes">
@@ -51,8 +56,24 @@ const TensorCurve = (() => {
    </div>
    <section class="references"><h3>OpenAI · The arithmetic tensor curve</h3>${sources().map(a=>cite(...a)).join('')}</section>`;
    const lab=el.querySelector('.tensor-lab');
+   const play=lab.querySelector('[data-run]'),progress=lab.querySelector('.lap-progress');
+   function tick(now){
+     request=0;
+     if(!lab.isConnected||!dlg.open||!running)return;
+     if(last)elapsed+=Math.min(.25,(now-last)/1000);
+     last=now;
+     paint();
+     request=requestAnimationFrame(tick);
+   }
+   function setPlaying(on){
+     if(on&&atEnd)elapsed=0;
+     running=on;last=0;
+     play.innerHTML=icon(on?'pause':'play')+(on?tr('暂停','Pause'):tr('播放','Play'));
+     cancelAnimationFrame(request);
+     if(on)request=requestAnimationFrame(tick);
+   }
    function render(){
-     const {N,a,theta,degrees,period,twice,sym2}=Models.orbit(key,p);
+     const o=Models.orbit(key,p),{N,a,degrees,period,twice,sym2}=o;
      const trace=[a,twice,sym2][mode],laps=mode===1?2:1;
      const formula=['α + β = aₚ','α² + β² = aₚ² − 2p','α² + αβ + β² = aₚ² − p'][mode];
      const scale=mode===0?Math.sqrt(p):p;
@@ -60,21 +81,36 @@ const TensorCurve = (() => {
        for(const b of lab.querySelectorAll('[data-'+id+']'))b.setAttribute('aria-pressed',b.dataset[id]===String(value));
      }
      lab.querySelector('.tensor-count').textContent=Models.curves[key].eq+'   ·   aₚ = '+p+' + 1 − '+N+' = '+num(a)+'   ·   θ ≈ '+num(degrees,1)+'°';
-     lab.querySelector('.tensor-result').innerHTML=`${dial(theta,mode)}
+     lab.querySelector('.tensor-result').innerHTML=`${dial(mode===2)}
        <div><small>${labels[mode]} · t = ${laps===2?'2 ':''}log ${p} ≈ ${num(laps*period,3)}</small>
        <strong>${formula} = ${num(trace)}</strong>
        <span>${tr('归一化迹','Normalized trace')} ≈ ${num(trace/scale,3)}</span>
        <small>${tr('两圈与对称平方的迹分别为 ','Two laps and Sym² give ')}${num(twice)}${tr(' 和 ',' and ')}${num(sym2)}${tr('。','.')}</small></div>`;
+     const rays=lab.querySelectorAll('.tensor-ray'),count=lab.querySelector('.multiplicity');
+     const operation=['one','twice','sym2'][mode];
+     elapsed=running?0:2.65*period*laps;
+     paint=()=>{
+       const {angle,step}=Models.orbitFrame(o,operation,elapsed);
+       atEnd=step===laps;
+       const deg=angle*180/Math.PI;
+       rays[0].setAttribute('transform','rotate('+(-deg)+')');
+       rays[1].setAttribute('transform','rotate('+deg+')');
+       count.setAttribute('visibility',a===0&&step===laps&&mode!==0?'visible':'hidden');
+       progress.textContent=tr('圈数 ','Laps ')+num(step,2)+' / '+laps;
+     };
+     paint();
    }
    lab.addEventListener('click',e=>{
      const b=e.target.closest('button');
      if(!b)return;
+     if(b.hasAttribute('data-run')){setPlaying(!running);return}
+     if(b.hasAttribute('data-replay')){elapsed=0;paint();setPlaying(true);return}
      if(b.dataset.model)key=b.dataset.model;
      if(b.dataset.prime)p=+b.dataset.prime;
      if(b.dataset.op!=null)mode=+b.dataset.op;
      render();
    });
-   render();
+   render();setPlaying(running);
  }
  return {title,sources,link,open};
 })();

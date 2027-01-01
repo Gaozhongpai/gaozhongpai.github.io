@@ -29,6 +29,7 @@ const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,shadow:PrimeShadow.fresh
 let gapStep=0,slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=null;
 const tr=(zh,en)=>s.en?en:zh;
 const inRecovery=()=>s.i===3&&s.orbit===5;
+const inDial=()=>s.i===3&&[1,2,6].includes(s.orbit);
 const inShadow=()=>s.i===3&&s.orbit===4;
 const inCube=()=>s.i===6&&s.ym==='field';
 const scenes=()=>s.en&&typeof storyEN!=='undefined'?story.map((v,j)=>({...v,...storyEN[j]})):story;
@@ -103,17 +104,23 @@ function controlMarkup(){
    const choose='<label class="select curveChoice"><span aria-hidden="true">'+curveName(s.curve)+'</span><select id="curvePick" aria-label="'+t('选择曲线','Choose a curve')+'">'+Object.entries(Models.curves).map(([k,v])=>'<option value="'+k+'" '+(s.curve===k?'selected':'')+'>'+curveName(k)+' · '+curveUse(k)+'</option>').join('')+'</select>'+icon('next')+'</label>';
    const meta='<button class="whichCurve" data-panel="curves" aria-haspopup="dialog" title="'+t('这三条曲线是什么？','Which curve is which?')+'"><span>'+curveUse(s.curve)+'</span><span class="math">'+activeCurve().eq+'</span><b aria-hidden="true">?</b></button>';
    if(Reciprocity.active())return Reciprocity.toolbar(choose);
-   const picker=s.i===3&&s.orbit<=2
+   const picker=inDial()
      ?switcher('curve',Object.entries(Models.curves).map(([key,c])=>[key,c.letter]),t('椭圆曲线','Elliptic curve'),true)
      :choose;
-   let tools=wrap(picker+'<span class="math">p =</span>'+switcher('p',primes,t('素数','Prime'),true));
+   const inputs=picker+'<span class="math">p =</span>'+switcher('p',primes,t('素数','Prime'),true);
    if(s.i===3){
-     const opts=[[1,t('一圈','<span class="lapWord">One lap</span><span class="lapNum">1 lap</span>')],[2,t('两圈','<span class="lapWord">Two laps</span><span class="lapNum">2 laps</span>')],[3,t('多素数','Linked<span class="orbitSuffix"> orbits</span>')],[4,t('<span class="orbitSuffix">三维</span>影子','<span class="orbitSuffix">3D </span>Shadow')],[5,t('重建','Recover')]];
-     const nav=wrap(switcher('orbit',opts,t('闭轨图','Orbit view'))+'<button class="mini" id="orbit-toggle"></button>');
+     const opts=[[1,t('一圈','<span class="lapWord">One lap</span><span class="lapNum">1 lap</span>')],[2,t('两圈','<span class="lapWord">Two laps</span><span class="lapNum">2 laps</span>')],[6,t('对称平方','<span class="orbitFull">Symmetric square</span><span class="orbitShort">Sym²</span>')],[3,t('多素数','Linked<span class="orbitSuffix"> orbits</span>')],[4,t('<span class="orbitSuffix">三维</span>影子','<span class="orbitSuffix">3D </span>Shadow')],[5,t('重建','Recover')]];
+     const toggle='<button class="mini" id="orbit-toggle"></button>';
+     const replay='<button class="mini" id="orbit-replay" aria-label="'+t('重播闭轨','Replay orbit')+'" title="'+t('重播闭轨','Replay orbit')+'">'+icon('reset')+'</button>';
+     const nav=wrap(switcher('orbit',opts,t('闭轨图','Orbit view'))+(inShadow()||inRecovery()?toggle:''));
+     if(!inShadow()&&!inRecovery()){
+       const playback='<span class="orbit-playback">'+toggle+replay+'</span>';
+       return nav+wrap(inputs+playback)+meta
+     }
      if(inRecovery())return nav+PrimeRecovery.controls(s.recovery);
-     if(inShadow())return nav+PrimeShadow.controls(s.shadow,primes,s.p);
-     tools=nav+tools
+     return nav+PrimeShadow.controls(s.shadow,primes,s.p)
    }
+   let tools=wrap(inputs);
    if(s.i===4)tools=wrap(switcher('power',[[1,t('原来的两个数','Original pair')],[2,t('对称平方','Symmetric square')]],t('参数变换','Transform')))+tools;
    return tools+meta
  }
@@ -176,12 +183,14 @@ function readout(){
  if(s.i===8)$('#summary').innerHTML=s.higgs===2?T('回到丛的参数空间。每次修改给出一个丛 B′。层 ℱ 在每个 B′ 上都有数据。把它们收集起来，就得到 Hecke 操作在起点 B 的结果。','Return to the space of bundles. Each modification gives a bundle B′ with data from the sheaf ℱ. Gathering those data gives the Hecke result at B.'):slide.text;
  const model=inRecovery()?PrimeRecovery.description(s.recovery):inShadow()?PrimeShadow.description(s.shadow,s.p):null;
  if(s.i===3){
-   const title=model?model.title:s.orbit===3?T('不同素数，<br>不同周期','Different primes,<br>different periods'):s.orbit===2?T('两圈与<br>对称平方','Two laps and<br>the symmetric square'):slide.title;
+   const title=model?model.title:s.orbit===3?T('不同素数，<br>不同周期','Different primes,<br>different periods'):s.orbit===2?T('绕两圈，<br>转角翻倍','Two laps,<br>twice the angle'):s.orbit===6?T('对称平方，<br>只绕一圈','Symmetric square<br>in one lap'):slide.title;
    const tag=model?model.label:slide.en;
    const summary=model?model.summary:s.orbit===3
      ?T('每个素数有自己的周期 log p。无穷处固定不动。图中各条轨道怎样穿插只为示意。','Each prime has its own period log p. The place at infinity stays fixed. The way these orbits cross is illustrative.')
      :s.orbit===2
-       ?T('绕两圈，两个根各自平方。<button type="button" data-panel="atc">对称平方</button>只绕一圈，但多算了一个乘积 αβ = p。','Two laps square each root. The <button type="button" data-panel="atc">symmetric square</button> takes one lap and adds the mixed product αβ = p.')
+       ?T('左边的点绕两圈，右边的蓝点从 ±θ 继续转到 ±2θ。试试<button type="button" data-panel="atc">对称平方</button>，看看多出哪一项。','The dot on the left makes two laps. The blue dots pass ±θ and finish at ±2θ. Compare this with the <button type="button" data-panel="atc">symmetric square</button>.')
+     :s.orbit===6
+       ?T('只绕一圈，两个蓝点就转到了 ±2θ。橙点固定在 1，表示归一化后的乘积 <button type="button" data-panel="atc">αβ/p</button>。','The blue dots reach ±2θ in just one lap. The orange dot stays at 1 because the normalized product <button type="button" data-panel="atc">αβ/p</button> is always 1.')
        :slide.text;
    if($('#title').innerHTML!==title)$('#title').innerHTML=title;
    if($('#overline').textContent!==tag)$('#overline').textContent=tag;
@@ -193,6 +202,9 @@ function readout(){
    }
  }
  let pair=model?model.pair:helpers[s.i];
+ if(s.i===3&&s.orbit===6)pair=[
+   'Tr(Sym² F<sub>'+p+'</sub>) = <b>'+fmt(sym2)+'</b>',
+   T('两圈的迹是 '+fmt(twice)+'。加上 αβ = '+p+'，得到 '+fmt(sym2)+'。','Two laps give '+fmt(twice)+'. Adding αβ = '+p+' gives '+fmt(sym2)+'.')];
  if(s.i===3&&s.orbit===1&&s.timed&&s.cue>=1)pair=[
    'Tr(F<sub>5</sub>) = <b>−2</b>　T<sub>5</sub> f = <b>−2</b> f',
    T('F₅ 的两个特征值是 −1 ± 2i。相加才得到 −2。','The eigenvalues of F₅ are −1 ± 2i. Their sum is −2.')];
@@ -284,7 +296,7 @@ function url(update=true){
     arr.push('shadow');
     if(s.shadow.view!=='space')arr.push(s.shadow.view);
     if(s.orbitStatic&&!s.timed)arr.push('t'+Math.round(s.shadow.t*1000))
- }else if(s.i===3&&s.orbit>1)arr.push(s.orbit===2?'twice':'all');
+ }else if(s.i===3&&s.orbit>1)arr.push(s.orbit===6?'sym2':s.orbit===2?'twice':'all');
  if(s.i===5&&s.loop!=='dictionary'){
     arr.push(s.loop);
     if(s.loop==='glue'&&s.offset)arr.push('shift');
@@ -317,7 +329,7 @@ function locationState(){
  if(s.i===2)s.matchView=a.includes('waves')?'waves':'pair';
  if(s.i===3){
     const view=a[a.length-1];
-    s.orbit=a.includes('recover')?5:a.includes('shadow')?4:view==='twice'?2:view==='all'?3:1;s.orbitTime=0;s.orbitStatic=motion.matches;
+    s.orbit=a.includes('recover')?5:a.includes('shadow')?4:view==='twice'?2:view==='sym2'?6:view==='all'?3:1;s.orbitTime=0;s.orbitStatic=motion.matches;
     if(inRecovery()){
       const parsed=PrimeRecovery.parse(a,motion.matches);s.recovery=parsed.f;s.orbitStatic=parsed.fixed
     }else if(inShadow()){
@@ -750,6 +762,8 @@ document.addEventListener('click',e=>{
  case 'previous':step(-1);break;
  case 'next':step(1);break;
  case 'voice':s.voice=!s.voice;updateVoice();syncNarration();break;
+ case 'orbit-replay':
+   halt(true);s.orbitTime=0;s.orbitStatic=false;readout();break;
  case 'orbit-toggle':{
    const fixed=s.orbitStatic;halt(true);s.orbitStatic=!fixed;
    if(inRecovery()){

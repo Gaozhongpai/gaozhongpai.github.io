@@ -229,12 +229,11 @@ const Figures = (() => {
    caption('x = '+s.column+'      '+(ys.length?'y = '+ys.join(tr(' 或 ',' or ')):tr('没有解','no solution')),360,500,B,'center',20);
  }
  function primeOrbits(s,t){
-   const {p,a,theta,period,twice,sym2}=Models.orbit(s.curve,s.p);
    if(s.orbit===3){archipelago(s,t);return}
-   const laps=s.orbit,oneLap=2.65*period,run=oneLap*laps;
-   const step=s.orbitStatic&&s.orbitTime===0?laps:s.timed?clamp(s.orbitTime/oneLap,0,laps):clamp((s.orbitTime%(run+2))/oneLap,0,laps);
-   const angle=step*theta,final=theta*laps;
-   const X=609,Y=244,r=90;
+   const o=Models.orbit(s.curve,s.p),{p,a,period,twice,sym2}=o;
+   const mode=s.orbit===6?'sym2':s.orbit===2?'twice':'one';
+   const {laps,step,angle,final,square,lap}=Models.orbitFrame(o,mode,t,s.orbitStatic&&t===0,s.timed);
+   const X=609,Y=243,r=101;
    const f=u=>{
       const rho=1+.117*cos(u*3+.45)-.059*sin(2*u);
       return [241+185*rho*cos(u)-19*sin(u),248-134*rho*sin(u)-60*cos(u)+6*cos(4*u)];
@@ -255,23 +254,43 @@ const Figures = (() => {
    const [x,y]=f(tau*step),base=f(0);
    dot(...base,6,W,B,2.2);
    arrow(x,y,x+56*cos(angle),y-56*sin(angle),R,3.5,12);halo(x,y,K,6.7);
+   caption(tr('第 '+lap+' 圈 / 共 '+laps+' 圈','Lap '+lap+' of '+laps),230,180,B,'center',19,600);
    formula('p = '+p,231,230,42,K,'center','italic 500');
    formula('log '+p+' ≈ '+num(period,2),226,280,25,D);
    caption(tr('算术张量曲线','Arithmetic tensor curve'),224,37,B,'center',21,600);
    caption(curveName(s.curve),X,37,R,'center',21,600);
-   caption(laps===1?tr('一圈后','After one lap'):tr('两圈后','After two laps'),X,82,Q,'center',19);
-   axis(X,Y,r);arc(X,Y,r*.44,0,-angle,R,2.2);
-   line(X,Y,X+r*cos(final),Y-r*sin(final),R,2.2,[5,5]);dot(X+r*cos(final),Y-r*sin(final),5,W,R,2);
-   arrow(X,Y,X+r*cos(angle),Y-r*sin(angle),R,3.9,12);dot(X,Y,5,K);
-   formula((laps===1?'θ':'2θ')+' ≈ '+num(final*180/pi,1)+'°',X,393,29,R);
+   caption(square?tr('对称平方','Symmetric square'):laps===1?tr('一圈后','After one lap'):tr('两圈后','After two laps'),X,82,Q,'center',19);
+   axis(X,Y,r);
+   // Hollow dots mark the terminal directions. The two paths are interpolations.
+   for(const sign of [-1,1]){
+     const end=sign*final;
+     line(X,Y,X+r*cos(end),Y+r*sin(end),G,1.7,[4,6]);
+     dot(X+r*cos(end),Y+r*sin(end),6,W,B,1.8);
+   }
+   for(const sign of [-1,1]){
+     const u=sign*angle,blue=sign<0?B:'#397cdf';
+     arc(X,Y,r+(sign<0?-6:6),0,u,blue,2.6);
+     line(X,Y,X+r*cos(u),Y+r*sin(u),blue,3.5);
+     dot(X+r*cos(u),Y+r*sin(u),8,blue,W,2);
+   }
+   if(square){
+     line(X,Y,X+r,Y,R,3);
+     dot(X+r,Y,8,R,W,2);formula('1',X+r+22,Y,24,R);
+   }
+   if(a===0&&step===laps&&(square||laps===2))caption('×2',X-r+12,Y-26,B,'center',19,600);
+   dot(X,Y,5,K);
+   formula((square||laps===2?'±2θ':'±θ')+' ≈ ±'+num(final*180/pi,1)+'°',X,393,27,B);
    const im=Math.sqrt(4*p-a*a)/2;
    const z=(a?fmt(a/2)+' ':'')+'± '+(Number.isInteger(im)?fmt(im):'√'+(4*p-a*a)+' / 2');
-   if(laps===1){
+   if(square){
+     formula('αβ / p = 1',380,452,28,R);
+     formula('α² + αβ + β² = '+fmt(twice)+' + '+p+' = '+fmt(sym2),380,496,27,K);
+   }else if(laps===1){
      formula('α, β = '+z+' i',380,452,30,K);
      formula('α + β = '+fmt(a)+'         αβ = '+p,380,496,27,D)
    }else{
      formula('α² + β² = '+fmt(twice),380,452,30,K);
-     formula('α² + αβ + β² = '+fmt(twice)+' + '+p+' = '+fmt(sym2),380,496,27,D);
+     formula('t = 2 log '+p+' ≈ '+num(2*period,3),380,496,27,D);
    }
  }
  function archipelago(s,t){

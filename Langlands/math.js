@@ -42,6 +42,16 @@ const Models = (() => {
     return {p,a,N,theta,degrees:theta*180/Math.PI,period:Math.log(p),
       twice:a*a-2*p,sym2:a*a-p};
   }
+  // Elapsed seconds are illustrative. One prime return takes 2.65 log p
+  // seconds on screen. Sym² doubles the angle, never the elapsed time.
+  function orbitFrame(o,mode,seconds,still=false,guided=false){
+    const laps=mode==='twice'?2:1, speed=mode==='sym2'?2:1;
+    const period=2.65*o.period, run=period*laps;
+    const t=guided?seconds:seconds%(run+2);
+    const step=still?laps:Math.min(laps,t/period);
+    return {laps,step,angle:step*speed*o.theta,final:laps*speed*o.theta,
+            lap:Math.min(laps,Math.floor(step)+1),square:mode==='sym2'};
+  }
   // Count over a quadratic extension for the small odd good primes in the
   // guide. Encode x+y*t as x+p*y with t^2=d. This uses no Frobenius traces.
   function extension(key,p){
@@ -86,6 +96,6 @@ const Models = (() => {
     const paths=(q+1)**2, unique=q*(q+1);
     return {paths,unique,total:unique+1,common:q+1};
   }
-  return {curves,count,solutions,series,hecke,mod,orbit,extension};
+  return {curves,count,solutions,series,hecke,mod,orbit,orbitFrame,extension};
 })();
 if(typeof module !== 'undefined')module.exports=Models;
