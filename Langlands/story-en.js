@@ -63,7 +63,7 @@ const storyEN = [
       [8,"The Frobenius matrix has two eigenvalues. Their sum is the trace, minus two. Their product is five."],
       [16,"Solving gives minus one plus or minus two i. The two directions are mirror images."],
       [24,"Three curves turn differently. Each square grows to five times its area."],
-      [30,"The links are an analogy. Later, try Recover to identify a curve."]
+      [30,"One Galois representation matches one modular form at every good prime."]
     ],
     note:"Where do the period and angle come from?",
     detail: [

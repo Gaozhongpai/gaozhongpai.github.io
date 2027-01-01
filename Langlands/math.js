@@ -42,6 +42,17 @@ const Models = (() => {
     return {p,a,N,theta,degrees:theta*180/Math.PI,period:Math.log(p),
       twice:a*a-2*p,sym2:a*a-p};
   }
+  // Fix both global objects before reading any of the primes.
+  function linked(key,selected,other=false){
+    const curve=curves[key],form=other?curves[key==='book'?'eleven':'book']:curve;
+    const primes=[5,13,31];
+    if(!primes.includes(selected))primes[1]=selected;
+    const rows=primes.map(p=>{
+      const {a,N}=count(key,p);
+      return {p,N,a,b:form.a[p],period:Math.log(p)};
+    });
+    return {curve,form,rows};
+  }
   // Elapsed seconds are illustrative. One prime return takes 2.65 log p
   // seconds on screen. Sym² doubles the angle, never the elapsed time.
   function orbitFrame(o,mode,seconds,still=false,guided=false){
@@ -96,6 +107,6 @@ const Models = (() => {
     const paths=(q+1)**2, unique=q*(q+1);
     return {paths,unique,total:unique+1,common:q+1};
   }
-  return {curves,count,solutions,series,hecke,mod,orbit,orbitFrame,extension};
+  return {curves,count,solutions,series,hecke,mod,orbit,orbitFrame,linked,extension};
 })();
 if(typeof module !== 'undefined')module.exports=Models;

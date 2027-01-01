@@ -21,7 +21,7 @@ const icon=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="current
 $$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 const app=$('#app'),plot=$('#plot'),chapters=$('#chapters'),dlg=$('#drawer'),player=$('#director');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,shadow:PrimeShadow.fresh(),recovery:PrimeRecovery.fresh(),orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',offset:0,travel:35,level:2,
+const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,otherForm:false,shadow:PrimeShadow.fresh(),recovery:PrimeRecovery.fresh(),orbitTime:0,orbitStatic:motion.matches,power:2,loop:'dictionary',offset:0,travel:35,level:2,
   ym:'loops',field:FieldCube.fresh(null,motion.matches),mesh:16,cut:0,mixing:50,threshold:20,delay:20,gapRun:false,
   angle:60,boundary:0,higgs:0,latitude:65,paths:2,q:3,dual:'both',
   tilt:.595,roll:-.355,spin:0,clock:0,rotating:!motion.matches,playing:false,
@@ -29,6 +29,8 @@ const s={i:0,en:false,curve:'book',p:5,column:2,orbit:1,shadow:PrimeShadow.fresh
 let gapStep=0,slide=story[0],lastDraw=0,lastTime=0,frame=0,drawing=true,drag=null;
 const tr=(zh,en)=>s.en?en:zh;
 const inRecovery=()=>s.i===3&&s.orbit===5;
+const inLinked=()=>s.i===3&&s.orbit===3;
+const linkedStart=()=>story[3].start+story[3].cues[4][0];
 const inDial=()=>s.i===3&&[1,2,6].includes(s.orbit);
 const inShadow=()=>s.i===3&&s.orbit===4;
 const inCube=()=>s.i===6&&s.ym==='field';
@@ -104,7 +106,7 @@ function controlMarkup(){
    const choose='<label class="select curveChoice"><span aria-hidden="true">'+curveName(s.curve)+'</span><select id="curvePick" aria-label="'+t('选择曲线','Choose a curve')+'">'+Object.entries(Models.curves).map(([k,v])=>'<option value="'+k+'" '+(s.curve===k?'selected':'')+'>'+curveName(k)+' · '+curveUse(k)+'</option>').join('')+'</select>'+icon('next')+'</label>';
    const meta='<button class="whichCurve" data-panel="curves" aria-haspopup="dialog" title="'+t('这三条曲线是什么？','Which curve is which?')+'"><span>'+curveUse(s.curve)+'</span><span class="math">'+activeCurve().eq+'</span><b aria-hidden="true">?</b></button>';
    if(Reciprocity.active())return Reciprocity.toolbar(choose);
-   const picker=inDial()
+   const picker=inDial()||inLinked()
      ?switcher('curve',Object.entries(Models.curves).map(([key,c])=>[key,c.letter]),t('椭圆曲线','Elliptic curve'),true)
      :choose;
    const inputs=picker+'<span class="math">p =</span>'+switcher('p',primes,t('素数','Prime'),true);
@@ -181,12 +183,15 @@ function readout(){
  }
  if(s.i===7)$('#summary').innerHTML=s.boundary===2?T('沿一个小方格依次乘四个 SU(2) 矩阵，得到 U。它的两个特征值转角相反。取迹、除以二，再用一减去它，就得到单个方格的 Wilson 项。','Multiply the four SU(2) matrices around one square to get U. Its two eigenvalues have opposite angles. Subtract half the trace from one to get the Wilson term for this square.'):slide.text;
  if(s.i===8)$('#summary').innerHTML=s.higgs===2?T('回到丛的参数空间。每次修改给出一个丛 B′。层 ℱ 在每个 B′ 上都有数据。把它们收集起来，就得到 Hecke 操作在起点 B 的结果。','Return to the space of bundles. Each modification gives a bundle B′ with data from the sheaf ℱ. Gathering those data gives the Hecke result at B.'):slide.text;
+ const shared=inLinked()?Models.linked(s.curve,p,s.otherForm):null;
  const model=inRecovery()?PrimeRecovery.description(s.recovery):inShadow()?PrimeShadow.description(s.shadow,s.p):null;
  if(s.i===3){
-   const title=model?model.title:s.orbit===3?T('不同素数，<br>不同周期','Different primes,<br>different periods'):s.orbit===2?T('绕两圈，<br>转角翻倍','Two laps,<br>twice the angle'):s.orbit===6?T('对称平方，<br>只绕一圈','Symmetric square<br>in one lap'):slide.title;
-   const tag=model?model.label:slide.en;
-   const summary=model?model.summary:s.orbit===3
-     ?T('每个素数有自己的周期 log p。无穷处固定不动。图中各条轨道怎样穿插只为示意。','Each prime has its own period log p. The place at infinity stays fixed. The way these orbits cross is illustrative.')
+   const title=model?model.title:shared?T('三个素数，<br>同一个表示','Three primes,<br>one representation'):s.orbit===2?T('绕两圈，<br>转角翻倍','Two laps,<br>twice the angle'):s.orbit===6?T('对称平方，<br>只绕一圈','Symmetric square<br>in one lap'):slide.title;
+   const tag=model?model.label:shared?T('朗兰兹互反 · 椭圆曲线','Langlands reciprocity'):slide.en;
+   const summary=model?model.summary:shared
+     ?s.otherForm
+       ?T('保留曲线 '+shared.curve.letter+'，换成模形式 '+shared.form.letter+'。只要有一处不相等，这两个对象就不对应。','Keep curve '+shared.curve.letter+' and try form '+shared.form.letter+'. One disagreement at a good prime rules out this pairing.')
+       :T('每条闭轨的周期是 log p。同一个伽罗瓦表示给出蓝色的迹，同一个模形式给出棕色的特征值。每个好素数处，两数都相等。','Each orbit returns after log p. One Galois representation gives the blue traces. One modular form gives the brown eigenvalues. They agree at every good prime.')
      :s.orbit===2
        ?T('左边的点绕两圈，右边的蓝点从 ±θ 继续转到 ±2θ。试试<button type="button" data-panel="atc">对称平方</button>，看看多出哪一项。','The dot on the left makes two laps. The blue dots pass ±θ and finish at ±2θ. Compare this with the <button type="button" data-panel="atc">symmetric square</button>.')
      :s.orbit===6
@@ -202,6 +207,15 @@ function readout(){
    }
  }
  let pair=model?model.pair:helpers[s.i];
+ if(shared){
+   const row=shared.rows.find(r=>r.p===p);
+   const matches=shared.rows.filter(r=>r.a===r.b).length;
+   const note=shared.form.eta
+     ?T('数点与 η 乘积分别计算。','Point counts and η-products are independent calculations.')
+     :T('C 的系数由点数递推，未独立核对。','Form C uses the point counts directly.');
+   pair=[p+' + 1 − '+N+' = <b>'+fmt(a)+'</b> '+(a===row.b?'=':'≠')+' a<sub>'+p+'</sub>(f<sub>'+shared.form.letter+'</sub>)',
+     T('吻合 '+matches+'/3。',matches+' of 3 agree. ')+note];
+ }
  if(s.i===3&&s.orbit===6)pair=[
    'Tr(Sym² F<sub>'+p+'</sub>) = <b>'+fmt(sym2)+'</b>',
    T('两圈的迹是 '+fmt(twice)+'。加上 αβ = '+p+'，得到 '+fmt(sym2)+'。','Two laps give '+fmt(twice)+'. Adding αβ = '+p+' gives '+fmt(sym2)+'.')];
@@ -213,6 +227,13 @@ function readout(){
  if(s.i===3){
     const more=$('#actions button:nth-child(2)');
     more.dataset.panel=inRecovery()?'inverse':s.orbit===2?'verify':'angles';
+    more.hidden=!!shared;
+    const swap=$('#swap-form');
+    swap.hidden=!shared||s.timed;
+    if(shared){
+      const next=Models.linked(s.curve,p,!s.otherForm).form.letter;
+      swap.textContent=s.otherForm?T('恢复模形式 '+next,'Restore form '+next):T('换成模形式 '+next,'Try form '+next);
+    }
     const math=$('#actions [data-panel=product]');
     if(math)math.hidden=s.timed;
     more.innerHTML=inRecovery()?icon('more')+T('定量逆问题','Inverse problem'):icon(s.orbit===2?'check':'more')+(s.orbit===2?T('直接数点','Check the count'):T('比较转角','Compare angles'));
@@ -232,6 +253,7 @@ function readout(){
    intro?T('矩阵把向量 v 变成负二倍的 v。','The matrix sends v to negative two times v.'):T('椭圆曲线的复点构成环面。蓝色与红色曲线代表两条基本回路。用方向键旋转，空格暂停。','A torus with two basic cycles. Use the arrow keys to rotate and Space to pause.'),
    T('方程','Equation ')+activeCurve().eq+T('，模 ',' modulo ')+p+T('。总点数 ',' has ')+N+T('。当前列 x = ',' points including infinity. At x = ')+s.column+', y = '+(read().columns[s.column]?.ys.join(', ')||'∅'),
    T('傅里叶系数','Fourier coefficients')+' 1–31. a('+p+') = '+b,
+   shared?T('伽罗瓦表示 ','Galois representation ')+shared.curve.letter+T(' 与模形式 ',' and modular form ')+shared.form.letter+'. '+shared.rows.map(r=>'p = '+r.p+', '+fmt(r.a)+(r.a===r.b?' = ':' ≠ ')+fmt(r.b)).join('. '):
    T('算术张量曲线上的闭轨，周期是 ','Prime orbit on the arithmetic tensor curve. Period ')+num(Math.log(p),2)+'. '+curveName(s.curve)+'. '+$('#equation').textContent+(s.orbit===2?T('对称平方的迹为 ',' Symmetric square trace ')+fmt(sym2):''),
    T('单位圆上的参数方向。','Directions on the unit circle. '),
    s.loop==='glue'?$('#summary').textContent+' '+$('#equation').textContent:s.loop==='space'?$('#summary').textContent:s.loop==='dictionary'?slide.text:T('沿回路移动，已走完 ','Loop completed ')+num(s.travel/100,2)+T(' 圈',' laps'),
@@ -271,7 +293,7 @@ function scene(switchPage=true){
  $('#actions').innerHTML=s.i===0?'<button class="primary" id="watch">'+icon('play')+(s.voice?tr('有声导览','Play with audio'):tr('播放导览','Play tour'))+'<span>'+time(duration)+'</span></button><button class="outline" id="explore">'+tr('逐幕探索','Explore')+'</button>':
   '<button class="details" data-panel="notes" aria-haspopup="dialog">'+icon('book')+tr('看推导','How it works')+'</button>'+
   (s.i===3?'<button class="details" data-panel="angles" aria-haspopup="dialog">'+icon('more')+tr('比较转角','Compare angles')+'</button>':[1,2].includes(s.i)?'<button class="details" data-panel="compare">'+icon('more')+tr('对比 B 和 C','Compare B and C')+'</button>':s.i===10?'<button class="details" data-panel="quiz">'+icon('check')+tr('三题自测','Quick quiz')+'</button>':[4,5,7].includes(s.i)?'<button class="details" data-panel="eigen">'+icon('more')+tr('特征值','Eigenvalues')+'</button>':'');
- if(s.i===3)$('#actions').insertAdjacentHTML('beforeend','<button class="details" data-panel="product" aria-haspopup="dialog" hidden>'+tr('素数相乘','<span class="productPrefix">Prime </span>Products')+'</button>');
+ if(s.i===3)$('#actions').insertAdjacentHTML('beforeend','<button class="details" id="swap-form" hidden></button><button class="details" data-panel="product" aria-haspopup="dialog" hidden>'+tr('素数相乘','<span class="productPrefix">Prime </span>Products')+'</button>');
  if(s.i===0&&s.timed)$('#watch').hidden=true;
  if(s.i===6)$('#actions').insertAdjacentHTML('beforeend','<button class="details" id="gap-link">'+icon('more')+tr('质量间隙','Mass gap')+'</button>');
  controls();
@@ -291,6 +313,7 @@ function url(update=true){
  let arr=[story[s.i].id];if(s.en)arr.unshift('en');
  if(s.i>=1&&s.i<=4&&!inRecovery()&&!(s.curve==='book'&&s.p===5))arr.push(s.curve,String(s.p));
  if(s.i===2&&s.matchView==='waves')arr.push('waves');
+ if(inLinked()&&s.otherForm)arr.push('other');
  if(inRecovery())arr.push(...PrimeRecovery.anchor(s.recovery,s.orbitStatic));
  else if(inShadow()){
     arr.push('shadow');
@@ -330,6 +353,8 @@ function locationState(){
  if(s.i===3){
     const view=a[a.length-1];
     s.orbit=a.includes('recover')?5:a.includes('shadow')?4:view==='twice'?2:view==='sym2'?6:view==='all'?3:1;s.orbitTime=0;s.orbitStatic=motion.matches;
+    s.otherForm=inLinked()&&a.includes('other');
+    if(inLinked())s.at=linkedStart();
     if(inRecovery()){
       const parsed=PrimeRecovery.parse(a,motion.matches);s.recovery=parsed.f;s.orbitStatic=parsed.fixed
     }else if(inShadow()){
@@ -365,7 +390,7 @@ function jump(j,save=true){
  if(s.i===6){s.ym='field';s.field=FieldCube.fresh(null,motion.matches)}
  if(s.i===7){s.boundary=0;s.angle=60}
  if(s.i===8){s.higgs=0;s.latitude=65}
- if(s.i===3){s.orbit=1;s.orbitTime=0;s.orbitStatic=motion.matches}
+ if(s.i===3){s.orbit=1;s.otherForm=false;s.orbitTime=0;s.orbitStatic=motion.matches}
  if(save)url(false);
  scene();window.scrollTo({top:0,behavior:'instant'})
 }
@@ -386,7 +411,12 @@ function change(k,v,keep=false){
  }
  if(s.i===3){
    // Changing E changes the return angle, never the prime's clock.
-   if(k!=='curve')s.orbitTime=0;
+   if(k==='orbit'||k==='curve')s.otherForm=false;
+   if(k==='orbit'){
+     s.at=inLinked()?linkedStart():story[3].start;
+     updateTime()
+   }
+   if(k!=='curve'&&k!=='otherForm'&&!(k==='p'&&inLinked()))s.orbitTime=0;
    if(k==='orbit'&&v===5){s.recovery=PrimeRecovery.fresh('first',motion.matches);s.orbitStatic=motion.matches}
    if(k==='orbit'&&v===4){s.shadow=PrimeShadow.fresh();s.orbitStatic=motion.matches}
    if(k==='p'&&inShadow())PrimeShadow.seek(s.shadow,1)
@@ -447,7 +477,7 @@ function syncNarration(){
  let a=recordings.get(lang);
  if(!a){
    a=new Audio();a.preload='none';
-   a.src='./audio/tour-'+lang+'.mp3?rev=atc2';
+   a.src='./audio/tour-'+lang+'.mp3?rev=linked1';
    recordings.set(lang,a)
  }
  a.defaultPlaybackRate=a.playbackRate=s.rate;
@@ -549,7 +579,8 @@ function sample(delta,refresh){
    return
  }
  if(s.i===3){
-   setModel('book',5);s.orbit=part===3?4:part<3?1:3;
+   if(!inLinked()||part!==4)setModel('book',5);
+   s.otherForm=false;s.orbit=part===3?4:part<3?1:3;
    if(inShadow()){
      if(refresh)s.shadow=PrimeShadow.fresh();
      PrimeShadow.seek(s.shadow,motion.matches?1:steps(delta,24,27.5));
@@ -762,9 +793,11 @@ document.addEventListener('click',e=>{
  case 'previous':step(-1);break;
  case 'next':step(1);break;
  case 'voice':s.voice=!s.voice;updateVoice();syncNarration();break;
+ case 'swap-form':change('otherForm',!s.otherForm);break;
  case 'orbit-replay':
    halt(true);s.orbitTime=0;s.orbitStatic=false;readout();break;
  case 'orbit-toggle':{
+   if(inLinked()&&s.timed)s.orbitTime*=2.65/1.22;
    const fixed=s.orbitStatic;halt(true);s.orbitStatic=!fixed;
    if(inRecovery()){
      if(!s.orbitStatic&&!s.recovery.resume)PrimeRecovery.replay(s.recovery,motion.matches);

@@ -229,7 +229,7 @@ const Figures = (() => {
    caption('x = '+s.column+'      '+(ys.length?'y = '+ys.join(tr(' 或 ',' or ')):tr('没有解','no solution')),360,500,B,'center',20);
  }
  function primeOrbits(s,t){
-   if(s.orbit===3){archipelago(s,t);return}
+   if(s.orbit===3){linkedOrbits(s,t);return}
    const o=Models.orbit(s.curve,s.p),{p,a,period,twice,sym2}=o;
    const mode=s.orbit===6?'sym2':s.orbit===2?'twice':'one';
    const {laps,step,angle,final,square,lap}=Models.orbitFrame(o,mode,t,s.orbitStatic&&t===0,s.timed);
@@ -293,66 +293,73 @@ const Figures = (() => {
      formula('t = 2 log '+p+' ≈ '+num(2*period,3),380,496,27,D);
    }
  }
- function archipelago(s,t){
-   const ps=[5,13,31];if(!ps.includes(s.p))ps[1]=s.p;
-   const inks=['#164fc0','#b93447','#087865'];
-   // Linked curves are a schematic arrangement. There is no linking invariant
-   // computed from zeta or elliptic-curve data in this drawing.
-   const wheel=(which,u)=>{
-     if(which===0)return [206+126*cos(u)+13*sin(2*u),192+92*sin(u)-29*cos(u)];
-     if(which===1)return [381+123*cos(u)*cos(.3)-98*sin(u)*sin(.3)+24*sin(2*u+.6),242+82*sin(u)+40*cos(u)-24*sin(3*u)];
-     return [550+118*cos(u)-23*sin(u),297+100*sin(u)-28*cos(u)+10*cos(3*u)]
-   };
-   const outside=Array.from({length:161},(_,j)=>{
-     let u=tau*j/160;return [380+354*cos(u),242+214*sin(u)]});
-   path(outside,'#cc8846',1.65,[6,5]);
-   for(let step of [18,56,94,135]){
-     const p=outside[step]; dot(p[0],p[1],9,'#f6c38880','#bd702a',1);
-     line(...p,mix(p[0],380,.066),mix(p[1],242,.066),'#ce8846',1.5)
+ // The top and bottom branches stand for evaluation at the same prime.
+ // Every pulse repeats the one-return reading, not a higher Frobenius power.
+ function linkedOrbits(s,t){
+   const {rows,curve:E,form}=Models.linked(s.curve,s.p,s.otherForm);
+   const still=s.orbitStatic&&t===0;
+   const inks=['#164fc0','#a63062','#087565'];
+   function pill(x,y,w,h,fill,edge){
+     c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);
+     c.fillStyle=fill;c.fill();c.strokeStyle=edge;c.lineWidth=1.7;c.stroke();
    }
-   const generic=[[58,331],[131,84],[373,69],[632,161]];
-   curve(generic,'#a0afc4',9,[2,6]);curve(generic,'#53637a',1.6);
-   const dotPos=cubic(...generic,.94-(t*.062)% .9);dot(...dotPos,5,K,W,1.3);
-   const paper=['#e1eafb','#f9e0e6','#d5ede8'];
-   const ribbon=(j,lo=0,hi=tau)=>{
-     const n=Math.ceil((hi-lo)*44),w=ps[j]===s.p?30:23;
-     const pts=Array.from({length:n+1},(_,k)=>wheel(j,lo+(hi-lo)*k/n));
-     const closed=lo===0&&hi===tau;
-     // Drawing the center stroke last keeps the continuous path visible.
-     path(pts,W,w+6,[],closed);
-     path(pts,inks[j]+'80',w+1.6,[],closed);
-     path(pts,paper[j],w,[],closed);
-     path(pts,inks[j]+'0a',w*.63,[],closed);
-     path(pts,inks[j],ps[j]===s.p?3.5:2.45,[],closed);
-     if(closed)for(let k=0;k<n;k+=4){
-       const [x,y]=pts[k];addHit(x-18,y-18,x+18,y+18,ps[j])
+   // One branch per prime from the same representation and the same form.
+   for(const x of [135,380,625]){
+     curveLine(x,62,126,'#90addb');
+     curveLine(x,451,368,'#c59a72');
+   }
+   function curveLine(x,from,to,col){
+     curve([[380,from],[380,(from+to)/2],[x,(from+to)/2],[x,to]],col,2.5);
+   }
+   pill(380,39,mobile?680:590,57,'#edf4ff','#a6bfe9');
+   caption(tr('伽罗瓦表示','Galois representation')+'  ρ'+E.letter+'   ·   '+tr('Frobenius 迹','Frobenius traces'),380,39,D,'center',23,600);
+   pill(380,478,mobile?620:550,57,'#fff5e9','#e9b886');
+   caption(tr('模形式','Modular form')+'  f'+form.letter+'   ·   '+tr('Hecke 特征值','Hecke eigenvalues'),380,478,'#93471d','center',23,600);
+   rows.forEach(({p,a,b,period},j)=>{
+     const x=135+245*j,y=202,rx=98,ry=73,col=inks[j],active=s.p===p;
+     const lapSeconds=(s.timed?1.22:2.65)*period;
+     const phase=t/lapSeconds, u=phase%1, after=(phase>=1?u*lapSeconds:-1);
+     const lit=after>=.5&&after<1.35, match=a===b;
+     const point=v=>[x-rx*sin(tau*v),y+ry*cos(tau*v)];
+     const rail=(end,width,color)=>{
+       c.beginPath();c.ellipse(x,y,rx,ry,0,pi/2,pi/2+tau*end);
+       c.strokeStyle=color;c.lineWidth=width;c.stroke()
+     };
+     const outline=active?col:col+'6b';
+     rail(1,active?19:15,outline);
+     rail(1,active?16:12,W);
+     rail(1,active?15:11,col+'20');
+     for(let i=0;i<36;i++){
+       const [a,b]=point(i/36),k=i%3===0?.069:.034;
+       line(a-(a-x)*k,b-(b-y)*k,a+(a-x)*k,b+(b-y)*k,col+'87',1.4)
      }
-   };
-   // Each outer loop passes over the middle loop once and under it once.
-   ribbon(1);ribbon(0);ribbon(2);
-   for(const [lo,hi] of [[1.81,2.81],[5.30,6.22]]){
-     c.save();const [x,y]=wheel(1,lo===1.81?2.27:5.70);
-     c.beginPath();c.arc(x,y,40,0,tau);c.clip();ribbon(1,lo,hi);c.restore()
-   }
-   const markers=ps.map((p,j)=>{
-     const m=wheel(j,t*tau/(2.65*Math.log(p)));
-     return [m[0],m[1],inks[j],p===s.p]
+     if(still)rail(1,3,col);
+     else if(u>0)rail(u,3.3,col);
+     formula('p = '+p,x,y-15,35,col,'center','italic 550');
+     caption('log '+p+' ≈ '+num(period,2),x,y+23,Q,'center',20);
+     line(x,277,x,310,col,2.1);
+     dot(x,275,5,W,col,2);
+     halo(...point(u),col,active?8.5:7);
+     // A pulse leaves the common source on the same branch as its prime.
+     const lead=(1-u)*lapSeconds;
+     if(!still&&lead<.65){
+       const [px,py]=cubic([380,62],[380,94],[x,94],[x,126],1-lead/.65);
+       halo(px,py,col,6)
+     }
+     const pulse=after<0?0:clamp(after/.50);
+     if(pulse>0&&pulse<1){
+       halo(x,mix(275,314,pulse),col,6);
+       const [px,py]=cubic([380,451],[380,409.5],[x,409.5],[x,368],pulse);
+       halo(px,py,'#b66023',6);
+     }
+     const tone=match?col:'#ad3422';
+     if(lit)pill(x,338,199,77,tone+'14',tone+'1c');
+     pill(x,338,181,60,lit?(match?'#edf5ff':'#fff1e9'):W,lit||active?tone:'#ccd8e9');
+     formula(fmt(a),x-50,338,32,D,'center',600);
+     formula(match?'=':'≠',x,338,32,match?'#117368':tone,'center',600);
+     formula(fmt(b),x+50,338,32,'#93471d','center',600);
+     addHit(x-110,115,x+110,377,p)
    });
-   for(let j=0;j<3;j++){
-     const col=inks[j];for(let u of [[.62,2.45,4.41],[.24,1.58,3.44],[.3,2.4,4.95]][j]){
-       let q=wheel(j,u),p=wheel(j,u+.07);
-       const a=Math.atan2(p[1]-q[1],p[0]-q[0]);
-       c.save();c.translate(q[0],q[1]);c.rotate(a);c.scale(1,1.25);
-       c.beginPath();c.ellipse(0,0,4,ps[j]===s.p?13:9,0,0,tau);c.strokeStyle=col;c.fillStyle=col+'24';c.lineWidth=1.2;c.fill();c.stroke();c.restore()
-     }
-     const [x,y,colM,high]=markers[j];halo(x,y,colM,high?7:5);
-     const [X,Y]=[[190,199],[377,235],[563,293]][j];
-     formula('p = '+ps[j],X,Y,high?33:28,col);
-     addHit(X-86,Y-60,X+86,Y+60,ps[j])
-   }
-   caption(tr('一般轨道','Generic orbit'),408,74,Q);
-   caption(tr('无穷处','Infinity'),532,443,'#9e541d');
-   caption(tr('示意图 · 交叉方式不表示算术关系','Schematic · crossings carry no arithmetic data'),377,498,Q)
  }
  function lift(s,t){
    const {p,a}=Models.count(s.curve,s.p),ang=Math.acos(a/(2*sqrt(p))),X=368,Y=253,r=162;

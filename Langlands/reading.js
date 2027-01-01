@@ -147,6 +147,30 @@ function basics(){
  return terms.map(t=>'<details><summary>'+tr(t[0],t[1])+'</summary><p>'+tr(t[2],t[3])+'</p></details>').join('')
 }
 // A local calculation for the curve and prime currently on screen.
+// At the odd good primes in the menu, one 2-adic representation suffices.
+function linkedNotes(){
+ const {curve,form,rows}=Models.linked(s.curve,s.p,s.otherForm);
+ const {p,N,a,b}=rows.find(row=>row.p===s.p);
+ const lines=[
+   [tr('先看素数 ','Start at p = ')+p,
+    tr('曲线 '+curve.letter+' 在模 '+p+' 时有 '+N+' 个点，已计入无穷远点。蓝色数字是 Frobenius 的迹，'+p+' + 1 − '+N+' = '+fmt(a)+'。棕色数字是模形式 '+form.letter+' 的第 '+p+' 个系数，为 '+fmt(b)+'。',
+       'Curve '+curve.letter+' has '+N+' points modulo '+p+', including the point at infinity. The blue number is the Frobenius trace, '+p+' + 1 − '+N+' = '+fmt(a)+'. The brown number is coefficient '+p+' of form '+form.letter+', which is '+fmt(b)+'.')],
+   [tr('三个素数怎样联系起来？','What links the three primes?'),
+    tr('固定椭圆曲线 E。它的所有 2 的幂次扭点给出一个二维伽罗瓦表示 ρ。每个奇好素数 p 给出一个 Frobenius 共轭类。把这些不同的输入交给同一个 ρ，就得到各自的矩阵。换基可能改变矩阵，但迹不变。每次亮起时，图中都在重复显示绕一圈的迹。各条轨道的周期是 log p。',
+       'Fix an elliptic curve E. Its points of order a power of 2 give a single two-dimensional Galois representation ρ. Each odd prime of good reduction supplies a Frobenius conjugacy class. Applying the same ρ at each prime gives matrices whose traces do not depend on a choice of basis. Each flash repeats the one-lap trace. The period is log p.')],
+   [tr('互反定理在这里说了什么？','What does reciprocity say here?'),
+    tr('模性定理为 ℚ 上的 E 配上一个归一化的权二新形式 f。每个好素数 p 对应一个 Hecke 算子，它满足 Tₚ f = aₚ(f) f。对这里的所有奇好素数，都有 tr ρ(Frobₚ) = aₚ(f)。换了 p，仍用同一个 f。这是朗兰兹互反在椭圆曲线上的例子。',
+       'The modularity theorem pairs E over ℚ with one normalized weight-two newform f. For each good prime p, the Hecke operator satisfies Tₚ f = aₚ(f) f. At every odd good prime, tr ρ(Frobₚ) = aₚ(f). We change p and keep f. This is an elliptic-curve example of Langlands reciprocity.')],
+   [tr('只看一个素数会怎样？','Can one prime fool us?'),
+    tr('选曲线 C 和素数 17，再换成模形式 A。在 17 处两边都是 2，在 5 处却是 2 和 −2。只要一处不合就能排除这对对象。三处都吻合只能举例，所有好素数处的结论来自模性定理。',
+       'Choose curve C and prime 17, then try form A. Both readings are 2 at 17. At 5 they are 2 and −2. One disagreement rules out the pair. Three agreements illustrate the theorem. Modularity gives the result for all good primes.')],
+   [tr('哪些数字是分开算的？','Which calculations are independent?'),
+    tr('曲线一侧直接数点。模形式 A、B 一侧分别展开 η(4z)²η(8z)² 和 η(z)²η(11z)²。模形式 C 的系数由点数递推，只用来说明对应。闭轨和光点演示读数的顺序，连线不表示素数之间有额外的算术关系。',
+       'We count points directly. For forms A and B we separately expand η(4z)²η(8z)² and η(z)²η(11z)². For form C the coefficients come from the point counts, so the comparison is illustrative. The lines show which readings to compare. They encode no extra arithmetic relation between primes.')]
+ ];
+ return lines;
+}
+
 function reciprocityNotes(){
   const {p,curve}=s,E=Models.curves[curve],{points,N,a}=Models.count(curve,p);
   const b=E.a[p], sub=n=>'<sub>'+n+'</sub>', T='T'+sub(p), F='F'+sub(p);
@@ -206,7 +230,7 @@ function panel(kind){
    inverse:['Quantitative inverse Langlands',tr('多少个读数才够？','How many readings are enough?')],
    product:['Chinese remainder theorem',tr('把几个素数乘起来','When primes multiply')],
    volume:['Four dimensions',tr('一个 16，两种几何','Two geometries, one 16')],
-   notes:s.i===2?[slide.en,tr('迹与特征值怎样吻合？','How does the trace match the eigenvalue?')]:
+   notes:inLinked()?['Langlands reciprocity',tr('同一个表示怎样读出不同素数？','One representation at many primes')]:s.i===2?[slide.en,tr('迹与特征值怎样吻合？','How does the trace match the eigenvalue?')]:
      inRecovery()?['Frobenius · tr',tr('从素数的影子找回曲线','Recovering a curve from traces')]:inShadow()?['Frobenius · det',tr('整数怎样成为几何的影子？','How can geometry leave a number?')]:s.i===6&&s.ym==='field'?['Yang–Mills · SU(2)',tr('从一条边到质量间隙','From a single link to a mass gap')]:[slide.en,slide.note],
    verify:['Two laps',tr('转角能预测点数吗？','Can the angle predict a count?')],
    curves:['Elliptic curves',tr('三条曲线，怎样选？','Which curve should I choose?')],
@@ -231,7 +255,7 @@ function panel(kind){
  }else if(kind==='product'||kind==='volume'){
    PrimeProducts.open(el,kind)
  }else if(kind==='notes'){
-   el.innerHTML=(s.i===2?reciprocityNotes():'')+(inRecovery()?PrimeRecovery.notes(s.recovery):inShadow()?PrimeShadow.notes(s.p):s.i===6?YangMills.notes():s.i===2?slide.detail:[extraLessons()[s.i],...slide.detail]).map(([title,desc],i)=>'<section class="'+(i||s.i===2?'lesson':'worked')+'"><h3>'+title+'</h3><p>'+desc+'</p></section>').join('')+(inRecovery()?PrimeRecovery.links():inShadow()?PrimeShadow.citation()+'<div class="jumps"><button class="details" data-record="first">'+tr('反过来找曲线','Recover the curve')+'</button><button class="details" data-panel="volume">'+tr('四维的 16','16 in four dimensions')+'</button></div>':s.i===6?YangMills.citation():s.i===3?'<p class="orbit-link">'+cite('https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=9',tr('对照 Scholze 第 9 页的原图 ↗','See Scholze’s illustration on page 9 ↗'))+'</p>':'')+'<div class="foottools"><button data-panel="book">'+icon('book')+tr('术语与原文','Glossary and sources')+'</button><button data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button>'+(s.i<10?miniJump(s.i+1,tr('下一幕','Next scene')):'<button class="outline" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button>')+'</div>';
+   el.innerHTML=(s.i===2?reciprocityNotes():'')+(inLinked()?linkedNotes():inRecovery()?PrimeRecovery.notes(s.recovery):inShadow()?PrimeShadow.notes(s.p):s.i===6?YangMills.notes():s.i===2?slide.detail:[extraLessons()[s.i],...slide.detail]).map(([title,desc],i)=>'<section class="'+(i||s.i===2?'lesson':'worked')+'"><h3>'+title+'</h3><p>'+desc+'</p></section>').join('')+(inRecovery()?PrimeRecovery.links():inShadow()?PrimeShadow.citation()+'<div class="jumps"><button class="details" data-record="first">'+tr('反过来找曲线','Recover the curve')+'</button><button class="details" data-panel="volume">'+tr('四维的 16','16 in four dimensions')+'</button></div>':s.i===6?YangMills.citation():inLinked()?'<p class="orbit-link">'+cite('https://math.mit.edu/classes/18.783/2025/LectureNotes24.pdf#page=13',tr('Sutherland · 椭圆曲线的模性 ↗','Sutherland · Modularity of elliptic curves ↗'))+'</p>':s.i===3?'<p class="orbit-link">'+cite('https://people.mpim-bonn.mpg.de/scholze/Jugendtraum.pdf#page=9',tr('对照 Scholze 第 9 页的原图 ↗','See Scholze’s illustration on page 9 ↗'))+'</p>':'')+'<div class="foottools"><button data-panel="book">'+icon('book')+tr('术语与原文','Glossary and sources')+'</button><button data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button>'+(s.i<10?miniJump(s.i+1,tr('下一幕','Next scene')):'<button class="outline" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button>')+'</div>';
    if(s.i>=2&&s.i<=5&&!inShadow()&&!inRecovery()){
      el.querySelector('.worked,.lesson')?.insertAdjacentHTML('afterend','<div class="jumps">'+TensorCurve.link()+'</div>');
    }
@@ -249,7 +273,7 @@ function panel(kind){
    for(const [j,k] of attempts)answer(el.querySelector('[data-test="'+j+'"][data-option="'+k+'"]'));
  }
  else{
-   el.innerHTML='<p class="intro">'+tr('从矩阵的特征值开始，只需要微积分、复数和线性代数。每一幕的「看推导」都附有一个能手算的例子。','Basic calculus, complex numbers and linear algebra are enough to start. Each “How it works” opens with a calculation you can do by hand.')+'</p><div class="jumps">'+'<button class="outline" data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button><button class="outline" data-panel="map">'+tr('数学地图','Open map')+'</button>'+TensorCurve.link()+'<button class="details" data-panel="routes">'+tr('五条算术路线','Research routes')+'</button><button class="details" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button></div><h3 class="section-head">'+tr('随手查词','Glossary')+'</h3><div class="glossary">'+basics()+'</div>'+refs()+'<section class="references"><h3>'+tr('下载导览录音','Download the audio tour')+'</h3><a href="./audio/tour-zh.mp3?rev=atc2" download>普通话 · MP3 · 08:00</a><a href="./audio/tour-en.mp3?rev=atc2" download>English · MP3 · 08:00</a></section><p class="credits">'+tr('左右方向键切换章节，K 键播放或暂停。点 1× 可调速，点扬声器可以静音。普通话和英语旁白由 ElevenLabs 合成。','Use the arrow keys to change scenes and K to play or pause. Change speed with 1× and mute with the speaker. Mandarin and English narration generated with ElevenLabs.')+'</p>'
+   el.innerHTML='<p class="intro">'+tr('从矩阵的特征值开始，只需要微积分、复数和线性代数。每一幕的「看推导」都附有一个能手算的例子。','Basic calculus, complex numbers and linear algebra are enough to start. Each “How it works” opens with a calculation you can do by hand.')+'</p><div class="jumps">'+'<button class="outline" data-panel="eigen">'+tr('特征值','Eigenvalues')+'</button><button class="outline" data-panel="map">'+tr('数学地图','Open map')+'</button>'+TensorCurve.link()+'<button class="details" data-panel="routes">'+tr('五条算术路线','Research routes')+'</button><button class="details" data-panel="quiz">'+tr('三题自测','Quick quiz')+'</button></div><h3 class="section-head">'+tr('随手查词','Glossary')+'</h3><div class="glossary">'+basics()+'</div>'+refs()+'<section class="references"><h3>'+tr('下载导览录音','Download the audio tour')+'</h3><a href="./audio/tour-zh.mp3?rev=linked1" download>普通话 · MP3 · 08:00</a><a href="./audio/tour-en.mp3?rev=linked1" download>English · MP3 · 08:00</a></section><p class="credits">'+tr('左右方向键切换章节，K 键播放或暂停。点 1× 可调速，点扬声器可以静音。普通话和英语旁白由 ElevenLabs 合成。','Use the arrow keys to change scenes and K to play or pause. Change speed with 1× and mute with the speaker. Mandarin and English narration generated with ElevenLabs.')+'</p>'
  }
  if(!dlg.open)dlg.showModal();url();$('#close').focus({preventScroll:true});dlg.scrollTop=0;el.scrollTop=0;
 }
