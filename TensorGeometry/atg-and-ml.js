@@ -13,11 +13,17 @@
   function update() {
     const d = Number(lab.querySelector('[name=size]:checked').value);
     const s = Number(lab.querySelector('[name=distance]:checked').value);
-    const price = s * Math.log2(d);
+    const n = Number(lab.querySelector('[name=points]:checked').value);
+    // One shared index on a segment or equilateral triangle, in the plane.
+    const halfPerimeter = n === 3 ? 1.5 * s : s;
+    const price = halfPerimeter * Math.log2(d);
     const shown = Number(price.toFixed(3));
-    const sign = Number.isInteger(price) ? '=' : '≈';
+    const sign = shown === price ? '=' : '≈';
 
     lab.dataset.distance = s;
+    lab.dataset.points = n;
+    lab.querySelector('#wire-points').textContent = 'n = ' + n;
+    lab.querySelector('#wire-formula').textContent = n === 3 ? 'H = (3s/2) log₂ d' : 'H = s log₂ d';
     lab.querySelector('#wire-distance').textContent = 's = ' + s;
     lab.querySelector('#index-set').textContent = 'j ∈ {' + symbols.slice(0,d).join(', ') + '}';
     lab.querySelector('#wire-total').textContent = (sign === '=' ? '' : '≈ ') + shown;
@@ -40,7 +46,7 @@
     }
     lab.querySelector('#shared-total').textContent = errors;
     lab.querySelector('#cost-total').textContent = errors / 8;
-    lab.querySelector('#summary-stats').textContent = 'd = ' + d + ' · s = ' + s + ' · H ' + sign + ' ' + shown + ' · Γ = ' + errors / 8;
+    lab.querySelector('#summary-stats').textContent = 'd = ' + d + ' · n = ' + n + ' · s = ' + s + ' · H ' + sign + ' ' + shown + ' · Γ = ' + errors / 8;
     lab.querySelector('#example-note').textContent = notes[d];
   }
   lab.addEventListener('change', update);

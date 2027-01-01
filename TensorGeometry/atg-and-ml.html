@@ -20,26 +20,122 @@
 <link rel="stylesheet" href="./reading.css?rev=30">
 <link rel="stylesheet" href="./models.css?rev=28">
 <link rel="stylesheet" href="../guides.css?v=2">
-<link rel="stylesheet" href="./atg-and-ml.css?rev=3">
+<link rel="stylesheet" href="./atg-and-ml.css?rev=6">
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
-<script defer src="./zh.js?rev=32"></script>
+<script defer src="./zh.js?rev=35"></script>
 <script defer src="../language.js"></script>
-<script defer src="./atg-and-ml.js"></script>
+<script defer src="./atg-and-ml.js?rev=2"></script>
 <noscript><style>.compare-controls{display:none}</style></noscript>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to content</a>
 <header class="mast">
  <a href="./" class="brand" aria-label="Tensor Geometry for Machine Learning"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./icon.svg?v=amber"><img src="./mark.svg?v=amber" width="42" height="42" alt=""></picture><span class="guide-name">Tensor Geometry for Machine Learning</span><span class="guide-short" hidden>TG for ML</span></a>
- <nav aria-label="Main"><a href="./#map" class="mast-map"><span>Theory map</span><b>Map</b></a><a href="#grand-rh">Grand RH</a><a href="#experiment">Experiment</a><a href="#results">Proofs</a></nav>
+ <nav aria-label="Main"><a href="./#map" class="mast-map"><span>Theory map</span><b>Map</b></a><a href="#experiment">Experiment</a><a href="#questions">Questions</a><a href="#grand-rh">Grand RH</a></nav>
 </header>
 <main id="article">
 <header class="compare-heading">
  <div class="section-tag">OpenAI’s Arithmetic Tensor Geometry &amp; ML</div>
  <h1>One shared index, <em>two kinds of cost</em></h1>
- <p class="lead">OpenAI’s ATG asks what it costs to realize a shared index. In multi-task learning, we ask how much extra loss comes from sharing an encoder.</p>
+ <p class="lead">Each image becomes one symbol. Two classifiers read it to predict the digit and its color. How many symbols do they need to get both right every time?</p>
 </header>
-<section id="concepts" aria-labelledby="concept-title">
+<section class="compare-lab" id="experiment" aria-labelledby="experiment-title">
+ <h2 class="sr" id="experiment-title">What changes when we add a symbol?</h2>
+ <div class="compare-controls">
+  <fieldset>
+   <legend>Symbols <i>d</i></legend>
+   <div><label><input type="radio" name="size" value="2" checked><span>2</span></label><label><input type="radio" name="size" value="3"><span>3</span></label><label><input type="radio" name="size" value="4"><span>4</span></label></div>
+  </fieldset>
+  <fieldset class="site-count">
+   <legend>Points <i>n</i></legend>
+   <div>
+    <label><input type="radio" name="points" value="2" checked><span>2<svg aria-hidden="true" viewBox="0 0 24 20"><path d="M3 10H21"/><circle cx="3" cy="10" r="2.4"/><circle cx="21" cy="10" r="2.4"/></svg></span></label>
+    <label><input type="radio" name="points" value="3"><span>3<svg aria-hidden="true" viewBox="0 0 24 20"><path d="M3 17 12 2 21 17Z"/><circle cx="3" cy="17" r="2.4"/><circle cx="12" cy="2" r="2.4"/><circle cx="21" cy="17" r="2.4"/></svg></span></label>
+   </div>
+  </fieldset>
+  <fieldset>
+   <legend>Length <i>s</i></legend>
+   <div><label><input type="radio" name="distance" value="1" checked><span>1</span></label><label><input type="radio" name="distance" value="2"><span>2</span></label></div>
+  </fieldset>
+ </div>
+ <div class="sides">
+  <div class="wire-side">
+   <h2><span>ATG</span> Geometric price</h2>
+   <p>All n points share the same index j. It has d possible values. Each edge has length s.</p>
+   <div class="wire-plot">
+    <svg viewBox="0 0 222 168" fill="none" aria-hidden="true">
+     <defs>
+      <pattern id="wire-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#abdded" opacity=".24"/></pattern>
+      <linearGradient id="wire-color" gradientUnits="userSpaceOnUse" x1="35" y1="84" x2="187" y2="84"><stop stop-color="#57dac8"/><stop offset="1" stop-color="#ffc280"/></linearGradient>
+     </defs>
+     <rect width="222" height="168" fill="url(#wire-grid)"/>
+     <g class="wire-edges">
+      <path class="triangle-edges" d="M35 84 111 -47.63586 187 84" fill="#a6e6d91a" stroke="url(#wire-color)" stroke-width="2.5"/>
+      <path d="M35 84H187" stroke="#b8e0d9" opacity=".14" stroke-width="11"/>
+      <path d="M35 84H187" stroke="url(#wire-color)" stroke-width="2.5"/>
+     </g>
+     <g class="left-site" fill="#91e6d7"><circle cx="35" cy="84" r="15" fill-opacity=".18"/><circle cx="35" cy="84" r="7"/><text x="12" y="89">x</text></g>
+     <g class="right-site" fill="#ffc280"><circle cx="187" cy="84" r="15" fill-opacity=".18"/><circle cx="187" cy="84" r="7"/><text x="210" y="89">y</text></g>
+     <g class="third-site" fill="#d4e8ff"><circle cx="111" cy="84" r="15" fill-opacity=".18"/><circle cx="111" cy="84" r="7"/><text x="134" y="89">z</text></g>
+    </svg>
+    <div class="wire-values">
+     <span id="index-set">j ∈ {A, B}</span>
+     <span id="wire-points">n = 2</span>
+     <span id="wire-distance">s = 1</span>
+    </div>
+   </div>
+   <div class="result-line"><span id="wire-formula">H = s log₂ d</span><strong id="wire-total">1</strong></div>
+  </div>
+  <div class="task-side">
+   <h2><span>ML</span> Sharing cost</h2>
+   <p>Γ measures the extra error from sharing. With separate encoders of the same size, all eight answers are correct.</p>
+   <div class="prediction-grid">
+    <table>
+     <caption class="sr">An optimal shared encoder and its predictions</caption>
+     <thead><tr><th scope="col">Input</th>
+      <th scope="col"><span class="sample blue-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M15 18 Q36 18 55 15 Q37 39 28 63"/></svg></span><span class="sr">Blue 7</span></th>
+      <th scope="col"><span class="sample blue-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M16 24 C23 4 61 9 50 31 C44 42 26 53 16 61 Q32 58 55 60"/></svg></span><span class="sr">Blue 2</span></th>
+      <th scope="col"><span class="sample red-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M15 18 Q36 18 55 15 Q37 39 28 63"/></svg></span><span class="sr">Red 7</span></th>
+      <th scope="col"><span class="sample red-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M16 24 C23 4 61 9 50 31 C44 42 26 53 16 61 Q32 58 55 60"/></svg></span><span class="sr">Red 2</span></th>
+     </tr></thead>
+     <tbody>
+      <tr id="symbol-row"><th scope="row">Code</th><td>A</td><td>B</td><td>A</td><td>B</td></tr>
+      <tr><th scope="row">Digit</th><td>7</td><td>2</td><td>7</td><td>2</td></tr>
+      <tr id="color-row"><th scope="row">Color</th><td>Blue</td><td>Blue</td><td class="miss">Blue <b>×</b></td><td class="miss">Blue <b>×</b></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div class="result-line"><span>Γ = <span id="shared-total">2</span>/8 − 0/8</span><strong id="cost-total">0.25</strong></div>
+  </div>
+ </div>
+ <div class="compare-caption" aria-live="polite" aria-atomic="true">
+  <span id="summary-stats">d = 2 · n = 2 · s = 1 · H = 1 · Γ = 0.25</span>
+  <span id="example-note">With two symbols, the encoder preserves the digit and loses both red labels.</span>
+ </div>
+ <noscript><p>The diagram shows two symbols at unit distance. Enable JavaScript to vary either parameter.</p></noscript>
+</section>
+<div class="comparison-body">
+ <p>Keep two symbols and switch from two points to three. The line becomes a triangle. At unit length the geometric price rises from 1 to 1.5, while the classifiers still miss two labels. Now try four symbols.</p>
+ <details>
+  <summary>Why these two formulas are exact</summary>
+  <h3>The tensor calculation</h3>
+  <p>For one index shared across points in the plane, multiply half the perimeter of their convex hull by log₂ d. Two points give a segment whose half-perimeter is its length s. Three equally spaced points give an equilateral triangle with half-perimeter 3s/2. The points count tensor factors in this example. The symbols count possible index values.</p>
+  <p><a href="https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=2">OpenAI · Arithmetic Tensor Geometry, Theorem 1.1</a></p>
+  <h3>The classification calculation</h3>
+  <p><a href="./#digits">The opening experiment</a> compares four fixed encoders on three images. Here the four digit–color pairs are equally likely, and we optimize over all discrete encoders and both prediction heads. We average the two 0–1 losses.</p>
+  <p>Separate encoders can each encode their binary target exactly. With a shared encoder, every symbol decodes to one label pair. At most d of the four pairs can be correct on both tasks, so at least 4 − d labels must be wrong.</p>
+  <p>The table attains this bound. Give the first d inputs distinct symbols. Map each remaining input to a symbol for the same digit and the other color. Each such input then incurs exactly one error.</p>
+  <div class="compare-formula">Γ = E* − I* = (4 − d) / 8, &nbsp; d ∈ {2, 3, 4}.</div>
+ </details>
+ <details>
+  <summary>What does arithmetic add to the price?</summary>
+  <p>Place the two factors of the matrix diag(1, 2) one unit apart. Both diagonal entries are nonzero, so the geometric price is log₂ 2 = 1. At the prime 2, the second entry is divisible by 2 and has 2-adic absolute value 1/2. At scale λ = 1, the local price in bits becomes</p>
+  <div class="compare-formula">P = log₂(1 + 1/2) ≈ 0.585.</div>
+  <p>At every odd prime both entries have absolute value 1, so the local price stays at 1. This extra information about divisibility matters for the finite-precision bounds in T4.</p>
+  <p><a href="https://github.com/openai/math/blob/c2ab1aacf3956511db957253dc2a81f987ce529a/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=25">OpenAI · The Arithmetic Tensor Curve I, Example 3.2</a></p>
+ </details>
+<details id="concepts">
+  <summary>Eight concepts in ATG and machine learning</summary>
  <div class="concept-frame">
   <table class="concept-matrix" aria-describedby="concept-note">
    <caption class="sr" id="concept-title">Conceptual correspondence between arithmetic tensor geometry and shared representation learning</caption>
@@ -101,12 +197,53 @@
   </table>
  </div>
  <p id="concept-note">These are conceptual parallels. The two costs have different units, and H alone cannot determine Γ.</p>
+</details>
+</div>
+<section id="questions" aria-labelledby="questions-title">
+ <div class="application-intro">
+  <div class="section-tag">A guide to the research</div>
+  <h2 id="questions-title">Where does the mathematics enter?</h2>
+  <p>Choose a question to see how a mathematical idea led to an experiment or entered a proof.</p>
+ </div>
+ <div class="concept-frame">
+  <table class="question-map" aria-labelledby="questions-title">
+   <thead><tr><th scope="col">Mathematical idea</th><th scope="col">Our research</th><th scope="col">Key question</th></tr></thead>
+   <tbody>
+    <tr>
+     <th scope="row">Local and global data in Grand RH<small>Analogy</small></th>
+     <td><b>TG · GST</b>Shared prediction</td>
+     <td><a href="#grand-rh">Can one encoder match the best results of two separate encoders?<span aria-hidden="true">↓</span></a></td>
+    </tr>
+    <tr>
+     <th scope="row">Langlands reciprocity<small>Analogy</small></th>
+     <td><b>GST</b>Task–representation reciprocity</td>
+     <td><a href="#reciprocity">Can optimal losses tell us which predictions a network can make?<span aria-hidden="true">↓</span></a></td>
+    </tr>
+    <tr>
+     <th scope="row">Projections in arithmetic geometry<small>Inspiration</small></th>
+     <td><b>T6</b>Training with shared features</td>
+     <td><a href="#method">Why can one gradient step solve one task but leave error on another?<span aria-hidden="true">↓</span></a></td>
+    </tr>
+    <tr>
+     <th scope="row">Geometric capacity<small>Used in proofs</small></th>
+     <td><b>TG · T4 · RTG</b>Routing, precision and distances</td>
+     <td><a href="#results">Which bounds use theorems from OpenAI’s tensor geometry?<span aria-hidden="true">↓</span></a></td>
+    </tr>
+    <tr>
+     <th scope="row">Paired observations<small>Independent ML result</small></th>
+     <td><b>GST · T8</b>Measuring the cost of sharing</td>
+     <td><a href="#contributions">What can paired measurements reveal that separate measurements miss?<span aria-hidden="true">↓</span></a></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+ <p class="paper-key"><a href="./#directory">Find the papers behind the abbreviations</a></p>
 </section>
 <section id="grand-rh" aria-labelledby="grand-title">
  <div class="application-intro">
   <div class="section-tag">Grand RH and machine learning</div>
   <h2 id="grand-title">Can one object fit all the local data?</h2>
-  <p>In the example below, digit and color classifiers are perfect separately. Can one encoder keep both error rates at zero? OpenAI’s paper on the grand Riemann hypothesis (Grand RH) asks how one representation on a curve can match data at every prime.</p>
+  <p>With two symbols, either classifier can be perfect on its own. The difficulty is finding one encoder that works for both. A similar compatibility question arises in OpenAI’s paper on the grand Riemann hypothesis (Grand RH). One representation on a curve must match data at every prime.</p>
  </div>
  <figure class="joint-figure">
   <div class="joint-map">
@@ -133,8 +270,10 @@
     <div class="outcome-note">Sharing costs zero exactly when a single encoder attains both minima.</div>
    </div>
   </div>
-  <figcaption id="joint-key">Solid arrows show deductions under the assumptions below. The dashed line marks an analogy only. Neither result implies the other.</figcaption>
+  <figcaption id="joint-key">Each side has its own proof. The dashed line connects two questions about compatibility. The ML result makes no assumption about zeros of L-functions.</figcaption>
  </figure>
+ <details class="technical">
+  <summary>Grand RH and shared prediction, step by step</summary>
  <div class="concept-frame">
   <table class="concept-matrix" aria-describedby="joint-key">
    <caption class="sr">How local information constrains global realizability in Grand RH and multi-task learning</caption>
@@ -169,117 +308,67 @@
     <tr>
      <th scope="row">Conclusion</th>
      <td>All zeros have real part ½. The proof starts from π and uses the curve’s geometry. A few Euler factors alone do not suffice.</td>
-     <td>For the four equally likely digit–color pairs below, each task needs just two symbols. With a shared code, Γ = 2/8 for two symbols and Γ = 0 for four.</td>
+     <td>For the four equally likely digit–color pairs above, each task needs just two symbols. With a shared code, Γ = 2/8 for two symbols and Γ = 0 for four.</td>
     </tr>
    </tbody>
   </table>
  </div>
+ </details>
  <div class="application-sources">
   <div><strong>OpenAI · The Arithmetic Tensor Curve VII</strong>
    <div class="proof-links"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VII/paper.pdf#page=2">Theorems 1.1 and 1.3 · p. 2</a></div>
   </div>
   <div><strong>Tensor Geometry for Machine Learning</strong>
-   <div class="proof-links"><a href="./framework.pdf#page=20">TG · Shared loss</a><a href="./GST.pdf#page=3">GST · Joint loss records</a></div>
+   <div class="proof-links"><a href="./framework.pdf#page=20">TG · Shared loss</a><a href="./GST.pdf#page=3">GST · Joint loss records</a><a href="#reciprocity">What can losses reveal?</a></div>
   </div>
  </div>
 </section>
-<div class="experiment-heading" id="experiment">
- <h2 id="experiment-title">What changes when we add a symbol?</h2>
- <p>Two classifiers predict digit and color from one symbol. Increase the alphabet size d for both problems, then double the wire length s. Which cost changes each time?</p>
-</div>
-<section class="compare-lab" aria-labelledby="experiment-title">
- <div class="compare-controls">
-  <fieldset>
-   <legend>Number of symbols <i>d</i></legend>
-   <div><label><input type="radio" name="size" value="2" checked><span>2</span></label><label><input type="radio" name="size" value="3"><span>3</span></label><label><input type="radio" name="size" value="4"><span>4</span></label></div>
-  </fieldset>
-  <fieldset>
-   <legend>Site distance <i>s</i></legend>
-   <div><label><input type="radio" name="distance" value="1" checked><span>1</span></label><label><input type="radio" name="distance" value="2"><span>2</span></label></div>
-  </fieldset>
+<section class="method" id="reciprocity" aria-labelledby="reciprocity-title">
+ <div class="section-tag">Langlands reciprocity · Analogy</div>
+ <h2 id="reciprocity-title">Which predictions can we recover from losses?</h2>
+ <p>In OpenAI’s account of Langlands reciprocity, one global parameter must agree with local data at every place. In ML, we can turn the question around. What do the best losses across many tasks tell us about one model family?</p>
+ <p>Fix a model budget and a finite batch of equally weighted images. Give each image a target distribution over digits. Let q be the table of these distributions and F(q) the lowest mean cross-entropy the models can achieve.</p>
+ <div class="recovery-result">
+  <div class="section-tag">GST · Appendix H · Research draft</div>
+  <p>Suppose the attainable prediction tables form a closed set. A model can match q exactly if and only if F(q) equals the mean entropy of its rows.</p>
+  <p>The gap is the minimum mean KL divergence from the targets to the predictions. Testing every q recovers the entire set of attainable tables. Different network weights can still produce the same table.</p>
  </div>
- <div class="sides">
-  <div class="wire-side">
-   <h2><span>ATG</span> Geometric price</h2>
-   <p>Two tensor factors use the same index j. The wire joins their sites, a distance s apart.</p>
-   <div class="wire-plot" aria-hidden="true">
-    <svg viewBox="0 0 400 155" fill="none">
-     <defs>
-      <pattern id="wire-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#abdded" opacity=".24"/></pattern>
-      <linearGradient id="wire-color" gradientUnits="userSpaceOnUse" x1="40" x2="360" y1="67" y2="67"><stop stop-color="#57dac8"/><stop offset=".5" stop-color="#fffad7"/><stop offset="1" stop-color="#ffc280"/></linearGradient>
-     </defs>
-     <rect width="400" height="155" fill="url(#wire-grid)"/>
-     <g class="rail">
-      <path d="M40 67H360" stroke="url(#wire-color)" stroke-width="10" opacity=".13"/>
-      <path d="M40 67H360" stroke="url(#wire-color)" stroke-width="2.5"/>
-      <path d="M40 89V112 M360 89V112" stroke="#7f9eac" stroke-dasharray="3 3"/>
-      <path d="M40 112H360" stroke="#95b3bf"/>
-     </g>
-     <g class="left-site" fill="#91e6d7"><circle cx="40" cy="67" r="16" fill-opacity=".16" stroke="currentColor"/><circle cx="40" cy="67" r="7"/><text x="40" y="37">x</text></g>
-     <g class="right-site" fill="#ffc280"><circle cx="360" cy="67" r="16" fill-opacity=".16" stroke="currentColor"/><circle cx="360" cy="67" r="7"/><text x="360" y="37">y</text></g>
-     <g fill="#f6faff"><text x="200" y="46" id="index-set">j ∈ {A, B}</text><text x="200" y="138" id="wire-distance">s = 1</text></g>
-    </svg>
-   </div>
-   <div class="result-line"><span>H = s log₂ d</span><strong id="wire-total">1</strong></div>
-  </div>
-  <div class="task-side">
-   <h2><span>ML</span> Sharing cost</h2>
-   <p>The two heads see only the encoder’s output symbol. Each of the eight labels has weight 1/8.</p>
-   <div class="prediction-grid">
-    <table>
-     <caption class="sr">An optimal shared encoder and its predictions</caption>
-     <thead><tr><th scope="col">Input</th>
-      <th scope="col"><span class="sample blue-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M15 18 Q36 18 55 15 Q37 39 28 63"/></svg></span><span class="sr">Blue 7</span></th>
-      <th scope="col"><span class="sample blue-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M16 24 C23 4 61 9 50 31 C44 42 26 53 16 61 Q32 58 55 60"/></svg></span><span class="sr">Blue 2</span></th>
-      <th scope="col"><span class="sample red-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M15 18 Q36 18 55 15 Q37 39 28 63"/></svg></span><span class="sr">Red 7</span></th>
-      <th scope="col"><span class="sample red-ink"><svg viewBox="0 0 70 76" aria-hidden="true"><path d="M16 24 C23 4 61 9 50 31 C44 42 26 53 16 61 Q32 58 55 60"/></svg></span><span class="sr">Red 2</span></th>
-     </tr></thead>
-     <tbody>
-      <tr id="symbol-row"><th scope="row">Code</th><td>A</td><td>B</td><td>A</td><td>B</td></tr>
-      <tr><th scope="row">Digit</th><td>7</td><td>2</td><td>7</td><td>2</td></tr>
-      <tr id="color-row"><th scope="row">Color</th><td>Blue</td><td>Blue</td><td class="miss">Blue <b>×</b></td><td class="miss">Blue <b>×</b></td></tr>
-     </tbody>
-    </table>
-   </div>
-   <div class="result-line"><span>Γ = <span id="shared-total">2</span>/8 − 0/8</span><strong id="cost-total">0.25</strong></div>
-  </div>
+ <div class="projection-example">
+  <h3>Same sharing cost, different losses</h3>
+  <p>Two equally weighted tasks assign the same image different labels, 7 and 2. Each row below allows one fixed classifier. The extra loss from sharing is Γ = 0 in each row because separate copies make the same predictions.</p>
+  <table class="loss-example">
+   <caption class="sr">Mean cross-entropy for two fixed classifiers</caption>
+   <thead><tr><th scope="col">Probabilities (7 / 2)</th><th scope="col">Γ</th><th scope="col">Mean loss (nats)</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">50% / 50%</th><td>0</td><td><i aria-hidden="true"></i>0.693</td></tr>
+    <tr><th scope="row">90% / 10%</th><td>0</td><td><i aria-hidden="true"></i>1.204</td></tr>
+   </tbody>
+  </table>
+  <p>The 50/50 target has entropy 0.693 nats. The first classifier matches it. The second incurs an extra 0.511 nats, a difference Γ alone cannot detect.</p>
  </div>
- <div class="compare-caption" aria-live="polite" aria-atomic="true">
-  <span id="summary-stats">d = 2 · s = 1 · H = 1 · Γ = 0.25</span>
-  <span id="example-note">With two symbols, the encoder preserves the digit and loses both red labels.</span>
- </div>
- <noscript><p>The diagram shows two symbols at unit distance. Enable JavaScript to vary either parameter.</p></noscript>
+ <p id="reciprocity-note">The ML argument uses the properties of cross-entropy. The arithmetic theorem motivates the question.</p>
+ <div class="proof-links"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VIII/paper.pdf#page=2">ATC VIII · Theorems 1.1–1.2</a><a href="../Langlands/">Explore the Langlands Atlas</a></div>
 </section>
-<div class="comparison-body">
- <p>Increasing the alphabet raises the geometric price and lowers the optimal classification error in this example. Doubling the distance changes only the price. The two calculations share a parameter, d, and use different units.</p>
- <details>
-  <summary>Why these two formulas are exact</summary>
-  <h3>The tensor calculation</h3>
-  <p>For two sites the diagonal tensor is the d × d identity. In the planar normalization, the price is the half-perimeter of the sites’ convex hull times log₂ d. A segment has half-perimeter s. This gives H = s log₂ d, measured in bits times distance.</p>
-  <p><a href="https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf#page=2">OpenAI · Arithmetic Tensor Geometry, Theorem 1.1</a></p>
-  <h3>The classification calculation</h3>
-  <p><a href="./#digits">The opening experiment</a> compares four fixed encoders on three images. Here the four digit–color pairs are equally likely, and we optimize over all discrete encoders and both prediction heads. We average the two 0–1 losses.</p>
-  <p>Separate encoders can each encode their binary target exactly. With a shared encoder, every symbol decodes to one label pair. At most d of the four pairs can be correct on both tasks, so at least 4 − d labels must be wrong.</p>
-  <p>The table attains this bound. Give the first d inputs distinct symbols. Map each remaining input to a symbol for the same digit and the other color. Each such input then incurs exactly one error.</p>
-  <div class="compare-formula">Γ = E* − I* = (4 − d) / 8, &nbsp; d ∈ {2, 3, 4}.</div>
- </details>
- <details>
-  <summary>What does arithmetic add to the price?</summary>
-  <p>Place the two factors of the matrix diag(1, 2) one unit apart. Both diagonal entries are nonzero, so the geometric price is log₂ 2 = 1. At the prime 2, the second entry is divisible by 2 and has 2-adic absolute value 1/2. At scale λ = 1, the local price in bits becomes</p>
-  <div class="compare-formula">P = log₂(1 + 1/2) ≈ 0.585.</div>
-  <p>At every odd prime both entries have absolute value 1, so the local price stays at 1. This extra information about divisibility matters for the finite-precision bounds in T4.</p>
-  <p><a href="https://github.com/openai/math/blob/c2ab1aacf3956511db957253dc2a81f987ce529a/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=25">OpenAI · The Arithmetic Tensor Curve I, Example 3.2</a></p>
- </details>
-</div>
-<nav class="proof-nav" aria-label="How the theories are related">
- <a href="#results">Direct use</a>
- <a href="#method">Methodological inspiration</a>
- <a href="#contributions">Independent ML results</a>
-</nav>
+<section class="method" id="method" aria-labelledby="method-title">
+ <div class="section-tag">Methodological inspiration</div>
+ <h2 id="method-title">Which directions matter for a task?</h2>
+ <p>In ATC XVIII, OpenAI writes twice the canonical height of a point as a sum of squared projection lengths across branches. In ML we can ask how much of a target lies in each feature direction.</p>
+ <p>T6 uses linear algebra. For a feature matrix C, project a unit target q onto each eigenspace of I − CCᵀ. The squared projection length ‖Πₓq‖² gives the weight at eigenvalue x. Together the weights define a task-dependent spectral measure.</p>
+ <div class="projection-example">
+  <h3>Same features, different targets</h3>
+  <p>Let the two axes represent digit and color. With C = diag(1, ½), minimize ½‖Cv − q‖² from v = 0. One gradient step of size 1 gives v = Cᵀq and residual (I − CCᵀ)q.</p>
+  <div class="residuals">
+   <div><span>Digit target</span><strong>q = (1, 0)</strong><span>Squared error <b>0</b></span></div>
+   <div><span>Color target</span><strong>q = (0, 1)</strong><span>Squared error <b>(1 − ¼)² = 9/16</b></span></div>
+  </div>
+ </div>
+ <p>The arithmetic analogy suggests tracking the target’s projections. The gradient update alone explains the loss gap.</p>
+ <div class="proof-links"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/XVIII/paper.pdf#page=61">ATC XVIII · Theorem 12.3</a><a href="./T6.pdf?v=3#page=109">T6 · Section 20</a></div>
+</section>
 <section class="proofs" id="results" aria-labelledby="where">
  <div class="section-tag">Direct use</div>
  <h2 id="where">Which proofs use OpenAI’s results?</h2>
- <p>OpenAI’s ATG Theorem 1.1 gives the wire price above. We get the classification loss by counting label pairs. The proofs below use further results from ATG and The Arithmetic Tensor Curve (ATC).</p>
+ <p>OpenAI’s ATG Theorem 1.1 gives the geometric price for both shapes. The classification error follows by counting label pairs. The proofs below use further results from ATG and The Arithmetic Tensor Curve (ATC).</p>
  <div class="proof-list">
   <div id="tg">
    <div class="proof-tag">TG</div>
@@ -311,22 +400,6 @@
    </div>
   </div>
  </div>
-</section>
-<section class="method" id="method" aria-labelledby="method-title">
- <div class="section-tag">Methodological inspiration</div>
- <h2 id="method-title">Which directions matter for a task?</h2>
- <p>In ATC XVIII, OpenAI writes twice the canonical height of a point as a sum of squared projection lengths across branches. In ML we can ask how much of a target lies in each feature direction.</p>
- <p>T6 uses linear algebra. For a feature matrix C, project a unit target q onto each eigenspace of I − CCᵀ. The squared projection length ‖Πₓq‖² gives the weight at eigenvalue x. Together the weights define a task-dependent spectral measure.</p>
- <div class="projection-example">
-  <h3>Same features, different targets</h3>
-  <p>Let the two axes represent digit and color. With C = diag(1, ½), minimize ½‖Cv − q‖² from v = 0. One gradient step of size 1 gives v = Cᵀq and residual (I − CCᵀ)q.</p>
-  <div class="residuals">
-   <div><span>Digit target</span><strong>q = (1, 0)</strong><span>Squared error <b>0</b></span></div>
-   <div><span>Color target</span><strong>q = (0, 1)</strong><span>Squared error <b>(1 − ¼)² = 9/16</b></span></div>
-  </div>
- </div>
- <p>The arithmetic analogy suggests tracking the target’s projections. The gradient update alone explains the loss gap.</p>
- <div class="proof-links"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/XVIII/paper.pdf#page=61">ATC XVIII · Theorem 12.3</a><a href="./T6.pdf?v=3#page=109">T6 · Section 20</a></div>
 </section>
 <section class="read-next" id="contributions" aria-labelledby="decision">
  <div class="section-tag">Independent ML results</div>
