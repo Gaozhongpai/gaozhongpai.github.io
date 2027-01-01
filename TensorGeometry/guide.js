@@ -21,10 +21,22 @@
   if (!$('#outline')) return;
   const links = $$('#outline a');
   const menu=$('#jump');
-  links.forEach(a=>menu.add(new Option(a.textContent,a.hash)));
+  // Opening a details target changes the location of every following section.
+  function expandTarget(hash) {
+    const details = $(hash)?.closest('details');
+    if (details) details.open = true;
+  }
+  links.forEach(a=>{
+    menu.add(new Option(a.textContent,a.hash));
+    a.addEventListener('click',e=>{
+      if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) expandTarget(a.hash);
+    });
+  });
   menu.onchange=()=>{
+    if (!menu.value) return;
     const target=$(menu.value);
     if(!target)return;
+    expandTarget(menu.value);
     if(location.hash===menu.value) target.scrollIntoView({block:'start'});
     else location.hash=menu.value;
     target.tabIndex=-1;
@@ -34,18 +46,23 @@
   function track() {
     const now=links.filter(a=>$(a.hash).getBoundingClientRect().top <= window.innerHeight*.3);
     const end=window.innerHeight+window.scrollY >= document.documentElement.scrollHeight-4;
-    const cur = end ? links.at(-1) : now.at(-1) || links[0];
-    if(document.activeElement!==menu)menu.value=cur.hash;
+    const cur = end ? links.at(-1) : now.at(-1) || (menu.options[0].disabled ? null : links[0]);
+    if(document.activeElement!==menu)menu.value=cur?.hash || '';
     links.forEach(a=>{
       if (a===cur) a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     });
   }
   let waiting=false;
-  window.addEventListener('scroll',()=>{
-    if(!waiting){waiting=true;requestAnimationFrame(()=>{track();waiting=false;});}
-  },{passive:true});
-  window.addEventListener('resize',track);
-  window.addEventListener('load',track);
+  function scheduleTrack() {
+    if (waiting) return;
+    waiting=true;
+    requestAnimationFrame(()=>{waiting=false;track();});
+  }
+  window.addEventListener('scroll',scheduleTrack,{passive:true});
+  for (const event of ['resize', 'load', 'hashchange', 'guide:language']) {
+    window.addEventListener(event,scheduleTrack);
+  }
+  document.addEventListener('toggle',scheduleTrack,true);
   track();
 })();

@@ -114,3 +114,19 @@ dialog p+p,dialog a+p{border-top:1px solid var(--line);padding-top:15px;margin-t
 }
 @media(max-width:350px){.brand img{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* A standalone article linking the three guides. */
+.essay-link{display:flex;align-items:center;justify-content:center;gap:13px;margin:22px auto 0;min-height:44px;padding:10px 17px;border-block:1px solid #d5e0eb;color:var(--ink)}
+.essay-type{font:640 13px/1.25 DM,sans-serif;letter-spacing:.055em;text-transform:uppercase;padding:5px 9px;background:#dff3f0;color:#07565b;border-radius:5px;white-space:nowrap}
+.essay-name{font:610 21px/1.38 var(--serif);letter-spacing:-.02em}
+.essay-name:lang(zh-Hans){font-size:20px;letter-spacing:.01em}
+.essay-name>span{color:var(--muted);font:460 16px/1.45 DM,sans-serif;letter-spacing:0;margin-left:6px}
+.essay-link:hover .essay-name{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.essay-link svg{color:var(--accent);flex-shrink:0}
+.essay-link+.guides{margin-top:clamp(12px,2.3vh,26px)}
+@media(max-width:750px){
+ .essay-link{width:100%;padding:12px 0;gap:12px;max-width:480px}
+ .essay-name>span{display:block;margin:3px 0 0}
+ .essay-link svg{margin-left:auto}
+ .essay-name,.essay-name:lang(zh-Hans){font-size:19px}
+ .essay-name>span{font-size:15px}
+}

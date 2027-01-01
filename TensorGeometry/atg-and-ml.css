@@ -7,21 +7,12 @@
 .compare-heading h1 { font-size: clamp(40px, 5.1vw, 64px); line-height: 1.08; margin: 16px 0 }
 .compare-heading em { display:inline-block; color: #076e7e; font-weight: 470 }
 .compare-heading .lead { font-size: clamp(19px, 1.68vw, 23px); max-width: 72ch; margin: 0 auto 10px }
-.section-links {
- display: flex; justify-content: center; flex-wrap: wrap; gap: 0 22px;
- font: 570 15px/1.35 var(--sans);
+@media(min-width:1024px) {
+ #article.wide-guide { width: min(1240px, calc(100% - 2 * var(--inset))); }
 }
-.section-links a { padding: 8px 0; text-decoration: none; white-space: nowrap }
-.section-links a::after { content: "↓"; margin-left: .38em; color: #417b82 }
-.section-links a:hover { text-decoration: underline }
-@media(max-width:700px) {
- .section-links { justify-content: start; gap: 0 16px; font-size: 14px }
+@media(max-width:1023px) {
+ #article.wide-guide { margin-top: 0 }
 }
-@media(max-width:560px) {
- .section-links { display: grid; grid-template-columns: repeat(2,1fr); gap: 0 8px }
- .section-links a { font-size: clamp(12px,3.5vw,14px); min-height: 36px }
-}
-@media print { .section-links { display: none } }
 .concept-frame {
  border: 1px solid #c9dadb;
  border-radius: 15px;
@@ -363,7 +354,7 @@
 .related-papers strong { font: 580 23px/1.15 var(--book); color: var(--ink); letter-spacing: -.03em }
 .related-papers span { color: var(--muted); font-weight: 460; margin-bottom: 6px }
 .related-papers small { margin-top: auto; font: 650 14px/1.45 var(--sans) }
-@media (max-width:840px) {
+@media (max-width:840px), (min-width:1024px) and (max-width:1140px) {
  .compare-controls fieldset { flex-direction: column; align-items:flex-start; gap:6px }
  .compare-controls { justify-content: space-around; padding-block: 15px }
  .compare-controls legend { font-size: 14px }

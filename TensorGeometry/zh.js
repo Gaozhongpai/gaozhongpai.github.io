@@ -1,5 +1,13 @@
 // Simplified Chinese copy keyed by normalized English text. HTML, formulas and controls stay in place.
 const guideChinese = {
+  "Home": "首页",
+  "Blog": "博文",
+  "Why one half?": "为什么偏偏是 1/2？",
+  "A guide to the grand Riemann hypothesis for ML readers": "给机器学习读者的大黎曼猜想导读",
+  "Digit and color": "数字与颜色",
+  "Joint losses": "联合损失",
+  "All papers": "全部论文",
+  "Overview": "概览",
   "Tensor Geometry for Machine Learning · Zhongpai Gao": "面向机器学习的张量几何 · Zhongpai Gao",
   "Skip to content": "跳到正文",
   "Tensor Geometry": "张量几何",

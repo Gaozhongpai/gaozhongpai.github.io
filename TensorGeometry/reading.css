@@ -26,7 +26,6 @@ input[type=range]{width:100%;margin:0;accent-color:var(--blue);min-height:30px}
 .project-nav .paper-link{gap:4px;padding:8px 13px;border:1px solid #c0d2d5;border-radius:7px}
 .project-nav .paper-link:hover{background:white;color:var(--ink);border-color:var(--ink)}
 .paper-link span{font-size:1.13em}
-.mast-map b{display:none}
 @media(max-width:1040px){
  .mast{padding-block:12px}
  .project-nav{gap:13px;font-size:14px}
@@ -41,8 +40,6 @@ input[type=range]{width:100%;margin:0;accent-color:var(--blue);min-height:30px}
  .mast{flex-wrap:wrap;gap:6px 0;padding:8px 0 4px}
  .project-nav{flex:1 0 100%;justify-content:space-between;gap:4px;font-size:13px}
  .project-nav .site-language{position:absolute;top:8px;right:0;min-width:38px}
- .mast-map span{display:none}
- .mast-map b{display:inline;font-weight:inherit}
  .mast .guide-picker .guide-name:lang(zh){display:inline}
  .mast .guide-picker .guide-short[hidden]:lang(zh){display:none}
 }
@@ -770,4 +767,29 @@ article{padding-top:54px}
  .route-change{align-self:start}
  .six-lab .digit{font-size:22px}
  .bench .lens-note{font-size:13px}
+}
+/* Site destinations live in the masthead. Wide pages keep their own chapter
+   index in the left margin, using the same outline as the reading guides. */
+@media screen and (min-width:1024px) {
+ .wide-guide{
+  --nav-column:clamp(172px,15.3vw,202px);
+  position:relative;width:min(1342px,calc(100% - 2 * var(--inset)));
+  margin-inline:auto;padding-left:var(--nav-column);display:flow-root;
+ }
+ .wide-guide>aside{display:block;position:absolute;top:0;right:auto;left:0;height:100%;width:calc(var(--nav-column) - 16px);padding-top:27px}
+ .wide-guide #pocket-nav:not([hidden]){display:none}
+ .wide-guide #outline{top:26px}
+ .wide-guide #outline a{padding:9px 0 9px 11px}
+ .wide-guide #outline:lang(zh) a{font-size:15px}
+ .wide-guide #outline p:lang(zh){letter-spacing:.055em}
+ .wide-guide #outline a[aria-current]{color:#00635e;box-shadow:inset 2px 0 currentColor}
+}
+@media screen and (max-width:1023px) {
+ .wide-guide #pocket-nav:not([hidden]){width:min(100%,calc(100vw - 2 * var(--inset)));margin:12px auto 15px}
+ .wide-guide :is(section[id],#map,#directory,#papers,details[id]){scroll-margin-top:66px!important}
+}
+@media screen and (min-width:1024px) and (max-width:1230px) {
+ .folio:has(>aside){margin-inline-start:max(calc((100% - var(--page)) / 2),calc(var(--inset) + 206px))}
+ .folio>aside{display:block;right:calc(100% + 33px)}
+ .folio>#pocket-nav:not([hidden]){display:none}
 }
