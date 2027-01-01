@@ -1,4 +1,4 @@
-// Three finite calculations illustrate the argument. None estimates an L-function zero.
+// These finite calculations illustrate the argument. None estimates an L-function zero.
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -34,17 +34,48 @@
       say('Too fast. The squared length grows by more than a factor of four.', '增长太快了。长度的平方超过了原来的 4 倍。'));
   }
 
-  let gap = 0, m = 12, p = 2;
+  let gap = 0.001, m = 12, p = 2;
+  function noiseTest() {
+    const delta = Number($('noise').value);
+    // At a collision the training set fixes only the intercept. Show the constant minimizer.
+    const score = gap ? delta / gap : 0.5;
+    const rounded = Number(score.toFixed(7));
+    const shown = Math.abs(rounded - score) > 1e-12 ? '≈ ' + rounded : String(rounded);
+    set('noise-value', String(delta));
+    set('gain', gap > 1 ? '1/' + gap + '×' : (gap ? 1 / gap : 0) + '×');
+    set('noisy-score', gap ? '0 → ' + shown : '½ → ½');
+    $('score-fill').style.width = (100 * score) + '%';
+    let explanation;
+    if (!gap) {
+      explanation = say('The features coincide. We chose the constant head. It ignores noise but already misses both targets.',
+        '两个特征重合。这里选用的常数预测头不受噪声影响，但它对两张原图都预测不准。');
+    } else if (!delta) {
+      explanation = say('With no noise, the head fits both targets exactly. Move the slider to test its stability.',
+        '没有噪声时，两张图的分数都完全正确。拖动滑块，看看这个预测头有多稳定。');
+    } else if (delta === gap) {
+      explanation = say('The 2 now has the same feature as the clean 7. Both get a score of 1.',
+        '加噪后的 2 和原来的 7 有了相同的特征，预测头给它们的分数都是 1。');
+    } else if (gap < 1) {
+      explanation = say('The score moves 1,000 times as far as the feature. Switch to m = 1 to compare.',
+        '特征的扰动被放大了 1000 倍。切换到 m = 1，看看同样的扰动会怎样。');
+    } else if (gap === 1) {
+      explanation = say('Here the score moves by exactly δ. At m = 0.001 the same shift has 1,000 times the effect.',
+        '这时分数刚好增加 δ。换成 m = 0.001，同样的扰动对分数的影响就会放大 1000 倍。');
+    } else {
+      explanation = say('The score moves by only 1/' + gap + ' of the feature shift. The required slope 1/' + gap + ' is fractional.',
+        '分数的变化只有特征扰动的 1/' + gap + '。这个预测头很稳定，但所需的斜率 1/' + gap + ' 不是整数。');
+    }
+    set('fitting', explanation);
+  }
   function fit() {
     mark('gap', gap);
     set('feature', String(gap));
-    set('model', gap === 0 ? 'f(z) = ½' : gap === 1 ? 'f(z) = z' : 'f(z) = z/' + gap);
+    const rule = !gap ? '½' : gap < 1 ? (1 / gap) + 'z' : gap === 1 ? 'z' : 'z/' + gap;
+    set('model', 'f(z) = ' + rule);
     set('first-score', gap ? '0' : '½');
     set('last-score', gap ? '1' : '½');
     set('gamma', gap ? 'Γ = 0' : 'Γ = ¼');
-    set('fitting', gap ?
-      say('A single slope of 1/' + gap + ' fits both targets exactly.', '取斜率 1/' + gap + '，同一个预测头就能准确拟合两张图。') :
-      say('Both images look identical to the head. It has to give them the same score.', '对预测头来说，这两张图已经无法区分。它只能给出相同的分数。'));
+    noiseTest();
   }
   function residues() {
     mark('prime', p);
@@ -91,7 +122,11 @@
       say('The lines intersect only at zero. A unit vector cannot satisfy both tasks exactly.', '两条直线只在原点相交。单位向量无法同时让两个任务的损失为零。'));
   }
   function render() {
-    $('atlas-reader').href = say('../Langlands/#en/start', '../Langlands/#start');
+    const atlas = say('../Langlands/#en/', '../Langlands/#');
+    document.querySelectorAll('[data-atlas-scene]').forEach(link => {
+      link.href = atlas + link.dataset.atlasScene;
+    });
+    $('atlas-reader').href = atlas + 'start';
     $('atlas-end').href = $('atlas-reader').href;
     $('atg-reader').href = say('../ATG/', '../ATG/?lang=zh');
     $('hub-reader').href = say('../#en', '../#zh');
@@ -104,6 +139,7 @@
     $(id).addEventListener('input', update);
     bind(id, v => { $(id).value = v; update(); });
   }
+  $('noise').addEventListener('input', noiseTest);
   bind('gap', v => { gap = v; fit(); });
   bind('integer', v => { m = v; residues(); });
   bind('prime', v => { p = v; residues(); });
