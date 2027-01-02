@@ -74,7 +74,13 @@
     set('model', 'f(z) = ' + rule);
     set('first-score', gap ? '0' : '½');
     set('last-score', gap ? '1' : '½');
+    set('locked-error', gap ? '0' : '1');
     set('gamma', gap ? 'Γ = 0' : 'Γ = ¼');
+    set('fit-explanation', gap ?
+      say('The same head solves both problems. Test its sensitivity below.',
+        '同一个预测头把两张图都拟合对了。下面测测它对扰动有多敏感。') :
+      say('Locking the 2 forces both scores to zero. The 7 misses by 1. Allowing a compromise gives each image an error of ½, so the mean squared error is ¼.',
+        '保护 2 时两张图都得 0 分，7 离目标差 1。允许折中时，两张图各差 ½，平方后取平均就是 ¼。'));
     noiseTest();
   }
   // With the first score fixed at zero the feasible edits are precisely m times an integer.

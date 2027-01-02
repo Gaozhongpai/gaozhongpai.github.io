@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffefa">
-
 <title>Why one half? An ML reader’s guide to Grand RH · Tensor Geometry for Machine Learning</title>
 <meta name="description" content="How a time shift, a trace formula and a common representation lead to the proposed Grand RH result and Langlands reciprocity.">
 <link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/why-one-half.html">
@@ -20,7 +19,7 @@
 <link rel="stylesheet" href="./reading.css?rev=32">
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
-<link rel="stylesheet" href="./why-one-half.css?v=3">
+<link rel="stylesheet" href="./why-one-half.css?v=4">
 <script>
   // Preserve published deep links to the experiments now in Part II.
   function followMovedSection() {
@@ -34,9 +33,9 @@
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=4"></script>
+<script defer src="./why-one-half-zh.js?v=25"></script>
 <script defer src="../language.js"></script>
-<script defer src="./why-one-half.js?v=3"></script>
+<script defer src="./why-one-half.js?v=5"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -58,12 +57,19 @@
 <aside aria-label="On this page">
 <nav id="outline" aria-label="Sections">
 <p>Reading guide</p>
+<span class="stage">I · Growth</span>
 <a href="#half">Why one half?</a>
 <a href="#concepts">ML glossary</a>
+<a href="#symbol-decoder">Symbol decoder</a>
+<span class="stage">II · Finding the zeros</span>
 <a href="#route">The proof map</a>
-<a href="#zeros">Counting every zero</a>
-<a href="#common">One solution for all</a>
+<a href="#zeros">Modes and length</a>
+<a href="#trace">Why count modes?</a>
+<span class="stage">III · One shared solution</span>
+<a href="#common">Across primes</a>
+<a href="#grand">Matching functions</a>
 <a href="#reciprocity">The reverse direction</a>
+<span class="stage">IV · Further reading</span>
 <a href="#takeaway">Back to ML</a>
 <a href="#sources">Original papers</a>
 </nav>
@@ -77,14 +83,20 @@
 <section id="half">
 <div class="eyebrow">Part III · Grand RH and reciprocity</div>
 <h1>Why exactly one half?</h1>
-<p class="standfirst">If the squared length of a vector must quadruple, its length must double. How could that locate a zero of an L-function?</p>
-<p>Part I introduced the arithmetic bound on tensor prices. Part II followed the construction of a geometry with a time flow. Here we start from its scaling law. You can read this argument first and follow the links back to the construction.</p>
-<p>An L-function packages data from many primes into one function. Complete it by including the factors at infinity and a scale factor. Write a possible zero as s = σ + it. The grand Riemann hypothesis predicts that for the family we will discuss, in this normalization, every such zero has σ = ½.</p>
-<p class="refs"><a href="#concepts">Start with the ML glossary ↓</a></p>
-<p>Start with the last calculation in the argument. Imagine a vector multiplied by <span class="inline">e<sup>sx</sup></span>. The imaginary part t sets the rotation rate. The real part σ controls growth. What if geometry already tells us how fast the squared length must grow?</p>
+<p class="standfirst">Imagine a hidden state whose squared norm grows by a factor of four. Its length doubles. How can that fact tell us where an L-function vanishes?</p>
+<p>Part I turned a zero into a wave. The real part of the zero determined how fast the wave grew. Part II introduced a geometry in which time shifts control how fast vectors grow. If we can identify the wave with one of those motions, geometry will constrain the zero.</p>
+<p>An L-function combines data from many primes. Add the factors at infinity and the scale factor to obtain the completed function Λ. Write a zero as s = σ + it. In the normalization used here, Grand RH predicts σ = ½ for the completed functions studied below.</p>
+<nav class="reader-path" aria-label="Follow one zero">
+<a href="#zeros"><b>1 · Growth</b><span>Which exponents can a vector have?</span></a>
+<a href="#trace"><b>2 · Counting</b><span>Does every zero occur among these exponents?</span></a>
+<a href="#common"><b>3 · Identification</b><span>Can one representation match the data across primes?</span></a>
+<a href="#reciprocity"><b>4 · Reciprocity</b><span>Which representations arise this way?</span></a>
+</nav>
+<p>Take a nonzero vector u. If every shift by time x multiplies it by a factor of the form e to the power sx, we call it a mode with exponent s. Rotation changes the phase but leaves length alone. Squaring the length doubles the growth exponent.</p>
+<div class="formula split"><span>e<sup>sx</sup> = e<sup>σx</sup> e<sup>itx</sup>,</span><span>|e<sup>sx</sup>|² = e<sup>2σx</sup>.</span></div>
 <figure class="board energy" aria-labelledby="energy-heading">
  <h3 id="energy-heading">Match the two growth laws</h3>
- <p>Take x = log 4. Geometry requires the squared length to quadruple. Try changing the real part σ.</p>
+<p>Advance time by log 4. The geometric rule from Part II requires a fourfold increase in squared length. Try σ = ¾ first. The orange point gives 8 instead of 4. Which exponent makes the two predictions agree?</p>
  <div class="energy-top"><div><span>Geometry requires</span><b>4×</b></div><div><span>The mode gives</span><b id="energy-value">8×</b></div></div>
  <svg class="energy-chart" viewBox="0 0 480 195" aria-hidden="true">
   <g stroke="currentColor" stroke-opacity=".14"><path d="M33 12V158H453M33 14H453M33 86H453M138 158V14M348 158V14M453 158V14" fill="none"/></g>
@@ -104,15 +116,15 @@
  </div>
  <figcaption id="energy-result" aria-live="polite">Too fast. The squared length grows by more than a factor of four.</figcaption>
 </figure>
-<p>Call a nonzero vector u a mode if each time shift just scales it by a complex number. For this mode, the two rules for squared length must agree for all x.</p>
+<p>The slider tests a single time. A mode must satisfy both rules at every time x.</p>
 <div class="formula equality"><span>‖e<sup>sx</sup>u‖² = e<sup>2σx</sup>‖u‖²</span> <span>= e<sup>x</sup>‖u‖²</span></div>
-<p><strong>So σ must be ½.</strong> The first equality follows by taking the absolute value of a complex exponential. Two questions remain. Why does geometry give the second equality? And why must every zero of the L-function we care about occur as the exponent of such a mode?</p>
+<p>Since u is nonzero, we can cancel its squared length. Matching the exponents gives 2σ = 1. This pins down the growth rate of a mode. We still have to establish that a zero of our target function must give us such a mode.</p>
 <p class="provenance">This is a reading guide to OpenAI’s December 30, 2026 preprints on the arithmetic tensor curve. The ML examples illustrate the argument. The full proofs have not been independently checked here. <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/README.md#L3-L12">OpenAI’s verification note</a></p>
 </section>
 <section id="concepts">
 <div class="eyebrow">A first reading</div>
 <h2>From familiar ML ideas to the math</h2>
-<p>The ML ideas are analogies. Select a math concept to see what it means. Watch for two uses of “spectrum.” A spectral point scores tensors. A mode is a vector that a time shift multiplies by a scalar.</p>
+<p>The left column gives an ML analogy. The links lead to the mathematical objects. The two uses of “spectrum” matter here. A spectral point scores a tensor. An operator spectrum describes how vectors evolve.</p>
 <table class="concepts">
  <thead><tr><th scope="col">ML intuition</th><th scope="col">Math concept</th><th scope="col">Question to ask</th></tr></thead>
  <tbody>
@@ -127,11 +139,26 @@
   <tr><th scope="row">An invertible encoding</th><td><a href="#reciprocity">Langlands reciprocity</a></td><td>Does every allowed representation come from a unique source, up to equivalence?</td></tr>
  </tbody>
 </table>
+<details class="notation" id="symbol-decoder">
+<summary>Symbol decoder</summary>
+<table class="symbol-table">
+<thead><tr><th scope="col">Symbol</th><th scope="col">How to read it here</th></tr></thead>
+<tbody>
+<tr><th scope="row">s = σ + it</th><td>σ controls growth and t controls rotation. These roles belonged to β and γ in Part I.</td></tr>
+<tr><th scope="row">x, U<sub>x</sub></th><td>Here x is elapsed time. The operator Uₓ moves a vector forward by that amount.</td></tr>
+<tr><th scope="row">H¹, H¹<sub>s</sub></th><td>The space of harmonic one-forms and the subspace of modes with exponent s.</td></tr>
+<tr><th scope="row">Λ, ord<sub>s</sub></th><td>A completed L-function and its order at s. A simple zero counts as +1 and a simple pole as −1.</td></tr>
+<tr><th scope="row">v, q</th><td>A finite place and the size of its residue field. The return time is log q.</td></tr>
+<tr><th scope="row">π, B<sub>v</sub></th><td>The given automorphic representation and its matrix of local data at a good prime v.</td></tr>
+<tr><th scope="row">f, V<sub>π</sub></th><td>One nonzero function must solve the simultaneous equations. From it the authors extract a representation on the curve.</td></tr>
+<tr><th scope="row">P<sub>π</sub></th><td>The dual of Vπ, used in the reciprocity statement to align conventions.</td></tr>
+</tbody></table>
+</details>
 </section>
 <section id="route">
 <div class="eyebrow">The argument at a glance</div>
-<h2>Two things have to meet</h2>
-<p>Think of evaluating a model under a hard constraint. First prove a property of every model in a family. Then show that the particular data you were handed can actually be produced by a member of that family. Either half alone leaves a gap.</p>
+<h2>Which L-function have we located the zeros of?</h2>
+<p>Think of a model class with a provable guarantee. To use the guarantee on a particular dataset, we must show that one model in the class actually produces the data. Here the class consists of functions built on the arithmetic tensor curve. The target is a function supplied independently by automorphic theory.</p>
 <p class="provenance">The series takes earlier preprint claims about the zeros of Dedekind zeta functions and the holomorphy of Artin L-functions as inputs. The proposed extension reaches a wider family of L-functions. The short calculation above cannot prove classical RH on its own.</p>
 <figure class="proof-map" aria-label="Reading map of the argument">
  <div class="twin">
@@ -149,15 +176,15 @@
  </div>
  <figcaption>Select a step to jump to it. This map highlights the arguments we will follow. Several earlier inputs are listed below.</figcaption>
 </figure>
-<p>Start with the left branch at the bottom. If every function built on the curve has its zeros on the line, and our target function equals one of them, we are done. The reverse question on the right can wait until then.</p>
+<p>Follow the left branch to Grand RH. We need to go from the target to the curve. The reverse direction on the right asks a further question about which curve representations occur.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=1">Series guide · overview · p. 1</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=8">Guide · What VII establishes · p. 8</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VIII/paper.pdf#page=2">The two directions in VIII · p. 2</a></p>
 </section>
 <section id="zeros">
 <div class="eyebrow">The spectral argument · ATC II and IV</div>
 <h2>How do we know we counted every zero?</h2>
-<p>Here the word “spectrum” changes meaning. Earlier a spectral point scored a tensor. Now we study the frequencies of an operator that shifts time. The proof has two separate obligations.</p>
+<p>First work entirely on the curve. We need a growth law for its vectors and a counting rule that connects vectors to zeros. These are different theorems.</p>
 <h3>First, control the modes in H¹</h3>
-<p>Paper II builds a space of harmonic one-forms, denoted here by H¹. Earlier, H¹ recorded a remainder for two integer equations. Here the construction is much richer. What matters for us is that we can measure the length of a vector in this space.</p>
+<p>Paper II builds a space H¹ of harmonic one-forms. Part II of this blog used the same symbol for an obstruction in a two-equation example. Here H¹ is a space of vectors with a notion of length. The key question is what time translation does to that length.</p>
 <p>The authors use families of elliptic curves to build a quadratic measure of size from differences of degrees divided by rank. Think of a squared norm defined by a Gram matrix. A time shift Uₓ preserves rank and multiplies degree by exp(x). The same factor therefore appears in the squared norm.</p>
 <div class="formula focus">‖U<sub>x</sub>u‖² = e<sup>x</sup>‖u‖².</div>
 <p>For a numerical check, take a degree difference of 3 and rank 2. At x = log 4 the ratio goes from 3/2 to 12/2. Squared length quadruples and length doubles. Changing m from 6 to 12 changed the lattice. Here we are following one object through time.</p>
@@ -168,7 +195,7 @@
 <p>There is even an averaging calculation. If one placement has height q and gives a vector v, averaging n independent copies preserves v and divides the excess q − ‖v‖² by n. This helps produce a section independent of the placement in the limit.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=4">Guide · The height pairing · p. 4</a></p>
 </details>
-<h3>Second, identify the modes with the right zeros</h3>
+<h3 id="trace">Why can no zero escape this growth law?</h3>
 <p>A length-preserving operator is easy to invent. You could put any frequencies you like on the diagonal. Why would its frequencies know anything about primes?</p>
 <p>Use a trace. In finite dimensions a matrix trace is both the sum of the diagonal entries and the sum of the eigenvalues with multiplicity. The series compares two ways of doing the analogous calculation after averaging time shifts with a smooth test function.</p>
 <div class="trace">
@@ -178,25 +205,25 @@
 </div>
 <p>An explicit formula for an L-function relates those same local terms to its zeros and poles. Paper IV turns the comparison into an identity of multiplicities for each admissible curve with the required markings and each continuous finite-dimensional unitary coefficient V.</p>
 <div class="formula split"><span>ord<sub>s</sub> Λ(V, ·) =</span> <span class="term-one">dim H¹<sub>s</sub></span> <span>− dim H⁰<sub>s</sub> − dim H²<sub>s</sub>.</span></div>
-<p>The left side is positive at a zero and negative at a pole. The terms on the right count modes with exponent s in three spaces, using the dual coefficient V∨. Only H¹ contributes with a plus sign. Even a single zero therefore forces at least one mode in H¹.</p>
+<p>At a zero the left side is positive. On the right only the H¹ count is added. The H⁰ and H² counts are subtracted. Even before we evaluate those two counts, we know H¹ must contain a mode with exponent s. The spaces here use the dual coefficient V∨.</p>
+<div class="why-step" role="note"><strong>Try a zero at σ = ¾</strong><p>A simple zero needs at least one mode. At time log 4 that mode would multiply squared length by 8. Geometry requires 4. The contradiction rules out this zero for the curve’s function. We still need to identify it with the target function.</p></div>
 <p>The coefficient acts by unitary matrices, so it can change the oscillation frequency without changing the growth rate. The real part in H¹ stays at ½. The other two spaces have real parts 0 and 1. We never needed them to grow at the same rate.</p>
 <details><summary>Why smooth the trace?</summary>
 <p>A sum over every return need not converge at a zero. A smooth test function with compact support in positive time selects a finite range of return times. For the trivial coefficient a prime of norm q contributes</p>
 <div class="formula">(log q) ∑<sub>j≥1</sub> q<sup>−j/2</sup> h(j log q).</div>
 <p>A single test could match by accident. The comparison varies the test and includes the terms from the infinite places, the normalization at time zero and the continuation of the completed function. The displayed order identity is the result of that work.</p>
 </details>
-
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/II/paper.pdf#page=1">ATC II · the norm · pp. 1–2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=5">Guide · The trace and earlier inputs · p. 5</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/IV/paper.pdf#page=1">ATC IV · Theorem 1.1 · pp. 1–2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/IV/paper.tex#L488-L527">IV · Growth in the three degrees</a></p>
 </section>
 <section id="common">
 <div class="eyebrow">The forward direction · ATC VII</div>
 <h2>One solution for every prime</h2>
-<p>We have learned something about the functions made by the curve. But the function we were handed came from a different construction. We have to connect the two.</p>
+<p>A separate fit at each prime would be like training a fresh model on each validation example. We need one representation that works across primes. First let us see what a local observation looks like.</p>
 <p>The input is a unitary cuspidal automorphic representation π of GLₙ over a number field. For a first reading, think of a single global source of matrix data. At a good prime v, commuting averaging operators called Hecke operators tell us the eigenvalues of a matrix Bᵥ. Those eigenvalues specify a local factor of the L-function.</p>
 <p>For a concrete example, count points on y² = x³ − x modulo 5. Including the point at infinity gives eight, so the trace is 5 + 1 − 8 = −2.</p>
-<p>The corresponding modular form also has fifth Fourier coefficient −2. At 13 both calculations give 6. The key is that one form works at every good prime. A handful of checks cannot prove that.</p>
+<p>The corresponding modular form gives the same number, −2, as its fifth Fourier coefficient. At 13 both calculations give 6. These are the original point-counting values. In the unitary convention one divides by the square root of the prime, so the trace at 5 becomes −2/√5. Agreement at two primes is only a check.</p>
 <p class="refs"><a data-atlas-scene="match" href="../Langlands/#en/match">Compare the two calculations at 5 and 13</a></p>
-<p>Imagine fitting every local test with a separate parameter vector. Even zero error on each test says little about what happens if we tie the weights.</p>
+<p>Try a two-dimensional weight vector of length one. Each task has zero loss along its own line, so either task can be solved alone. Rotate one line. Can a single unit vector lie on both?</p>
 <figure class="lab angle" aria-labelledby="angle-title">
  <h3 id="angle-title">Can two zero-loss models be the same model?</h3>
  <p>Each task accepts any unit vector on its line. Loss is squared distance to the line. The black dot is a best shared choice.</p>
@@ -225,7 +252,7 @@
 <details><summary>Why is the minimum 1 − cos θ?</summary>
 <p>Write u and v for unit directions along the two lines with angle θ between 0° and 90°. For a unit vector w the loss sum is 2 − wᵀ(uuᵀ + vvᵀ)w. The largest eigenvalue of the matrix in parentheses is 1 + cos θ, attained along u + v. This gives the minimum, including the endpoints.</p>
 </details>
-<p>A homogeneous equation always has the useless zero solution. That is why the toy optimization requires unit length. The analogous demand in Paper VII is for one nonzero function f that works across primes.</p>
+<p>At 60° the separate losses are both zero, yet the best shared sum is ½. Removing the unit-length condition would let the zero vector pass every test. In Paper VII, the equations also admit a useless zero solution. The authors need one nonzero function f satisfying the equations simultaneously.</p>
 <div class="formula focus">∑<sub>i=1</sub><sup>n</sup> R<sub>i</sub>(z<sub>v</sub>) f = tr(B<sub>v</sub>) f.</div>
 <p>Here f has n input slots. The operator Rᵢ moves just slot i by one return zᵥ. Add the n results. The result has to equal the original f multiplied by the given trace. The same f is used even when v changes.</p>
 <h3>How the papers keep f from vanishing</h3>
@@ -237,7 +264,7 @@
 <div class="formula split"><span>∏<sub>i</sub>(I + uR<sub>i</sub>(z<sub>v</sub>)) f</span><span>= det(I + uB<sub>v</sub>) f.</span></div>
 <p>Fourier analysis on the symmetry group extracts a nonzero component. A divisibility argument on how often each irreducible type occurs across slots assembles a representation of dimension n. Rankin–Selberg positivity and the determinant condition give unitarity. A simple pole for the dual pair gives irreducibility.</p>
 </details>
-<h3 id="grand">Now the two functions agree</h3>
+<h3 id="grand">Does matching a trace identify the whole function?</h3>
 <p>What can one return miss? Take diagonal matrices A and B with entries (1, −1) and (i, −i). Both have trace zero, but their squares have traces 2 and −2. This changes the local L-factor. Put X = q⁻ˢ and compare the denominators.</p>
 <div class="formula split"><span>det(I − XA) = 1 − X²,</span><span>det(I − XB) = 1 + X².</span></div>
 <p>The common function f gives a candidate representation Vπ. The initial trace equations cover only some primes and only the first return. Paper VII bounds the missing power traces in mean square, then compares the explicit formulas to match the completed functions, including the factors at infinity.</p>
@@ -247,14 +274,14 @@
 </details>
 <p>The decisive statement of VII is that a single unitary representation Vπ on the curve gives the same completed function as the original automorphic input.</p>
 <div class="formula focus">Λ<sub>π</sub>(s) = Λ(V<sub>π</sub>, s).</div>
-<p>Read the argument backwards from a zero s of the original function. By VII it is a zero of the curve’s function. By IV it must occur in H¹. By the norm calculation in II its real part is ½.</p>
+<div class="why-step" role="note"><strong>Follow a zero backwards</strong><p>Start with a zero s of the target Λπ. By VII it is a zero of the curve’s function. By IV its positive order forces a mode in H¹. By II that mode has real growth exponent ½. Each step concerns the same s.</p></div>
 <p>This is the route the preprints propose for completed standard L-functions of unitary cuspidal automorphic representations over number fields. They also treat the completed Rankin–Selberg functions of pairs. The reverse correspondence comes next.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=9">Construction in the series guide · p. 9</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VII/paper.pdf#page=11">VII · Theorem 2.1 · p. 11</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VII/paper.pdf#page=2">VII · Theorem 1.3 · p. 2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=8">Guide · Scope of Grand RH · p. 8</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VII/paper.tex#L2036-L2138">VII · §6 · comparing the functions (source)</a></p>
 </section>
 <section id="reciprocity">
 <div class="eyebrow">Langlands reciprocity · ATC VIII</div>
 <h2>Does every representation come from somewhere?</h2>
-<p>Think of an encoder. You have shown how to encode every example. Is every allowed code the encoding of an example? If so, can two genuinely different examples have the same code? This inverse question is stronger than checking that the code preserved one prediction.</p>
+<p>For the zero argument we started with π and found a representation on the curve. Now start at the other end. Given a code, does any input encode to it? If one does, is it unique up to equivalence? This is the extra question in the reciprocity theorem.</p>
 <p>Paper VIII formulates the parameter as Pπ = Vπ∨. Taking the dual aligns two conventions for the direction of Frobenius at a prime. It identifies the local parameters even at ramified places and proves a bijection up to isomorphism.</p>
 <div class="correspondence"><div><b>π</b><span>Unitary cuspidal representations of GLₙ over F</span></div><strong>↔</strong><div><b>P<sub>π</sub></b><span>Irreducible continuous unitary representations of Z_F of dimension n</span></div></div>
 <p>There is a striking test for a proposed match. Pair a candidate P with Pπ. The pole order at 1 counts the independent linear maps that respect all the symmetries.</p>
@@ -268,8 +295,8 @@
 <section id="takeaway">
 <div class="eyebrow">Back to machine learning</div>
 <h2>What could a loss curve tell us about a model?</h2>
-<p>Suppose you know the best loss on each of a thousand tasks. The two-line experiment shows why that still might not identify the best shared model. Independent minima forget which outputs came from the same weights.</p>
-<p>There is a precise inverse question we can solve on a finite batch. Fix the architecture and budget. Let P be the set of all prediction tables that one set of weights can produce across the batch. Give each example a soft target, collect them in a table q, and call the infimum of mean cross-entropy F(q).</p>
+<p>Recall the two lines. At 0° and 60° the best losses on the separate tasks are identical. Their shared optima differ. What if, instead of two losses, we could ask for the best loss on every possible set of targets for one fixed batch?</p>
+<p>Fix a batch, an architecture and a budget. Let P collect the prediction tables that one set of weights can produce across the batch. Here q denotes a table of target probabilities, one row per example. Write F(q) for the infimum of mean cross-entropy over P.</p>
 <div class="formula split"><span>F(q) − H̄(q) =</span><span>inf<sub>p ∈ P</sub> avg<sub>i</sub> KL(q<sub>i</sub> ‖ p<sub>i</sub>).</span></div>
 <p>Subtract the mean target entropy H̄. The remainder is the smallest achievable average KL divergence. For a nonempty closed set P, it is zero exactly when q is achievable. Vary q over all target tables and the zero set recovers P. If P is not closed, the same test detects its closure.</p>
 <details><summary>Why closure, and what does this leave unsolved?</summary>

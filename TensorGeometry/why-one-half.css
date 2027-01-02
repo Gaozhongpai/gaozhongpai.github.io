@@ -264,3 +264,103 @@
  .essay .trilogy a{padding:7px 4px;flex:1 1 30%;text-wrap:balance}
  .essay .trilogy a:nth-child(2){flex-basis:40%}
 }
+
+/* Reading aids shared by the constraint and reciprocity essays. */
+#outline .stage {
+ display:block;
+ margin:14px 0 4px;
+ color:#44616d;
+ font:680 11px/1.4 var(--sans);
+ letter-spacing:.045em;
+ text-transform:uppercase;
+}
+#outline:has(.stage) a { padding-block:5px; }
+#outline:has(.stage) a[href="#symbol-decoder"] {
+ background:#e1f2ee;
+ color:#095953;
+ border-radius:6px;
+ margin:5px 0;
+ font-weight:620;
+}
+.reader-path {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin:25px 0;
+}
+.essay .reader-path a {
+ display:grid;
+ align-content:start;
+ gap:4px;
+ padding:13px 15px;
+ background:#f6fbfa;
+ border:1px solid #ccdedc;
+ border-top:3px solid var(--accent);
+ border-radius:10px;
+ color:#294856;
+ font:475 15px/1.5 var(--sans);
+ text-decoration:none;
+ --accent:#09645c;
+}
+.essay .reader-path a:nth-child(2) { --accent:#155687; }
+.essay .reader-path a:nth-child(3) { --accent:#94390f; }
+.essay .reader-path a:nth-child(4) { --accent:#173a4b; }
+.essay .reader-path a:is(:hover,:focus-visible) { background:#e6f4ef; border-color:var(--accent); }
+.reader-path b { font-weight:670; color:var(--accent); }
+.essay .why-step {
+ margin:22px 0;
+ border-left:3px solid #0b736c;
+ background:#edf7f4;
+ color:#193f4b;
+ padding:15px 18px;
+ font:475 16px/1.6 var(--sans);
+ border-radius:0 9px 9px 0;
+}
+.essay .why-step strong { color:#075953; }
+.essay .why-step p { margin:5px 0 0; }
+.essay .notation { scroll-margin-top:70px; }
+.notation .symbol-table {
+ border-collapse:separate;
+ border-spacing:0;
+ border-radius:10px;
+ overflow:hidden;
+ margin:4px 0 0;
+ font:475 15px/1.55 var(--sans);
+}
+.notation .symbol-table :is(th,td) {
+ text-align:left;
+ vertical-align:middle;
+ padding:11px 14px;
+ border-bottom:1px solid #c8dedb;
+}
+.notation .symbol-table thead th { background:#154451; color:#f6fffe; }
+.notation .symbol-table tbody th {
+ width:24%;
+ background:#e1f2ee;
+ color:#095953;
+ font:600 17px/1.4 var(--math);
+}
+.notation .symbol-table td { background:#f9fcfb; color:#193949; }
+.fit-compare { display:grid; gap:5px; margin-top:12px; }
+.fit-compare>div {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:10px 14px;
+ border-radius:8px;
+ background:#ecf3f8;
+ color:#214957;
+}
+.fit-compare>div+div { background:#e1f2ee; color:#095953; }
+.fit-compare b { font-size:18px; white-space:nowrap; }
+@media(max-width:600px) {
+ .reader-path { grid-template-columns:1fr; gap:6px; }
+ .essay .reader-path a { padding:9px 12px; font-size:14px; gap:1px; border-width:1px 1px 1px 3px; border-color:#ccdedc #ccdedc #ccdedc var(--accent); }
+ .essay .why-step { padding:12px; font-size:15px; }
+ .notation .symbol-table { font-size:14px; }
+ .notation .symbol-table :is(th,td) { padding:8px; }
+ .notation .symbol-table tbody th { font-size:15px; width:30%; }
+ .fit-compare>div { font-size:14px; padding:9px; }
+}
+.essay .lab .fit-explanation { margin:12px 0; font-size:15px; color:#274858; }

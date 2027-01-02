@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffefa">
-
 <title>Can we fix one prediction without changing another? · Tensor Geometry for Machine Learning</title>
 <meta name="description" content="Freeze one prediction and change another. Follow the feasibility test through integer weights, arithmetic intersections and time on the arithmetic tensor curve.">
 <link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/from-constraints.html">
@@ -20,14 +19,14 @@
 <link rel="stylesheet" href="./reading.css?rev=32">
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
-<link rel="stylesheet" href="./why-one-half.css?v=3">
+<link rel="stylesheet" href="./why-one-half.css?v=4">
 <link rel="stylesheet" href="./from-constraints.css?v=1">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=7"></script>
+<script defer src="./why-one-half-zh.js?v=25"></script>
 <script defer src="../language.js"></script>
-<script defer src="./why-one-half.js?v=4"></script>
+<script defer src="./why-one-half.js?v=5"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -49,13 +48,19 @@
 <aside aria-label="On this page">
 <nav id="outline" aria-label="Sections">
 <p>Reading guide</p>
+<span class="stage">I · Fitting the data</span>
 <a href="#constraints">One protected prediction</a>
-<a href="#fit">Exact fit and noise</a>
-<a href="#integer">Integer weights</a>
-<a href="#places">Local tests and ATG</a>
-<a href="#collision">SAC and overlap</a>
-<a href="#time">ATC and time</a>
-<a href="#measure">Why squared length?</a>
+<a href="#symbol-decoder">Symbol decoder</a>
+<a href="#fit">Fit and noise</a>
+<a href="#integer">Integer steps</a>
+<span class="stage">II · Local constraints</span>
+<a href="#places">Prime tests</a>
+<a href="#price">ATG · Local prices</a>
+<a href="#collision">SAC · Overlap</a>
+<span class="stage">III · Geometry and time</span>
+<a href="#time">ATC · Positions</a>
+<a href="#returns">Prime return times</a>
+<a href="#measure">From rank to length</a>
 </nav>
 </aside>
 <article class="essay">
@@ -67,18 +72,32 @@
 <section id="constraints">
 <div class="eyebrow">Part II · From a classifier to the arithmetic tensor curve</div>
 <h1>Can we fix one prediction without changing another?</h1>
-<p class="standfirst">Your classifier gets a handwritten 2 right and a 7 wrong. You want to update the head, with one hard constraint. The score for the 2 must stay exactly where it is.</p>
-<p>In Part I we minimized a loss. Here we first ask whether a solution exists. Freeze the encoder. List every update that leaves the 2 alone. Then look at what those updates can do to the 7. We will use this same test to understand how the arithmetic tensor curve distinguishes two positions.</p>
-<table class="concept-key">
-<caption>Four questions, one model</caption>
-<thead><tr><th scope="col">Question about the model</th><th scope="col">Mathematical idea</th></tr></thead>
-<tbody>
-<tr><td>Can one set of weights fit both targets?</td><td><a href="#fit">Feasibility</a></td></tr>
-<tr><td>Which errors can no update remove?</td><td><a href="#integer">Obstruction</a></td></tr>
-<tr><td>How much do two constraints overlap?</td><td><a href="#collision">SAC · Intersections</a></td></tr>
-<tr><td>Can the allowed updates distinguish two inputs?</td><td><a href="#time">ATC · Positions and time</a></td></tr>
-</tbody></table>
+<p class="standfirst">You fine-tune a digit classifier to fix a mistake on a 7. Can you guarantee that its score on a 2 will stay exactly the same?</p>
+<p>Freeze the encoder. Instead of picking a learning rate, first list the updates that leave the 2 alone. If none can move the 7 far enough, a better optimizer cannot help.</p>
+<p>Then turn the question around. If every update that protects the 2 also leaves the 7 unchanged, can this model tell the images apart? This is our way into the arithmetic tensor curve. The authors use what a family of functions can distinguish to describe positions on a curve.</p>
+<nav class="reader-path" aria-label="Four questions about one model">
+<a href="#fit"><b>1 · Fit</b><span>Which update corrects the 7?</span></a>
+<a href="#places"><b>2 · ATG</b><span>Which prime detects a missing step?</span></a>
+<a href="#collision"><b>3 · SAC</b><span>How much freedom survives two constraints?</span></a>
+<a href="#time"><b>4 · ATC</b><span>Can evaluations tell two positions apart?</span></a>
+</nav>
 <p class="provenance">This guide follows OpenAI’s preprints. Their scalar calculation uses the earlier result on Dedekind zeta functions. The two-image model explains the questions. The arithmetic theorems require separate proofs. <a href="./one-more-bit.html">Read Part I</a> · <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/README.md#L3-L12">Verification note</a></p>
+<details class="notation" id="symbol-decoder">
+<summary>Symbol decoder</summary>
+<table class="symbol-table">
+<thead><tr><th scope="col">Symbol</th><th scope="col">How to read it here</th></tr></thead>
+<tbody>
+<tr><th scope="row">z, m</th><td>The two feature coordinates are 0 and m. The image labels are 2 and 7.</td></tr>
+<tr><th scope="row">a, b</th><td>The head predicts a + bz. Changing a moves both scores. Changing b leaves the first fixed.</td></tr>
+<tr><th scope="row">δ, Γ</th><td>δ perturbs a feature after fitting. Γ is the extra mean loss from using one head on the clean pair.</td></tr>
+<tr><th scope="row">d</th><td>Requested score difference. With integer weights it must be a multiple of m.</td></tr>
+<tr><th scope="row">p, |m|<sub>p</sub></th><td>A prime and a distance. Each extra factor p in m divides the distance by p.</td></tr>
+<tr><th scope="row">H¹</th><td>In the integer example, the remainder of the score gap records the obstruction to an exact fit.</td></tr>
+<tr><th scope="row">H, P<sub>p,1</sub></th><td>The geometric price and a local arithmetic price at prime p and scale 1.</td></tr>
+<tr><th scope="row">q, log q</th><td>At a finite prime, q is the size of the residue field. One orbit takes time log q.</td></tr>
+<tr><th scope="row">x, U<sub>x</sub></th><td>A time shift and the operator that applies it. Part III follows how lengths change under this shift.</td></tr>
+</tbody></table>
+</details>
 </section>
 <section id="fit">
 <div class="eyebrow">The optimization problem</div>
@@ -88,9 +107,10 @@
 <div class="formula focus split"><span>min<sub>a,b</sub> (a + bm − 1)²</span><span>subject to a = 0.</span></div>
 <p>Changing the intercept a would move the 2, so only the slope b is free. A unit increase in b changes the score of the 7 by m. If m is positive, choose b = 1/m. If m is zero, every allowed update leaves both predictions unchanged. The best squared error on the 7 is then 1.</p>
 <h3>What if we can compromise on both images?</h3>
-<p>Now release the first constraint and minimize the mean squared error on both images. When the features coincide, the best shared score is ½ and the mean loss is ¼. Separate heads could each fit their own image, so the extra loss from sharing, Γ, is also ¼. The panel uses this joint objective.</p>
+<p>Release the lock and minimize the mean squared error on both images. At m = 0 both scores must be identical. The best compromise is ½ for each, giving mean loss ¼. Two separate heads could fit perfectly, so the cost of sharing Γ is also ¼.</p>
+<p>Choose m = 0. The diagram shows the best compromise. The two rows below compare it with the best head that protects the 2. Now switch to m = 0.001 and perturb the input.</p>
 <figure class="lab linear" aria-labelledby="head-title">
- <h3 id="head-title">Fit the two clean examples</h3>
+<h3 id="head-title">Fit both images, then test stability</h3>
  <div class="switches controls-live" role="group" aria-label="Feature gap m">
   <button type="button" data-gap="0">m = 0</button><button type="button" data-gap="0.001" aria-pressed="true">m = 0.001</button><button type="button" data-gap="1">m = 1</button><button type="button" data-gap="6">m = 6</button><button type="button" data-gap="12">m = 12</button>
  </div>
@@ -105,7 +125,11 @@
   <div class="pred-col"><span>Score</span><b id="first-score">0</b><b id="last-score">1</b></div>
   <div class="pred-col"><span>Target</span><b>0</b><b>1</b></div>
  </div>
- <div class="cost"><span>Minimum loss on clean inputs</span><b id="gamma">Γ = 0</b></div>
+ <div class="fit-compare" aria-live="polite">
+ <div><span>Lock the 2 · squared error on the 7</span><b id="locked-error">0</b></div>
+ <div><span>Allow both scores to move · mean squared error</span><b id="gamma">Γ = 0</b></div>
+ </div>
+ <p class="fit-explanation" id="fit-explanation"></p>
  <div class="noise-test">
   <h3>Now perturb the 2</h3>
   <p>Fit a head for each gap m. Then freeze its weights and shift the feature of the 2 from zero to δ. Compare m = 0.001 and m = 1 at the same δ.</p>
@@ -136,8 +160,8 @@
 <section id="integer">
 <div class="eyebrow">A constraint on the weights</div>
 <h2>Which corrections can the head actually make?</h2>
-<p>Lock the score of the 2 at zero again. Suppose the slope can now move only in integer steps. This is an exact integer model with no clipping or learned scale. It isolates one issue that arises with discrete parameters.</p>
-<p>Suppose we want a score gap of 6. At m = 6, slope 1 works. At m = 12, even the first positive step is too large. Training longer cannot make a half step available. We use d for the requested score gap. It measures a change in the target, while m still measures a distance in feature space.</p>
+<p>Lock the score of the 2 at zero again. Now only integer slopes are available. This toy model has no learned scale or clipping. We also let the requested score for the 7 vary. Call it d. Until now d was 1.</p>
+<p>Set d = 6. If m = 6, slope 1 works. If m = 12, the required slope is ½. No number of training steps can make that slope an integer. Keep m at 12 and try changing d to 12.</p>
 <figure class="lab lock-lab" aria-labelledby="edit-title">
 <h3 id="edit-title">Keep the 2 at zero. Move only the 7.</h3>
 <div class="control-line"><span>Feature gap m</span>
@@ -169,7 +193,7 @@
 <section id="places">
 <div class="eyebrow">Local feasibility · ATG</div>
 <h2>Which prime catches the error?</h2>
-<p>Keep m = 12 and d = 6. A quick check modulo 2 sees no problem. So does a check modulo 3. But 12 is divisible by 4 and 6 is not. The missing factor of 2 is enough to rule out the update.</p>
+<p>Return to m = 12 and d = 6. The equation 12b = 6 is impossible over the integers. Can a test that sees only part of these numbers detect the problem? Modulo 2 both sides are zero. Modulo 3 they are still zero. Modulo 4 the left side is always zero and the right side is 2.</p>
 <p>Compare the rows (1, 0) and (1, m) of the prediction matrix Aₘ. Whenever the rows agree modulo a prime power, the two outputs must also agree at that precision. This gives us a local test without knowing the weights.</p>
 <h3 id="padic">How can 12 be closer to zero than 6?</h3>
 <p>Imagine reading the binary features from the right. The number 6 ends in 110 and 12 ends in 1100. Compare each with zero, written as a string of zeros. The 6 matches one trailing bit. The 12 matches two. This is exactly what the tests modulo 2 and 4 detected.</p>
@@ -200,7 +224,7 @@
 <p>For our classifier the rule is exact at each prime. A requested gap d passes the test at p precisely when its p-adic size is at most that of m. Indeed d = mb would multiply the input distance by the p-adic size of an integer b, which is at most one. Conversely, the inequality says that d contains every factor of p required by m. Passing at all primes is equivalent to m dividing d.</p>
 <h3 id="price">What can a spectral point tell us?</h3>
 <p>A spectral point assigns a number to a tensor. That number cannot increase under local linear processing and multiplies when we take tensor products. For two sites a unit apart, the matrix rank gives such a score. Taking its log gives a price we can add across copies.</p>
-<p>At m = 6 and m = 12 the rank is two, so both matrices cost log 2. Arithmetic tensor geometry (ATG) refines this measurement. At a prime it can also detect how close two independent rows are.</p>
+<p>Rank gives the same answer for m = 6 and m = 12. Both matrices have rank 2. The test modulo 4 can distinguish them. Arithmetic tensor geometry (ATG) also sees this difference through a local price.</p>
 <details><summary>How do these distances enter a tensor price?</summary>
 <p>Subtract the first row from the second. The resulting diagonal matrix has entries 1 and m. Ordinary rank gives both directions weight one. At a prime p and unit scale, the arithmetic price gives them weights 1 and |m|ₚ, then takes the log of their sum.</p>
 <div class="formula split"><span>H(A<sub>m</sub>) = log 2,</span><span>P<sub>p,1</sub>(A<sub>m</sub>) = log(1 + |m|<sub>p</sub>).</span></div>
@@ -208,6 +232,7 @@
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf#page=1">Adelic comparison · matrix comparison at a prime · p. 1</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/paper.pdf#page=3">Adelic comparison · why the diagonal form works · p. 3</a></p>
 <div class="local-price"><span>Local price at unit scale</span><b id="place-value"></b></div>
 </details>
+<div class="why-step" role="note"><strong>What the price leaves out</strong><p>Keep m = 12. Changing the target d from 6 to 12 makes an exact integer fit possible. The matrix and its local price have not changed. Feasibility also depends on what we ask the model to do.</p></div>
 <h3>Can local tests work together for tensors?</h3>
 <p>In our example a single integer ties all the tests together. The factor of 4 seen at 2 and the factor of 3 seen at 3 account for the whole gap of 12. Written as distances, this gives the product formula for 12.</p>
 <div class="formula">|12|<sub>∞</sub> · |12|<sub>2</sub> · |12|<sub>3</sub> = 12 × ¼ × ⅓ = 1.</div>
@@ -229,7 +254,7 @@
 <section id="collision">
 <div class="eyebrow">Synthetic arithmetic cohomology · SAC</div>
 <h2>The loss is zero. What did the constraints remove?</h2>
-<p>The next plot fixes the target at (0, 12), independently of the earlier slider. Both m = 6 and m = 12 now allow a perfect integer fit. In either case the prediction matrix has rank two over the rationals. Imagine a third request arriving tomorrow. An update of 6 points on the 7 is possible in one model and impossible in the other. Today's loss has hidden that difference.</p>
+<p>Set a new target of (0, 12) for this experiment. At m = 6 we can use slope 2. At m = 12 we can use slope 1. Both heads now have zero loss. Tomorrow we want to raise the score of the 7 from 12 to 18 without changing the 2. Which head can do it?</p>
 <p>Draw every attainable pair of integer scores in the plane. Along each vertical line, the allowed points are m units apart. The larger the gap, the fewer choices remain. The area of a repeating cell is m. For this lattice with the usual Euclidean metric, its arithmetic degree is −log m.</p>
 <figure class="lab lattice-lab" aria-labelledby="lattice-title">
 <h3 id="lattice-title">Same fit, different room to move</h3>
@@ -245,6 +270,7 @@
 <p>Raising the intercept by one moves the score pair by (1, 1). Raising the slope by one moves it by (0, m). These two vectors generate the output lattice. Their determinant is m. Thus the lattice has index m in the integer plane. Its degree drops by log 2 when m doubles. ATC I opens with the related row lattice generated by (1, 0) and (1, p). Both examples use the same determinant calculation.</p>
 </details>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=3">ATC I · why degree sees more than rank · p. 3</a></p>
+<p>At m = 6 we increase the slope by one. At m = 12 the required change is half a step. The loss at today’s target was identical, but the sets of reachable predictions differ.</p>
 <h3>From a trained head to all allowed updates</h3>
 <p>Start from a head that already works. To preserve its score on the 2, any update must output zero there. Call the map that reads a proposed update on the 2 an evaluation map. The set of updates that give zero is its kernel. This is the mathematical version of freezing one prediction without freezing the weights.</p>
 <p>For an update Δf(z) = Δa + Δbz, the first condition leaves all updates with Δa = 0. Evaluate them on the 7. Over the integers the possible changes form mℤ. Modulo a prime dividing m, every one of these changes vanishes. In that setting the second condition has already been enforced by the first.</p>
@@ -259,7 +285,7 @@
 <div class="formula focus split"><span>Δf(z) = Δc z(z − m)</span><span>⇔</span><span>(Δa, Δb, Δc) = Δc(0, −m, 1).</span></div>
 <p>To see why, write the update as Δa + Δb z + Δc z². The first image forces Δa = 0. The second forces Δb = −m Δc. With integer weights the shortest nonzero step has length √(1 + m²) in coefficient space. Doubling m from 6 to 12 keeps one free direction but makes that step almost twice as long.</p>
 <p>This is a second lattice. The plot showed reachable outputs. We are now measuring the updates that keep both outputs fixed. This common kernel has rank one and Euclidean arithmetic degree −½ log(1 + m²), the negative log of the step length. The rank counts directions. The degree also sees their spacing.</p>
-<h3>What SAC builds</h3>
+<h3>How does synthetic arithmetic cohomology use this idea?</h3>
 <p>In the example we had an input line before we defined the classifier. The authors face a harder problem. They want to use intersections even when the desired arithmetic surface is not available to start with. They build the objects needed to make the calculation, including spaces of sections and maps that evaluate them. This is the sense of “synthetic” here.</p>
 <p>Think of a section as one candidate function whose readings must agree with one another. Requiring it to vanish at a position plays the role of preserving an old prediction. SAC can impose many conditions with different strengths. Its Riemann–Roch formula relates the size of the resulting spaces to how those conditions interact.</p>
 <p>This is why the calculation in ATC I asks for both the rank and the arithmetic degree of a common kernel. Two sets of constraints can leave just as many directions free, yet allow different amounts of movement at a given cost.</p>
@@ -267,7 +293,7 @@
 </section>
 <section id="time">
 <div class="eyebrow">The arithmetic tensor curve · ATC</div>
-<h2>Can we recover the inputs from what the model can do?</h2>
+<h2>Can we tell two inputs apart without seeing them?</h2>
 <p>Hide the two images and their coordinates. Give me only a way to try updates that leave the first score fixed. If even one changes the second score, I know the two inputs are distinguishable. If none does, I have learned a limit of this family of tests. A weak model can confuse different images.</p>
 <p>That reversal is the key step in reading ATC I. We started with inputs and asked which functions fit. Now start with sections and their possible evaluations. Use the evaluations to describe positions and to test when positions agree. In the paper, one first imposes vanishing near a position, then tests the remaining sections near another. At the same position the second, weaker test gives zero. At distinct generic positions it can still have positive rank.</p>
 <div class="direction-map">
@@ -278,7 +304,7 @@
 <details><summary>What extra structure makes this a curve?</summary>
 <p>The construction uses coordinate rings from commuting operators and simultaneous evaluations of tuples. It packages positions over varying test objects into a presheaf Y. A compact group K acts on Y and commutes with time translation. The curve over the rationals is the quotient stack [K ∖ Y], retaining both the objects and the symmetries between them. The classroom test for two inputs only motivates one of these steps.</p></details>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=1">Guide · The time flow · p. 1</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=2">Guide · How positions arise · p. 2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=6">Guide · Local symmetries and periods · p. 6</a></p>
-<h3>Why does a prime have a period?</h3>
+<h3 id="returns">Why does a prime have a period?</h3>
 <p>Think of a sequence indexed by positive integers. Multiplying by 2 sends 2 to 4, then 8, then 16. The steps look uneven. Take the log of the index and each step is exactly log 2. The factor for p in an Euler product uses the same spacing for successive powers of p.</p>
 <details id="euler"><summary>First encounter with L-functions? Start with ζ.</summary>
 <p>For real s greater than one, form the product below. Expanding each factor as a geometric series lets us choose a power of each prime. Every positive integer has a unique prime factorization, so each integer appears once.</p>
@@ -333,7 +359,7 @@
 <p>Imagine two short, disjoint windows in a sequence. Freeze the output on the first and then on the second. Moving the second window changes no sample count. But a recurrent rule might already tie the second window to the first. Counting samples alone misses that dependence.</p>
 <p>ATC I imposes vanishing conditions on time intervals. In the regime where interpolation works, the rank removed by two disjoint intervals adds up. But when their separation is log p the two evaluations are related at p by Frobenius, the p-th power map in characteristic p. This can change the arithmetic degree of their common kernel even though the remaining rank is unchanged.</p>
 <p>This is an analogy with the digits. In the classifier the inputs coincide modulo 4. On the curve a time shift relates evaluations by a power map. The mechanisms differ, but both show why counting independent constraints can miss local overlap.</p>
-<p>There are two ways to describe the interaction between windows. One sums contributions at prime powers. The other sums over frequencies from zeta zeros. The explicit formula from Part I relates these descriptions, including the terms at the ordinary absolute value and the poles. This is how prime return times enter a formula written in terms of zeros.</p>
+<p>The prime clock gives one description of the interaction. A second description uses the frequencies from zeta zeros. As in Part I, an explicit formula relates the two, with additional terms from infinity and poles. At this stage the scalar calculation already uses the earlier RH result.</p>
 <details><summary>Where does a spectrum appear in the cost?</summary>
 <p>In the scalar case let P(x) give the strength of the vanishing condition at time x. Start with normalized rank w. With compact support, bounded variation, nonnegative P and w greater than its total mass μ, interpolation leaves rank w − μ. ATC I, Proposition 8.9 uses SAC I, Theorem 27.1 for the trivial group to compute the negative normalized degree h of the generic kernel.</p>
 <div class="formula split"><span>μ = ∫ P(x) dx,</span><span>ν = ∫ e<sup>x</sup>P(x) dx,</span></div>
@@ -342,6 +368,7 @@
 <p>Moving just one window can change its own squared response and ν as well. To isolate the interaction in the frequency sum, subtract the two single-window contributions. What remains in that sum is the cross term.</p>
 </details>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=3">ATC I · moving an interval · pp. 3–4</a></p>
+<div class="why-step" role="note"><strong>Two different moves</strong><p>Move one window to test how much the constraints overlap. Move both by the same amount to test how the measurement itself scales. It is the second experiment that leads to ½.</p></div>
 <h3>Moving both windows together</h3>
 <p>So far we changed the separation. Now preserve the separation and move everything forward by x. Under the pullback convention in the papers, rank stays fixed and degree scales by e to the power x. At a shift of log 4, for example, the size of the space measured by rank stays the same while its degree is multiplied by four.</p>
 <p>Why talk about length? The sum over frequencies has the form of a squared length. The full cost includes another term involving the remaining rank. Only the frequency sum suggests a squared length. If a squared length scales by four, the vector doubles in length. Can the authors build a space in which this actually happens?</p>
