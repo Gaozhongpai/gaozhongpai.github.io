@@ -84,7 +84,7 @@
     noiseTest();
   }
   // With the first score fixed at zero the feasible edits are precisely m times an integer.
-  let target = 6, lag = 2;
+  let target = 6;
   const fmt = n => String(Number(n.toFixed(4)));
   function integerEdit() {
     const lower = Math.floor(target / m), upper = Math.ceil(target / m);
@@ -195,22 +195,6 @@
       '。阴影是一个基本单元，按分数坐标计算，面积为 ' + m + '。'));
   }
 
-  function clock() {
-    mark('lag',lag);
-    const x = 54 + 114.5 * Math.log(lag);
-    $('time-mark').setAttribute('d','M' + x + ' 37V69M' + x + ' 90V112');
-    const match = {
-      2:say('The first return of 2. On the row for 3, the first return is still ahead.',
-        '2 第一次返回。看下面一行，3 还没到第一次返回的时间。'),
-      3:say('The first return of 3 lies between the first two returns of 2.',
-        '3 第一次返回，落在 2 的第一次和第二次返回之间。'),
-      4:say('This is the second return of 2. A prime square contributes another visit to the same orbit.',
-        '这是 2 的第二次返回。素数的平方对应同一条轨道又走了一圈。'),
-      6:say('Neither row returns here. Although 6 = 2 × 3, it is not a power of a single prime.',
-        '两行都没有在这里返回。虽然 6 = 2 × 3，但 6 不是任何一个素数的幂。')
-    };
-    set('clock-reading', 'log ' + lag + ' ≈ ' + fmt(Math.log(lag)) + '. ' + match[lag]);
-  }
   function scoreTests() { integerEdit(); residues(); lattice(); }
 
   // At the optimal bisector project w onto each line to draw the residuals.
@@ -244,7 +228,7 @@
     if ($('atg-reader')) $('atg-reader').href = say('../ATG/', '../ATG/?lang=zh');
     if ($('hub-reader')) $('hub-reader').href = say('../#en', '../#zh');
     if ($('sigma')) energy();
-    if ($('noise')) { fit(); scoreTests(); clock(); }
+    if ($('noise')) { fit(); scoreTests(); }
     if ($('angle')) joint();
   }
   for (const [id, update] of [['sigma',energy], ['angle',joint]]) {
@@ -255,7 +239,6 @@
   $('noise')?.addEventListener('input', noiseTest);
   bind('gap', v => { gap = v; fit(); });
   bind('integer', v => { m = v; scoreTests(); });
-  bind('lag', v => { lag = v; clock(); });
   for (const id of ['target-gap','local-target']) {
     $(id)?.addEventListener('input', e => {
       target = Number(e.currentTarget.value);

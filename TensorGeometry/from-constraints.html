@@ -20,13 +20,14 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=4">
-<link rel="stylesheet" href="./from-constraints.css?v=1">
+<link rel="stylesheet" href="./from-constraints.css?v=2">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=25"></script>
+<script defer src="./why-one-half-zh.js?v=26"></script>
 <script defer src="../language.js"></script>
-<script defer src="./why-one-half.js?v=5"></script>
+<script defer src="./why-one-half.js?v=6"></script>
+<script defer src="./prime-orbits.js?v=1"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -60,6 +61,7 @@
 <span class="stage">III · Geometry and time</span>
 <a href="#time">ATC · Positions</a>
 <a href="#returns">Prime return times</a>
+<a href="#frobenius">From a lap to a trace</a>
 <a href="#measure">From rank to length</a>
 </nav>
 </aside>
@@ -305,7 +307,91 @@
 <p>The construction uses coordinate rings from commuting operators and simultaneous evaluations of tuples. It packages positions over varying test objects into a presheaf Y. A compact group K acts on Y and commutes with time translation. The curve over the rationals is the quotient stack [K ∖ Y], retaining both the objects and the symmetries between them. The classroom test for two inputs only motivates one of these steps.</p></details>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=1">Guide · The time flow · p. 1</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=2">Guide · How positions arise · p. 2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=6">Guide · Local symmetries and periods · p. 6</a></p>
 <h3 id="returns">Why does a prime have a period?</h3>
-<p>Think of a sequence indexed by positive integers. Multiplying by 2 sends 2 to 4, then 8, then 16. The steps look uneven. Take the log of the index and each step is exactly log 2. The factor for p in an Euler product uses the same spacing for successive powers of p.</p>
+<p>Imagine a recurrent model that updates its hidden state whenever a signal arrives. For the prime 2, signals arrive at 2, 4, 8, 16 and 32. The gaps keep growing. Set the clock to x = log N. Now these arrivals are equally spaced.</p>
+<div class="formula focus split"><span>N = p<sup>k</sup></span><span>⇒ x = k log p.</span></div>
+<p>Take a strip of length log p and join its ends. Every multiple of log p now lands on the same point. The top of each circle is the start. Watch the marker move clockwise. A full lap triggers one update to the feature vector below.</p>
+<p>Each tick shows a power N of the prime. Its position is log N. Drag the cursor or try log 2, then log 4. The marker for 2 returns to the top both times. Does its feature vector also point the same way? Then try log 6.</p>
+<figure class="lab orbit-lab" id="prime-orbits" aria-labelledby="clock-name">
+<div class="orbit-tools">
+ <h3 id="clock-name">One clock, three primes</h3>
+ <button id="orbit-play" type="button"><span aria-hidden="true">▶</span> <span id="play-label">Play loop</span></button>
+</div>
+<div class="orbit-stage">
+ <div class="orbit-row"><label for="orbit-time">1 · Prime powers on a log scale</label><b id="orbit-now">x ≈ 1.386</b></div>
+ <div class="orbit-timeline" id="orbit-timeline" aria-hidden="true">
+  <div class="orbit-track" data-track="2"><b>p = 2</b></div>
+  <div class="orbit-track" data-track="3"><b>p = 3</b></div>
+  <div class="orbit-track" data-track="5"><b>p = 5</b></div>
+  <i id="time-mark"></i>
+ </div>
+ <input type="range" min="0" max="3465736" step="1" value="1386294" id="orbit-time" aria-describedby="clock-reading">
+ <div class="orbit-stops" role="group" aria-label="Jump to a time">
+<button type="button" data-lag="2">log 2</button>
+<button type="button" data-lag="3">log 3</button>
+<button type="button" data-lag="4">log 4</button>
+<button type="button" data-lag="5">log 5</button>
+<button type="button" data-lag="6">log 6</button>
+<button type="button" data-lag="25">log 25</button>
+ </div>
+ <p id="clock-reading"></p>
+</div>
+<div class="orbit-stage">
+ <div class="orbit-row"><strong>2 · Closed orbits</strong><span>Choose a prime to follow</span></div>
+ <div class="orbit-rings" role="group" aria-label="Choose an orbit">
+  <button type="button" data-orbit="2" aria-pressed="true">
+   <b>p = 2</b><svg viewBox="0 0 120 116" aria-hidden="true"></svg>
+   <span class="lap-count"></span><small>log 2 ≈ 0.693</small>
+  </button>
+  <button type="button" data-orbit="3" aria-pressed="false">
+   <b>p = 3</b><svg viewBox="0 0 120 116" aria-hidden="true"></svg>
+   <span class="lap-count"></span><small>log 3 ≈ 1.099</small>
+  </button>
+  <button type="button" data-orbit="5" aria-pressed="false">
+   <b>p = 5</b><svg viewBox="0 0 120 116" aria-hidden="true"></svg>
+   <span class="lap-count"></span><small>log 5 ≈ 1.609</small>
+  </button>
+ </div>
+</div>
+<div class="orbit-stage feature-return">
+ <div class="orbit-row"><strong>3 · Feature at each return</strong><b id="orbit-model"></b></div>
+ <div class="orbit-inspect">
+ <svg class="orbit-vector" viewBox="-75 -75 150 150" role="img" aria-labelledby="feature-heading">
+  <title id="feature-heading">The dashed arrow starts on the horizontal axis. The solid arrow shows the feature after k returns.</title>
+  <circle r="54" fill="#fff" stroke="#aaccc9" stroke-dasharray="2 3"/>
+  <path d="M-63 0H63M0 -63V63" stroke="#b6cecf"/>
+  <path d="M0 0H54M46 -5L54 0L46 5" fill="none" stroke="#526f80" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="56" y="16" fill="#415a68" font-size="13" text-anchor="middle">h₀</text>
+  <path id="feature-path" fill="none" stroke="currentColor" stroke-width="2"/>
+  <g id="feature-arrow" fill="currentColor">
+   <path d="M0 0H46" stroke="currentColor" stroke-width="3.5"/><path d="M55 0L43 -6V6Z"/><circle r="3"/>
+  </g>
+ </svg>
+ <div class="orbit-numbers">
+  <span id="feature-rule"></span>
+  <b id="feature-state"></b>
+  <span id="orbit-trace"></span>
+  <span id="orbit-factor"></span>
+ </div>
+ </div>
+ <p id="feature-note"></p>
+</div>
+<figcaption>All three markers move at the same speed along circles whose circumferences are proportional to log p. The count k includes only complete laps. Each applies the same matrix Aₚ to the feature, starting at h₀ = (1, 0). For 2 and 3 we chose illustrative rotations. For 5 we use the normalized example below.</figcaption>
+</figure>
+<h3 id="frobenius">What comes back, and what changes?</h3>
+<p>Follow 2. After one lap the arrow points up. After two it points left. The position has returned twice, yet the state has changed twice. In a recurrent model we can write one update as a matrix Aₚ acting on a feature h.</p>
+<div class="formula split"><span>h<sub>k+1</sub> = A<sub>p</sub> h<sub>k</sub>,</span><span>h<sub>k</sub> = A<sub>p</sub><sup>k</sup> h<sub>0</sub>.</span></div>
+<p>The circles illustrate a theorem in the ATC preprints. Over the rationals, the orbit for p has period log p. At a finite place with residue field of size q the period is log q. The diagram shows only the timing. To compare the data at the end of a lap with the start, the construction also uses a symmetry.</p>
+<p>In arithmetic the relevant action on the algebraic closure of the residue field sends a to its q-th power. This is arithmetic Frobenius. The preprint uses a lift of this action to describe the first return. At a good prime a representation turns that return into a matrix Aₚ. The learned update above is an analogy.</p>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.tex#L524-L528">ATC · Orbit periods</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.tex#L607-L637">First returns and Frobenius</a></p>
+<h3>Why take a trace?</h3>
+<p>One arrow tells us what happened to one input. To summarize the update across all coordinates, start once along each coordinate axis. Measure the component that returns along its starting axis and add those numbers. That sum is the trace. Changing the basis leaves it unchanged.</p>
+<p>For the 90° rotation at 2, both original components vanish after one lap. The trace is 0. After two laps both axes reverse. The trace is −1 − 1 = −2. A return can have zero weight even when the vector changes.</p>
+<h3 id="local-factor">How does one matrix encode every lap?</h3>
+<p>Write u = p⁻ˢ. At a good prime the local L-factor collects the returns of one matrix. For the two-dimensional rotations in the experiment the determinant of Aₚ is 1, so the denominator has just three terms.</p>
+<div class="formula focus split"><span>L<sub>p</sub>(s) = 1 / det(I − uA<sub>p</sub>)</span><span>= 1 / (1 − tr(A<sub>p</sub>)u + u²).</span></div>
+<p>The first trace determines this quadratic because we already know the determinant. To read off the weight of each lap in any dimension, take the negative logarithmic derivative as in Part I. For these rotations the series converges when the real part of s is positive.</p>
+<div class="formula split"><span>−L′<sub>p</sub>(s) / L<sub>p</sub>(s)</span><span>= (log p) ∑<sub>k≥1</sub> tr(A<sub>p</sub><sup>k</sup>) e<sup>−s k log p</sup>.</span></div>
+<p>Read one term at a time. The exponent places it at time k log p. Its weight is log p times the trace of the k-th power. The clock tells us when a return occurs, while the matrix tells us what it contributes.</p>
 <details id="euler"><summary>First encounter with L-functions? Start with ζ.</summary>
 <p>For real s greater than one, form the product below. Expanding each factor as a geometric series lets us choose a power of each prime. Every positive integer has a unique prime factorization, so each integer appears once.</p>
 <div class="formula split"><span>ζ(s) = ∏<sub>p</sub> (1 − p<sup>−s</sup>)<sup>−1</sup></span><span>= ∑<sub>n≥1</sub> n<sup>−s</sup>.</span></div>
@@ -316,42 +402,18 @@
 <div class="formula split"><span>(log p) [e<sup>−s log p</sup> + e<sup>−2s log p</sup> + e<sup>−3s log p</sup> + ⋯].</span></div>
 <p>The terms occur at log p, 2 log p, 3 log p and so on. A logarithmic clock is natural here. Multiplication by p advances it by one period, log p.</p>
 </details>
-<figure class="lab clock" aria-labelledby="clock-name">
- <h3 id="clock-name">Two primes on one clock</h3>
- <svg viewBox="0 0 460 147" role="img" aria-label="The logarithms of 2, 4, 8 and 16 are equally spaced. The logarithms of 3, 9 and 27 have a different constant spacing.">
-  <path id="time-mark" d="" fill="none" stroke="#923408" stroke-width="2" stroke-dasharray="4 3"/>
-  <path d="M54 9V109M54 46H438M54 99H438" fill="none" stroke="#91abae" stroke-width="1.4"/>
-  <g text-anchor="middle" fill="#124e68">
-   <text x="22" y="51">p = 2</text>
-   <g stroke="#11607b" stroke-width="1.4"><path d="M54 46H371.46"/></g>
-   <g fill="#11607b"><circle cx="133.36" cy="46" r="5"/><circle cx="212.73" cy="46" r="5"/><circle cx="292.09" cy="46" r="5"/><circle cx="371.46" cy="46" r="5"/></g>
-   <text x="133.36" y="32">2</text><text x="212.73" y="32">4</text><text x="292.09" y="32">8</text><text x="371.46" y="32">16</text>
-  </g>
-  <g text-anchor="middle" fill="#a54120">
-   <text x="22" y="104">p = 3</text>
-   <path d="M54 99H431.37" stroke="#b45c37" stroke-width="1.4"/>
-   <path d="M179.79 92l7 7-7 7-7-7ZM305.58 92l7 7-7 7-7-7ZM431.37 92l7 7-7 7-7-7Z"/>
-   <text x="179.79" y="85">3</text><text x="305.58" y="85">9</text><text x="431.37" y="85">27</text>
-  </g>
-  <g text-anchor="middle" fill="#496775"><path d="M54 117H438M54 117v5M168.5 117v5M283 117v5M397.5 117v5" stroke="currentColor" fill="none"/>
-   <text x="54" y="140">0</text><text x="168.5" y="140">1</text><text x="283" y="140">2</text><text x="397.5" y="140">3</text><text x="437" y="140">x</text>
-  </g>
- </svg>
-<div class="switches" role="group" aria-label="Choose a time shift">
-<button type="button" data-lag="2" aria-pressed="true">log 2</button><button type="button" data-lag="3">log 3</button><button type="button" data-lag="4">log 4</button><button type="button" data-lag="6">log 6</button>
-</div>
-<figcaption id="clock-reading" aria-live="polite"></figcaption>
-</figure>
-<p>The equal spacing tells us what to look for. The substantive result in the ATC series is that a marked finite prime with residue field of size q has an orbit of period log q. Moving along the orbit carries data as well. Returning to the same position need not return a vector unchanged.</p>
-<details><summary>What comes back at log 5?</summary>
-<p>In the Langlands Atlas, the curve y² = x³ − x has seven solutions modulo 5. Add the point at infinity and the count is eight. Subtracting eight from 5 + 1 gives the trace −2.</p>
-<p>The return time is log 5. The trace in the point-counting convention is −2. To compare with the unitary matrix A below, divide the eigenvalues by √5. The normalized trace is −2/√5.</p>
+<h3>Counting points at 5</h3>
+<p>Select log 5 above. The elliptic curve y² = x³ − x has seven solutions modulo 5. With the point at infinity there are eight points. The trace is 5 + 1 − 8 = −2. Dividing by √5 gives the normalized trace −2/√5.</p>
+<p>We represent the two normalized eigenvalues by a rotation with cosine −1/√5. Now select log 25. The second trace is (−2/√5)² − 2 = −6/5. The same local factor accounts for both returns.</p>
 <p class="refs"><a data-atlas-scene="points" href="../Langlands/#en/points">Count the points mod 5</a><a data-atlas-scene="orbits" href="../Langlands/#en/orbits">Watch the return at log 5</a></p>
-</details>
 <details><summary>What does a representation of the motion group do?</summary>
 <p>For a number field F, write the motion group as Z_F = ℝ × K_F. The real coordinate tracks time. The compact group K_F keeps track of symmetries. A unitary coefficient V assigns a finite-dimensional unitary matrix to each motion, continuously and respecting composition. Read the same V on a return at each prime to obtain local matrices.</p>
 <p>At a good prime the local factor becomes det(I − q⁻ˢA)⁻¹. Its negative log derivative gives the k-th return the weight (log q) tr(Aᵏ). The identity follows by expanding the scalar factors for the eigenvalues, where the series converge.</p>
 </details>
+<div class="why-step" role="note"><strong>What Part III has to prove</strong>
+<p>We picked the rotations at 2 and 3 separately. The arithmetic problem asks for one representation that gives the required local data across primes. Then a trace formula has to connect these return times and weights to zeros.</p>
+<a href="./why-one-half.html#trace">From traces to zeros →</a> · <a href="./why-one-half.html#common">Why one solution matters →</a>
+</div>
 </section>
 <section id="measure">
 <div class="eyebrow">From constraints to a norm</div>
