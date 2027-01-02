@@ -145,10 +145,14 @@
 .essay :is(.operations,.prime-budget){margin:22px 0}
 .prime-budget :is(th,td){text-align:center;vertical-align:middle;padding:10px 5px}
 .prime-budget thead{background:#e8f4f2;color:#144f57}
-.prime-budget thead th:first-child{width:25%}
-.prime-budget thead th:last-child{width:44%}
+.prime-budget thead th:first-child{width:18%}
+.prime-budget thead th:nth-child(2){width:17%}
+.prime-budget.by-group thead th:nth-child(n){width:25%;overflow-wrap:anywhere}
+.prime-budget.by-group tfoot th{text-align:center;padding-left:0}
+.prime-budget.by-group tbody td{font-variant-numeric:tabular-nums}
+.prime-budget thead th:last-child{width:38%}
 .prime-budget thead span{display:block}
-.prime-budget :is(thead span,td:last-child){font:500 clamp(15px,2vw,19px)/1.45 var(--math);white-space:nowrap}
+.prime-budget :is(thead span,td:last-child){font:500 clamp(13px,2vw,19px)/1.45 var(--math);white-space:nowrap}
 .prime-budget tfoot{background:#eff8f5;color:#075e55}
 .prime-budget tfoot th{text-align:left;padding-left:12px}
 .prime-budget tfoot tr:first-child>*{border-top:1px solid #71aaa4}
@@ -457,3 +461,17 @@
 .dual-routes li span{display:block;margin-top:2px;font-size:14px;color:#426073}
 .dual-routes li :is(b,a){font-weight:620}
 @media(max-width:680px){.dual-routes{grid-template-columns:1fr}}
+
+/* Compare the same log budget across every positive degree. */
+#power-budget{scroll-margin-top:96px}
+.power-slider{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;color:#21495b;font:550 16px/1.4 var(--sans)}
+.power-slider b{color:#075954;font-variant-numeric:tabular-nums}
+.power-slider input{width:100%;min-width:0;grid-column:1/-1;height:42px;margin:0;accent-color:#086a66;cursor:pointer}
+.power-lab .dual-bar{margin:12px 0 0}
+.power-lab .dual-bar b{font-variant-numeric:tabular-nums}
+.power-strip{display:flex;gap:clamp(2px,.25vw,4px);margin:26px 1px 0}
+.power-strip i{flex:1;height:26px;background:#efd1bf;border-radius:2px}
+.power-strip i.fits{background:#08746b}
+.power-strip i.selected{outline:2px solid #0b2b3e;outline-offset:1px}
+.power-axis{display:flex;justify-content:space-between;margin:6px 0 13px;color:#435c6b;font:500 13px/1.4 var(--sans)}
+.power-lab .dual-outcome{min-height:80px}

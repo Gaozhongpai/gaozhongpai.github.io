@@ -705,6 +705,50 @@
   chartResize.observe($('prime-regression'));
   chartResize.observe($('zero-wave'));
 
+  // Section 2's one-power estimate, in natural logarithms.
+  const totalDegree = Number($('power-degree').max);
+  const logChoices = [0];
+  const degreeCells = [];
+  let choices = 1;
+  for (let k = 1; k <= totalDegree; k++) {
+    choices = choices * (totalDegree + 1 - k) / k;
+    logChoices.push(Math.log(choices));
+    const cell = document.createElement('i');
+    degreeCells.push(cell);
+    $('power-strip').append(cell);
+  }
+
+  function drawPowerBudget() {
+    const k = Number($('power-degree').value);
+    const gap = Number($('power-gap').value);
+    const funds = logChoices[k], need = k * gap;
+    set('gap-value', 'R = ' + gap.toFixed(2));
+    set('degree-value', 'k = ' + k);
+    set('power-funds-label', say('Budget', '可用预算') + ' · log binom(' + totalDegree + ', ' + k + ')');
+    set('power-need-label', say('Required', '至少需要') + ' · ' + k + ' × ' + gap);
+    const scale = Math.max(1, logChoices[totalDegree / 2], need);
+    comparisonBar('power-funds', funds, scale, funds.toFixed(2));
+    comparisonBar('power-need', need, scale, need.toFixed(2));
+    let last = 0;
+    degreeCells.forEach((cell, i) => {
+      const degree = i + 1;
+      const fits = logChoices[degree] >= degree * gap;
+      if (fits) last = degree;
+      cell.classList.toggle('fits', fits);
+      cell.classList.toggle('selected', degree === k);
+    });
+    const margin = Math.abs(funds - need).toFixed(2);
+    const prefix = 'k = ' + k + say('. ', '。');
+    set('power-verdict', prefix + (funds >= need ?
+      say('Passes this test with ' + margin + ' left.', '通过这项检验，预算还剩 ' + margin + '。') :
+      say('Ruled out. The shortfall is ' + margin + '.', '预算还差 ' + margin + '，已排除。')));
+    set('power-range', last === 0 ? say('No positive exponent passes.', '所有正幂次都被排除。') :
+      last === 1 ? say('Only k = 1 passes.', '只有 k = 1 通过。') :
+      say('Exponents 1 to ' + last + ' pass.', '从 1 到 ' + last + ' 次幂都通过。'));
+  }
+  $('power-degree').addEventListener('input', drawPowerBudget);
+  $('power-gap').addEventListener('input', drawPowerBudget);
+
   const updates = {code: () => { stop(); training(); labelRows(); splitRows(); grow(); },
     task:labelRows, unfold, combine:spectrum, access, source:priceTest, goal:priceTest, spacing:priceTest, example:predictionHeads, mod:factors, witness:compareRank};
   for (const key of Object.keys(state)) {
@@ -721,6 +765,7 @@
   }
   $('extra').addEventListener('input', grow);
   function render() {
+    drawPowerBudget();
     showCounts(); showWave(); compareRank(); compareExcess();
     $('samples').innerHTML = samples.map(s=>'<span>'+glyph(s)+'</span>').join('');
     $('pair-prob').innerHTML = [0,2].map((idx,i) =>
