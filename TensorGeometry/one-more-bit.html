@@ -21,11 +21,11 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=11">
+<link rel="stylesheet" href="./one-more-bit.css?v=12">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=15"></script>
+<script defer src="./why-one-half-zh.js?v=16"></script>
 <script defer src="../language.js"></script>
 <script defer src="./one-more-bit.js?v=11"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
@@ -466,15 +466,35 @@
 <p>Here Z is the remainder group. There are r₀ such groups. For each remainder z, let Pr(Z = z) be its frequency and n(z) the number of digits in that group. The loss weights each group by its frequency. The log rank gain gives each group equal weight before taking the log.</p>
 <div class="formula split"><span>L* = ∑<sub>z</sub> Pr(Z = z) Ent₂(D ∣ Z = z),</span><span>Δ = log₂ (∑<sub>z</sub> n(z) / r₀).</span></div>
 <p>Neither quantity always dominates. Split 90% of the probability equally between 2 and 5, with the rest evenly on 3 and 4. The loss is 0.9 bits. Give 2 and 5 only 5% each instead and the loss is 0.1 bits. The same three groups remain, so Δ never changes.</p></details>
-<p>Modulo 2, the red 2 and red 4 again share a group, along with their blue versions. At 3 a different pair merges. These collisions are constrained by a single integer. Counting prime factors with multiplicity gives</p>
+<h3 id="twelve">Where does 12 appear in the ATG formula?</h3>
+<p>Look at the six differences again. Two of them equal 2 (4 − 2 and 5 − 3), one equals 3 (5 − 2), and the rest equal 1. Their product is 12 = 2² × 3. Taking logs turns that product into a sum.</p>
 <div class="formula">2 log 2 + log 3 = log 12.</div>
-<p>In this identity and throughout the proof, log means the natural logarithm. We keep log₂ for quantities in bits.</p>
-<p>Replace 12 by a nonzero tensor T₀ with integer entries. Write H(T₀) for its geometric price and Bₚ(T₀) for its local price at prime p. The drop H(T₀) − Bₚ(T₀) is nonnegative. The product formula bounds all these drops together.</p>
-<div class="formula focus">∑<sub>p</sub> [H(T₀) − B<sub>p</sub>(T₀)] ≤ log ‖T₀‖₂.</div>
-<details><summary>Which price does a prime contribute?</summary>
-<p>For the particular H supplied by the ATG comparison theorem, Bₚ is the supremum over local functionals at p satisfying the theorem’s common bound for every nonzero tensor. For a nonzero integer N, the drop is exactly vₚ(N) log p. Here vₚ counts factors of p. This recovers the calculation for 12.</p></details>
-<p>Read the inequality as a budget. If one prime forces a large drop, less room remains for drops at other primes. To force a contradiction, find many primes that all demand a drop from the very same tensor, while keeping its entries small. Where could so many primes come from?</p>
-<p>The right side uses the Euclidean norm of all entries. Different primes can use different changes of basis, but they must all refer to the same T₀ and H. The determinant of the four digit labels illustrated this accounting for an integer. The tensor inequality requires the ATG theorem.</p>
+<p>Now treat 12 as a tensor with just one entry, T₀ = [12]. ATG assigns it a geometric price H(T₀) and a local price Bₚ(T₀) at each prime p. In this case you can find the difference between the two prices just by factoring 12. Each factor of p contributes log p.</p>
+<table class="prime-budget">
+<caption>The two sides of the product formula for T₀ = [12]</caption>
+<thead><tr><th scope="col">Prime p</th><th scope="col">Exponent in 12</th><th scope="col">Price drop<span>H(T₀) − Bₚ(T₀)</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">2</th><td>2</td><td>2 log 2</td></tr>
+<tr><th scope="row">3</th><td>1</td><td>log 3</td></tr>
+<tr><th scope="row">5</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">Other primes</th><td>0</td><td>0</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row" colspan="2">Left side · total drop</th><td>2 log 2 + log 3</td></tr>
+<tr><th scope="row" colspan="2">Right side · log ‖T₀‖₂</th><td>log 12</td></tr>
+</tfoot></table>
+<div class="formula split" id="scalar-sum"><span>∑<sub>p</sub> [H([12]) − B<sub>p</sub>([12])]</span> <span>= 2 log 2 + log 3</span> <span>= log ‖[12]‖₂.</span></div>
+<p>For T₀ = [12], the total drop equals the entire budget. The table uses natural logs. At p = 2, the 2 in 2 log 2 counts factors in 12. The probe’s loss of one bit per image comes from choosing between two equally likely digits using log₂.</p>
+<h3>What changes when the tensor has many entries?</h3>
+<p>Use the last two rows of the table as a guide. On the left, add the price drops over all primes. On the right, square all the entries, add them and take the square root to get ‖T₀‖₂. Then take its log. For a general nonzero tensor with integer entries, the ATG theorem gives an upper bound on the sum.</p>
+<div class="formula focus split"><span>∑<sub>p</sub> [H(T₀) − B<sub>p</sub>(T₀)]</span> <span>≤ log ‖T₀‖₂.</span></div>
+<p>For example, the rows (1, 1) and (1, 3) are independent but coincide modulo 2, even though all four entries are odd. Looking for a common factor misses this collision. The theorem bounds all the drops together for the same tensor and the same H. The sum can fall short of the budget.</p>
+<details><summary>Which local prices does the theorem allow?</summary>
+<p>Use the geometric functional H from the ATG comparison theorem with λ = 1. At each p, Bₚ(T₀) is the supremum of the local prices satisfying the theorem’s common bound for every nonzero tensor. Each drop is nonnegative. For any nonzero integer N, the drop at p is vₚ(N) log p, where vₚ(N) is the exponent of p in N.</p></details>
+<h3>How could this rule out a counterexample to RH?</h3>
+<p>Recall the red 2 and red 4. Encoder B gives them identical features. No choice of weights can make the same input produce two different answers. That one constraint rules out a perfect classifier without training any of them.</p>
+<p>The preprint asks a similar feasibility question. Suppose a zero lies off the critical line. The authors use that assumption to find a persistent excess in a weighted count of primes. Each of those primes puts pressure on the same budget. Together with the product formula, this limits the extra information any allowed construction can retain.</p>
+<p>To rule out the assumed zero, it is enough to build one allowed family that exceeds that limit. We will follow both steps. First, how does a zero change the prime count?</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L983-L1008">§2 · The product formula</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2342-L2415">§4 · Full hypotheses</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf">ATG preprint</a></p>
 </section>
 <section id="zeros-to-primes">
@@ -542,8 +562,9 @@
  <div><strong>Arithmetic · every admissible family</strong><b>lim sup<sub>x→∞</sub> e(T) ≤ 0</b><p>Assuming the persistent excess of primes, even the best construction has no positive gain left in the limit.</p></div>
  <div><strong>Geometry · one admissible family</strong><b>e(T) ≥ c K − o(K)</b><p>For a fixed c &gt; 0, the authors construct a family that retains a gain growing with K. This step only uses the shapes of the intervals.</p></div>
 </div>
-<p>For the digit probe, a universal lower bound and an achievable limiting loss agreed. Here the authors seek a contradiction. Imagine proving that every probe on a frozen encoder has accuracy at most 50%, then finding one that is always correct under the very same rules.</p>
-<p>Here is the contradiction, conditional on the preprint’s steps. A zero off the critical line must first yield a persistent prime excess on E. The ATG comparison then has to give the upper bound for every admissible family. The lower construction uses just the shape of the same E and the same prices H and J, without assuming the excess. For that family the same e(T) would grow without bound and yet have upper limit at most zero.</p>
+<h3>Test the upper bound on the constructed family</h3>
+<p>Think of maximizing a validation score. If a bound covers every allowed model, it must cover the particular model you trained. Here the score is the net gain e(T) per output. Both estimates use the same intervals E and the same prices H and J. The geometric construction meets the conditions of the arithmetic bound.</p>
+<p>Take 1 as a threshold. Under the assumed zero, the upper limit is at most 0, so eventually every score along this family is below 1. Yet cK − o(K) grows without bound, so eventually every score along the very same family is above 1. The contradiction rules out the assumed zero in the preprint’s argument.</p>
 <p>The upper bound encodes labels by powers, uses divisibility to limit which degrees can contribute, then recovers the labels by interpolation. The lower bound has to keep the auxiliary measurements from identifying the target on their own.</p>
 <details><summary>How do the primes control a tensor price?</summary>
 <p>One-hot vectors contain only zeros and ones. Where do prime factors come from? The authors first encode an output z by its powers. They expand (τ + z) to degree ℓ with a formal variable τ, then group terms by degree. A nearly optimal group supplies the same tensor T₀ for every prime in the product formula.</p>

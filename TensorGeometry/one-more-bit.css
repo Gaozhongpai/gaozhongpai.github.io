@@ -129,8 +129,8 @@
 
 
 /* The live and limiting probabilities use the same column order and labels. */
-.essay .digit-probs,.essay .operations{table-layout:fixed;border-spacing:0;border-collapse:separate;font-variant-numeric:tabular-nums}
-.essay :is(.digit-probs,.operations) caption{color:#18515c;font:590 15px/1.5 var(--sans);padding:0 0 10px}
+.essay :is(.digit-probs,.operations,.prime-budget){table-layout:fixed;border-spacing:0;border-collapse:separate;font-variant-numeric:tabular-nums}
+.essay :is(.digit-probs,.operations,.prime-budget) caption{color:#18515c;font:590 15px/1.5 var(--sans);padding:0 0 10px}
 .essay .digit-probs :is(th,td){text-align:center;padding:11px 2px;vertical-align:middle;border-bottom:0}
 .essay .digit-probs th{font-weight:620;color:#2c5261}
 .essay .predict-pair{border-spacing:4px;margin:14px 0}
@@ -142,7 +142,21 @@
 .optimum td{font-size:clamp(16px,3vw,21px);color:#536875}
 .optimum td:nth-child(even){color:#00675c;font-weight:700}
 .essay .lab .reading-key{font:460 15px/1.5 var(--sans);color:#405869;margin:12px 0}
-.essay .operations{margin:22px 0}
+.essay :is(.operations,.prime-budget){margin:22px 0}
+.prime-budget :is(th,td){text-align:center;vertical-align:middle;padding:10px 5px}
+.prime-budget thead{background:#e8f4f2;color:#144f57}
+.prime-budget thead th:first-child{width:25%}
+.prime-budget thead th:last-child{width:44%}
+.prime-budget thead span{display:block}
+.prime-budget :is(thead span,td:last-child){font:500 clamp(15px,2vw,19px)/1.45 var(--math);white-space:nowrap}
+.prime-budget tfoot{background:#eff8f5;color:#075e55}
+.prime-budget tfoot th{text-align:left;padding-left:12px}
+.prime-budget tfoot tr:first-child>*{border-top:1px solid #71aaa4}
+@media(max-width:560px){
+ .essay .prime-budget{font-size:clamp(13px,3.6vw,15px);line-height:1.4}
+ .prime-budget :is(th,td){padding:8px 2px}
+ .prime-budget tfoot th{padding-left:6px}
+}
 .operations th{font-weight:600}
 .operations thead{background:#e8f4f2;color:#144f57}
 .operations :is(th,td){text-align:center;padding:10px 4px}
@@ -154,7 +168,7 @@
  .essay .predict-pair{font-size:clamp(11px,3.15vw,14px);border-spacing:2px 4px}
  .essay .predict-pair :is(th,td){padding-inline:0}
  .essay .predict-pair .ink-digit{width:24px}
- .essay .lab .reading-key,.essay :is(.digit-probs,.operations) caption{font-size:14px}
+ .essay .lab .reading-key,.essay :is(.digit-probs,.operations,.prime-budget) caption{font-size:14px}
  .essay .optimum:lang(en) thead th:first-child{width:28%}
  .operations td:last-child span{display:inline-block;white-space:nowrap}
  .operations tr>:first-child{width:27%}
