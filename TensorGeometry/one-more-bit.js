@@ -197,17 +197,17 @@
       '<i class="' + (row.has(j)?'active':'') + '"></i>').join('')).join('');
     set('unfold-size', n + ' × ' + m + say(' · rank ',' · 秩 ') + n);
     set('unfold-note', bySample ?
-      say('Columns are pairs of A and B features. Each image marks a different column. All eight rows are independent.',
-        '列对应 A 和 B 的特征组合。每张图都标在不同的列上，八行彼此独立。') :
-      say('Columns pair the image with the other branch. The four groups occupy disjoint columns. All four rows are independent.',
-        '列对应图片和另一分支的特征组合。四组占据的列互不重叠，四行彼此独立。'));
+      say('Eight images give eight rows. The four A groups paired with the four B groups give 16 columns. Each image marks a different column, so all eight rows are independent.',
+        '八张图对应 8 行。A 和 B 各有四组，两两配对，得到 4 × 4 = 16 列。每张图都标在不同的列上，八行彼此独立。') :
+      say('The selected branch has four groups, one per row. Pairing eight images with four groups on the other branch gives 32 columns. No two rows share a marked column, so all four are independent.',
+        '所选分支的四组对应 4 行。八张图与另一分支的四组配对，得到 8 × 4 = 32 列。没有两行在同一列做标记，四行彼此独立。'));
   }
 
   function spectrum() {
     const mode = state.combine;
     let choices;
     if (mode === 'product') choices = samples.map(s => glyph(s));
-    if (mode === 'copy') choices = digits.map(y => y + ', ' + y);
+    if (mode === 'copy') choices = digits.map(y => say('Digit ','数字 ') + y + ' → ' + y);
     if (mode === 'sum') choices = digits.map(y => say('Digit ','数字 ') + y)
       .concat([0,1].map(ink => say('Ink · ','颜色 · ') + color(ink)));
     $('code-set').innerHTML = choices.map(c => '<b>' + c + '</b>').join('');
@@ -260,7 +260,7 @@
     const strip = [0,5,2,7,1,6,3,4].slice(0,k).map(i=>samples[i]);
     $('strip').innerHTML = strip.map(s=>{
       const options = samples.filter(t=>encode(s)===encode(t)).map(t=>t.y);
-      return '<span>'+glyph(s)+'<b>'+[...new Set(options)].join('/')+'</b></span>';
+      return '<span>'+glyph(s)+'<b>'+[...new Set(options)].join(say(' or ', ' 或 '))+'</b></span>';
     }).join('');
     set('many-note',state.code==='ink' ?
       say('Two candidates per image. This strip admits ' + 2**k + ' different digit sequences.',
@@ -286,10 +286,10 @@
   $('extra').addEventListener('input', grow);
   function render() {
     $('samples').innerHTML = samples.map(s=>'<span>'+glyph(s)+'</span>').join('');
-    $('pair-prob').innerHTML = '<span>'+say('Input','输入')+'</span>' +
-      digits.map(y=>'<b>'+y+'</b>').join('') + [0,2].map((idx,i) =>
-        glyph(samples[idx]) + digits.map((y,j)=>'<span class="prob' + (j===idx?' correct':'') +
-          '" id="prob-' + i + '-' + j + '"></span>').join('')).join('');
+    $('pair-prob').innerHTML = [0,2].map((idx,i) =>
+      '<tr><th scope="row">' + glyph(samples[idx]) + '</th>' +
+      digits.map((y,j) => '<td class="prob' + (j===idx?' correct':'') +
+        '" id="prob-' + i + '-' + j + '"></td>').join('') + '</tr>').join('');
     stop(); training(); labelRows(); splitRows(); access(); unfold(); spectrum(); factors(); grow();
   }
   window.addEventListener('guide:language', render);

@@ -102,8 +102,7 @@
 #label-rows i{font-family:ui-monospace,Menlo,monospace}
 #access-map>span{opacity:.34}
 #access-map>.match{opacity:1;background:#eaf6f3;border-color:#0b716b;box-shadow:inset 0 0 0 1px #0b716b}
-.predict-pair{display:grid;align-items:center;justify-items:center;grid-template-columns:.9fr repeat(4,1fr);text-align:center;gap:6px;margin-top:19px;font-size:15px}
-.prob{position:relative;background:#f2f6f7;width:100%;padding:8px 0;border-radius:5px;overflow:hidden}
+.prob{position:relative;background:#f2f6f7;border-radius:5px;overflow:hidden}
 .prob:after{content:"";position:absolute;bottom:0;left:0;width:var(--share);height:4px;background:#577783}
 .prob.correct{font-weight:660;color:#005c58;background:#e3f6f0}
 .prob.correct:after{background:#08736a}
@@ -126,7 +125,6 @@
 .strip>span{display:grid;justify-items:center;min-width:49px;font-size:14px}
 .grow-lab input{width:100%;accent-color:#09695f}
 @media(max-width:560px){
- .predict-pair{font-size:12px;gap:3px}
  .group-chip{min-width:42px;padding:5px}
  .group-chip:has(svg+svg){min-width:93px}
  .sort-head{font-size:13px}
@@ -142,3 +140,40 @@
 #label-rows span:first-child{gap:5px}
 .essay .lab .triple b{overflow-wrap:normal}
 @media(max-width:370px){.grow-lab .scores-row.triple b{font-size:13px}}
+
+
+/* The live and limiting probabilities use the same column order and labels. */
+.essay .digit-probs,.essay .operations{table-layout:fixed;border-spacing:0;border-collapse:separate;font-variant-numeric:tabular-nums}
+.essay :is(.digit-probs,.operations) caption{color:#18515c;font:590 15px/1.5 var(--sans);padding:0 0 10px}
+.essay .digit-probs :is(th,td){text-align:center;padding:11px 2px;vertical-align:middle;border-bottom:0}
+.essay .digit-probs th{font-weight:620;color:#2c5261}
+.essay .predict-pair{border-spacing:4px;margin:14px 0}
+.essay .predict-pair th{padding-block:2px}
+.essay .predict-pair .ink-digit{margin:auto;width:30px}
+.essay .optimum{margin:22px 0;background:#eff8f5;border-radius:10px;overflow:hidden}
+.optimum:lang(en) thead th:first-child{width:20%}
+.optimum thead{background:#dcefeb}
+.optimum td{font-size:clamp(16px,3vw,21px);color:#536875}
+.optimum td:nth-child(even){color:#00675c;font-weight:700}
+.essay .lab .reading-key{font:460 15px/1.5 var(--sans);color:#405869;margin:12px 0}
+.essay .operations{margin:22px 0}
+.operations th{font-weight:600}
+.operations thead{background:#e8f4f2;color:#144f57}
+.operations :is(th,td){text-align:center;padding:10px 4px}
+.operations tr>:first-child{width:30%;text-align:left;padding-left:9px}
+.operations tr>:nth-child(2){width:23%}
+.operations td:last-child{font:500 18px/1.5 var(--math)}
+.strip>span{min-width:62px}
+@media(max-width:560px){
+ .essay .predict-pair{font-size:clamp(11px,3.15vw,14px);border-spacing:2px 4px}
+ .essay .predict-pair :is(th,td){padding-inline:0}
+ .essay .predict-pair .ink-digit{width:24px}
+ .essay .lab .reading-key,.essay :is(.digit-probs,.operations) caption{font-size:14px}
+ .essay .optimum:lang(en) thead th:first-child{width:28%}
+ .operations td:last-child span{display:inline-block;white-space:nowrap}
+ .operations tr>:first-child{width:27%}
+ .operations tr>:nth-child(2){width:26%}
+ .operations td:last-child{font-size:15px}
+ .essay .optimum:lang(en) th{font-size:12px}
+ .strip>span{min-width:21%}
+}

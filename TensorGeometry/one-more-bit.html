@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=4">
+<link rel="stylesheet" href="./one-more-bit.css?v=5">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=8"></script>
+<script defer src="./why-one-half-zh.js?v=9"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=4"></script>
+<script defer src="./one-more-bit.js?v=5"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -88,7 +88,7 @@
 <p class="provenance">This is a reading guide to the December 11 preprint. We can check the small examples here. The full proof and its verification are separate from these experiments. <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf">Original preprint</a> · <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/README.md#L3-L12">Verification note</a></p>
 <h2 id="train">Can more training separate a red 2 from a red 4?</h2>
 <p>Each encoder assigns every image to one of four groups. We represent a group by a one-hot vector with the corresponding coordinate set to one. Multiplying by the weight matrix selects one row of four scores. Softmax turns those scores into probabilities for 2, 3, 4 and 5.</p>
-<p>Watch the probability assigned to the correct digit. A probability of ¼ costs 2 bits of cross-entropy. Raising it to ½ cuts that loss to 1 bit. We average over the eight images, using base-two logarithms throughout the experiments.</p>
+<p>Each row in the table below is a prediction for one image. Read across to see how the model divides 100% among the four possible digits. The loss depends on the probability it gives the correct digit. At 25% the loss is 2 bits. At 50% it is 1 bit. We average over all eight images.</p>
 <figure class="lab training" aria-labelledby="train-title">
 <h3 id="train-title">Train the digit probe</h3>
 <div class="pipeline"><span>8 images</span><i>→</i><span>Frozen encoder</span><i>→</i><span>Linear probe</span></div>
@@ -96,14 +96,17 @@
 <button type="button" data-code="shape">A · Digit shape</button>
 <button type="button" data-code="ink" aria-pressed="true">B · Color and parity</button>
 </div>
-<div class="lab-label">Class probabilities for the red 2 and 4. Green marks the true class.</div>
-<div class="predict-pair" id="pair-prob"></div>
+<table class="predict-pair digit-probs">
+<caption>Current predictions for two images. Green marks the correct class in each row.</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">Digit 2</th><th scope="col">Digit 3</th><th scope="col">Digit 4</th><th scope="col">Digit 5</th></tr></thead>
+<tbody id="pair-prob"></tbody>
+</table>
 <div class="train-readout">
 <div><span>Current loss</span><b id="current-loss"></b></div>
 <div><span>Loss floor</span><b id="loss-floor"></b></div>
 <div><span>Accuracy</span><b id="train-acc"></b></div>
 </div>
-<div class="loss-key"><span>Training loss</span><span>Best for this head</span></div>
+<div class="loss-key"><span>Loss (bits/image)</span><span>Loss floor</span></div>
 <svg viewBox="0 0 360 143" class="training-plot" role="img" aria-labelledby="loss-caption">
  <path class="grid-line" d="M24 10H347M24 65H347M24 120H347"/>
  <g><text x="6" y="14">2</text><text x="6" y="69">1</text><text x="6" y="124">0</text>
@@ -111,24 +114,30 @@
  <path id="loss-line"/><path id="floor-line"/><circle id="loss-dot" r="4.4"/>
 </svg>
 <div class="step-control">
- <label for="steps">Steps <b id="step-value">20</b></label>
+ <label for="steps">Training step <b id="step-value">20</b></label>
  <input id="steps" min="0" max="100" type="range" value="20">
  <button type="button" id="replay">Replay</button>
 </div>
 <div class="interval">
-  <span>Where can the optimum be?</span>
+  <span>Best possible loss L* (bits/image)</span>
   <div><b id="bound-low"></b> ≤ L* ≤ <b id="bound-high"></b></div>
  </div>
  <div id="loss-caption" aria-live="polite"></div>
-<figcaption>The dashed line is the best possible average loss for these features. The curve uses the current weights. The upper bound rounds up to three decimal places. Switching encoders retrains from scratch for the same number of steps.</figcaption>
+<figcaption>Read the horizontal axis in training steps and the vertical axis in bits per image. The dashed line marks the loss floor. The current weights give an upper bound, rounded up to three decimals. Switching encoders retrains the probe for the same number of steps.</figcaption>
 </figure>
-<h3>Where does the dashed line come from?</h3>
-<p>With B, the red 2 and red 4 select the same row of weights. Give the 2 a higher probability and there is less left for the 4. The two images occur equally often. The best compromise is half the probability on each digit.</p>
-<div class="formula focus split"><span>Red even digit</span><span>→</span><span>(½, 0, ½, 0)</span></div>
-<p>The other three groups have the same problem. The best accuracy is 50% and the loss floor is 1 bit per image. With A, each group contains the same digit in both colors. The probe can classify all eight images correctly and bring the loss arbitrarily close to zero.</p>
+<h3 id="loss-floor-explained">Why does B have a loss floor of 1 bit?</h3>
+<p>Encoder B reports “red, even” for both the red 2 and the red 4. That rules out the odd digits 3 and 5. The probe must give both images the same prediction, and each occurs equally often. Its best choice is to split the probability evenly between 2 and 4.</p>
+<table class="digit-probs optimum">
+<caption>Encoder B · Best prediction for either red even digit</caption>
+<thead><tr><th scope="col">Class</th><th scope="col">Digit 2</th><th scope="col">Digit 3</th><th scope="col">Digit 4</th><th scope="col">Digit 5</th></tr></thead>
+<tbody><tr><th scope="row">Probability</th><td>50%</td><td>0%</td><td>50%</td><td>0%</td></tr></tbody>
+</table>
+<p>These are the limiting probabilities. During training, softmax still gives 3 and 5 a small positive probability. As that shrinks, the correct class for each image approaches 50%.</p>
+<div class="formula focus split"><span>Loss per image</span><span>−log₂(0.5) = <b>1 bit</b></span></div>
+<p>The other three groups have the same ambiguity. The probe can get at most one image right in each pair, so its accuracy tops out at 4 out of 8, or 50%. Each pair has the same loss floor, so the dashed line sits at 1 bit. With A both images in a pair show the same digit. The probe can get all eight right and approach zero loss.</p>
 <p>Training gives an upper bound on the minimum loss. The four pairs with identical features tell us why no optimizer can beat the lower bound. We will call a checkable argument of this kind a certificate. In this case even a nonlinear head must give identical predictions on identical features.</p>
 <details><summary>Why is an even split optimal?</summary>
-<p>The average loss on the two red even digits is minus half the log of the product of their predicted probabilities. Their sum cannot exceed one, so the product is largest at an equal split.</p>
+<p>Write p₂ for the probability of digit 2 and p₄ for that of digit 4. The average loss on the two images is −½ log₂(p₂ p₄). To minimize it, maximize the product. Their sum is at most one, so the product is largest when both probabilities equal 50%.</p>
 <div class="formula">p₂ p₄ ≤ ((p₂ + p₄)/2)² ≤ ¼.</div>
 <p>An unrestricted head can give exact zeros to the other two classes. A finite softmax can approach this distribution arbitrarily closely. We use the loss floor for both.</p></details>
 <details><summary>What exactly is trained? Why is the bound sharp?</summary>
@@ -145,6 +154,7 @@
 <figure class="lab label-lab" aria-labelledby="lab-heading">
 <h3 id="lab-heading">Which images share a prediction?</h3>
 <div class="switches" role="group" aria-label="Choose a frozen encoder"><button type="button" data-code="shape">A · Digit shape</button><button type="button" data-code="ink">B · Color and parity</button></div>
+<p class="reading-key">Each line below combines two identical rows of X. Read the four positions from left to right in group order. The highlighted 1 selects the weights for that group.</p>
 <div class="label-pair">
 <div><span>Images</span><span>Group</span><span>One-hot row</span></div>
 <div id="label-rows" class="rows"></div>
@@ -166,7 +176,7 @@
 <div class="switches" role="group" aria-label="Choose a frozen encoder"><button type="button" data-code="shape">A · Digit shape</button><button type="button" data-code="ink">B · Color and parity</button></div>
 <div class="sort-head"><span>Frozen groups</span><span>After sorting by digit</span></div>
 <div id="sorted-groups"></div>
-<div class="scores-row triple"><div>Before<b id="code-rank"></b></div><div>After<b id="final-rank"></b></div><div>Log rank gain<b id="rank-gain"></b></div></div>
+<div class="scores-row triple"><div>Original groups<b id="code-rank"></b></div><div>Groups after split<b id="final-rank"></b></div><div>Log rank gain<b id="rank-gain"></b></div></div>
 <figcaption id="pair-note" aria-live="polite"></figcaption>
 </figure>
 <p>For A, the four groups stay intact. For B, four pairs become eight singletons. The labels double the number of distinguishable groups. One doubling is one bit. The probe never gets to see the label at prediction time. We used it to diagnose the representation.</p>
@@ -204,6 +214,7 @@
 <figure class="lab unfold-lab" aria-labelledby="unfold-heading">
 <h3 id="unfold-heading">Which index should label the rows?</h3>
 <div class="switches" role="group" aria-label="Row index"><button type="button" data-unfold="sample">Image</button><button type="button" data-unfold="shape">Branch A</button><button type="button" data-unfold="ink">Branch B</button></div>
+<p class="reading-key">Each colored square marks one image. Changing the row index rearranges the same eight marks. The size below is rows × columns.</p>
 <div id="unfold-grid" aria-hidden="true"></div>
 <div class="cost"><span>Matrix size and rank</span><b id="unfold-size"></b></div>
 <figcaption id="unfold-note" aria-live="polite"></figcaption>
@@ -224,7 +235,13 @@
 </figure>
 <p>Copying the digit still gives four answers. Recording a digit together with a color gives every pair, so the counts multiply. If each request asks for just one attribute and we tag which one, the two answer lists are disjoint and their counts add.</p>
 <p>Up to row and column order, the joint answer matrix is the tensor product of the two identity matrices. The tagged alternatives form their block diagonal sum. The same rules hold when we unfold larger tensors along a fixed split. This makes the rank of that unfolding a concrete example of a spectral point.</p>
-<div class="formula split"><span>F(A ⊕ B) = F(A) + F(B),</span><span>F(A ⊗ B) = F(A) F(B).</span></div>
+<table class="operations">
+<caption>Two ways to combine tasks. U stands for digit answers and V for color answers.</caption>
+<thead><tr><th scope="col">Request</th><th scope="col">Answer count</th><th scope="col">Scoring rule</th></tr></thead>
+<tbody>
+<tr><th scope="row">Digit or color</th><td>4 + 2 = 6</td><td><span>F(U ⊕ V)</span> <span>= F(U) + F(V)</span></td></tr>
+<tr><th scope="row">Digit and color</th><td>4 × 2 = 8</td><td><span>F(U ⊗ V)</span> <span>= F(U) F(V)</span></td></tr>
+</tbody></table>
 <p>In Strassen’s asymptotic spectrum, a spectral point assigns each tensor a nonnegative number. It obeys both rules, respects the order given by local linear maps, and assigns 0 to zero and 1 to the unit. The word “point” refers to one entire scoring rule. You do not need to compute any eigenvalues here.</p>
 <details><summary>Where does duality enter?</summary>
 <p>In the primal problem we look for local maps that build a target tensor. On the certificate side we look for a spectral point assigning the target a higher score than the source. One such witness suffices to rule out the maps. Strassen’s duality goes further in the asymptotic setting, where we allow many tensor copies and subexponential overhead. There the full set of spectral points characterizes the asymptotic restriction order. This conclusion does not follow for a single finite training run.</p>
@@ -241,7 +258,7 @@
 <h2>How much can disappear at different primes?</h2>
 <p>Return to the eight images. Imagine a frozen encoder that reports the remainder of the digit on division by a prime p and ignores color. It is deliberately artificial. It connects an ML question, which labels are indistinguishable, to an arithmetic one, which differences are divisible by p.</p>
 <p>Each digit appears twice, so we can calculate once per digit. Multiply the six positive differences between the four digits. Their product is the absolute value of a Vandermonde determinant.</p>
-<div class="formula focus">1 · 2 · 3 · 1 · 2 · 1 = 12.</div>
+<div class="formula focus split"><span>(3 − 2)(4 − 2)(5 − 2)</span><span>× (4 − 3)(5 − 3)(5 − 4) = 12.</span></div>
 <figure class="lab prime-lab" aria-labelledby="mod-heading">
  <h3 id="mod-heading">Which labels coincide after reduction?</h3>
  <div class="switches controls-live" role="group" aria-label="Reduce modulo"><button type="button" data-mod="2" aria-pressed="true">mod 2</button><button type="button" data-mod="3">mod 3</button><button type="button" data-mod="5">mod 5</button></div>
@@ -252,7 +269,7 @@
 </figure>
 <p>Modulo 3, only 2 and 5 collide. Half the images now cost one bit each, and the others cost zero. Average loss is 0.5 bits. Counting groups gives three before adding the label and four afterwards, so Δ = log₂(4/3) ≈ 0.415 bits. Accuracy and loss weight images by frequency. Rank counts distinct groups.</p>
 <details><summary>How do these two averages differ?</summary>
-<p>Write n(c) for the number of possible labels at code c. For the unrestricted head the optimal loss is the average entropy of the label distribution within each code, weighted by how often that code occurs. The log rank gain is the log of the unweighted average of n(c) across distinct codes.</p>
+<p>Let r count the distinct remainders. For a remainder c, let P(c) be its frequency and n(c) the number of possible digits. The best loss averages the uncertainty within each group, weighted by its frequency. The log rank gain counts each group once and takes the log of the average number of possible digits.</p>
 <div class="formula split"><span>L* = ∑<sub>c</sub> P(c) H₂(Y ∣ C = c),</span><span>Δ = log₂ (∑<sub>c</sub> n(c) / r).</span></div>
 <p>Neither quantity always dominates. Split 90% of the probability equally between 2 and 5, with the rest evenly on 3 and 4. The loss is 0.9 bits. Give 2 and 5 only 5% each instead and the loss is 0.1 bits. The same three groups remain, so Δ never changes.</p></details>
 <p>Modulo 2, the red 2 and red 4 again share a group, along with their blue versions. At 3 a different pair merges. These collisions are constrained by a single integer. Counting prime factors with multiplicity gives</p>
@@ -300,8 +317,9 @@
 <div class="switches" role="group" aria-label="Choose a frozen encoder"><button type="button" data-code="shape">A · Digit shape</button><button type="button" data-code="ink">B · Color and parity</button></div>
 <label class="range-label" for="extra"><span>Strip length k</span><b id="a-value">1</b></label>
  <input class="controls-live" type="range" min="1" max="8" value="1" id="extra">
+<p class="reading-key">Below each image are the digits that still fit its features. The counts underneath cover all possible strips of this length.</p>
 <div class="strip" id="strip"></div>
-<div class="scores-row triple"><div>Feature groups<b id="many-code"></b></div><div>With labels<b id="many-label"></b></div><div>Gain<b id="many-gain"></b></div></div>
+<div class="scores-row triple"><div>Feature groups<b id="many-code"></b></div><div>Groups with labels<b id="many-label"></b></div><div>Log rank gain<b id="many-gain"></b></div></div>
 <figcaption id="many-note" aria-live="polite"></figcaption>
 </figure>
 <p>For a strip of length k, both encoders produce 4ᵏ possible feature sequences. For A the correct digit string is already determined. For B every group splits into 2ᵏ groups when we append the digit string. That is a gain of k bits. It is also the total optimal loss of k digit probes on this balanced example.</p>
@@ -321,6 +339,7 @@
 </dl>
 <p>Two things can eat into this gain. First, H measures the original tensor in characteristic zero. J works over the finite field of q elements. After reducing coefficients modulo q, the starting price can fall, J(T̄) ≤ H(T). Second, the auxiliary copies may contribute less than their full allowance. The extra digits have to survive both deductions.</p>
 <p>Call a family admissible if it meets the paper’s size, placement and multiplicity conditions. The last test requires enough copies in the right places to justify all m local contributions. This is what links the layout of a tensor to the weighted count of primes.</p>
+<p>In the two bounds below, c is a fixed positive constant. The correction o(A) becomes negligible compared with A as A grows.</p>
 <p>The direction of the bound has changed. For a loss we asked how low it could go. For this gain we ask how large it can get. In the proposed proof X, m and A tend to infinity together. The two claims below then clash.</p>
 <div class="two-bounds">
  <div><strong>Arithmetic · every admissible family</strong><b>lim sup<sub>X→∞</sub> e(T) ≤ 0</b><p>Assuming the persistent excess of primes, even the best construction has no positive gain left in the limit.</p></div>
@@ -336,6 +355,7 @@
 <p>Each successful placement test lets the authors lower the score by (p − 1) log p / p² per power. The paper calls this a tag. Getting m such reductions at once is a separate theorem. Merely copying the same row m times would not achieve it.</p>
 <p>Recall the product formula. All local drops must fit within the log size of the same tensor. Section 2 models the comparison with a single exponent. For one nonzero output z raised to power k, the m local contributions at each selected prime add up to kmS. The output itself can supply at most k(m log q + o(log m)) in log size.</p>
 <div class="formula split"><span>kmS − k(m log q + o(log m))</span><span>≥ kR,　R = m<sup>ξ</sup>/2.</span></div>
+<p>Here C(ℓ, k) counts the ways to choose k factors out of ℓ in the power expansion.</p>
 <p>For large m, the surplus in mS gives this deficit of at least kR. In the single-exponent model the binomial coefficient is the only remaining way to cover it. The full proof must justify the comparison for many exponents at once.</p>
 <div class="formula split"><span>kR ≤ log C(ℓ, k)</span><span>≤ k log(eℓ/k).</span></div>
 <p>Thus k/ℓ ≤ exp(1 − R). Vanishingly little of the degree can go to the extra output. One exponent illustrates the constraint. A tensor has many such exponents at once.</p>
