@@ -457,6 +457,7 @@
     set('perimeter','H '+(exact?'=':'≈')+' (1 + '+decimal(u)+' + '+decimal(v)+') / 2');
     set('triangle-price',decimal(price));
     set('triangle-gain',decimal(price-1));
+    set('triangle-budget',decimal(price-1)+' × log 2 ≈ '+((price-1)*Math.LN2).toFixed(4));
     set('triangle-note',!cy ?
       say('The redraw head sits between the other two. The two short segments add up to 1, so the extra price is zero.',
         '重绘头位于颜色头和类别头之间。两段相加正好是 1，新增价格为零。') :
@@ -490,6 +491,63 @@
   const windows = {paper:[20,30],wide:[10,35],empty:[30,20]};
   let [lower,upper] = windows.paper;
   const signed = n => (n<0?'−':'') + Math.abs(n)/10;
+  // Half of cos(theta) d(theta) expressed in slope t = tan(theta).
+  const massX = t => 22 + 80*t;
+  const massY = t => 102 - 92 / Math.pow(1 + t*t, 1.5);
+  function massPath(lo, hi) {
+    let path = 'M'+massX(lo)+' '+massY(lo);
+    for (let i=1; i<=120; i++) {
+      const t = lo + (hi-lo)*i/120;
+      path += 'L'+massX(t)+' '+massY(t);
+    }
+    return path;
+  }
+  $('mass-curve').setAttribute('d',massPath(0,4));
+
+  function directionMass(probe) {
+    const lo=lower/10, hi=upper/10, q=Number($('mass-q').value);
+    const sine=t=>t/Math.hypot(1,t);
+    const area=Math.max(0,(sine(hi)-sine(lo))/2);
+    $('mass-fill').setAttribute('d',hi>lo ? massPath(lo,hi)+'L'+massX(hi)+' 102H'+massX(lo)+'Z' : '');
+    $('mass-marker').setAttribute('d','M'+massX(probe)+' 10V102');
+    $('mass-dot').setAttribute('cx',massX(probe));
+    $('mass-dot').setAttribute('cy',massY(probe));
+    set('mass-delta',area.toFixed(6));
+    set('mass-c',(area*Math.log(q)/100).toFixed(8));
+    set('mass-note',hi<=lo ?
+      say('An empty interval or a single slope has zero area. This test gives no positive contribution.',
+          '空区间和单个斜率的面积都是零。这项检验给不出正贡献。') :
+      lo===2 && hi===3 ?
+      say('The paper uses this interval. The example q shows the formula for c. The theorem requires a suitable sufficiently large prime.',
+          '论文采用这个区间。示例 q 用来演示 c 的计算，定理还要求选取满足条件且足够大的素数。') :
+      say('Only the geometry has changed. The proof uses [2, 3]. A larger area alone does not improve its bound.',
+          '这里只改变了几何布局。证明使用 [2, 3]，单凭面积变大还不能改进下界。'));
+  }
+  $('mass-q').addEventListener('change',directionTest);
+
+  const terms=Array.from(document.querySelectorAll('[data-term]'),(button,i)=>{
+    const p=Number(button.dataset.term);
+    const weight=(p-1)*Math.log(p)/(p*p);
+    const bar=document.querySelectorAll('.prime-stack i')[i];
+    button.addEventListener('click',()=>{
+      button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+      primeSum();
+    });
+    return {button,bar,weight};
+  });
+  const fullWeight=terms.reduce((sum,term)=>sum+term.weight,0);
+  function primeSum() {
+    let sum=0;
+    for (const {button,bar,weight} of terms) {
+      const on=button.getAttribute('aria-pressed')==='true';
+      button.querySelector('small').textContent=weight.toFixed(4);
+      bar.style.width=(on?100*weight/fullWeight:0)+'%';
+      if (on) sum+=weight;
+    }
+    set('term-sum',sum.toFixed(4));
+    set('term-total',(6*sum).toFixed(4));
+  }
+
   function directionTest() {
     const t = Math.round(Number($('test-slope').value)*10);
     const angle = Math.atan(t/10);
@@ -512,6 +570,7 @@
       lab.style.setProperty('--'+name,(n*2.5)+'%');
     }
     lab.dataset.interval = lower>upper?'empty':lower===upper?'point':'range';
+    directionMass(t/10);
     set('slope-readout','t = '+signed(t));
     set('window-result',lower>upper ? say('None','无解') : lower===upper ?
       't = '+signed(lower) : signed(lower)+' ≤ t ≤ '+signed(upper));
@@ -785,7 +844,7 @@
   }
   $('extra').addEventListener('input', grow);
   function render() {
-    drawOffset(); drawPowerBudget();
+    drawOffset(); drawPowerBudget(); primeSum();
     showCounts(); showWave(); compareRank(); compareExcess();
     $('samples').innerHTML = samples.map(s=>'<span>'+glyph(s)+'</span>').join('');
     $('pair-prob').innerHTML = [0,2].map((idx,i) =>

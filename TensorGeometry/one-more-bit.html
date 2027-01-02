@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=16">
+<link rel="stylesheet" href="./one-more-bit.css?v=17">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=20"></script>
+<script defer src="./why-one-half-zh.js?v=21"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=15"></script>
+<script defer src="./one-more-bit.js?v=16"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -393,6 +393,11 @@
 <div class="scores-row triple" aria-live="polite"><div>Two sites<b>1</b></div><div>Three sites<b id="triangle-price"></b></div><div>Extra price<b id="triangle-gain"></b></div></div>
 </div>
 </div>
+<div class="copy-allowance">
+<a href="#copy-budget"><span>One term of the copy allowance</span> · B<sub>low</sub></a>
+<b id="triangle-budget"></b>
+<span>The extra price above uses bits. Multiply by log 2 to use the paper’s natural logs.</span>
+</div>
 <figcaption id="triangle-note"></figcaption>
 </figure>
 <p>For a shared label, the price is half the perimeter of the convex hull times the log of the number of choices. Red and blue give log₂ 2 = 1. The two fixed heads are one unit apart. Let d₁ and d₂ be the distances from the redraw head to the color head and the class head, respectively.</p>
@@ -403,10 +408,16 @@
 </div>
 <p>The dots are mathematical positions. Moving one leaves the computation unchanged. To measure what the redraw head costs on a device, run the model with and without that head. A 50% rise in geometric price cannot tell us how FLOPs, memory traffic or latency will change.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L891-L904">Preprint · the third copy</a></p>
+<h3 id="copy-budget">How much of the gain comes from copying?</h3>
+<p>Imagine evaluating a model after we give its third head the answer to the color task. We should account for what we handed it before crediting the model for anything new. In the proof, the authors give the tensor extra copies of partial answers, the remainders of certain integers. They set aside the full price of those copies.</p>
+<p>For each signal i, mark where it is already available. Add the new point and measure how much the half-perimeter of the convex hull grows. Call that increase δᵢ. Multiply by the log of the number q of possible residues and sum over the signals.</p>
+<div class="formula focus split"><span>B<sub>low</sub> = ∑ᵢ δᵢ log q.</span></div>
+<p>Try the equilateral preset above. The single color label has two choices, so its allowance is (1.5 − 1) log 2 ≈ 0.347. Move the head onto the segment and it falls to zero. An independent shared label uses the full allowance. A signal predictable from the other labels can use less. The proof still deducts the full amount.</p>
+<p class="refs"><a href="#triangle">Move the third head</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2699-L2738">Copy allowance and actual gain</a></p>
 <h3 id="directions">How do the authors choose positions in the RH argument?</h3>
 <p>In the ML example we picked the layout and calculated its price. In the RH preprint the authors work backwards. They want a constraint to hold for a particular range of directions. Where should they place the points?</p>
 <p>Think of designing a linear classifier. Instead of taking fixed weights and finding the inputs that pass, start with the range of inputs you want to accept. Which weights give you that range?</p>
-<p>The triangle now represents positions for an arithmetic output. Its vertices are the origin O and two points a and b. This time we use projections, not perimeter. Each vertex acts like a weight vector. Take its dot product with an input direction P = (1, t). Which slopes t let the origin, with score zero, tie or beat both other vertices?</p>
+<p>The triangle now represents positions for an arithmetic output. Its vertices are the origin O and two points a and b. Projections will let us break the half-perimeter into contributions from individual directions. Each vertex acts like a weight vector. Take its dot product with an input direction P = (1, t). Which slopes t let the origin, with score zero, tie or beat both other vertices?</p>
 <p>The authors choose a = L₀(2, −1) and b = L₀(−3, 1). Divide both scores by the same positive L₀. Their signs stay the same. The two tests become</p>
 <div class="geo-equations"><div>a · P / L₀ = 2 − t ≤ 0　⟺　t ≥ 2</div><div>b · P / L₀ = t − 3 ≤ 0　⟺　t ≤ 3</div></div>
 <figure class="lab geo-lab" id="aperture" aria-labelledby="aperture-title">
@@ -436,13 +447,44 @@
 <input id="test-slope" type="range" min="0" max="4" step="0.1" value="2.5">
 <div class="geo-limits"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
 <div class="cost"><span>Allowed slopes</span><b id="window-result"></b></div>
-<figcaption id="window-note" aria-live="polite"></figcaption>
+<p id="window-note" class="reading-key" aria-live="polite"></p>
+<div class="direction-weight">
+<h4>How much weight do the passing directions carry?</h4>
+<p class="reading-key">The curve gives the weight per unit of slope. Drag a or b above to change the shaded area. The vertical line tests just one slope.</p>
+<svg viewBox="0 0 360 132" class="mass-chart" aria-hidden="true">
+<path d="M22 10H342M22 56H342M102 10V102M182 10V102M262 10V102M342 10V102" stroke="#c8d7d7" fill="none" stroke-dasharray="3 4"/>
+<path id="mass-fill" fill="#5fcbb4" stroke="#06786b" stroke-width="1.3"/>
+<path id="mass-curve" fill="none" stroke="#205a78" stroke-width="2.2"/>
+<path d="M22 10V102H342" fill="none" stroke="#748c97"/>
+<path id="mass-marker" stroke="#112f42" stroke-width="1.4"/><circle id="mass-dot" r="3.7" fill="#112f42"/>
+<g text-anchor="middle"><text x="22" y="121">0</text><text x="102" y="121">1</text><text x="182" y="121">2</text><text x="262" y="121">3</text><text x="342" y="121">4</text><text x="9" y="14">½</text></g></svg>
+<div class="mass-choice"><label for="mass-q">Example prime q</label><select id="mass-q"><option>5</option><option>13</option><option selected>101</option><option>1009</option></select></div>
+<div class="mass-stats" aria-live="polite">
+<div><span><span>Shaded area</span> Δ<sub>dir</sub></span><b id="mass-delta"></b></div>
+<div><span>Area × log q / 100</span><b id="mass-c"></b></div>
+</div>
+<p id="mass-note" class="reading-key"></p>
+</div>
 </figure>
 <p>The coordinates encode the endpoints. Replacing 2 by 1 moves the lower cutoff to 1. With the paper’s choice, the origin wins exactly for 2 ≤ t ≤ 3, including ties. This interval comes from the design of the proof. No distance between primes was measured.</p>
 <details><summary>What does this interval do in the proof?</summary>
 <p>For P = (1, t), the largest score on the triangle is h = L₀ max(0, 2 − t, t − 3). This is the support function in that direction. The construction needs a contribution that stays at full strength on the chosen interval and quickly vanishes outside it.</p>
 <p>The paper chooses L₀ = m¹⁰ and uses min(1, max(0, 2 − h)) for this contribution at horizontal coordinate 1. On [2, 3] it equals 1. At a distance of 2/L₀ or more outside that interval it is zero. The scale controls how sharply this happens. The two sign tests above illustrate just the choice of interval. The arithmetic estimates and the lower bound still need separate proofs.</p></details>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L7147-L7172">Preprint · choosing a and b</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L7224-L7248">How the proof uses these directions</a></p>
+<h3 id="direction-constant">Where does the positive constant c come from?</h3>
+<p>The triangle experiment priced a new copy by the growth of a convex hull. We can measure that growth direction by direction. Imagine shining light on the vertices and recording their furthest projection. If a new point projects farther, the difference counts toward the price.</p>
+<p>On slopes from 2 to 3 the old triangle reaches exactly zero because the origin wins. The authors put the final copy at (1/100, 0). Along a unit direction making angle θ with the horizontal, this adds cos θ / 100. Counting only these directions gives a lower bound.</p>
+<p>Write Δ with the subscript “dir” for the directional weight. The paper calls it Δ. It is separate from the change in log rank in the digit experiment. Integrate from θ = arctan 2 to θ = arctan 3. The factor ½ comes from the half-perimeter formula.</p>
+<div class="formula split"><span>Δ<sub>dir</sub> = ½ ∫<span class="int-limits"><sup>arctan 3</sup><sub>arctan 2</sub></span> cos θ dθ</span><span>= ½ ∫₂³ (1 + t²)<sup>−3/2</sup> dt.</span></div>
+<details><summary>Why does the graph have this shape?</summary>
+<p>Use t = tan θ. The horizontal component of the unit direction is cos θ = 1/√(1 + t²), and dθ = dt/(1 + t²). Multiply them by ½ to get the curve. A fixed change in slope sweeps out less angle at steeper slopes, and the horizontal projection is smaller too.</p>
+<p>The integral of cos θ is sin θ. At slope t, that is t/√(1 + t²). Evaluate at the two endpoints and take half the difference.</p>
+</details>
+<div class="formula split"><span>Δ<sub>dir</sub> = ½ (3/√10 − 2/√5)</span><span>≈ 0.027128.</span></div>
+<p>Each independent extra digit has q choices. Multiply the directional weight by the copying distance 1/100 and by log q. This gives the coefficient of the extra digit count K in the lower bound.</p>
+<div class="formula focus split"><span>c = Δ<sub>dir</sub> log q / 100</span><span>≈ 0.00027128 log q.</span></div>
+<p>The positive area explains the leading term. The harder part of the construction is keeping all the losses from combining the pieces small compared with K.</p>
+<p class="refs"><a href="#aperture">Change the slopes</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L7016-L7026">Directional integral</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L7330-L7339">Projecting the new copy</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L7506-L7509">The factor 1/100</a></p>
 <h3>What would play the role of an impossible fit in RH?</h3>
 <p>In the classifier, an exact fit would force the target price to fit inside the input budget. In the preprint, the authors assume a zero off the critical line. They use the resulting excess in a weighted prime count to constrain a family of tensors. Two estimates for the same gain then conflict. The first step is to see how constraints at many primes can share one budget.</p>
 </section>
@@ -573,12 +615,33 @@
 <h3>How does a wave constrain a tensor?</h3>
 <p>A large wave can point down, and other waves can cancel it. The authors of the preprint smooth the count on the log scale to damp high frequencies. They isolate a dominant pair and select intervals where its contribution is positive.</p>
 <p>The proof now switches from the running total ψ to a weighted sum S over primes in a moving window. The baseline changes from x to log q for a fixed auxiliary prime q. One set of intervals E must keep S above this baseline across a range of shifts. Those shifts test different parts of the same tensor. Picking fresh intervals for each shift would give no common constraint for ATG to use.</p>
-<details><summary>Which count, and why does the excess need to persist?</summary>
 <p>For RH the sum is over primes p with rp/x in E. We use r for the dilation to keep it distinct from the complex argument s. The logarithmic length of E is at most log q, where q is a fixed auxiliary prime.</p>
-<div class="formula split"><span>S(x,r;E) = ∑<sub>rp/x ∈ E</sub></span><span>(p − 1) log p / p².</span></div>
+<details><summary>Which count, and why does the excess need to persist?</summary>
 <p>Why compare with log q? In the smooth approximation, the prime density cancels the log p weight and leaves integration against dx/x. The baseline is therefore the logarithmic length of E, at most log q.</p>
 <p>If we chose E after seeing a single shift, a few tiny intervals could capture all the sampled primes. The proof needs one family of intervals with controlled lengths and gaps that works for all the dilations used by a single tensor.</p>
 </details>
+<h3 id="prime-link">How does a zero meet a local divisibility test?</h3>
+<p>In ML terms, think of a weighted sum over examples. We need both the contribution of one example and a reason the sum is large. Here each example is a prime p in the window. The two parts of the argument meet at exactly the same weight.</p>
+<div class="formula focus split"><span>ω(p) = (p − 1) log p / p²,</span><span>S = ∑<sub>rp/x ∈ E</sub> ω(p).</span></div>
+<p>Locally, z raised to p has the same remainder as z modulo p. A power-series argument turns this into a divisibility estimate. Each successful placement test certifies a reduction of ω(p) per power in the local score bound. The proof separately checks that m such contributions can be used together.</p>
+<p>Globally, a hypothetical zero off the line would force the sum S to exceed log q throughout a range of window shifts. This step uses the explicit formula for ζ in RH and class-sensitive L-functions in the extension. ATG supplies a different global constraint. All the certified reductions at different primes must fit the log size of one integer tensor.</p>
+<figure class="lab sum-lab" id="prime-contributions" aria-labelledby="sum-title">
+<h3 id="sum-title">What does one more prime contribute?</h3>
+<p class="reading-key">Select primes to add their weights. For one exponent k = 2 and m = 3 valid contributions per prime, each weight enters six times.</p>
+<div class="prime-terms" role="group" aria-label="Include primes in the sum">
+<button type="button" data-term="2" aria-pressed="true">p = 2<small></small></button>
+<button type="button" data-term="3" aria-pressed="true">p = 3<small></small></button>
+<button type="button" data-term="5" aria-pressed="false">p = 5<small></small></button>
+<button type="button" data-term="7" aria-pressed="false">p = 7<small></small></button>
+</div>
+<div class="prime-stack" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="mass-stats" aria-live="polite">
+<div><span><span>Weight sum</span> S</span><b id="term-sum"></b></div>
+<div><span><span>Required drop</span> kmS</span><b id="term-total"></b></div>
+</div>
+<figcaption>Only the addition is simulated. The proof needs the primes in its prescribed windows and a simultaneous placement test. Selecting primes here cannot produce a counterexample.</figcaption>
+</figure>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1136-L1153">From congruence to weight</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1687-L1706">From a zero to an excess</a><a href="#power-budget">Follow kmS into the budget</a></p>
 <p>The proof now amplifies the excess. It arranges m local contributions at each relevant prime. Here m measures multiplicity. For a fixed small ξ &gt; 0 the scaled count satisfies</p>
 <div class="formula focus">m S(x,r;E) ≥ m log q + m<sup>ξ</sup>.</div>
 <p>The main term matches the log size of m base-q digits. The surplus grows faster than the cost of a few extra digits. We are ready to ask what those digits can still tell us.</p>
@@ -620,6 +683,7 @@
 <div><dt>B<sub>low</sub></dt><dd>The full allowance for copying the auxiliary residues, even if they use less.</dd></div>
 <div><dt>n</dt><dd>The number of output slots. Dividing by n gives the excess per output.</dd></div>
 </dl>
+<p><a href="#triangle">Recall the third head.</a> The copy allowance sums the same half-perimeter increases for all the auxiliary labels. Without this deduction, we could count copied information as a new gain.</p>
 <p>Two things can eat into this gain. First, H measures the original tensor in characteristic zero. J works over the finite field of q elements. After reducing coefficients modulo q, the starting price can fall, J(T̄) ≤ H(T). Second, the auxiliary copies may contribute less than their full allowance. The extra digits have to survive both deductions.</p>
 <p>Call a family admissible if it meets the paper’s size, placement and multiplicity conditions. The last test requires enough copies in the right places to justify all m local contributions. This is what links the layout of a tensor to the weighted count of primes.</p>
 <h3 id="dual-compare">What plays the role of the rank bound in RH?</h3>
@@ -696,6 +760,8 @@
 <div><dt>kmS</dt><dd>Required drop. Each power contributes (p − 1) log p / p² at prime p for each of m valid placements. Summing over the selected primes gives mS per power.</dd></div>
 <div><dt>log |zᵏ|</dt><dd>Available from the output. Its size limit gives at most k(m log q + o(log m)). The extra digits account for the smaller term.</dd></div>
 </dl>
+<div class="formula focus split"><span>km ∑<sub>rp/x ∈ E</sub> ω(p) = kmS</span><span>≤ log |zᵏ| + log binom(ℓ, k).</span></div>
+<p>This is the necessary budget test in the one-power illustration. Each prime contributes a term on the left. On the right there is only one coefficient, no matter how many primes we count.</p>
 <details><summary>Where does the divisibility come from?</summary>
 <p>The reason for the weight (p − 1)/p² is a divisibility estimate. The authors use the congruence below to correct a power series. In degree j the correction coefficient contains at least j(p − 1)/p² powers of p, measured by its p-adic valuation.</p>
 <div class="formula">z<sup>p</sup> ≡ z (mod p).</div>
@@ -728,12 +794,27 @@
 <p>The full argument controls the combined contribution of the powers and uses interpolation to recover the labels. The result bounds the final price by the starting price, the allowance for the auxiliary residues and a remainder that is negligible per output.</p>
 <div class="formula focus split"><span>J(T⁺) ≤ H(T) + B<sub>low</sub> + o(n)</span><span>⇒ e(T) ≤ o(n)/n.</span></div>
 <p>Subtract H(T) and the allowance, then divide by the n outputs. This rules out any fixed positive gain in the limit. A finite example can still have positive gain.</p>
+<p>The prime sum has now done its job. It bounded how much the powers could add. After interpolation, that restriction appears as the small remainder o(n) in the bound on the final price.</p>
+<h3 id="bound-ledger">What can we actually calculate?</h3>
+<p>The two sides now meet at the net gain per output. The prime weights enter the upper bound through kmS and the power budget. The passing directions enter the lower bound through c. We never add the prime weights to c.</p>
+<table class="bound-ledger">
+<caption>Known numbers and asymptotic guarantees</caption>
+<tbody>
+<tr><th scope="row"><a href="#copy-budget">B<sub>low</sub></a></th><td>Compute from the layouts and q. This is the full allowance for copies.</td></tr>
+<tr><th scope="row"><a href="#prime-link">ω(p), S</a></th><td>Sum the weights for a specified finite window. Sustained excess across shifts is conditional on the hypothetical zero.</td></tr>
+<tr><th scope="row"><a href="#direction-constant">Δ<sub>dir</sub>, c</a></th><td>The fixed interval gives the integral. With q specified we get c and the leading term cK for any K.</td></tr>
+<tr><th scope="row">n e(T)</th><td>The two theorems give asymptotic bounds. The symbols o(n) and o(K) alone give no numerical error bars for a finite tensor.</td></tr>
+</tbody>
+</table>
 <h3>One family has to obey both bounds</h3>
 <p>Fix a sufficiently large auxiliary prime q and the same prices H and J. At each sufficiently large scale x the hypothetical zero supplies intervals Eₓ that work for all required shifts. The intervals can change with x. Write Tₓ for the tensor at that scale. Both m and the number K of extra digits grow with x.</p>
 <div class="two-bounds">
 <div><strong>Arithmetic · every admissible family</strong><b>lim sup<sub>x→∞</sub> e(Tₓ) ≤ 0</b><p>Only this side needs the prime excess implied by the hypothetical zero.</p></div>
 <div><strong>Geometry · one admissible family</strong><b>e(Tₓ) ≥ c K − o(K)</b><p>The construction uses the shape of the same intervals Eₓ. Here c is positive and fixed, and o(K) divided by K tends to zero.</p></div>
 </div>
+<p>Apply the first bound to the family in the second. Divide both total gains by nK. The arithmetic bound has a remainder εₓ tending to zero per output. The geometric bound loses a fraction ηₓ of K per output, with ηₓ also tending to zero.</p>
+<div class="formula focus split"><span>c − ηₓ ≤ e(Tₓ)/K</span><span>≤ εₓ/K.</span></div>
+<p>The left side approaches c &gt; 0. The right side approaches zero. This is enough for a contradiction, even without a numerical threshold for x.</p>
 <h3 id="common-offset">Why can we leave H(T) unknown?</h3>
 <p>Take the family the authors construct and look at one scale. Write h for its starting price H(T). To convert a gain per output back to the final price, multiply by the number n of outputs and add back the starting price and the allowance for auxiliary copies.</p>
 <div class="formula focus split"><span>J(T⁺) = h + B<sub>low</sub></span><span>+ n e(T).</span></div>

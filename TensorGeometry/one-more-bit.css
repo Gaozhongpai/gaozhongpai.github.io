@@ -510,3 +510,48 @@
  .h-values th,.h-values td{padding:9px 5px}
  .h-values td{font-size:16px}
 }
+
+/* The copy allowance, direction integral and prime sum use natural logs. */
+#copy-budget,#direction-constant,#prime-link,#bound-ledger,#prime-contributions{scroll-margin-top:90px}
+.copy-allowance,.mass-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-top:14px;padding:13px 15px;border-radius:9px;background:#edf6f4;color:#085852;font:560 15px/1.45 var(--sans)}
+.copy-allowance{grid-template-columns:1fr auto;align-items:center}
+.copy-allowance>span{grid-column:1/-1;font-size:14px;font-weight:450;color:#405869}
+.copy-allowance b{font:550 18px/1.5 var(--math)}
+.direction-weight{margin-top:15px;border-top:1px solid #cfdfde;padding-top:15px}
+.essay .direction-weight h4{margin:0;font:630 18px/1.45 var(--sans);color:#153c50}
+.essay .lab .mass-chart{max-width:480px;margin:4px auto 10px;overflow:visible;font:520 14px var(--sans);fill:#325666}
+.mass-choice{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#254859}
+.mass-choice select{min-height:42px;min-width:94px;padding:5px 12px;background:white;color:#155962;font:600 16px var(--sans);border:1px solid #85acae;border-radius:7px}
+.mass-stats{text-align:center;gap:0;padding:11px 0}
+.mass-stats>div{display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:0 6px}
+.mass-stats>div+div{border-left:1px solid #a1c8c4}
+.mass-stats b{font-size:clamp(16px,2.1vw,21px);font-variant-numeric:tabular-nums}
+.prime-terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.prime-terms button{cursor:pointer;min-height:64px;background:#f9fbfc;border:1px solid #b5cccf;border-radius:8px;color:#21495b;padding:6px 2px;font:620 16px/1.4 var(--sans)}
+.prime-terms small{display:block;font:480 14px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+.prime-terms button[aria-pressed=true]{background:var(--piece);color:white;border-color:transparent}
+.prime-terms button:focus-visible,.mass-choice select:focus-visible{outline:3px solid #bf581d;outline-offset:2px}
+.sum-lab :is(button,i):nth-child(1){--piece:#07685e}
+.sum-lab :is(button,i):nth-child(2){--piece:#205782}
+.sum-lab :is(button,i):nth-child(3){--piece:#994216}
+.sum-lab :is(button,i):nth-child(4){--piece:#654f8f}
+.prime-stack{display:flex;margin-top:14px;height:14px;border-radius:4px;overflow:hidden;background:#e9eeee}
+.prime-stack i{background:var(--piece)}
+.essay .bound-ledger{margin:20px 0;font:480 16px/1.55 var(--sans)}
+.bound-ledger caption{text-align:left;color:#165865;font-weight:620}
+.bound-ledger th{vertical-align:middle;text-align:left;white-space:nowrap;color:#155961;background:#edf6f4}
+.bound-ledger td,.bound-ledger th{border-bottom:1px solid #d0dfdf;padding:12px}
+@media(max-width:550px){
+ .copy-allowance{grid-template-columns:1fr}
+ .mass-stats,.essay .bound-ledger{font-size:14px}
+ .bound-ledger td,.bound-ledger th{padding:9px 7px}
+ .prime-terms{gap:4px}
+ .prime-terms button{font-size:14px}
+ .prime-terms small{font-size:12px}
+}
+@media(max-width:370px){
+ .prime-terms{grid-template-columns:1fr 1fr}
+ .mass-stats b{font-size:14px}
+}
+.essay .formula .int-limits{display:inline-grid;vertical-align:middle;text-align:left;margin:0 .1em;gap:2px}
+.essay .int-limits :is(sup,sub){position:static;line-height:1.15;font-size:.65em}
