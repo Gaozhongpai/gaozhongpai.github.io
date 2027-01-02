@@ -12,7 +12,7 @@
     4:'M14 4L4 20Q12 20 24 18M20 7L17 29',
     5:'M22 5L10 5 7 16C20 9 28 22 15 27Q9 29 4 25'
   };
-  const state = {code:'ink', task:'digit', access:'ink', unfold:'sample', combine:'copy', source:'shape', goal:'both', spacing:'1', mod:'2'};
+  const state = {code:'ink', task:'digit', access:'ink', unfold:'sample', combine:'copy', source:'shape', goal:'both', spacing:'1', example:'0', mod:'2'};
   const samples = [0,1].flatMap(ink => digits.map(y => ({ink,y})));
   const digit = s => s.y - 2;
   const encode = (s, mode = state.code) => mode === 'shape' ? digit(s) : 2*s.ink + s.y%2;
@@ -326,6 +326,23 @@
     set('price-loss',loss);
   }
 
+  // Read only color from B. Both the full class and the canonical redraw
+  // need the shape supplied by A. Moving a site never changes these inputs.
+  function predictionHeads() {
+    const sample = samples[Number(state.example)];
+    const codeB = encode(sample,'ink');
+    const ink = Math.floor(codeB/2);
+    const y = digits[encode(sample,'shape')];
+    const parity = codeB%2 ? say('odd','奇数') : say('even','偶数');
+    $('model-image').innerHTML = glyph(sample);
+    set('encoder-ink',color(ink)+say(', ','、')+parity);
+    set('encoder-digit',say('Digit ','数字 ')+y);
+    set('out-ink',color(ink));
+    set('out-class',name({ink,y}));
+    $('out-copy').innerHTML = glyph({ink,y});
+    set('copy-readout',say('Color at U, V and C','U、V、C 各自收到的颜色') + '  ·  ' + color(ink));
+  }
+
   // Convert pointer positions back to the SVG's coordinates at any viewport size.
   function dragPoint(id, move, onKey) {
     const node = $(id);
@@ -520,7 +537,7 @@
   }
 
   const updates = {code: () => { stop(); training(); labelRows(); splitRows(); grow(); },
-    task:labelRows, unfold, combine:spectrum, access, source:priceTest, goal:priceTest, spacing:priceTest, mod:factors};
+    task:labelRows, unfold, combine:spectrum, access, source:priceTest, goal:priceTest, spacing:priceTest, example:predictionHeads, mod:factors};
   for (const key of Object.keys(state)) {
     const group = document.querySelectorAll('button[data-' + key + ']');
     const select = value => {
@@ -540,7 +557,7 @@
       '<tr><th scope="row">' + glyph(samples[idx]) + '</th>' +
       digits.map((y,j) => '<td class="prob' + (j===idx?' correct':'') +
         '" id="prob-' + i + '-' + j + '"></td>').join('') + '</tr>').join('');
-    stop(); training(); labelRows(); splitRows(); access(); unfold(); spectrum(); priceTest(); drawCopy(); directionTest(); factors(); grow();
+    stop(); training(); labelRows(); splitRows(); access(); unfold(); spectrum(); priceTest(); predictionHeads(); drawCopy(); directionTest(); factors(); grow();
   }
   window.addEventListener('guide:language', render);
   window.addEventListener('pageshow', render);

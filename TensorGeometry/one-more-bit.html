@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=9">
+<link rel="stylesheet" href="./one-more-bit.css?v=10">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=13"></script>
+<script defer src="./why-one-half-zh.js?v=14"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=9"></script>
+<script defer src="./one-more-bit.js?v=10"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -332,10 +332,42 @@
 <section id="geometry">
 <div class="eyebrow">From two indices to three</div>
 <h2>What changes when a third head needs the color?</h2>
-<p>Imagine two prediction heads U and V that already share the same red or blue label. A third head C needs an exact copy. We keep the labels and the distance UV fixed. Only C moves. These points describe where the three copies live in the mathematical model, not where images fall in an embedding.</p>
-<p>For copies of one common label, the planar formula is especially simple. Draw the shortest loop around the sites and take half its length. Multiply by log₂ of the number of possible labels. Here log₂ 2 = 1, so we can read the price from the triangle alone.</p>
+<p>Take the red 2 again. Encoder B reports “red, even”. Keep just its color for three prediction heads. U names the ink. V names the full class, “red 2”. C draws a clean red 2. V and C also need the digit from Encoder A. Otherwise they could not tell a red 2 from a red 4.</p>
+<p>Follow the three copies of B’s color. Each copy gets a point named after the head that reads it. The diagram leaves out A’s digit feature when computing the price. We choose the positions of U, V and C to study how the price changes. The network does not supply their coordinates.</p>
+<p>First switch from a red 2 to a blue 2. All three heads change their answers. Then drag C. The answers stay fixed. Only the geometric price changes.</p>
 <figure class="lab geo-lab" id="triangle" aria-labelledby="triangle-title">
-<h3 id="triangle-title">Drag C and watch the extra price</h3>
+<h3 id="triangle-title">One color, three prediction heads</h3>
+<div class="shared-views">
+<div class="model-view">
+<h4>1 · Change the image</h4>
+<div class="switches" role="group" aria-label="Image for the two encoders">
+<button type="button" data-example="0">Red 2</button>
+<button type="button" data-example="4">Blue 2</button>
+<button type="button" data-example="2">Red 4</button>
+</div>
+<div id="shared-network" aria-live="polite">
+<div class="model-image" id="model-image"></div>
+<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" class="feature-lines">
+<path d="M150 0V9M75 22V9H225V22"/><path class="arrows" d="M71 18l4 6 4-6M221 18l4 6 4-6"/></svg>
+<div class="model-encoders">
+<div><b>Encoder B</b><span id="encoder-ink"></span></div>
+<div><b>Encoder A</b><span id="encoder-digit"></span></div>
+</div>
+<svg viewBox="0 0 300 52" preserveAspectRatio="none" aria-hidden="true" class="feature-lines">
+<path class="color-path" d="M75 0V14M50 49V14H238V49M138 14V49"/>
+<path class="arrows color-path" d="M46 45l4 7 4-7M134 45l4 7 4-7M234 45l4 7 4-7"/>
+<path class="digit-path" d="M225 0V30M162 49V30H262V49"/>
+<path class="arrows" d="M158 45l4 7 4-7M258 45l4 7 4-7"/></svg>
+<div class="model-heads">
+<div><b>U</b><span>Ink color</span><strong id="out-ink"></strong></div>
+<div><b>V</b><span>Full class</span><strong id="out-class"></strong></div>
+<div><b>C</b><span>Redraw</span><strong id="out-copy"></strong></div>
+</div>
+</div>
+<div class="feature-legend"><span>Color from B</span><span>Digit from A</span></div>
+</div>
+<div class="layout-view">
+<h4>2 · Drag C in the layout</h4>
 <div class="switches" role="group" aria-label="Position of the third copy">
 <button type="button" data-tri="flat">On the line</button>
 <button type="button" data-tri="equilateral">Equilateral</button>
@@ -344,20 +376,29 @@
 <path id="copy-hull" fill="#c4eee3" stroke="#08736c" stroke-width="2.4" stroke-linejoin="round"/>
 <path id="copy-height" stroke="#44747a" stroke-dasharray="4 4" fill="none"/>
 <path d="M100 211H300" stroke="#143f51" stroke-width="3"/>
-<g fill="#143f51"><circle cx="100" cy="211" r="6"/><circle cx="300" cy="211" r="6"/></g>
-<text x="100" y="240">U</text><text x="200" y="240">1</text><text x="300" y="240">V</text>
+<g class="fixed-sites"><circle cx="100" cy="211" r="14" fill="#086861"/><circle cx="300" cy="211" r="14" fill="#15567d"/>
+<text x="100" y="217">U</text><text x="300" y="217">V</text></g><text x="200" y="246">UV = 1</text>
 <g id="handle-c" class="geo-grip" tabindex="0" role="button" aria-label="Move C with arrow keys or press Enter to switch between line and triangle">
 <circle r="26" fill="transparent"/><circle r="18" class="halo"/><circle r="14" class="knob"/><text y="6">C</text></g></svg>
+<div class="copy-readout" id="copy-readout"></div>
 <div class="geo-calc" id="perimeter"></div>
 <div class="scores-row triple" aria-live="polite"><div>Two sites<b>1</b></div><div>Three sites<b id="triangle-price"></b></div><div>Extra price<b id="triangle-gain"></b></div></div>
+</div>
+</div>
 <figcaption id="triangle-note"></figcaption>
 </figure>
-<p>On the segment, the path from U through C to V is still one unit long. Move C off the line and that path gets longer. The third copy can therefore change the geometric price even though it reveals no new color. This price measures the layout of the shared label. It does not predict the classifier’s loss or its hardware latency.</p>
+<p>For copies of a single shared label, the planar formula multiplies half the perimeter of the convex hull by the log of the number of choices. Here red and blue give log₂ 2 = 1. With U and V one unit apart, their initial price is 1.</p>
+<div class="formula focus">H = (1 + UC + CV) / 2.</div>
+<div class="layout-cases">
+<div><strong>C between U and V</strong><p>A tight loop around the sites goes from U to V and back. UC + CV = 1, so H stays at 1. The extra copy adds zero geometric price. Head C still has to draw the digit.</p></div>
+<div><strong>C off the line</strong><p>On either side of the line the loop encloses a triangle, so UC + CV exceeds 1. For an equilateral triangle, H = 3/2. The extra 0.5 measures the change in layout for the very same color.</p></div>
+</div>
+<p>The diagram models a shared label. It does not place the heads on physical devices or measure a trained network. Moving C changes no computation. To measure the cost of adding a head, compare runs with and without it on the same hardware. A 50% rise in geometric price says nothing by itself about the change in FLOPs, memory traffic or latency.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L891-L904">Preprint · the third copy</a></p>
 <h3 id="directions">How do the authors choose positions in the RH argument?</h3>
-<p>In the color example we chose a layout and computed its price. Now we work backwards from a constraint. The triangle below describes a set of positions for one output. We will compare projections onto a direction instead of measuring its perimeter.</p>
-<p>Think of designing a linear classifier backwards. Usually we know the weights and ask which inputs pass. Here we want a chosen range of inputs to pass two tests at once. Which weights give us that range?</p>
-<p>The preprint uses this idea in one step of its construction. It places an output on the triangle with vertices O, a and b. Look along a direction P = (1, t). The dot product with P gives each vertex a score. We want the origin O, whose score is zero, to tie or beat both other vertices.</p>
+<p>In the ML example we picked the layout and calculated its price. In the RH preprint the authors work backwards. They want a constraint to hold for a particular range of directions. Where should they place the points?</p>
+<p>Think of designing a linear classifier. Instead of taking fixed weights and finding the inputs that pass, start with the range of inputs you want to accept. Which weights give you that range?</p>
+<p>The triangle now represents positions for an arithmetic output. Its vertices are the origin O and two points a and b. This time we use projections, not perimeter. Each vertex acts like a weight vector. Take its dot product with an input direction P = (1, t). Which slopes t let the origin, with score zero, tie or beat both other vertices?</p>
 <p>The authors choose a = L₀(2, −1) and b = L₀(−3, 1). Divide both scores by the same positive L₀. Their signs stay the same. The two tests become</p>
 <div class="geo-equations"><div>a · P / L₀ = 2 − t ≤ 0　⟺　t ≥ 2</div><div>b · P / L₀ = t − 3 ≤ 0　⟺　t ≤ 3</div></div>
 <figure class="lab geo-lab" id="aperture" aria-labelledby="aperture-title">
