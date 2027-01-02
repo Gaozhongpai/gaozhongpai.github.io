@@ -536,6 +536,127 @@
         '每个位置只有一个候选数字。补上标签，分组数不变。'));
   }
 
+  // ψ is right-continuous. Each prime power contributes log of its base once.
+  const maxX = Number($('prime-x').max);
+  const primeBase = new Array(maxX + 1).fill(0);
+  const psi = [0];
+  for (let p = 2; p <= maxX; p++) {
+    let prime = true;
+    for (let k = 2; k * k <= p; k++) if (p % k === 0) prime = false;
+    if (prime) for (let n = p; n <= maxX; n *= p) primeBase[n] = p;
+  }
+  for (let n = 1; n <= maxX; n++) psi.push(psi[n-1] + Math.log(primeBase[n] || 1));
+
+  const plotLeft = 34, plotRight = 19;
+  // Draw in CSS pixels so labels stay legible on narrow screens.
+  function plotAxes(svg, xTicks, yTicks, top, bottom) {
+    const width = Math.max(220, svg.clientWidth);
+    const height = svg.id === 'wave-plot' ? 204 : 160;
+    const left = plotLeft, right = width - plotRight;
+    const x = fraction => left + (right - left) * fraction;
+    const y = value => 12 + (height - 40) * (top - value) / (top - bottom);
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    let grid = '';
+    for (const tick of yTicks) {
+      const row = y(tick);
+      grid += '<path class="' + (tick === 0 ? 'zero-line' : 'grid-line') + '" d="M'+left+' '+row+'H'+right+'"/>' +
+        '<text x="'+(left-7)+'" y="'+(row+4)+'" text-anchor="end">'+tick+'</text>';
+    }
+    for (const [position, label] of xTicks) {
+      const col = x(position);
+      grid += '<path class="grid-line" d="M'+col+' 12V'+(height-28)+'"/>' +
+        '<text x="'+col+'" y="'+(height-8)+'" text-anchor="middle">'+label+'</text>';
+    }
+    const pt = (u,v) => x(u).toFixed(2) + ' ' + y(v).toFixed(2);
+    return {x,y,pt,grid,height};
+  }
+
+  function showCounts() {
+    const n = Number($('prime-x').value);
+    const value = psi[n], error = value - n, base = primeBase[n];
+    set('cutoff-value','x = '+n);
+    set('count-difference',say('Residual','残差')+' = '+value.toFixed(3)+' − '+n+' = '+(error>0?'+':'')+error.toFixed(3));
+    const reason = !base ? say(n+' adds nothing to the count.',n+' 不增加计数。') :
+      base === n ? say(n+' is prime.',n+' 是素数。') :
+      say(n+' is a power of '+base+'.',n+' 是 '+base+' 的幂。');
+    const jump = base ? say('The count jumps by log '+base+' ≈ '+Math.log(base).toFixed(3)+'. ',
+      '计数增加 log '+base+' ≈ '+Math.log(base).toFixed(3)+'。') : '';
+    set('count-note',reason+' '+jump+(error>0 ? say('The baseline is too low.','基线低估了计数。') :
+      say('The baseline is too high.','基线高估了计数。')));
+    for (const svg of document.querySelectorAll('.signal-plot.measured')) {
+      const residual = svg.id === 'residual-plot';
+      const selected = residual ? error : value;
+      const at = plotAxes(svg, [0,10,20,30,40].map(t=>[t/maxX,t]),
+        residual ? [-4,-2,0,2] : [0,10,20,30,40], residual ? 2 : maxX, residual ? -5 : 0);
+      const {x,y,pt,grid,height} = at;
+      let curve='M'+pt(0,0);
+      for (let i=1; i<=maxX; i++) {
+        const trend = residual ? i : 0;
+        curve += 'L'+pt(i/maxX,psi[i-1]-trend);
+        if (primeBase[i]) curve += 'L'+pt(i/maxX,psi[i]-trend);
+      }
+      const pos=x(n/maxX);
+      const baseline = residual ? '' : '<path class="reference-line" d="M'+pt(0,0)+'L'+pt(1,maxX)+'"/>';
+      svg.innerHTML = grid + baseline + '<path class="data-line" d="'+curve+'"/>' +
+        '<path class="plot-cursor" d="M'+pos+' 9V'+(height-28)+'"/>' +
+        '<circle class="plot-dot" cx="'+pos+'" cy="'+y(selected)+'" r="5"/>';
+    }
+  }
+  $('prime-x').addEventListener('input',showCounts);
+  for (const svg of document.querySelectorAll('.signal-plot.measured')) {
+    const scan = e => {
+      const box = svg.getBoundingClientRect();
+      const fraction = (e.clientX-box.left-plotLeft)/(box.width-plotLeft-plotRight);
+      const n = clamp(Math.round(maxX*fraction),1,maxX);
+      if (+$('prime-x').value !== n) {
+        $('prime-x').value=n;
+        showCounts();
+      }
+    };
+    svg.addEventListener('pointerdown',e=>{
+      if (e.button !== 0) return;
+      svg.setPointerCapture(e.pointerId);
+      scan(e);
+    });
+    svg.addEventListener('pointermove',e=>{ if(svg.hasPointerCapture(e.pointerId)) scan(e); });
+  }
+
+  function showWave() {
+    const beta = +$('wave-beta').value, gamma = +$('wave-gamma').value;
+    const span = Math.log(1000);
+    const amplitude = (b,u) => 2*Math.exp(b*u)/Math.hypot(b,gamma);
+    const end = amplitude(beta,span), ref = amplitude(0.5,span);
+    const phase = Math.atan2(gamma,beta);
+    const limit = Math.ceil(end*1.04);
+    const svg = $('wave-plot');
+    const {pt,grid} = plotAxes(svg, [1,10,100,1000].map((t,i)=>[i/3,t]), [-limit,0,limit], limit,-limit);
+    // Add the conjugate terms -x^rho/rho and -x^conj(rho)/conj(rho).
+    function trace(fn,steps=120) {
+      let path='';
+      for(let i=0;i<=steps;i++) path+=(i?'L':'M')+pt(i/steps,fn(span*i/steps));
+      return path;
+    }
+    const wave=trace(u=>-amplitude(beta,u)*Math.cos(gamma*u-phase),720);
+    const upper=trace(u=>amplitude(0.5,u));
+    const lower=trace(u=>-amplitude(0.5,u));
+    const band=trace(u=>amplitude(beta,u))+'L'+pt(1,-end);
+    let edge='';
+    for (let i=119; i>=0; i--) edge+='L'+pt(i/120,-amplitude(beta,span*i/120));
+    svg.innerHTML='<path class="wave-band" d="'+band+edge+'Z"/>'+grid+'<path class="reference-line" d="'+upper+lower+'"/><path class="data-line" d="'+wave+'"/>';
+    set('beta-value',beta.toFixed(2));
+    set('gamma-value',gamma.toFixed(1));
+    set('cycles',(gamma*span/(2*Math.PI)).toFixed(2));
+    set('wave-amplitude',end.toFixed(2));
+    set('wave-note',beta===0.5 ? say('The wave stays inside the square-root envelope. Raise β to compare growth rates.',
+      '波形落在平方根增长的两条虚线之间。增大 β，比较两种增长速度。') :
+      say('At x = 1000 the amplitude is '+end.toFixed(2)+', compared with '+ref.toFixed(2)+' at β = ½ with the same γ. That is '+(end/ref).toFixed(2)+' times as large.',
+      '固定 γ，在 x = 1000 处，振幅是 '+end.toFixed(2)+'，而 β = ½ 时是 '+ref.toFixed(2)+'。前者是后者的 '+(end/ref).toFixed(2)+' 倍。'));
+  }
+  for(const id of ['wave-beta','wave-gamma']) $(id).addEventListener('input',showWave);
+  const chartResize = new ResizeObserver(()=>{showCounts();showWave();});
+  chartResize.observe($('prime-regression'));
+  chartResize.observe($('zero-wave'));
+
   const updates = {code: () => { stop(); training(); labelRows(); splitRows(); grow(); },
     task:labelRows, unfold, combine:spectrum, access, source:priceTest, goal:priceTest, spacing:priceTest, example:predictionHeads, mod:factors};
   for (const key of Object.keys(state)) {
@@ -552,6 +673,7 @@
   }
   $('extra').addEventListener('input', grow);
   function render() {
+    showCounts(); showWave();
     $('samples').innerHTML = samples.map(s=>'<span>'+glyph(s)+'</span>').join('');
     $('pair-prob').innerHTML = [0,2].map((idx,i) =>
       '<tr><th scope="row">' + glyph(samples[idx]) + '</th>' +

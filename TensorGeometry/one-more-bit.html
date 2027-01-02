@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=12">
+<link rel="stylesheet" href="./one-more-bit.css?v=13">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=16"></script>
+<script defer src="./why-one-half-zh.js?v=17"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=11"></script>
+<script defer src="./one-more-bit.js?v=12"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -498,15 +498,56 @@
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L983-L1008">§2 · The product formula</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2342-L2415">§4 · Full hypotheses</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf">ATG preprint</a></p>
 </section>
 <section id="zeros-to-primes">
-<div class="eyebrow">Where RH enters</div>
-<h2>What would a zero off the line do to prime counts?</h2>
-<p>We now have a way to add constraints from different primes. To see where the constraints come from, start with the Riemann zeta function. For real s greater than one, unique prime factorization gives</p>
+<div class="eyebrow">From regression to RH</div>
+<h2>What can we learn from the residuals?</h2>
+<p>Switch from classification to regression. Given a cutoff x, predict a weighted count of primes up to x. Start the count at zero. Each time you reach a prime p or one of its powers, add log p. At 2, 4 and 8 you add log 2 each time. At 6 you add nothing, since 6 has two different prime factors.</p>
+<p>Call the running total ψ(x). The prime number theorem says that ψ(x) / x tends to 1. So try a simple baseline that predicts x itself. Subtract that prediction from the observed count to get the residual. A positive residual means the baseline predicted too little.</p>
+<div class="formula split"><span>ψ(x) = ∑<sub>pᵏ ≤ x, k ≥ 1</sub> log p,</span> <span>residual = ψ(x) − x.</span></div>
+<figure class="lab signal-lab" id="prime-regression" aria-labelledby="count-title">
+<h3 id="count-title">1 · Predict the weighted count</h3>
+<div class="plot-key"><span class="ink-solid">Observed ψ(x)</span><span class="ink-dash">Baseline x</span></div>
+<svg id="count-plot" class="signal-plot measured" role="img" aria-labelledby="count-title" aria-describedby="count-note"></svg>
+<div class="scan-controls">
+<label for="prime-x">Move the cutoff <b id="cutoff-value">x = 19</b></label>
+<input type="range" id="prime-x" min="1" max="40" step="1" value="19" aria-controls="count-plot residual-plot">
+<div class="probe-math" id="count-difference" aria-live="polite"></div>
+</div>
+<h3 id="residual-title">2 · Subtract the baseline</h3>
+<svg id="residual-plot" class="signal-plot measured" role="img" aria-labelledby="residual-title" aria-describedby="count-difference count-note"></svg>
+<figcaption id="count-note"></figcaption>
+</figure>
+<p>Move from 19 to 20. The count stays at 19.266 while the prediction rises by one. The residual drops from +0.266 to −0.734. The two plots show the same data. Subtracting the trend makes the small fluctuations visible.</p>
+<h3>Fourier analysis of the residual</h3>
+<p>In ML, you might look for a daily cycle in a forecasting model’s errors. Here the surprising part is where the frequencies come from. They are encoded in the zeros of the Riemann zeta function. Its connection to primes begins with unique factorization. For real s greater than 1,</p>
 <div class="formula split"><span>ζ(s) = ∑<sub>n≥1</sub> n<sup>−s</sup></span><span>= ∏<sub>p</sub> (1 − p<sup>−s</sup>)<sup>−1</sup>.</span></div>
-<p>Analytic continuation extends the function beyond that region. Write a zero as ρ = β + iγ. Its real part β controls growth, and its imaginary part γ controls oscillation. RH says every zero in the strip 0 &lt; β &lt; 1 has β = ½. By symmetry, a counterexample would give a zero with β &gt; ½.</p>
-<p>Let x be the scale at which we count primes. Think of the count as a trend plus oscillations. An explicit formula connects these oscillations to zeros. In a standard weighted count, a zero contributes a term proportional to x raised to ρ. Its magnitude grows like x raised to β and its phase varies with γ log x.</p>
+<p>Analytic continuation extends ζ beyond this region. Write a zero in the strip 0 &lt; β &lt; 1 as ρ = β + iγ. These are the nontrivial zeros. The explicit formula assigns a contribution to each such zero. Pair ρ with its conjugate ρ̄ = β − iγ. The imaginary parts cancel, leaving a real wave. Re means “take the real part”.</p>
+<div class="formula split"><span>−x<sup>ρ</sup>/ρ − x<sup>ρ̄</sup>/ρ̄</span> <span>= −2 Re(x<sup>ρ</sup>/ρ).</span></div>
+<p>The key is the horizontal axis. Equal steps in log x multiply x by the same factor. The phase advances by γ for each unit of log x. Once it advances by 2π, the oscillation has completed one cycle. The amplitude grows like x to the power β.</p>
 <div class="formula">x<sup>ρ</sup> = x<sup>β</sup> e<sup>iγ log x</sup>.</div>
-<p>A larger amplitude alone proves nothing. A wave can change sign and different waves can cancel. The authors smooth on the log scale, isolate a contribution and choose a union of intervals E. Inside these intervals a weighted prime count beats its baseline. Crucially, the same E works over a range of shifts.</p>
-<p>Write S for the weighted prime count. For a fixed auxiliary prime q, compare S with the baseline log q. The proof needs the excess to persist as the sampling window shifts.</p>
+<details><summary>How do the waves add up to the residual?</summary>
+<p>For x greater than 1 away from prime powers, the full identity is</p>
+<div class="formula split"><span>ψ(x) − x = −∑<sub>ρ</sub> x<sup>ρ</sup>/ρ</span> <span>− log(2π) − ½ log(1 − x<sup>−2</sup>).</span></div>
+<p>Sum over nontrivial zeros in order of increasing absolute imaginary part, including multiplicities. At a jump this formula gives the midpoint of the two limits. The plots above include the full jump. The frequencies come from the identity itself. We did not fit a Fourier series to 40 samples.</p>
+<a href="https://www2.math.uu.se/~ast10761/analtalt08/www_notes.pdf#page=200">Explicit formula and endpoint convention · §13</a>
+</details>
+<h3>What would a zero off the line do to prime counts?</h3>
+<p>RH says that every nontrivial zero has β = ½. That would give every pair a square-root growth rate. By symmetry, if RH fails, some zero has β &gt; ½. Try that possibility below. The sliders let us test hypothetical values for a single pair. The measured residual above stays fixed.</p>
+<figure class="lab signal-lab" id="zero-wave" aria-labelledby="wave-title">
+<h3 id="wave-title">3 · Simulate one conjugate pair</h3>
+<div class="wave-controls">
+<label for="wave-beta">Growth β <b id="beta-value">0.70</b><input id="wave-beta" type="range" min="0.5" max="0.8" step="0.01" value="0.7" aria-controls="wave-plot"></label>
+<label for="wave-gamma">Frequency γ <b id="gamma-value">5.0</b><input id="wave-gamma" type="range" min="2" max="16" step="0.1" value="5" aria-controls="wave-plot"></label>
+</div>
+<div class="plot-key"><span class="ink-solid">One pair</span><span class="ink-band">Amplitude range</span><span class="ink-dash">Envelope at β = ½</span></div>
+<svg id="wave-plot" class="signal-plot" role="img" aria-labelledby="wave-title" aria-describedby="wave-note"></svg>
+<div class="wave-scale">Log scale · each step multiplies x by 10</div>
+<div class="wave-meters"><div>Cycles shown<b id="cycles"></b></div><div>Amplitude at x = 1000<b id="wave-amplitude"></b></div></div>
+<figcaption id="wave-note" aria-live="polite"></figcaption>
+</figure>
+<p>Read the amplitude from the top edge of the shaded region. The solid curve gives the value at each x. Set β to 0.50 and the shaded region fits exactly between the dashed curves. Increase β to 0.70 with γ fixed. Each tenfold increase in x now multiplies the amplitude by about 5 instead of 3.16. Change γ to see more or fewer cycles. It also changes the scale through the factor 2/∣ρ∣. The vertical axis adjusts to fit.</p>
+<h3>How does a wave constrain a tensor?</h3>
+<p>A large wave can point down, and other waves can cancel it. The authors of the preprint smooth the count on the log scale to damp high frequencies. They isolate a dominant pair and select intervals where its contribution is positive.</p>
+<p>The proof now switches from the running total ψ to a weighted sum S over primes in a moving window. The baseline changes from x to log q for a fixed auxiliary prime q. One set of intervals E must keep S above this baseline across a range of shifts. Those shifts test different parts of the same tensor. Picking fresh intervals for each shift would give no common constraint for ATG to use.</p>
 <details><summary>Which count, and why does the excess need to persist?</summary>
 <p>For RH the sum is over primes p with rp/x in E. We use r for the dilation to keep it distinct from the complex argument s. The logarithmic length of E is at most log q, where q is a fixed auxiliary prime.</p>
 <div class="formula split"><span>S(x,r;E) = ∑<sub>rp/x ∈ E</sub></span><span>(p − 1) log p / p².</span></div>
