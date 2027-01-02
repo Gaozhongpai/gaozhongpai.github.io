@@ -991,8 +991,8 @@
     const prefix = 'k = ' + k + say('. ', '。');
     set('power-verdict', prefix + (funds >= need ?
       say('Passes this test with ' + margin + ' left.', '通过这项检验，预算还剩 ' + margin + '。') :
-      say('Ruled out. The shortfall is ' + margin + '.', '预算还差 ' + margin + '，已排除。')));
-    set('power-range', last === 0 ? say('No positive exponent passes.', '所有正幂次都被排除。') :
+      say('Cannot dominate in this example. Shortfall of ' + margin + '.', '预算还差 ' + margin + '，在这个简化例子里不能占主导。')));
+    set('power-range', last === 0 ? say('No positive exponent passes.', '没有正幂次通过这项检验。') :
       last === 1 ? say('Only k = 1 passes.', '只有 k = 1 通过。') :
       say('Exponents 1 to ' + last + ' pass.', '从 1 到 ' + last + ' 次幂都通过。'));
   }
