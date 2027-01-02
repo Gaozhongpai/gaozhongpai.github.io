@@ -1,51 +1,28 @@
-/* The four examples keep the same column and selection cues across all labs. */
+/* Linear probes on a shared set of eight images. */
 .lab{font-variant-numeric:tabular-nums slashed-zero}
 .lab .switches{margin:15px 0}
 .lab .switches button{flex:1;white-space:normal;min-height:44px;padding-inline:5px;text-wrap:balance}
 .lab .cost b{white-space:nowrap}
 .essay .lab figcaption{margin:15px 0 0;padding:0;border:0;color:#394f61}
 .label-pair>div:first-child,#label-rows>div{
- display:grid;grid-template-columns:24% 24% 52%;align-items:center;text-align:center;
+ display:grid;grid-template-columns:28% 32% 40%;align-items:center;text-align:center;
  justify-items:center;border-bottom:1px solid var(--line);padding:6px 0
 }
-.label-pair>div:first-child,.case-table th{color:var(--muted);font-weight:570;font-size:14px}
-.essay .lab #label-rows svg{width:38px;padding:2px 4px;stroke:#175e9f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none;border-radius:6px;background:#f2f7fc}
-#label-rows b,.case-table td,.switches [data-pair],.rank-steps b,#label-rows i{
- font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace
-}
+.label-pair>div:first-child{color:var(--muted);font-weight:570;font-size:14px}
 #label-rows span{display:flex;gap:4px}
 #label-rows i{
  display:grid;place-items:center;border-radius:5px;background:#edf2f3;color:#506475;
  width:clamp(24px,7vw,38px);height:34px;font-style:normal
 }
 #label-rows i.on{color:#fff;background:var(--teal);font-weight:650}
-.scores-row,.rank-steps{display:grid;text-align:center;margin:16px 0}
+.scores-row{display:grid;text-align:center;margin:16px 0}
 .scores-row{grid-template-columns:1fr 1fr;align-items:end;color:var(--teal);background:#edf8f4;border-radius:9px;padding:14px 0}
 .scores-row div+div{border-left:1px solid #aecfc8}
-.scores-row b,.rank-steps b{display:block;font-size:24px;line-height:1.2;margin-top:5px}
-.case-focus{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:15px}
-.case-focus .switches{flex:1;min-width:195px;margin:0}
-.case-focus button[aria-pressed=true]{background:#943a16;border-color:#943a16}
-.case-table{margin:15px 0 0}
-.case-table :is(th,td){text-align:center;padding:7px 2px}
-.case-table .hit,.difference-grid .hit{color:#87320c;background:#fff1df;font-weight:660}
-.case-table .hit td:first-child{box-shadow:inset 3px 0 #bd5017}
-.rank-steps{grid-template-columns:repeat(3,1fr);font-size:14px;color:var(--muted)}
-.rank-steps div{position:relative}
-.rank-steps div+div:before{content:'→';position:absolute;left:0;top:50%;transform:translate(-50%,-50%);font-size:21px}
-.rank-steps b{font-size:clamp(17px,4.3vw,23px);color:var(--ink)}
-.access-picture{display:grid;grid-template-columns:1fr 30px 1fr;text-align:center;align-items:center;padding:10px;border-radius:10px;margin:12px 0;color:var(--blue)}
-.access-picture div{background:#eff5f9;border-radius:7px;display:grid;align-content:center;min-height:99px}
-.access-picture b{font:italic 32px/1.3 var(--book)}
-.access-picture.joint,.access-picture.joint div{background:#ecf6f2;color:var(--teal)}
+.scores-row b{display:block;font-size:24px;line-height:1.2;margin-top:5px}
 .difference-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px auto}
 .difference-grid div{background:#f1f5f6;text-align:center;border-radius:8px;padding:12px 3px}
 .difference-grid b{font:400 20px/1.3 var(--math);display:block}
 .difference-grid span{font-size:14px}
-.bit-track{display:flex;gap:5px;margin:6px 0 18px}
-.bit-track i{height:16px;flex:1;background:#ecf1f1;border-radius:3px}
-.bit-track .known{background:var(--teal)}
-.bit-track .unknown{background:#d66a34}
 .two-bounds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
 .two-bounds>div{background:#e9f6f1;border-radius:12px;padding:18px;color:#074f49}
 .two-bounds>div+div{background:#fff2e7;color:#87320c}
@@ -54,11 +31,8 @@
 .two-bounds b{display:block;font:400 25px/1.4 var(--math);margin:10px 0}
 @media(max-width:560px){
  .two-bounds{grid-template-columns:1fr}
- .scores-row,.case-table th{font-size:13px}
+ .scores-row{font-size:13px}
  .difference-grid{grid-template-columns:repeat(2,1fr)}
- .case-focus .switches{flex-basis:100%}
- .case-table :is(th,td){font-size:12px}
- .access-picture{padding:6px;font-size:13px}
  .lab .cost{padding:10px;font-size:14px}
 }
 
@@ -98,7 +72,6 @@
 .triple b{font-size:clamp(16px,3vw,22px)}
 .lab .cost+.cost{margin-top:6px}
 #code-set{display:flex;gap:6px;align-items:center;justify-content:center;margin:22px 0}
-#code-set b{background:#eff5f9;color:#0c536b;padding:10px 14px;border-radius:6px;font:600 20px ui-monospace,monospace}
 @media(max-width:560px){
  .concept-key :is(td,th){padding:9px 10px}
  .concept-key td+td{width:38%}
@@ -109,7 +82,6 @@
  .training .step-control{gap:6px;font-size:14px}
  .training .step-control button{padding:5px;min-width:60px}
  .spectrum-lab .switches{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
- #code-set b{padding:10px}
 }
 .interval{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;background:#f4f7f8;margin:14px 0;padding:12px 15px;border-radius:7px;font-size:15px}
 .interval div{font:500 21px/1.4 var(--math);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -117,3 +89,56 @@
 #bound-low{color:#90380a}
 #bound-high{color:#165e9f}
 @media(max-width:540px){.interval{justify-content:center;font-size:14px}}
+
+/* Keep a digit's shape and ink consistent across the experiments. */
+.samples{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:430px;margin:24px auto}
+.samples>span,.group-chip,.strip>span{display:flex;justify-content:center;align-items:center;gap:8px;background:#f5f8f9;border:1px solid #d7e5e7;border-radius:9px;padding:8px 4px}
+.essay svg.ink-digit,.essay .lab svg.ink-digit{width:36px;height:auto;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.essay #samples .ink-digit{width:clamp(32px,10vw,46px)}
+.ink-digit.red{color:#b73720}
+.ink-digit.blue{color:#1458aa}
+.essay .lab #label-rows .ink-digit,.essay .lab .group-chip .ink-digit,.essay .lab .strip .ink-digit{width:27px}
+#label-rows b{font-size:15px;font-weight:550}
+#label-rows i{font-family:ui-monospace,Menlo,monospace}
+#access-map>span{opacity:.34}
+#access-map>.match{opacity:1;background:#eaf6f3;border-color:#0b716b;box-shadow:inset 0 0 0 1px #0b716b}
+.predict-pair{display:grid;align-items:center;justify-items:center;grid-template-columns:.9fr repeat(4,1fr);text-align:center;gap:6px;margin-top:19px;font-size:15px}
+.prob{position:relative;background:#f2f6f7;width:100%;padding:8px 0;border-radius:5px;overflow:hidden}
+.prob:after{content:"";position:absolute;bottom:0;left:0;width:var(--share);height:4px;background:#577783}
+.prob.correct{font-weight:660;color:#005c58;background:#e3f6f0}
+.prob.correct:after{background:#08736a}
+.sort-head,#sorted-groups>div{display:grid;grid-template-columns:1fr 32px 1fr;align-items:center;justify-items:center;gap:4px;text-align:center}
+.sort-head{font-size:14px;color:var(--muted)}
+.sort-head span+span{grid-column:3}
+#sorted-groups>div{margin:8px 0}
+#sorted-groups>div>div{display:flex;gap:9px}
+#sorted-groups i{font-style:normal;color:var(--teal)}
+.group-chip{min-width:56px;padding:5px 12px;background:#edf6f7}
+.group-chip:has(svg+svg){min-width:121px}
+#sorted-groups>div>div>.group-chip:only-child{background:#e7f7ef}
+#sorted-groups>div>div>.group-chip:not(:only-child){background:#fff4e7;border-color:#efd8bb}
+#unfold-grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(1px,.3vw,3px);max-width:460px;margin:22px auto}
+#unfold-grid i{background:#e6eff0;aspect-ratio:1;border-radius:2px}
+#unfold-grid i.active{background:#006864}
+#code-set{flex-wrap:wrap}
+#code-set b{background:#eef4f6;color:#0c536b;padding:8px 12px;border-radius:6px;font-size:16px;font-weight:580}
+.strip{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 0}
+.strip>span{display:grid;justify-items:center;min-width:49px;font-size:14px}
+.grow-lab input{width:100%;accent-color:#09695f}
+@media(max-width:560px){
+ .predict-pair{font-size:12px;gap:3px}
+ .group-chip{min-width:42px;padding:5px}
+ .group-chip:has(svg+svg){min-width:93px}
+ .sort-head{font-size:13px}
+ .essay .lab #label-rows .ink-digit{width:22px}
+ #label-rows i{width:clamp(20px,6vw,28px);height:29px}
+ #label-rows b,.label-pair>div:first-child{font-size:13px}
+ #label-rows span{gap:2px}
+ .essay .lab #code-set .ink-digit{width:25px}
+ #code-set b{padding:6px 9px;font-size:14px}
+ .strip>span{min-width:21%}
+}
+#label-rows span:first-child .ink-digit,.group-chip .ink-digit{background:white;border:1px solid #d1dfe3;border-radius:5px;padding:2px}
+#label-rows span:first-child{gap:5px}
+.essay .lab .triple b{overflow-wrap:normal}
+@media(max-width:370px){.grow-lab .scores-row.triple b{font-size:13px}}

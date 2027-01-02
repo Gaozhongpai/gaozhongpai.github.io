@@ -5,16 +5,22 @@
   const say = (en, zh) => document.documentElement.lang.startsWith('zh') ? zh : en;
   const set = (id, value) => { $(id).textContent = value; };
   const bits = n => say(n + (n === 1 ? ' bit' : ' bits'), n + ' 比特');
-  const digits = [0, 1, 2, 3];
-  const paths = [
-    'M18 5C10 0 2 17 6 25S23 26 22 12Q22 6 17 5',
-    'M6 12L16 4 13 27M6 28L20 27',
-    'M5 12C9 -1 29 3 18 15L5 27Q14 25 22 27',
-    'M6 9Q13 2 19 6Q25 11 12 16C25 12 23 31 8 27L5 25'
-  ];
-  const state = {code:'parity', head:'lookup', task:'digit', side:'masked', pair:'0',
-    access:'split', combine:'copy', mod:'2'};
-  const encode = y => state.code === 'full' ? y : state.code === 'parity' ? y % 2 : 0;
+  const digits = [2,3,4,5];
+  const paths = {
+    2:'M5 12C9 -1 29 3 18 15L5 27Q14 25 22 27',
+    3:'M6 9Q13 2 19 6Q25 11 12 16C25 12 23 31 8 27L5 25',
+    4:'M14 4L4 20Q12 20 24 18M20 7L17 29',
+    5:'M22 5L10 5 7 16C20 9 28 22 15 27Q9 29 4 25'
+  };
+  const state = {code:'ink', task:'digit', access:'ink', unfold:'sample', combine:'copy', mod:'2'};
+  const samples = [0,1].flatMap(ink => digits.map(y => ({ink,y})));
+  const digit = s => s.y - 2;
+  const encode = (s, mode = state.code) => mode === 'shape' ? digit(s) : 2*s.ink + s.y%2;
+  const color = ink => ink ? say('Blue','蓝色') : say('Red','红色');
+  const name = s => color(s.ink) + ' ' + s.y;
+  const glyph = s => '<svg class="ink-digit ' + (s.ink ? 'blue' : 'red') +
+    '" role="img" aria-label="' + name(s) + '" viewBox="0 0 28 32"><path d="' + paths[s.y] + '"/></svg>';
+  const groups = () => digits.map((_,i) => samples.filter(s => encode(s) === i));
   const percent = a => Math.round(100 * a) + '%';
   // One entry per visible code, including repeated examples. All examples have equal weight.
   function groupByCode(codes, labels) {
@@ -38,19 +44,22 @@
     return {rows, loss, accuracy, rank:rows.length, delta:Math.log2(joint / rows.length)};
   }
 
-  // Full-batch descent on the actual four logit vectors (or fewer for tied codes).
+  // Full-batch gradient descent on the four rows of a linear probe.
   // In bits the gradient carries a factor 1/ln 2, cancelled by the chosen step size.
   function train() {
-    const codes = digits.map(y => state.head === 'bias' ? 0 : encode(y));
-    const {rows, loss:floor} = groupByCode(codes, digits);
+    const codes = samples.map(s => encode(s));
+    const {rows, loss:floor} = groupByCode(codes, samples.map(digit));
+    const redPair = [samples[0],samples[2]].map(s => [...new Set(codes)].indexOf(encode(s)));
     const weights = rows.map(() => [0, 0, 0, 0]);
     const history = [];
     for (let t = 0; t <= 100; t++) {
       let loss = 0, accuracy = 0;
+      const probabilities = [];
       rows.forEach(({weight, target}, i) => {
         const logits = weights[i], high = Math.max(...logits);
         const exps = logits.map(z => Math.exp(z - high));
         const total = exps.reduce((a, b) => a + b);
+        probabilities.push(exps.map(x => x / total));
         accuracy += weight * target[logits.indexOf(high)];
         exps.forEach((e, j) => {
           const p = e / total;
@@ -58,7 +67,7 @@
           logits[j] += 2 * weight * (target[j] - p);
         });
       });
-      history.push({loss, accuracy});
+      history.push({loss, accuracy, pair:redPair.map(i => probabilities[i])});
     }
     return {history, floor};
   }
@@ -67,6 +76,13 @@
   const curveX = t => 24 + 323 * t / 100;
   function step() {
     const t = Number($('steps').value);
+    run.history[t].pair.forEach((probs,i) => {
+      probs.forEach((p,j) => {
+        const bar = $('prob-' + i + '-' + j);
+        bar.style.setProperty('--share', 100*p + '%');
+        bar.textContent = (100*p).toFixed(1) + '%';
+      });
+    });
     const {loss, accuracy} = run.history[t];
     set('step-value', t);
     const upper = (Math.ceil(loss * 1000) / 1000).toFixed(3);
@@ -85,17 +101,11 @@
   function training() {
     run = train();
     step();
-    set('loss-caption', state.head === 'bias' ?
-      say('The head ignores the code. It can only learn the four class frequencies. Try one prediction per code.',
-        '这个分类头忽略编码，只能学四类的总体频率。试试让每种编码独立预测。') :
-      state.code === 'constant' ?
-      say('All four images look identical to the head. Its best prediction is uniform.',
-        '四张图片在分类头看来完全相同。最优预测只能是每类各占四分之一。') :
-      state.code === 'parity' ?
-      say('0 and 2 share a prediction. So do 1 and 3. More steps can close the gap to 1 bit, but cannot cross it.',
-        '0 和 2 共用一个预测，1 和 3 也一样。多训几步能逼近 1 比特，无法低于它。') :
-      say('Each digit gets its own prediction. Accuracy can reach 100% before the loss is close to zero.',
-        '每个数字都能有自己的预测。准确率可以先达到 100%，损失再逐渐趋近于零。'));
+    set('loss-caption', state.code === 'ink' ?
+      say('Same input, same scores. Pushing up the score for 2 also raises it on the red 4. The best compromise splits the probability equally.',
+        '输入特征相同，两行概率始终一模一样。红色的 2 和 4 各自要求提高自己的概率，最优的折中就是各分一半。') :
+      say('The images select different weights. Both correct probabilities can approach 100%.',
+        '两张图选中不同的权重。两个正确类别的概率都能逼近 100%。'));
   }
   function stop() {
     clearInterval(timer);
@@ -116,100 +126,105 @@
   });
   window.addEventListener('pagehide', stop);
 
-  function spectrum() {
-    const sets = {
-      copy:['00','11'],
-      product:['00','01','10','11'],
-      sum:['A0','A1','B0','B1']
-    };
-    const choices = sets[state.combine];
-    $('code-set').replaceChildren(...choices.map(code => {
-      const token = document.createElement('b');
-      token.textContent = code;
-      return token;
-    }));
-    set('spec-rank',state.combine === 'copy' ? '2' : state.combine === 'sum' ? '2 + 2 = 4' : '2 × 2 = 4');
-    set('spec-note',state.combine === 'copy' ?
-      say('Both slots hold the same bit. There are only two possibilities, even with two slots.',
-        '两格里放的是同一位。复制一次，仍然只有两种可能。') :
-      state.combine === 'product' ?
-      say('Read the low and high bits of a uniform digit together. All four combinations occur. This is a tensor product of two binary identity matrices.',
-        '同时读取均匀数字的低位和高位，四种组合都会出现。按位排列后，独热矩阵是两个二阶单位矩阵的张量积。') :
-      say('Read one binary code, keeping a tag A or B for its source. The resulting matrix has two diagonal blocks.',
-        '只读一个二值编码，同时保留来源标记 A 或 B。按来源排列后，矩阵对角线上有两个独立的块。'));
-  }
   function labelRows() {
-    const codes = digits.map(encode);
-    const columns = Array.from(new Set(codes));
-    $('label-rows').innerHTML = codes.map((c, y) => {
-      const row = columns.map(i => '<i class="' + (c === i ? 'on' : '') + '">' + Number(c === i) + '</i>').join(' ');
-      return '<div><svg role="img" aria-label="' + y + '" viewBox="0 0 28 32"><path d="' +
-        paths[y] + '"/></svg><b>' + c + '</b><span>' + row + '</span></div>';
+    const buckets = groups();
+    $('label-rows').innerHTML = buckets.map((pair, i) => {
+      const label = state.code === 'shape' ? say('Shape ','轮廓 ') + pair[0].y :
+        color(pair[0].ink) + (i%2 ? say(' odd','奇数') : say(' even','偶数'));
+      const row = buckets.map((_,j) => '<i class="' + (i===j?'on':'') + '">' + Number(i===j) + '</i>').join('');
+      return '<div><span>' + pair.map(glyph).join('') + '</span><b>' + label + '</b><span>' + row + '</span></div>';
     }).join('');
-    const parity = state.task === 'parity';
-    const result = groupByCode(codes, digits.map(y => parity ? y % 2 : y));
-    set('basic-rank', result.rank);
-    set('task-loss', bits(result.loss));
-    set('accuracy', percent(result.accuracy));
-    set('basic-note', state.code === 'constant' ?
-      say('One code for all four images. Parity leaves two choices. The digit task leaves four.',
-        '四张图共用一种编码。判断奇偶还剩两个选择，识别数字还剩四个。') :
-      state.code === 'full' ?
-      say('Knowing the digit also tells you its parity. Try keeping parity only and changing tasks.',
-        '知道具体数字也就知道了奇偶。试试只保留奇偶性，然后切换任务。') :
-      parity ? say('Parity is the answer. The very same rank-two matrix now suffices for zero loss.',
-        '奇偶性本身就是答案。同一个秩为 2 的矩阵，现在足以让最优损失为零。') :
-      say('One bit is missing. Switch to predicting parity without changing a single row.',
-        '还缺 1 比特。切换成预测奇偶，注意矩阵的每一行都没有变。'));
+    const predictDigit = state.task === 'digit';
+    const result = groupByCode(samples.map(s=>encode(s)),samples.map(s=>predictDigit?digit(s):s.ink));
+    set('basic-rank',result.rank);
+    set('task-loss',bits(result.loss));
+    set('accuracy',percent(result.accuracy));
+    set('basic-note', result.loss === 0 ?
+      say('Both images on each row need the same answer. A linear probe can get them all right.',
+        '每一行的两张图片都要求相同的答案，线性分类头可以全部答对。') :
+      say('The two images on every row need different answers. Even a perfect optimizer can only get one of them right.',
+        '每一行的两张图片需要不同的答案。优化器再好，每行也只能答对一张。'));
   }
 
-  function coinRows() {
-    const masked = state.side === 'masked';
-    const visible = new Set(), labelled = new Set(), matches = new Set();
-    const pair = Number(state.pair).toString(2).padStart(2,'0');
-    const rows = [], codes = [], labels = [];
-    for (const y of digits) {
-      const u = y % 2, v = Math.floor(y / 2);
-      for (const b of [0, 1]) {
-        const c = masked ? (v + b) % 2 : v;
-        const code = String(u) + c;
-        visible.add(code);
-        codes.push(code);
-        labels.push(y);
-        labelled.add(code + y);
-        if (code === pair) matches.add(y);
-        rows.push('<tr class="' + (code === pair ? 'hit' : '') + '"><td>' + y + '</td><td>' +
-          b + '</td><td>' + code + '</td><td>(' + u + ', ' + c + ', ' + y + ')</td></tr>');
-      }
-    }
-    $('coin-rows').innerHTML = rows.join('');
-    set('code-rank', visible.size);
-    set('final-rank', labelled.size);
-    set('pair-loss', bits(groupByCode(codes, labels).loss));
-    set('rank-gain', bits(Math.log2(labelled.size / visible.size)));
-    const [a, b] = matches;
-    set('pair-note', masked ?
-      say('Code ' + pair + ' can mean ' + a + ' or ' + b + '. Adding y separates these rows.',
-        '编码 ' + pair + ' 可能来自 ' + a + ' 或 ' + b + '。补上 y 就能分开这两行。') :
-      say('Both highlighted rows mean ' + a + '. Code ' + pair + ' already tells you the digit.',
-        '高亮的两行都对应数字 ' + a + '。只看编码 ' + pair + ' 就够了。'));
+  function splitRows() {
+    const codes = samples.map(s => encode(s));
+    const r = groupByCode(codes, samples.map(digit));
+    const chip = pair => '<span class="group-chip">' + pair.map(glyph).join('') + '</span>';
+    $('sorted-groups').innerHTML = groups().map(pair => {
+      const split = pair[0].y !== pair[1].y;
+      return '<div>' + chip(pair) + '<i aria-hidden="true">→</i><div>' +
+        (split ? pair.map(s=>chip([s])).join('') : chip(pair)) + '</div></div>';
+    }).join('');
+    set('code-rank',r.rank);
+    set('final-rank',new Set(samples.map((s,i)=>codes[i] + ':' + s.y)).size);
+    set('rank-gain',bits(r.delta));
+    set('pair-note',r.delta ?
+      say('Red 2 and red 4 split. So do the other three pairs. Four groups double to eight.',
+        '红色的 2 和 4 分开了。其余三对也各自拆开，四组变成八组。') :
+      say('Red 2 and blue 2 stay together. All four pairs already agree on their digit.',
+        '红色的 2 和蓝色的 2 留在一组。四组里的数字本来就相同，无需细分。'));
   }
 
   function access() {
-    const joint = state.access === 'joint';
-    $('access-map').classList.toggle('joint', joint);
-    set('join-symbol', joint ? '+' : '∥');
-    set('recover-v', joint ? say('Yes', '能') : say('No', '不能'));
-    set('access-note', joint ?
-      say('Compute v = (c + b) mod 2. When c = b = 1, the original bit was 0.',
-        '把两位相加再除以 2 取余，就得到 v。例如 c 和 b 都是 1，原来的 v 就是 0。') :
-      say('Seeing only c or only b leaves both values of v possible. This tests local access only.',
-        '单独看到 c 或 b，v 都可能是 0 或 1。这里只考察一个位置能读出什么。'));
+    const key = s => state.access === 'joint' ? s.y + ':' + s.ink : encode(s,state.access);
+    $('access-map').innerHTML = samples.map(s =>
+      '<span class="' + (key(s)===key(samples[0])?'match':'') + '">' + glyph(s) + '</span>').join('');
+    set('access-acc',percent(new Set(samples.map(key)).size/samples.length));
+    set('access-note',state.access==='joint' ?
+      say('Only the red 2 matches both branches. All eight classes are distinguishable.',
+        '只有红色的 2 同时符合两个分支的特征。八类都能分开。') :
+      state.access==='ink' ?
+      say('B groups red 2 with red 4. It knows the ink color but cannot choose between the digits.',
+        'B 把红色的 2 和 4 分在一起，知道颜色，却无法确定是哪一个数字。') :
+      say('A groups the two images of 2. It knows the digit but cannot identify the color.',
+        'A 把两张 2 分在一起，知道数字，却无法确定颜色。'));
+  }
+
+  function unfold() {
+    const key = state.unfold, bySample = key === 'sample';
+    const n = bySample ? 8 : 4, m = bySample ? 16 : 32;
+    const rows = Array.from({length:n},()=>new Set());
+    samples.forEach((s,i)=>{
+      const a = encode(s,'shape'), b = encode(s,'ink');
+      if (bySample) rows[i].add(a*4+b);
+      else if (key==='shape') rows[a].add(i*4+b);
+      else rows[b].add(i*4+a);
+    });
+    // For these eight images each row is nonempty and its support is disjoint from every other row.
+    const grid = $('unfold-grid');
+    grid.style.setProperty('--cols',m);
+    grid.innerHTML = rows.map(row=>Array.from({length:m},(_,j)=>
+      '<i class="' + (row.has(j)?'active':'') + '"></i>').join('')).join('');
+    set('unfold-size', n + ' × ' + m + say(' · rank ',' · 秩 ') + n);
+    set('unfold-note', bySample ?
+      say('Columns are pairs of A and B features. Each image marks a different column. All eight rows are independent.',
+        '列对应 A 和 B 的特征组合。每张图都标在不同的列上，八行彼此独立。') :
+      say('Columns pair the image with the other branch. The four groups occupy disjoint columns. All four rows are independent.',
+        '列对应图片和另一分支的特征组合。四组占据的列互不重叠，四行彼此独立。'));
+  }
+
+  function spectrum() {
+    const mode = state.combine;
+    let choices;
+    if (mode === 'product') choices = samples.map(s => glyph(s));
+    if (mode === 'copy') choices = digits.map(y => y + ', ' + y);
+    if (mode === 'sum') choices = digits.map(y => say('Digit ','数字 ') + y)
+      .concat([0,1].map(ink => say('Ink · ','颜色 · ') + color(ink)));
+    $('code-set').innerHTML = choices.map(c => '<b>' + c + '</b>').join('');
+    set('spec-rank',mode === 'copy' ? '4' : mode === 'sum' ? '4 + 2 = 6' : '4 × 2 = 8');
+    set('spec-note',mode === 'copy' ?
+      say('A second copy of the digit cannot tell us the ink color. Four outcomes remain.',
+        '把同一个数字再抄一次，仍然看不出颜色。答案还是四种。') :
+      mode === 'product' ?
+      say('Every digit occurs in both colors. The eight joint answers form the basis of a tensor product.',
+        '每个数字都有两种颜色。八种联合答案对应张量积的一组基。') :
+      say('The request specifies either digit or ink. The two tagged answer lists give a direct sum.',
+        '一次请求只问数字或颜色。两套带有任务标记的答案放在一起，对应直和。'));
   }
 
   function factors() {
     const p = Number(state.mod);
-    const result = groupByCode(digits.map(y => y % p), digits);
+    const result = groupByCode(samples.map(s=>s.y%p),samples.map(digit));
     set('mod-rank', result.rank);
     set('mod-loss', bits(result.loss));
     set('mod-delta', bits(Number(result.delta.toFixed(3))));
@@ -225,36 +240,37 @@
     $('mod-edges').innerHTML = edges.join('');
     set('prime-share', exponent ? (exponent === 1 ? '' : exponent + ' ') + 'log ' + p : '0');
     set('mod-note', [
-      say('0 meets 2 and 1 meets 3. Each difference contributes one factor of 2.',
-        '0 和 2 重合，1 和 3 重合。两对的差各贡献一个因子 2。'),
-      say('Only 0 and 3 coincide. Their difference contributes the sole factor of 3.',
-        '只有 0 和 3 重合。它们的差贡献了唯一的因子 3。'),
+      say('2 meets 4 and 3 meets 5. Each difference contributes one factor of 2.',
+        '2 和 4 重合，3 和 5 重合。两对的差各贡献一个因子 2。'),
+      say('Only 2 and 5 coincide. Their difference contributes the sole factor of 3.',
+        '只有 2 和 5 重合。它们的差贡献了唯一的因子 3。'),
       say('All four remainders differ. None of the six differences is divisible by 5.',
         '四个余数各不相同。六个差中没有一个能被 5 整除。')
     ][[2,3,5].indexOf(p)]);
   }
 
   function grow() {
-    const a = Number($('extra').value);
-    const hidden = state.side === 'masked';
-    const codes = 2 ** (a + 1), choices = hidden ? 2 ** a : 1;
-    set('a-value', a);
-    set('many-code', codes);
-    set('many-label', codes * choices);
-    set('many-gain', bits(Math.log2(choices)));
-    document.querySelectorAll('.bit-track i').forEach((el, i) => {
-      el.className = i < a ? (hidden ? 'unknown' : 'known') : '';
-    });
-    set('many-note', hidden ?
-      say('Each visible code fits ' + choices + ' labels. Revealing y multiplies the rank by ' + choices + '.',
-        '每个可见编码都对应 ' + choices + ' 个可能的标签。揭晓 y 后，秩变为原来的 ' + choices + ' 倍。') :
-      say('Each code already determines one label, however many high bits it contains.',
-        '无论增加多少个高位，每个编码都已经唯一确定了标签。'));
+    const k = Number($('extra').value);
+    const perImage = groupByCode(samples.map(s=>encode(s)),samples.map(digit));
+    const count = perImage.rank ** k, gain = k*perImage.delta;
+    set('a-value',k);
+    set('many-code',count.toLocaleString('en-US'));
+    set('many-label',(count*2**gain).toLocaleString('en-US'));
+    set('many-gain',bits(gain));
+    const strip = [0,5,2,7,1,6,3,4].slice(0,k).map(i=>samples[i]);
+    $('strip').innerHTML = strip.map(s=>{
+      const options = samples.filter(t=>encode(s)===encode(t)).map(t=>t.y);
+      return '<span>'+glyph(s)+'<b>'+[...new Set(options)].join('/')+'</b></span>';
+    }).join('');
+    set('many-note',state.code==='ink' ?
+      say('Two candidates per image. This strip admits ' + 2**k + ' different digit sequences.',
+        '每张图有两个候选数字。这串特征对应 ' + 2**k + ' 种可能的数字串。') :
+      say('One candidate at each position. The labels add no distinctions.',
+        '每个位置只有一个候选数字。补上标签，分组数不变。'));
   }
 
-  const updates = {code: () => { training(); labelRows(); }, head: training,
-    task:labelRows, combine:spectrum, pair: coinRows, side: () => { coinRows(); grow(); },
-    access, mod: factors};
+  const updates = {code: () => { stop(); training(); labelRows(); splitRows(); grow(); },
+    task:labelRows, unfold, combine:spectrum, access, mod:factors};
   for (const key of Object.keys(state)) {
     const group = document.querySelectorAll('button[data-' + key + ']');
     const select = value => {
@@ -268,7 +284,14 @@
     select(state[key]);
   }
   $('extra').addEventListener('input', grow);
-  function render() { stop(); training(); spectrum(); labelRows(); coinRows(); access(); factors(); grow(); }
+  function render() {
+    $('samples').innerHTML = samples.map(s=>'<span>'+glyph(s)+'</span>').join('');
+    $('pair-prob').innerHTML = '<span>'+say('Input','输入')+'</span>' +
+      digits.map(y=>'<b>'+y+'</b>').join('') + [0,2].map((idx,i) =>
+        glyph(samples[idx]) + digits.map((y,j)=>'<span class="prob' + (j===idx?' correct':'') +
+          '" id="prob-' + i + '-' + j + '"></span>').join('')).join('');
+    stop(); training(); labelRows(); splitRows(); access(); unfold(); spectrum(); factors(); grow();
+  }
   window.addEventListener('guide:language', render);
   window.addEventListener('pageshow', render);
   render();
