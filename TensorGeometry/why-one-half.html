@@ -82,8 +82,8 @@
 <section id="half">
 <div class="eyebrow">Part III · Grand RH and reciprocity</div>
 <h1>Why exactly one half?</h1>
-<p class="standfirst">At 5, one lap gives a trace of −2/√5. Two laps give −6/5. How could numbers like these tell us where a function of a complex variable must vanish?</p>
-<p>Think of a recurrent model. You observe how it responds after one step, two steps and so on. At each prime you get a different sequence. Can a single model generate them all? If so, what growth rates does its geometry allow?</p>
+<p class="standfirst">Part II ended with a rule for motion. Advance time by log 4 and a vector’s squared length grows fourfold. Its length doubles. What does that have to do with the zeros of an L-function?</p>
+<p>Imagine a recurrent model whose hidden state obeys that rule. If you could show that a zero forces a nonzero hidden mode, you could check its growth against the rule. The hard part is proving that the mode exists and belongs to the right model.</p>
 <p>An L-function combines data from many primes. Add the factors at infinity and the scale factor to obtain the completed function Λ. Write a zero as s = σ + it. In the normalization used here, Grand RH predicts σ = ½ for the completed functions studied below.</p>
 <nav class="reader-path" aria-label="Follow one zero">
 <a href="#laps"><b>1 · Observe</b><span>Which local data does one lap miss?</span></a>
@@ -93,6 +93,7 @@
 </nav>
 <p class="provenance">This is a reading guide to OpenAI’s December 30, 2026 preprints on the arithmetic tensor curve. The ML examples illustrate the argument. The full proofs have not been independently checked here. <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/README.md#L3-L12">OpenAI’s verification note</a></p>
 <h2 id="laps">What do we learn from one more lap?</h2>
+<div class="reading-note"><strong>Start at the prime 5</strong> In Part II a first return gave the trace −2/√5 and the second gave −6/5. We will recover both numbers and see what the first one alone leaves undetermined.</div>
 <p><a href="./from-constraints.html#prime-orbits">Replay Part II’s closed orbits</a>. At a good prime p, the position returns after time log p. A lift of Frobenius acts on the feature vector by a matrix Aₚ. After k laps the matrix is Aₚᵏ. Its trace adds up the contributions along the original coordinate axes.</p>
 <p>Use the same elliptic curve y² = x³ − x throughout. At 5 it has eight points including the point at infinity. Its first trace is (5 + 1 − 8)/√5. The normalized matrix has determinant 1. In two dimensions that fixes the second trace as the first trace squared minus twice the determinant.</p>
 <div class="formula split"><span>tr(A₅²) = (−2/√5)² − 2</span><span>= −6/5.</span></div>
@@ -212,14 +213,15 @@
 <details><summary>Why is the minimum 1 − cos θ?</summary>
 <p>Write u and v for unit directions along the two lines with angle θ between 0° and 90°. For a unit vector w the loss sum is 2 − wᵀ(uuᵀ + vvᵀ)w. The largest eigenvalue of the matrix in parentheses is 1 + cos θ, attained along u + v. This gives the minimum, including the endpoints.</p>
 </details>
-<p>At 60° the separate losses are both zero, yet the best shared sum is ½. Removing the unit-length condition would let the zero vector pass every test. In Paper VII, the equations also admit a useless zero solution. The authors need one nonzero function f satisfying the equations simultaneously.</p>
+<p>At 60° each private minimum is zero. The display uses a sum, so its shared minimum is ½. On the homepage convention of equal task weights the mean is ¼ and Γ = ¼. Without the unit-length constraint the zero vector would pass every test.</p>
+<p>The two lines illustrate why the zero solution tells us so little. In Paper VII the authors need one nonzero function f that satisfies a whole family of equations. For rank n ≥ 2, here is the condition on a return zᵥ.</p>
 <div class="formula focus">∑<sub>i=1</sub><sup>n</sup> R<sub>i</sub>(z<sub>v</sub>) f = tr(B<sub>v</sub>) f.</div>
 <p>Here f has n input slots. The operator Rᵢ moves just slot i by one return zᵥ. Add the n results. The result has to equal the original f multiplied by the given trace. The same f is used even when v changes.</p>
-<p>The lines illustrate the obstacle. The paper constructs f directly. For rank one the authors pull back the inverse character from the idèle class group. The simultaneous equations are the route for n ≥ 2.</p>
+<h3>Why does a trace appear?</h3><p>Use a two-input function f(x₁, x₂) = det(x₁, x₂). Put the coordinate vectors e₁ and e₂ in its two slots, so f = 1. Let B = diag(2, 3). Updating the first column alone doubles the area. Updating only the second triples it. Adding the two results gives 5, the trace of B.</p><div class="formula split"><span>det(Be₁, e₂) + det(e₁, Be₂)</span><span>= B₁₁ + B₂₂ = tr B.</span></div><div class="reading-note example"><strong>What the example explains</strong> Updating both columns at once would give 6, the determinant. The sum of single-column updates explains the trace in the equation. It leaves open whether one nonzero function works simultaneously at all required places.</div>
 <h3>How the papers keep f from vanishing</h3>
+<p>For rank one the authors pull back the inverse character from the idèle class group. In higher rank, a sum of nonzero contributions could still cancel. How do they rule that out?</p>
 <p>Paper VII starts with a nonzero function g in π. Its values weight modifications of lattices. Pairing this construction with its complex conjugate gives a normalized intersection that tends to the squared Petersson norm of g. The limit is positive. The authors use it to get a section whose limiting evaluation is nonzero, then smooth the construction to obtain f.</p>
-<p>Papers VII.A and VII.B construct the relevant maps together and compare evaluations on a common source. The reason a trace appears is visible even in two dimensions. Apply a matrix to just one column of a determinant, then the other, and add.</p>
-<div class="formula split"><span>det(Be₁, e₂) + det(e₁, Be₂)</span><span>= B₁₁ + B₂₂ = tr B.</span></div>
+<p>Papers VII.A and VII.B construct the required maps together and compare evaluations on a common source. This is what allows the same f to be tested at different places.</p>
 <details><summary>Which equations are required, and how do they give Vπ?</summary>
 <p>After centering by a unitary twist, for n ≥ 2 the trace equation holds at all conjugate positions over all but finitely many residue-degree-one places. At one suitable unramified finite place the construction also gives a polynomial identity for every u.</p>
 <div class="formula split"><span>∏<sub>i</sub>(I + uR<sub>i</sub>(z<sub>v</sub>)) f</span><span>= det(I + uB<sub>v</sub>) f.</span></div>
@@ -254,6 +256,7 @@
 <div class="formula split"><span>(log p) tr(Aₚᵏ)</span> <span>× p<sup>−k/2</sup> × h(k log p).</span></div>
 <figure id="window-lab" class="lab returns" aria-labelledby="window-title">
 <h3 id="window-title">Slide a filter over the return times</h3>
+<div class="reading-note example"><strong>From one observation to a proof</strong> A filter combines returns at several primes. Move it to log 9 to catch a second lap at 3. Agreement for one filter is a single test. The argument needs an identity for every allowed filter.</div>
 <p>The horizontal axis is log N. The ticks show N = pᵏ. The bars give the signed weights after removing the reference growth. The shaded window shows which returns count. Try moving from 5 to 9.</p>
 <svg viewBox="0 0 360 164" id="pulse-chart" aria-hidden="true"></svg>
 <label class="range-label" for="window-x"><span>Window center</span><b id="center-value"></b></label>
@@ -343,7 +346,7 @@
 </section>
 <section id="takeaway">
 <div class="eyebrow">Back to machine learning</div>
-<h2>What could a loss curve tell us about a model?</h2>
+<h2>What can optimal losses tell us about a model?</h2>
 <p>Recall the two lines. At 0° and 60° the best losses on the separate tasks are identical. Their shared optima differ. What if, instead of two losses, we could ask for the best loss on every possible set of targets for one fixed batch?</p>
 <p>Fix a batch, an architecture and a budget. Let P collect the prediction tables that one set of weights can produce across the batch. Here q denotes a table of target probabilities, one row per example. Write F(q) for the infimum of mean cross-entropy over P.</p>
 <div class="formula split"><span>F(q) − H̄(q) =</span><span>inf<sub>p ∈ P</sub> avg<sub>i</sub> KL(q<sub>i</sub> ‖ p<sub>i</sub>).</span></div>

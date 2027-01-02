@@ -55,6 +55,7 @@
 <div class="section-tag"><a href="./framework.pdf#page=3">TG</a> Routing</div>
 <h1>Can the wiring alone cost us accuracy?</h1>
 <p>Both tasks see every input. They share only a <strong>layout</strong>, the rule that assigns each output to a cell. We still measure Γ by subtracting the best separate loss from the best shared loss. Can the layout alone create a gap?</p>
+<div class="reading-note"><strong>One layout, two readers</strong> Keep both channel budgets fixed. Try exchanging two cells. Each reader can adjust its weights, but the two readers must use the same permutation. Compare their mean squared error with the best private layouts.</div>
 <p>One reader wants a table of products. The other wants its transpose, with rows and columns exchanged. Each reader multiplies a row feature by a column feature. A swap in one table also moves the corresponding cells in the other.</p>
 <figure class="sheet" id="puzzle">
  <div class="controls"><div><strong>Four products, one layout</strong></div><button type="button" class="ink-button" id="restore">Reset</button></div>
@@ -90,6 +91,7 @@
  <div class="presets"><button type="button" data-exps="1.2,.5">Rank proof</button><button type="button" data-exps="1.5,.7">Geometry (G)</button><button type="button" data-exps="1.6,.8">On the curve</button><button type="button" data-exps="1.8,.8">Outside</button></div>
  <figcaption id="width-caption" aria-live="polite"><span id="width-verdict">At (1.5, 0.7), the sum is 0.74. Under hypothesis (G), the best mean loss approaches ½.</span><span id="width-reason">The proof here uses external geometric bounds.</span></figcaption>
 </figure>
+<div class="reading-note condition"><strong>When does the lower bound need (G)?</strong> Inside the curve, rank and conditional entropy suffice when α + ω &lt; 2. For α + ω ≥ 2 the loss proof also assumes geometric inequalities (G) controlling two ways of grouping the indices. At (1.5, 0.7) the sum is 2.2, so the limit ½ is conditional. It is a large-table limit, not a prediction for a particular table size.</div>
 <p>One reader can always fit its table while the other predicts zero. With equal weights and full inputs, that costs ½. Inside the curve, even the best shared layout approaches this loss as the table grows, subject to the assumptions above. On or beyond the curve, suitable widths allow both readers to fit. <a href="./training.html#learning">What changes when a reader can learn from a clue?</a></p>
 <details class="finite-case"><summary>What happens at 64, 128 and 256 labels?</summary>
 <p>Take the point (1.5, 0.7). Each reader gets at most ⌊<i>d</i><sup>1.5</sup>⌋ patterns and ⌊<i>d</i><sup>0.7</sup>⌋ products. With all inputs and signs known, real coefficients and equal weights, the two tasks have zero private error. A single layout for both tasks gives these bounds.</p>

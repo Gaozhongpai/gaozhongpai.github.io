@@ -71,8 +71,8 @@
 <div class="eyebrow">Part II · From a classifier to the arithmetic tensor curve</div>
 <h1>Can we fix one prediction without changing another?</h1>
 <p class="standfirst">You fine-tune a digit classifier to fix a mistake on a 7. Can you guarantee that its score on a 2 will stay exactly the same?</p>
-<p>Freeze the encoder. Instead of picking a learning rate, first list the updates that leave the 2 alone. If none can move the 7 far enough, a better optimizer cannot help.</p>
-<p>Then turn the question around. If every update that protects the 2 also leaves the 7 unchanged, can this model tell the images apart? This is our way into the arithmetic tensor curve. The authors use what a family of functions can distinguish to describe positions on a curve.</p>
+<p>Part I froze the features and let the head fit every example. Now protect one prediction. If the permitted updates cannot change the other score by the amount we need, tuning the learning rate will never fix it.</p>
+<p>We will ask three questions about the same two images. Can the head fit both scores? If it can, how much freedom is left? If we see only the allowed updates, can we tell the images apart? The last two questions lead to arithmetic cohomology and the arithmetic tensor curve.</p>
 <nav class="reader-path" aria-label="Four questions about one model">
 <a href="#fit"><b>1 · Fit</b><span>Which update corrects the 7?</span></a>
 <a href="#places"><b>2 · ATG</b><span>Which prime detects a missing step?</span></a>
@@ -105,6 +105,7 @@
 <div class="formula focus split"><span>min<sub>a,b</sub> (a + bm − 1)²</span><span>subject to a = 0.</span></div>
 <p>Changing the intercept a would move the 2, so only the slope b is free. A unit increase in b changes the score of the 7 by m. If m is positive, choose b = 1/m. If m is zero, every allowed update leaves both predictions unchanged. The best squared error on the 7 is then 1.</p>
 <h3>What if we can compromise on both images?</h3>
+<div class="reading-note"><strong>Two objectives</strong> Keeping the first score fixed asks whether an exact edit exists. To measure Γ we instead allow both scores to move and compare one shared head with a separate head for each image. The noise test comes after fitting.</div>
 <p>Release the lock and minimize the mean squared error on both images. At m = 0 both scores must be identical. The best compromise is ½ for each, giving mean loss ¼. Two separate heads could fit perfectly, so the cost of sharing Γ is also ¼.</p>
 <p>Choose m = 0. The diagram shows the best compromise. The two rows below compare it with the best head that protects the 2. Now switch to m = 0.001 and perturb the input.</p>
 <figure class="lab linear" aria-labelledby="head-title">
@@ -252,6 +253,7 @@
 <section id="collision">
 <div class="eyebrow">Synthetic arithmetic cohomology · SAC</div>
 <h2>The loss is zero. What did the constraints remove?</h2>
+<div class="reading-note"><strong>Change the target</strong> With a requested gap of 6, only one of the two integer models could fit. Now ask for 12 so that both can. With the loss tied, count how far a permitted update must move before it reaches another allowed score.</div>
 <p>Set a new target of (0, 12) for this experiment. At m = 6 we can use slope 2. At m = 12 we can use slope 1. Both heads now have zero loss. Tomorrow we want to raise the score of the 7 from 12 to 18 without changing the 2. Which head can do it?</p>
 <p>Draw every attainable pair of integer scores in the plane. Along each vertical line, the allowed points are m units apart. The larger the gap, the fewer choices remain. The area of a repeating cell is m. For this lattice with the usual Euclidean metric, its arithmetic degree is −log m.</p>
 <figure class="lab lattice-lab" aria-labelledby="lattice-title">
@@ -284,6 +286,7 @@
 <p>To see why, write the update as Δa + Δb z + Δc z². The first image forces Δa = 0. The second forces Δb = −m Δc. With integer weights the shortest nonzero step has length √(1 + m²) in coefficient space. Doubling m from 6 to 12 keeps one free direction but makes that step almost twice as long.</p>
 <p>This is a second lattice. The plot showed reachable outputs. We are now measuring the updates that keep both outputs fixed. This common kernel has rank one and Euclidean arithmetic degree −½ log(1 + m²), the negative log of the step length. The rank counts directions. The degree also sees their spacing.</p>
 <h3>How does synthetic arithmetic cohomology use this idea?</h3>
+<div class="reading-note example"><strong>Where the analogy ends</strong> The two scores let us see why adding two constraints can remove less freedom than their separate costs suggest. Synthetic arithmetic cohomology (SAC) supplies a way to calculate intersections in its own setting. The arithmetic calculation needs that theory even when the two-score example is obvious.</div>
 <p>In the example we had an input line before we defined the classifier. The authors face a harder problem. They want to use intersections even when the desired arithmetic surface is not available to start with. They build the objects needed to make the calculation, including spaces of sections and maps that evaluate them. This is the sense of “synthetic” here.</p>
 <p>Think of a section as one candidate function whose readings must agree with one another. Requiring it to vanish at a position plays the role of preserving an old prediction. SAC can impose many conditions with different strengths. Its Riemann–Roch formula relates the size of the resulting spaces to how those conditions interact.</p>
 <p>This is why the calculation in ATC I asks for both the rank and the arithmetic degree of a common kernel. Two sets of constraints can leave just as many directions free, yet allow different amounts of movement at a given cost.</p>
@@ -303,6 +306,7 @@
 <p>The construction uses coordinate rings from commuting operators and simultaneous evaluations of tuples. It packages positions over varying test objects into a presheaf Y. A compact group K acts on Y and commutes with time translation. The curve over the rationals is the quotient stack [K ∖ Y], retaining both the objects and the symmetries between them. The classroom test for two inputs only motivates one of these steps.</p></details>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=1">Guide · The time flow · p. 1</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=2">Guide · How positions arise · p. 2</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/guide/guide.pdf#page=6">Guide · Local symmetries and periods · p. 6</a></p>
 <h3 id="returns">Why does a prime have a period?</h3>
+<div class="reading-note"><strong>From repeated tests to time</strong> In the arithmetic tensor curve (ATC), a return can bring the position back while changing the vector attached to it. Follow the clock first, then the arrow. The trace summarizes the update and the local L-factor collects its repeated returns.</div>
 <p>Imagine a recurrent model that updates its hidden state whenever a signal arrives. For the prime 2, signals arrive at 2, 4, 8, 16 and 32. The gaps keep growing. Set the clock to x = log N. Now these arrivals are equally spaced.</p>
 <div class="formula focus split"><span>N = p<sup>k</sup></span><span>⇒ x = k log p.</span></div>
 <p>Take a strip of length log p and join its ends. Every multiple of log p now lands on the same point. The top of each circle is the start. Watch the marker move clockwise. A full lap triggers one update to the feature vector below.</p>
@@ -414,15 +418,16 @@
 <section id="measure">
 <div class="eyebrow">From constraints to a norm</div>
 <h2>What changes when we slide one constraint?</h2>
+<div class="reading-note"><strong>Two ways to move the windows</strong> Slide just one window to test overlap. Slide both by the same amount to test how a squared length scales. The second motion gives Part III its question about the exponent ½.</div>
 <p>Imagine two short, disjoint windows in a sequence. Freeze the output on the first and then on the second. Moving the second window changes no sample count. But a recurrent rule might already tie the second window to the first. Counting samples alone misses that dependence.</p>
 <p>ATC I imposes vanishing conditions on time intervals. In the regime where interpolation works, the rank removed by two disjoint intervals adds up. But when their separation is log p the two evaluations are related at p by Frobenius, the p-th power map in characteristic p. This can change the arithmetic degree of their common kernel even though the remaining rank is unchanged.</p>
 <p>This is an analogy with the digits. In the classifier the inputs coincide modulo 4. On the curve a time shift relates evaluations by a power map. The mechanisms differ, but both show why counting independent constraints can miss local overlap.</p>
-<p>The prime clock gives one description of the interaction. A second description uses the frequencies from zeta zeros. As in Part I, an explicit formula relates the two, with additional terms from infinity and poles. At this stage the scalar calculation already uses the earlier RH result.</p>
+<p>The prime clock gives one description of the interaction. A second description uses the frequencies from zeta zeros. As in Part I, an explicit formula relates the two, with additional terms from infinity and poles. At this stage the scalar calculation already uses the RH conclusion claimed in the first preprint.</p>
 <details><summary>Where does a spectrum appear in the cost?</summary>
 <p>In the scalar case let P(x) give the strength of the vanishing condition at time x. Start with normalized rank w. With compact support, bounded variation, nonnegative P and w greater than its total mass μ, interpolation leaves rank w − μ. ATC I, Proposition 8.9 uses SAC I, Theorem 27.1 for the trivial group to compute the negative normalized degree h of the generic kernel.</p>
 <div class="formula split"><span>μ = ∫ P(x) dx,</span><span>ν = ∫ e<sup>x</sup>P(x) dx,</span></div>
 <div class="formula split"><span>F(t) = ∫ P(x) e<sup>(½+it)x</sup> dx,</span><span>h = (w − μ)ν + ½ ∑<sub>t</sub> n(t) |F(t)|².</span></div>
-<p>Here n(t) is the multiplicity of the zeta zero at ½ + it. This scalar formula uses the earlier RH result. If P is the sum of two window profiles, F is the sum of their responses. Squaring introduces a cross term. That is how their relative timing can enter a cost even at fixed rank.</p>
+<p>Here n(t) is the multiplicity of the zeta zero at ½ + it. This scalar formula uses the RH conclusion claimed in the first preprint. If P is the sum of two window profiles, F is the sum of their responses. Squaring introduces a cross term. That is how their relative timing can enter a cost even at fixed rank.</p>
 <p>Moving just one window can change its own squared response and ν as well. To isolate the interaction in the frequency sum, subtract the two single-window contributions. What remains in that sum is the cross term.</p>
 </details>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.pdf#page=3">ATC I · moving an interval · pp. 3–4</a></p>

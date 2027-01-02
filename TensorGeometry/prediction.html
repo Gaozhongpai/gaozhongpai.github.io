@@ -57,6 +57,7 @@
 <div class="section-tag"><span class="pc-mark">P-C</span> Synthetic video experiment</div>
 <h1 id="paired-heading">What does a video model forget?</h1>
 <p>A tiny camera records two pixels. Each gets brighter or darker three times. A model compresses those six changes into two numbers. Can we still predict what happens in the next clip?</p>
+<div class="reading-note"><strong>Two numbers per encoder</strong> The signals A and B below are products of pixel changes. We first choose between two encodings and fit a linear predictor for each task. Then we ask how well a finite sample can estimate the gap Γ.</div>
 <div class="pc-signs">
  <div class="pc-intro">A brighter pixel gives +1, a darker one −1. The simulator secretly splits the six changes into two groups of three. Multiply each group to get A and B. <span>Try flipping a sign.</span></div>
  <div class="pc-triples" aria-label="An example clip" role="group">
@@ -68,6 +69,7 @@
 <noscript><p>Each of two hidden groups contains three brightness changes. A change is +1 or −1. Multiply the signs in each group to get A and B.</p></noscript>
 <h2 id="two-models">One model or two?</h2>
 <p>We want to predict B and agreement in the next clip. We can store A and B, or store A and their agreement (+1 for yes, −1 for no). Each prediction uses a weighted sum of the two noisy numbers plus a constant. We average the two squared errors. Lower is better.</p>
+<p>Only the two rows below are allowed. If we also let the encoder store agreement and B at the same power, it could attain both column minima at once. Then Γ would be zero.</p>
 <figure class="pc-menu">
  <table aria-label="Mean squared prediction errors of the two encoders">
   <thead><tr><th scope="col">Stored clues</th><th scope="col">Sign of B</th><th scope="col">Agreement</th><th scope="col">Mean</th></tr></thead>
@@ -110,9 +112,10 @@
 <p>This calculation estimates a difference of weighted losses. Learning how much even an ideal predictor could infer from the entire first clip can require repeated copies of that clip with independently drawn futures. See <a href="./T8.pdf?v=3#page=12">T8, Theorem 9</a> for the paired estimation idea. For a fixed feature dictionary with refitted heads, <a href="./T8.pdf?v=3#page=72">T8, Theorem 32</a> gives the sample size needed to detect a small sharing cost.</p>
 </details>
 
-<h2 id="retrain">Would another training run help?</h2>
-<p>Now we train networks to compress the clip. We add A as a third question. The score measures how much the compression hurts the hardest combination of all three questions. Lower is better.</p>
-<p>A <strong>fixed prediction head</strong> trains the model to recover the two strongest signals. A <strong>spectral penalty</strong> puts pressure on the combination the model predicts worst. Try adding that penalty, then try using it on its own.</p>
+<h2 id="retrain">How much room does the fixed head leave?</h2>
+<p>Now we add a third question, predicting A, and train networks with two output features. We score the most poorly predicted combination of the three signals. Lower is better. This experiment measures the worst combination error, a different objective from Γ.</p>
+<p>The fixed prediction head trains the model to recover the two strongest signals. The spectral penalty targets the combination the model predicts worst. Try adding this penalty, then try it alone.</p>
+<div class="reading-note"><strong>A lower bound for this simulator</strong> Three orthogonal signals must pass through two numbers. A linear reader misses at least one direction, so the score is at least 0.5676² = 0.32216976. The fixed head averages 0.32217562, just 0.00000586 above that bound. Even a perfect training recipe can save at most that much on average here.</div>
 <figure class="pc-lab" id="pc-recipe">
  <div class="pc-top"><strong>Compare with fixed</strong><div class="pc-tabs" role="group" aria-label="Training loss added to the common baseline">
   <button type="button" data-recipe="2" aria-pressed="true">Fixed + spectral</button>
@@ -122,6 +125,7 @@
   <div>Fixed mean<strong id="pc-anchor">0.32217562</strong></div>
   <div><span id="pc-rival">Combined mean</span><strong id="pc-alt">0.32217393</strong></div>
  </div>
+<p class="pc-tap">Gap between the selected mean and the lower bound <strong id="pc-gap">0.00000417</strong>. Compare that gap with the fixed head’s 0.00000586. The run counts below show how often the improvement holds.</p>
  <div class="pc-verdict" id="pc-verdict">7 better · 4 worse · 1 unclear</div>
  <p class="pc-tap">Choose a run to compare the sample verdict with the simulator.</p>
  <div id="pc-runs" role="group" aria-label="Twelve matched training runs"></div>

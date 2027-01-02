@@ -61,6 +61,7 @@
 <section id="questions" aria-labelledby="questions-title">
  <div class="application-intro">
   <h2 id="questions-title">How does RH relate to our papers?</h2>
+<div class="reading-note"><strong>How to read the comparisons</strong> A proof input is a result the ML argument uses under its stated hypotheses. An inspiration suggests a calculation we prove separately. An analogy compares questions. For example, both sides ask for one common source, but only the ML side measures the gap Γ.</div>
   <p>In the RH argument, contributions at many primes must fit one global bound. In OpenAI’s Grand RH preprints, one representation must account for data from many primes. In multitask learning, one encoder must serve many tasks. Both questions turn on what can hold simultaneously. Our ML results do not assume RH.</p>
  </div>
  <div class="concept-frame">
@@ -125,7 +126,7 @@
 <div class="application-intro cost-opening" id="experiment">
  <div class="section-tag">ATG and TG</div>
  <h2>One symbol, two different costs</h2>
- <p>Each image becomes one symbol. Two classifiers read it to predict the digit and its color. How many symbols do they need to get both right every time?</p>
+<p>The homepage compared four frozen candidates on three images. Now use four equally likely digit–color combinations. Choose the encoder and both classifiers freely, subject to a limit on the number of symbols per message. Minimize the mean of the two error rates. How many symbols make both tasks perfect?</p>
 </div>
 <section class="compare-lab" aria-labelledby="experiment-title">
  <h2 class="sr" id="experiment-title">What changes when we add a symbol?</h2>
@@ -304,7 +305,7 @@
     <strong>One representation on the curve</strong>
     <div class="inference">Count modes and bound growth</div>
     <div class="joint-outcome">Re(ρ) = ½</div>
-    <div class="outcome-note">Every zero ρ of the completed L‑function lies on the critical line.</div>
+    <div class="outcome-note">The preprints claim that every zero ρ of the completed L‑function lies on the critical line.</div>
    </div>
    <div class="joint-path">
     <h3>Machine learning</h3>
@@ -318,7 +319,7 @@
     <div class="outcome-note">Sharing costs zero exactly when a single encoder attains both minima.</div>
    </div>
   </div>
-  <figcaption id="joint-key">Each side has its own proof. The dashed line connects two questions about compatibility. The ML result makes no assumption about zeros of L-functions.</figcaption>
+  <figcaption id="joint-key">The dashed line marks an analogy. This guide has not independently verified the Grand RH argument in the preprints. The ML result uses no assumption about zeros of L-functions.</figcaption>
  </figure>
  <details class="technical">
   <summary>Grand RH and shared prediction, step by step</summary>
@@ -374,6 +375,7 @@
 <section id="pairings" class="method" aria-labelledby="pair-title">
  <div class="section-tag">TG and GST · A measurement experiment</div>
  <h2 id="pair-title">What if we lose the model IDs?</h2>
+<div class="reading-note"><strong>Recover the missing pairing</strong> Return to the two families on the homepage. The encoders and their predictions are fixed again. This time we vary only what the evaluator knows. A tighter interval for Γ means better information about those same models.</div>
  <p>Take the three images from our homepage, a blue 7, a red 7 and a blue 2. Test four frozen encoders with the same two classifiers. One report says the digit error counts are 0, 1, 2 and 3. The color report lists the same four counts. Neither report says which encoder made which mistakes.</p>
  <p>TG asks for the best shared row. Each task has a perfect encoder, so I* = 0. A shared encoder gives six answers. Add the two error counts in its row and divide by six. The smallest row loss is E*, which here equals Γ.</p>
  <figure class="pair-lab" aria-labelledby="pair-head">

@@ -44,7 +44,8 @@
 <section id="frames" aria-labelledby="frames-title">
  <div class="section-tag"><a href="./framework.pdf">TG</a><span>Frame selection</span></div>
  <h1 id="frames-title">Which video frame would you keep?</h1>
- <p>In a two-frame video each frame shows a red or blue card. Each color is equally likely, and the first tells you nothing about the second. One classifier needs the first color. Another needs the second. Before the clip starts, decide which frame each classifier will see.</p>
+<p>Two classifiers predict the colors of two successive frames, one task per frame. Each frame independently shows red or blue with equal probability. You must pick the inputs before either frame appears.</p>
+<div class="reading-note"><strong>One frame per classifier</strong> First let each task pick its own frame. Then require both to see the same frame. Compare the lowest mean error rates across the two tasks.</div>
  <figure id="frame-test">
   <div class="frame-film" aria-hidden="true">
     <div data-card="1" data-kept="true"><i></i>Frame 1</div>

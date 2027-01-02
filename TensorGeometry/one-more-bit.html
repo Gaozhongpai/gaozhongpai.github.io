@@ -77,20 +77,11 @@
 <h1>From a stalled classifier to the Riemann hypothesis</h1>
 <p class="standfirst">Two frozen encoders produce four-dimensional features. A linear probe gets every digit right with one and stalls at 50% with the other. Would a better optimizer help?</p>
 <p>One training run tests one set of weights. Can we prove that no choice of weights will get every digit right with the second encoder? That shift from finding a solution to proving an impossibility is our way into the Riemann hypothesis (RH).</p>
-<p>RH says that every nontrivial zero of the zeta function lies on the line with real part ½. Suppose one lies off that line. An OpenAI preprint argues that this would put a ceiling on how much new information any allowed family of tensors can reveal. The authors then describe one family that breaks that ceiling. We will follow the same question from images to tensors. What do we learn when we reveal the answer?</p>
-<div class="rh-arc" role="region" aria-label="Proof architecture in four steps">
- <div class="rh-arc-head"><span>The preprint’s argument in four steps</span><a href="#symbol-decoder">Symbol decoder ↓</a></div>
- <ol class="rh-arc-steps">
-  <li><a href="#zeros-to-primes"><b>1 · Assume</b><span>A zero sits off ½ (β &gt; ½), creating a persistent prime excess.</span></a></li>
-  <li><a href="#power-budget"><b>2 · Upper bound</b><span>Every admissible family satisfies lim sup e(Tₓ) ≤ 0.</span></a></li>
-  <li><a href="#directions"><b>3 · Construct</b><span>One geometric family keeps a growing gain: e(Tₓ) ≥ cK − o(K).</span></a></li>
-  <li><a href="#contradiction"><b>4 · Contradict</b><span>The same gain would have to stay below 1 and above 1 at every sufficiently large scale.</span></a></li>
- </ol>
- <p class="rh-arc-ml"><strong>ML analogy</strong> The rank bound tests every classifier at once. Here we need a bound that applies to every allowed family.</p>
-</div>
+<p>The Riemann hypothesis says that every nontrivial zero of the zeta function has real part ½. To see how the preprint argues against a counterexample, start with a smaller impossibility. What can a classifier do when two images have different labels but exactly the same features?</p>
 <p>Here is our entire synthetic training set. Each handwritten digit appears once in red and once in blue. We want to predict the digit, regardless of ink color.</p>
 <div id="samples" class="samples" role="group" aria-label="Eight training images"></div>
-<p>Imagine two pretrained vision models. For this experiment we specify exactly what each one keeps. Encoder A recognizes four digit shapes and ignores color. Encoder B keeps the ink color and whether the digit is even or odd. To B, a red 2 and a red 4 look identical.</p>
+<p>Here A and B are two individual frozen encoders. A keeps the digit shape and discards color. B keeps color and parity. A red 2 and a red 4 therefore look identical to B. We train a fresh linear head on each representation and compare their best digit losses.</p>
+<div class="reading-note"><strong>One task, two representations</strong> This comparison concerns cross-entropy on eight examples. The homepage used two tasks and measured Γ. Here we want to know which information a single head can recover.</div>
 
 <details><summary>Reading map · from classification to RH</summary>
 <table class="concept-key">
@@ -172,7 +163,7 @@
 </section>
 <section id="rank">
 <div class="eyebrow">Inspect the frozen features</div>
-<h2>What does rank count here?</h2>
+<h2>Both encoders have rank four. What did rank count?</h2>
 <p>Each of the eight images contributes one row to the feature matrix X. Each encoder has four groups, so its one-hot vector has four entries. That gives X eight rows and four columns. Two images in the same group still get separate rows, even though the entries match.</p>
 <figure class="lab label-lab" aria-labelledby="lab-heading">
 <h3 id="lab-heading">Which image has the same features as the red 2?</h3>
@@ -439,7 +430,36 @@
 <p>Try the equilateral preset above. The single color label has two choices, so its allowance is (1.5 − 1) log 2 ≈ 0.347. Move the head onto the segment and it falls to zero. An independent shared label uses the full allowance. A signal predictable from the other labels can use less. The proof still deducts the full amount.</p>
 <p class="refs"><a href="#triangle">Move the third head</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2699-L2738">Copy allowance and actual gain</a></p>
 <h3>What would play the role of an impossible fit in RH?</h3>
-<p>A rank bound rules out a classifier by limiting what every choice of weights can achieve. For RH we need a constraint that applies simultaneously at many primes. First see how a single integer can impose such a constraint. Then we will ask how a zero could make it too tight.</p>
+<p>The classifier had a capacity limit and a target it could not reach. In the preprint the authors must build both sides of the comparison. They measure how much information labels add per output after deducting the allowance for copies. Call this the net gain.</p>
+<div class="rh-arc" role="region" aria-label="Proof architecture in four steps">
+ <div class="rh-arc-head"><span>The preprint’s argument in four steps</span><a href="#symbol-decoder">Symbol decoder ↓</a></div>
+ <ol class="rh-arc-steps">
+  <li><a href="#zeros-to-primes"><b>1 · Assume</b><span>By symmetry, a counterexample gives a zero to the right of ½. It forces a persistent excess in a weighted prime count.</span></a></li>
+  <li><a href="#power-budget"><b>2 · Upper bound</b><span>Under that excess, no tensor family meeting the size, placement and multiplicity conditions can sustain a positive net gain.</span></a></li>
+  <li><a href="#directions"><b>3 · Construct</b><span>Geometry gives one family meeting the same conditions whose net gain grows without bound.</span></a></li>
+  <li><a href="#contradiction"><b>4 · Contradict</b><span>For large enough scales, this very family would have to gain both less and more than one unit per output.</span></a></li>
+ </ol>
+ <p class="rh-arc-ml"><strong>ML analogy</strong> The rank bound tests every classifier at once. Here we need a bound that applies to every allowed family.</p>
+</div>
+<details class="symbol-sheet" id="symbol-decoder"><summary>Symbol guide for the second half of the argument</summary>
+<p class="reading-key">Watch two reused notations: log₂ counts bits in the ML labs while log is natural log in the ATG formulas; Δ is log rank gain in the digit lab while Δ<sub>dir</sub> is the directional integral in the geometry construction.</p>
+<table class="concept-key symbol-table">
+<thead><tr><th scope="col">Symbol</th><th scope="col">ML intuition</th><th scope="col">Role in the proof</th></tr></thead>
+<tbody>
+<tr><th scope="row">ρ = β + iγ</th><td>Mode growth &amp; frequency</td><td>By symmetry we can take β &gt; ½</td></tr>
+<tr><th scope="row">x, r, Eₓ</th><td>Scale, shift &amp; window</td><td>Same window must hold across shifts r</td></tr>
+<tr><th scope="row">q</th><td>Base alphabet size</td><td>Fixed auxiliary prime for digits &amp; mod q</td></tr>
+<tr><th scope="row">m</th><td>Constraint multiplicity</td><td>Copies just below √x amplifying the excess</td></tr>
+<tr><th scope="row">K</th><td>Extra target digits</td><td>Number of extra digits to preserve</td></tr>
+<tr><th scope="row">ω(p), S</th><td>Sample weight &amp; score</td><td>Prime weight sum in the shifted window</td></tr>
+<tr><th scope="row">R</th><td>Budget shortfall</td><td>Surplus m<sup>ξ</sup>/2 left per power</td></tr>
+<tr><th scope="row">H(T)</th><td>Initial capacity cost</td><td>Starting price in characteristic 0</td></tr>
+<tr><th scope="row">J(T⁺)</th><td>Post-label cost</td><td>Reduce coefficients mod q. Keep exact outputs distinct.</td></tr>
+<tr><th scope="row">B<sub>low</sub></th><td>Copy penalty</td><td>Full allowance for handed-over residues</td></tr>
+<tr><th scope="row">e(T)</th><td>Net gain per output</td><td>Where both bounds collide</td></tr>
+<tr><th scope="row">Δ<sub>dir</sub>, c</th><td>Passing direction mass</td><td>Leading slope coefficient of K</td></tr>
+</tbody></table></details>
+<p>First we need a bound that holds across many primes. The six differences between our four digits give a small example. Then we will see how a zero could make the bound too tight.</p>
 </section>
 <section id="product">
 <div class="eyebrow">Arithmetic tensor geometry · ATG</div>
@@ -520,6 +540,7 @@
 <section id="zeros-to-primes">
 <div class="eyebrow">From regression to RH</div>
 <h2>What can we learn from the residuals?</h2>
+<div class="reading-note"><strong>The role of the zero</strong> The product formula limits the sum of all local price drops. It does not say how many primes force a drop. The next experiment follows a possible zero through the residual in a prime count to see where those primes would come from.</div>
 <div class="ml-bridge" role="note"><strong>ML bridge · Residuals and frequencies</strong><p>Treat the prime count ψ(x) as a time series and x as a linear baseline. Zeta zeros ρ = β + iγ play the role of Laplace modes: γ sets oscillation frequency and β sets envelope growth.</p></div>
 <p>Follow one signal through four panels. Count the jumps, subtract the trend, select a zero pair and add the waves back together.</p>
 <p>Switch from classification to regression. Given a cutoff x, predict a weighted count of primes up to x. Start the count at zero. Each time you reach a prime p or one of its powers, add log p. At 2, 4 and 8 you add log 2 each time. At 6 you add nothing, since 6 has two different prime factors.</p>
@@ -686,6 +707,7 @@
 <div><strong>Final copies</strong><p>Each carries an entire output y. It distinguishes 3, 28 and 53. We want to know what those distinctions add after the deduction.</p></div>
 </div>
 <p>Subtract the starting price and the copy allowance from the final price. Divide by the number of outputs n to get the net gain per output.</p>
+<div class="reading-note"><strong>Keep the units straight</strong> The probe loss averaged prediction errors. Δ compared two matrix ranks on a log scale. Here we subtract geometric prices and divide by the number of outputs. A bound on this gain is a statement about the tensor construction.</div>
 <div class="formula focus split"><span>e(T) = [ J(T⁺) − H(T)</span><span>− B<sub>low</sub> ] / n.</span></div>
 <div class="eq-anatomy" aria-label="Roles of the four terms in e(T)">
  <div class="chip-gain"><b>J(T⁺)</b><span>Price after revealing answers</span></div>
@@ -702,24 +724,6 @@
 
 <details><summary>Why might those extra digits be hard to recover?</summary><p>Two things can eat into this gain. First, H measures the original tensor in characteristic zero. J works over the finite field of q elements. After reducing coefficients modulo q, the starting price can fall, J(T̄) ≤ H(T). Second, the auxiliary copies may contribute less than their full allowance. The extra digits have to survive both deductions.</p></details>
 <p>Call a family admissible if it meets the paper’s size, placement and multiplicity conditions. The last test requires enough copies in the right places to justify all m local contributions. This is what links the layout of a tensor to the weighted count of primes.</p>
-<details class="symbol-sheet" id="symbol-decoder"><summary>Symbol decoder · ML meaning of every variable in Acts III–IV</summary>
-<p class="reading-key">Watch two reused notations: log₂ counts bits in the ML labs while log is natural log in the ATG formulas; Δ is log rank gain in the digit lab while Δ<sub>dir</sub> is the directional integral in the geometry construction.</p>
-<table class="concept-key symbol-table">
-<thead><tr><th scope="col">Symbol</th><th scope="col">ML intuition</th><th scope="col">Role in the proof</th></tr></thead>
-<tbody>
-<tr><th scope="row">ρ = β + iγ</th><td>Mode growth &amp; frequency</td><td>By symmetry we can take β &gt; ½</td></tr>
-<tr><th scope="row">x, r, Eₓ</th><td>Scale, shift &amp; window</td><td>Same window must hold across shifts r</td></tr>
-<tr><th scope="row">q</th><td>Base alphabet size</td><td>Fixed auxiliary prime for digits &amp; mod q</td></tr>
-<tr><th scope="row">m</th><td>Constraint multiplicity</td><td>Copies just below √x amplifying the excess</td></tr>
-<tr><th scope="row">K</th><td>Extra target digits</td><td>Number of extra digits to preserve</td></tr>
-<tr><th scope="row">ω(p), S</th><td>Sample weight &amp; score</td><td>Prime weight sum in the shifted window</td></tr>
-<tr><th scope="row">R</th><td>Budget shortfall</td><td>Surplus m<sup>ξ</sup>/2 left per power</td></tr>
-<tr><th scope="row">H(T)</th><td>Initial capacity cost</td><td>Starting price in characteristic 0</td></tr>
-<tr><th scope="row">J(T⁺)</th><td>Post-label cost</td><td>Reduce coefficients mod q. Keep exact outputs distinct.</td></tr>
-<tr><th scope="row">B<sub>low</sub></th><td>Copy penalty</td><td>Full allowance for handed-over residues</td></tr>
-<tr><th scope="row">e(T)</th><td>Net gain per output</td><td>Where both bounds collide</td></tr>
-<tr><th scope="row">Δ<sub>dir</sub>, c</th><td>Passing direction mass</td><td>Leading slope coefficient of K</td></tr>
-</tbody></table></details>
 <h3>What would have to be true at the same time?</h3>
 <p>Fix a sufficiently large auxiliary prime q and a common pair of prices H and J. Use the intervals Eₓ from the excess lemma. Write Tₓ for the tensor at scale x. As x grows, the multiplicity m and the number K of extra digits grow too. The preprint compares the following two bounds.</p>
 <div class="two-bounds">
@@ -749,7 +753,7 @@
 <div class="dual-outcome" aria-live="polite"><strong id="rank-verdict"></strong><span id="rank-reason"></span></div>
 </div>
 <div class="compare-case">
-<h4>RH · illustration only</h4>
+<h4>Illustration · invented bounds</h4>
 <div class="case-question">Can one gain satisfy both bounds?</div>
 <label for="dual-k" class="k-control"><b id="dual-k-value">K = 8</b><input id="dual-k" type="range" min="1" max="16" step="1" value="8" aria-describedby="dual-caption"></label>
 <div class="dual-bar"><div>Example ceiling · 4/K<b id="cap-excess"></b></div><div class="dual-track"><i id="cap-excess-bar"></i></div></div>
@@ -916,7 +920,7 @@
 <div class="formula focus split"><span>J(T⁺) = h + B<sub>low</sub></span><span>+ n e(T).</span></div>
 <figure class="lab offset-lab" aria-labelledby="offset-title">
 <h3 id="offset-title">Can a different starting price close the gap?</h3>
-<p class="reading-key">Freeze the earlier illustration at K = 8. The ceiling on the gain is 4/8 = 0.5 and the floor is 8/4 = 2. Take four outputs and an allowance of 3. What final price could meet both requirements?</p>
+<p class="reading-key">Use a sample ceiling of 0.5 and floor of 2 per output. With four outputs and a copy allowance of 3, could changing the starting price make the final prices compatible? These numbers illustrate cancellation only.</p>
 <label class="power-slider" for="offset-h"><span>Starting price H(T)</span><b id="offset-value">h = 8</b><input id="offset-h" type="range" min="0" max="16" value="8" step="1" aria-describedby="offset-note"></label>
 <div class="offset-readout">
 <div><span>Arithmetic ceiling</span><b id="offset-upper"></b></div>

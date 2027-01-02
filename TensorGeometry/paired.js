@@ -158,6 +158,7 @@
     $('pc-rival').textContent = arm === 2 ? 'Combined mean' : 'Spectral mean';
     $('pc-anchor').textContent = mean(0).toFixed(8);
     $('pc-alt').textContent = mean(arm).toFixed(8);
+    $('pc-gap').textContent = (mean(arm) - 0.5676 ** 2).toFixed(8);
     $('pc-verdict').textContent = wins + ' better · ' + losses + ' worse · ' + open + ' unclear';
     runs.forEach((btn, n) => {
       const s = results[n];

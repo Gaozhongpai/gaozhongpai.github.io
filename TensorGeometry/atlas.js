@@ -62,7 +62,7 @@
     const [id,k,source,target,title,text,path,term]=chosen;
     return '<div class="graph-wrap"><div class="graph"><div class="graph-head"><span>'+t('Starting point|出发点')+'</span><span>'+t('ML papers|相关论文')+'</span></div><div class="graph-body" style="--rows:'+rows.length+'">'+sources+
       '<svg viewBox="0 0 100 '+rows.length*60+'" preserveAspectRatio="none" aria-hidden="true">'+wires+'</svg><div class="targets">'+targets+'</div></div></div>'+
-      '<section aria-live="polite" class="explain '+k+'"><div class="relation">'+t(source)+(k==='proof'?' → ':' · ')+t(target)+'</div><h2>'+t(title)+'</h2><p>'+t(text)+'</p><div class="links">'+guide(path)+concept(term)+'</div></section></div>';
+      '<section aria-live="polite" class="explain '+k+'"><div class="relation">'+t(source)+(k==='proof'?' → ':' · ')+t(target)+(id==='tg-width'?t(' · conditional on (G)| · 依赖假设 (G)'):'')+'</div><h2>'+t(title)+'</h2><p>'+t(text)+'</p><div class="links">'+guide(path)+concept(term)+'</div></section></div>';
   }
   function showMap(){
     view.innerHTML='<div class="filters" aria-label="'+t('Type of link|关系类型')+'" role="group">'+groups(kinds)+'</div><p class="caption">'+
@@ -97,8 +97,13 @@
     };
     return '<svg class="mini" viewBox="0 0 80 56" aria-hidden="true">'+shapes[name]+'</svg>';
   }
-  function labCard([id,topic,path,key,shape,name,action]){
-    return '<div class="lab-card" data-lab="'+id+'">'+link(path,'<div class="mini-head">'+icon(shape)+'<span>'+t(topics[topic])+' ↗</span></div><h2>'+t(name)+'</h2><p>'+t(action)+'</p>','launch')+'<div class="lab-term">'+concept(key)+'</div></div>';
+  const evidence = {
+    exact:'Exact calculation|精确计算', bound:'Theoretical bound|理论界',
+    conditional:'Depends on assumptions|条件性结论', analogy:'Analogy|方法类比',
+    simulation:'Simulation|模拟', example:'Illustration|示意计算'
+  };
+  function labCard([id,topic,path,key,shape,name,action,kind,result]){
+    return '<div class="lab-card" data-lab="'+id+'">'+link(path,'<div class="mini-head">'+icon(shape)+'<span>'+t(topics[topic])+' ↗</span></div><h2>'+t(name)+'</h2><p>'+t(action)+'</p><span class="watch">'+t('Watch · |观察 · ')+t(result)+'</span>','launch')+'<div class="lab-term"><span class="evidence '+kind+'">'+t(evidence[kind])+'</span>'+concept(key)+'</div></div>';
   }
   function termRow([id,topic,symbol,title,hint,def,source]){
     const examples=labs.filter(r=>r[3]===id);
@@ -116,15 +121,18 @@
     mark();
     const data=glossary?terms:labs;
     const norm=s=>s.toLowerCase().replace(/<[^>]*>/g,'').replaceAll('∗','*').replace(/[\s_·-]/g,'');
-    const visible=data.filter(row=>(category==='all'||row[1]===category)&&norm(row.join(' ')).includes(norm(query)));
+    const visible=data.filter(row=>(category==='all'||row[1]===category)&&
+      norm(row.join(' ')+(glossary?'':' '+evidence[row[7]])).includes(norm(query)));
     document.getElementById('atlas-count').textContent=visible.length+' / '+data.length;
     document.getElementById('catalog').innerHTML=visible.length?visible.map(glossary?termRow:labCard).join(''):'<button class="reset-search">'+t('No matches. Clear filters|没有匹配项，清除筛选')+'</button>';
   }
   function showList(){
     const prompt=glossary?'Search by name or symbol|搜索概念或符号':'Find an experiment|搜索实验';
-    view.innerHTML='<div class="tools"><div class="filters" role="group" aria-label="'+t('Topics|主题')+'">'+groups(topics)+'</div><input id="lookup" type="search" aria-label="'+t(prompt)+'" placeholder="'+t(prompt)+'"><span id="atlas-count" role="status"></span></div>'+
+    view.innerHTML=(glossary?'<div class="reading-note"><strong>'+t('Three quantities to keep apart|先分清三个量')+'</strong>'+t('E* is the best shared loss. I* allows a separate choice for each task. Their difference Γ uses the same task weights and per-model budget. The geometric price H(T) measures a tensor at specified sites. It has its own units.|E* 是共享最优损失，I* 允许每个任务独立选择。取差值 Γ 时，任务权重与单个模型的预算保持不变。几何价格 H(T) 衡量给定布局下的张量，有自己的计量单位。')+'<div>'+link('#gamma',t('Compare the two minima|比较两种最优损失'))+link('atg-and-ml.html#experiment',t('Compare H and Γ|对照 H 和 Γ'))+'</div></div>':'')+
+      '<div class="tools"><div class="filters" role="group" aria-label="'+t('Topics|主题')+'">'+groups(topics)+'</div><input id="lookup" type="search" aria-label="'+t(prompt)+'" placeholder="'+t(prompt)+'"><span id="atlas-count" role="status"></span></div>'+
       (glossary?'<details class="symbol-key"><summary>'+t('Notation across the three essays|三篇博文的记号对照')+'</summary><dl>'+
        [['ρ = β + iγ','In III, s = σ + it. Both pairs encode growth and frequency.|第三篇写 s = σ + it。β 对应 σ，γ 对应 t，分别决定增长与频率。'],
+        ['E* · I*','The minimum of the mean and the mean of the minima, respectively, for two equally weighted tasks with attained optima.|两个任务等权且最优值可达时，先取平均再最小化得到 E*，各自最小化再取平均得到 I*。'],
         ['Γ · Δ','Γ measures excess loss. Δ in the probe counts a change in log rank. Δ<sub>dir</sub> in the proof measures directions.|Γ 是多出的损失。分类实验的 Δ 是对数秩增量，证明中的 Δ<sub>dir</sub> 则是方向权重积分。'],
         ['H(T) · H¹','A geometric price versus a cohomology space. In II, H¹ records an obstruction. In III it contains modes.|H(T) 是几何价格。H¹ 是上同调空间，第二篇用它记录障碍，第三篇在其中寻找模态。'],
         ['log₂ · log','Base two for bits. Natural logarithms for return times and arithmetic formulas.|比特用二进制对数，返回时间和算术公式用自然对数。'],

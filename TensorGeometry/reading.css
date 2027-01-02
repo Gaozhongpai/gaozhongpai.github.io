@@ -807,3 +807,23 @@ article{padding-top:54px}
 @media(max-width:700px){
  .related-atlas{font-size:14px;gap:8px 14px}
 }
+
+/* Keep the open guide picker above the sticky section selector. */
+header.mast{z-index:30}
+.skip:focus{z-index:31}
+.reading-note{font:450 16px/1.6 var(--sans);color:#244451;background:#edf7f5;border-left:3px solid #449b91;padding:14px 18px;margin:20px 0;max-width:51rem;overflow-wrap:anywhere}
+.reading-note strong{display:block;color:#075d57;font-weight:680;margin-bottom:3px}
+.reading-note.condition{background:#fff4eb;border-color:#bf6e36}
+.reading-note.condition strong{color:#893d0e}
+.reading-note.example{background:#eff4fa;border-color:#638fbc}
+.reading-note.example strong{color:#204e78}
+.reading-note a{display:inline-block;margin:6px 16px 0 0;font-weight:600}
+table.worked{width:100%;border-collapse:collapse;table-layout:fixed;font:520 16px/1.4 var(--sans);margin:22px 0 12px;font-variant-numeric:tabular-nums}
+.worked th,.worked td{text-align:center;vertical-align:middle;padding:11px 6px;border-bottom:1px solid #cedfdf;color:#15354a}
+.worked thead th{background:#e5f3f1;color:#064f4a;font-weight:650}
+.worked tbody td{font-size:19px}
+@media(max-width:600px){
+ .reading-note{font-size:15px;padding:11px 14px}
+ table.worked{font-size:13px}
+ .worked th,.worked td{padding:9px 3px}
+}

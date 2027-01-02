@@ -56,6 +56,7 @@
 <div class="section-tag"><a href="./framework.pdf#page=15">TG</a> Theorem 15 · Learning</div>
 <h1>How much is a learned sign worth?</h1>
 <p>A model knows the product of two numbers. Should it add that product to its prediction or subtract it? Training gives a clue about the sign. Move the slider to see how a real coefficient and an integer coefficient use that clue.</p>
+<div class="reading-note"><strong>Read the gain</strong> The reference prediction is zero. Compare how much squared error each coefficient can save. These are gains for one task. To compute Γ we would also have to optimize the layout across tasks.</div>
 <figure class="sheet sign-figure">
  <div class="controls"><div><strong>Prediction after training</strong></div><button type="button" id="sign-reset" class="ink-button">Reset</button></div>
  <svg role="img" id="sign-svg" viewBox="0 0 570 248" aria-label="Saved squared error for real and integer predictions"></svg>
@@ -77,7 +78,7 @@
 
 <section id="steps">
 <h2>Can a short test predict a long training run?</h2>
-<p>You can test each feature separately before paying for a full run. Two possible targets pass exactly the same tests. How far apart can their final losses be?</p>
+<p>You can afford one training run. Two equally priced feature sets compete for it. A cheap test reports the squared alignment (uᵀq)² of each feature u with the hidden unit target q. Squaring hides the sign. Can you tell which set will learn faster?</p><table class="worked"><thead><tr><th scope="col">Hidden target</th><th scope="col">Each test</th><th scope="col">Loss using A₋</th><th scope="col">Loss using A₊</th></tr></thead><tbody><tr><th scope="row">q₋</th><td>¼</td><td>½</td><td>¼</td></tr><tr><th scope="row">q₊</th><td>¼</td><td>¼</td><td>½</td></tr></tbody></table><p>After one step from zero, A₊ wins on the first target and A₋ on the second. The tests cannot tell the rows apart. Picking the wrong set costs ½ − ¼ = ¼ in excess loss. Choose each set half the time and the expected regret on either row is ½ × ¼ = ⅛ = 0.125.</p><details><summary>Where do the four losses come from?</summary><p>Take orthonormal x, y, z. For signs s and t, let qₛ = (x + sz)/√2 and let Aₜ have columns x/√2 + y/2 and z/√2 + ty/2. Their responses are ½ and s/2. A unit gradient step on half the squared loss leaves residual qₛ/2 − (1 + st)y/4. Its squared norm is ½ for matching signs and ¼ otherwise. The fair draw is optimal for this table. Other records may need unequal probabilities.</p></details><p>Now vary the training horizon T. The plot holds the test order at one. Its axes compare two possible targets for a single feature set, like reading down one loss column above.</p>
 <div class="runpanel">
  <div class="runcontrols"><label for="horizon">Gradient steps</label><input type="range" min="1" max="16" step="1" value="1" id="horizon"><output id="steps-value" for="horizon">1</output></div>
  <svg viewBox="0 0 560 318" role="img" aria-labelledby="run-title run-desc">
@@ -93,7 +94,7 @@
  <p id="run-caption" aria-live="polite"></p>
 </div>
 <p>Each point in blue is one possible pair of normalized squared losses. The orange line measures distance from equal losses. The blue line reaches farther because sharing compares two decisions, a common choice and a private one. They can move in opposite directions.</p>
-<p>Here the feature matrix stays fixed during training and the scaled spectrum lies in [0, 1]. With all tests involving up to <i>h</i> features, a fixed small worst-case tolerance takes order √<i>T</i> for <i>T</i> steps. This counts the length of a test, not how many tests must be run. See the <a href="./framework.pdf#page=133">one-step proof</a>, then <a href="./T7.pdf#page=15">T7 on measurement</a> and <a href="./T6.pdf?v=3#page=104">T6 on choosing a run</a>. For a sharp example where training reverses the order of two feature banks, see <a href="./T6.pdf?v=3#page=110">T6, Theorem 58</a>.</p>
+<p>How detailed must the tests be? Write L = AAᵀ for a fixed feature matrix A with eigenvalues of L in [0, 1]. After T steps the loss is qᵀ(I − L)²ᵀq. Testing one feature at a time gives first-order information. Higher orders also measure how features interact.</p><div class="reading-note condition"><strong>A worst-case guarantee</strong> A test of order h follows a chain of h feature factors, allowing repeats. Given all tests up to that order, the order needed for a fixed small worst-case error scales as √T in this model. This is the length of each test. Collecting all those tests can still be expensive.</div><p>See the <a href="./framework.pdf#page=133">one-step proof</a>, then <a href="./T7.pdf#page=15">T7 on measurement</a> and <a href="./T6.pdf?v=3#page=104">T6 on choosing a run</a>. For a sharp example where training reverses the order of two feature banks, see <a href="./T6.pdf?v=3#page=110">T6, Theorem 58</a>.</p>
 </section>
 <section id="test">
 <h2>An experiment to try</h2>
