@@ -324,15 +324,18 @@
 .model-encoders div:first-child{border-color:#98d3ca;color:#03584f;background:#ebf8f5}
 .model-encoders span{display:block;margin-top:3px}
 .model-heads{grid-template-columns:repeat(3,1fr)}
-.model-heads>div{border:1px solid #d7e2e4;border-radius:9px;padding:7px 1px;margin:0 2px;display:grid;grid-template-rows:25px 34px 32px;place-items:center}
-.model-heads b{display:grid;place-items:center;background:#086861;color:#fff;width:24px;height:24px;border-radius:50%;font-size:14px}
+.model-heads>div{border:1px solid #d7e2e4;border-radius:9px;padding:7px 1px;margin:0 2px;display:grid;grid-template-rows:34px 38px;place-items:center}
+.model-heads b{display:grid;place-items:center;background:#086861;color:#fff;width:calc(100% - 6px);min-height:30px;padding:3px 2px;border-radius:6px;font-size:13px}
 .model-heads>div:nth-child(2) b{background:#15567d}
 .model-heads>div:last-child b{background:#af4815}
 .model-heads strong{font-size:15px;color:var(--ink)}
 .feature-legend{display:flex;justify-content:center;gap:14px;color:#415a6a;font-size:12px;margin:14px 0 0}
 .feature-legend span:before{content:"";display:inline-block;vertical-align:middle;width:20px;margin-right:5px;border-top:2px solid #087368}
 .feature-legend span+span:before{border-color:#59718a;border-top-style:dashed}
-#copy-plane .fixed-sites text{fill:white;font-size:17px}
+#copy-plane .fixed-sites text,#copy-plane .geo-grip text{font-size:18px}
+#copy-plane .fixed-sites text:first-of-type{fill:#086861}
+#copy-plane .fixed-sites text:last-of-type{fill:#15567d}
+#copy-plane .geo-grip text{fill:#a8410f;paint-order:stroke;stroke:#f6faf9;stroke-width:4px}
 .copy-readout{font-size:14px;font-weight:580;text-align:center;color:#075753;margin:6px 0}
 .layout-view .geo-calc{font-size:16px}
 .layout-view .scores-row{font-size:13px;margin:12px 0 0}
@@ -348,7 +351,7 @@
  .shared-views .switches button{font-size:12px}
  .shared-views .model-view{max-width:360px;width:100%;margin:auto}
  .layout-view{border-top:1px solid var(--line);padding-top:16px}
- .model-heads span,.model-encoders span,.layout-view .scores-row{font-size:12px}
+ .model-encoders span,.layout-view .scores-row{font-size:12px}
  .model-heads strong{font-size:14px}
 }
 @media(max-width:650px){.layout-cases{grid-template-columns:1fr}}

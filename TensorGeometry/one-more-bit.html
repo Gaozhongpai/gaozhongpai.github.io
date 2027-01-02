@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=10">
+<link rel="stylesheet" href="./one-more-bit.css?v=11">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=14"></script>
+<script defer src="./why-one-half-zh.js?v=15"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=10"></script>
+<script defer src="./one-more-bit.js?v=11"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -141,13 +141,13 @@
 <p>The other three groups have the same ambiguity. The probe can get at most one image right in each pair, so its accuracy tops out at 4 out of 8, or 50%. Each pair has the same loss floor, so the dashed line sits at 1 bit. With A both images in a pair show the same digit. The probe can get all eight right and approach zero loss.</p>
 <p>Training gives an upper bound on the minimum loss. The four pairs with identical features tell us why no optimizer can beat the lower bound. We will call a checkable argument of this kind a certificate. In this case even a nonlinear head must give identical predictions on identical features.</p>
 <details><summary>Why is an even split optimal?</summary>
-<p>Write p₂ for the probability of digit 2 and p₄ for that of digit 4. The average loss on the two images is −½ log₂(p₂ p₄). To minimize it, maximize the product. Their sum is at most one, so the product is largest when both probabilities equal 50%.</p>
-<div class="formula">p₂ p₄ ≤ ((p₂ + p₄)/2)² ≤ ¼.</div>
+<p>Write π₂ for the probability of digit 2 and π₄ for that of digit 4. The average loss on the two images is −½ log₂(π₂ π₄). To minimize it, maximize the product. Their sum is at most one, so the product is largest when both probabilities equal 50%.</p>
+<div class="formula">π₂ π₄ ≤ ((π₂ + π₄)/2)² ≤ ¼.</div>
 <p>An unrestricted head can give exact zeros to the other two classes. A finite softmax can approach this distribution arbitrarily closely. We use the loss floor for both.</p></details>
 <details><summary>What exactly is trained? Why is the bound sharp?</summary>
-<p>Let R be the frozen group, Y the digit and g(R) the predicted probabilities. With one-hot features the linear head has one independently trainable row per group. On this empirical distribution the loss decomposes as follows.</p>
-<div class="formula split"><span>L(g) = H₂(Y ∣ R)</span><span>+ E<sub>R</sub> D<sub>KL,2</sub>(P(Y ∣ R) ‖ g(R)).</span></div>
-<p>Expand the log ratio in KL to get this identity. The first term is the average uncertainty within each row. The second is nonnegative and vanishes at the empirical class frequencies. With finite softmax logits, zero probabilities are reached only in the limit. We report the infimum.</p>
+<p>Write Z for the group assigned by the frozen encoder and D for the correct digit. The probe predicts a distribution f(Z) from one row of weights per group. Its average cross-entropy L has two parts.</p>
+<div class="formula split"><span>L(f) = Ent₂(D ∣ Z)</span><span>+ 𝔼<sub>Z</sub> KL₂(Pr(D ∣ Z) ‖ f(Z)).</span></div>
+<p>Ent₂ measures how uncertain the digit remains within a group, averaged over the images. KL₂ measures the extra loss from predicting the wrong proportions. Both use base 2. Expanding the log ratio in KL₂ gives the identity. The extra loss is nonnegative and vanishes at the observed frequencies. A finite softmax can only approach zero probabilities, so we report the infimum L*.</p>
 <p>These are synthetic drawings and prescribed features. The browser trains the probe by full-batch gradient descent from zero logits on mean cross-entropy in bits. The step size is 2 ln 2. Each step adds twice the group frequency times the difference between observed and predicted class frequencies to its logits. Ties go to the smallest digit. We measure training fit only.</p>
 </details>
 </section>
@@ -187,8 +187,8 @@
 <figcaption id="pair-note" aria-live="polite"></figcaption>
 </figure>
 <p>For A, the four groups stay intact. For B, four pairs become eight singletons. The labels double the number of distinguishable groups. One doubling is one bit. The probe never gets to see the label at prediction time. We used it to diagnose the representation.</p>
-<p>Give each new group its own one-hot column. If Z is the feature group and Y the digit, the new columns are indexed by the pairs (Z, Y) that actually occur. We count distinct groups on a log scale. Their frequencies play no role in this count.</p>
-<div class="formula focus split"><span>Δ = log₂ rank X<sub>(Z,Y)</sub></span><span>− log₂ rank X<sub>Z</sub>.</span></div>
+<p>Let Z be the feature group and D the correct digit. The original matrix X has a column for each Z. After the split, give each observed pair (Z, D) a column of its own. The change in log rank counts how much the number of distinct groups grows. It ignores their frequencies.</p>
+<div class="formula focus split"><span>Δ = log₂ rank X<sub>(Z,D)</sub></span><span>− log₂ rank X<sub>Z</sub>.</span></div>
 <table class="delta-table">
 <caption>Digit recognition · Compare both encoders</caption>
 <thead><tr><th scope="col">Encoder</th><th scope="col">Groups before and after</th><th scope="col">Change in log rank</th></tr></thead>
@@ -211,8 +211,8 @@
 <div class="cost"><span>Best eight-class accuracy</span><b id="access-acc"></b></div>
 <figcaption id="access-note" aria-live="polite"></figcaption>
 </figure>
-<p>A matrix with one column for each feature pair already assumes a fusion step. To keep the access rule visible, give the sample, branch A and branch B separate indices. For each image i put a single mark at its pair of features. Stack the eight grids. This 8 × 4 × 4 array is a tensor.</p>
-<div class="formula focus split"><span>T[i, a, b] = 1</span><span>⟺</span><span>a = A(i),　b = B(i).</span></div>
+<p>A column for each pair of features assumes we have already fused the branches. To see what each branch can use on its own, draw a 4 × 4 grid for each image i. The row j is the group chosen by Encoder A and the column k is the group chosen by Encoder B. Mark their intersection with a 1 and fill the other cells with zeros. Stacking the eight grids gives an 8 × 4 × 4 tensor T.</p>
+<div class="formula focus split"><span>T[i, j, k] = 1</span><span>⟺</span><span>j = A(i),　k = B(i).</span></div>
 <p>In the local model each branch can transform only its own index. Computing one joint class at one branch would require access to the other. Two branches could report digit and color separately, but someone would still have to combine them. Tensor geometry lets us specify which transformations the layout permits.</p>
 <details><summary>Does fusion require a nonlinear classifier here?</summary>
 <p>No. Concatenate the two one-hot vectors. For each of the eight classes, sum its two matching coordinates. Only the correct class scores two. This is a linear classifier on the concatenation. Access to both branches is what matters here.</p></details>
@@ -220,7 +220,7 @@
 <section id="spectrum">
 <div class="eyebrow">From a probe to a proof</div>
 <h2>How can we rule out every set of weights?</h2>
-<p>The first probe predicted four digits. Now we want one output for each combination of digit and color. Four digits in two colors give eight classes. We keep the same four input features, so the weight matrix W needs four rows and eight columns.</p>
+<p>The probe first predicted four digits. Now a red 2 and a blue 2 count as different classes. To score all eight classes from four features, multiply the feature matrix X by a 4 × 8 weight matrix W. Each row of Ŷ holds the eight predicted scores for one image.</p>
 <figure class="lab product-lab" id="matrix-product" aria-labelledby="product-heading">
 <h3 id="product-heading">How do four features become eight scores?</h3>
 <div class="switches" role="group" aria-label="Choose a frozen encoder"><button type="button" data-code="shape">A · Digit shape</button><button type="button" data-code="ink">B · Color and parity</button></div>
@@ -237,10 +237,10 @@
 <figcaption id="product-note" aria-live="polite"></figcaption>
 <a class="matrix-return" href="#rank">See all eight rows of X</a>
 </figure>
-<p>Could a different W make every prediction exactly equal to its one-hot target? Number the classes in image order. The target matrix is then the identity I₈, with a single 1 on the diagonal in each row. Its eight columns are independent. But every column of Ŷ is a linear combination of just four columns of X.</p>
+<p>Let Y be the matrix of one-hot targets. Number the eight classes in image order. Then Y is the identity matrix I₈, with eight independent columns. Could any W give Ŷ = Y? Every column of Ŷ is a linear combination of the four columns of X.</p>
 <div class="formula focus split"><span>rank(XW) ≤ rank(X) = 4</span><span>&lt; rank(I₈) = 8.</span></div>
 <p>This proves exact reconstruction is impossible from one branch. Predicting the winning class is a different requirement. A rank bound alone does not give the optimal accuracy or cross-entropy. The repeated rows did that work for our probe.</p>
-<p>Can we find a score that plays the same role for tensors? If a layout permits us to transform a source tensor U into a target T using local linear maps, the score should obey F(T) ≤ F(U). If even one such score is larger on the target than on the source, no allowed map exists. We also need rules for combining problems.</p>
+<p>Can a score F play the role of rank for tensors? If local linear maps can turn a source T₁ into a target T₂, we want F(T₂) ≤ F(T₁). A single score that violates this inequality rules out every such map. We also need rules for combining tasks.</p>
 <h3>One tensor, three ways to measure it</h3>
 <p>Use the stack of eight grids above. Pick one index for the rows and combine the other two into columns. This turns the same tensor into a matrix. Its rank tests what can pass between the two sides of that split.</p>
 <figure class="lab unfold-lab" aria-labelledby="unfold-heading">
@@ -268,22 +268,28 @@
 <figcaption id="spec-note" aria-live="polite"></figcaption>
 </figure>
 <p>Here every row has a 1 in a column where all other rows have 0. No weighted sum of those other rows can put a 1 there. That is why the rank equals the number of distinct answers in these one-hot tables. Counting distinct rows would fail for a general feature matrix.</p>
-<p>Write the four digit answers as the identity matrix I₄ and the two colors as I₂. Asking for both gives I₄ ⊗ I₂, with rank 8. Asking for one or the other gives the block diagonal matrix I₄ ⊕ I₂, with rank 6. The same multiplication and addition laws hold for arbitrary matrices and for tensor unfoldings along a fixed split.</p>
+<p>Each answer table is an identity matrix. The four digits give a 4 × 4 matrix I₄. The two colors give a 2 × 2 matrix I₂. A request for one attribute keeps the two answer lists separate. Asking for both requires every digit–color pair.</p>
 <table class="operations">
-<caption>Two ways to combine tasks. U stands for digit answers and V for color answers.</caption>
+<caption>One question or both? Read ⊕ as a direct sum and ⊗ as a tensor product.</caption>
 <thead><tr><th scope="col">Request</th><th scope="col">Answer count</th><th scope="col">Scoring rule</th></tr></thead>
 <tbody>
-<tr><th scope="row">Digit or color</th><td>4 + 2 = 6</td><td><span>F(U ⊕ V)</span> <span>= F(U) + F(V)</span></td></tr>
-<tr><th scope="row">Digit and color</th><td>4 × 2 = 8</td><td><span>F(U ⊗ V)</span> <span>= F(U) F(V)</span></td></tr>
+<tr><th scope="row">Digit or color</th><td>6</td><td><span>F(I₄ ⊕ I₂)</span> <span>= 4 + 2 = 6</span></td></tr>
+<tr><th scope="row">Digit and color</th><td>8</td><td><span>F(I₄ ⊗ I₂)</span> <span>= 4 × 2 = 8</span></td></tr>
 </tbody></table>
+<details><summary>How do the two rules generalize to tensors?</summary>
+<p>Keep the same split for T₁ and T₂. A direct sum puts their unfolded matrices in separate diagonal blocks. A tensor product pairs their independent directions. The ranks add in the first case and multiply in the second.</p>
+<div class="formula split"><span>F(T₁ ⊕ T₂)</span> <span>= F(T₁) + F(T₂).</span></div>
+<div class="formula split"><span>F(T₁ ⊗ T₂)</span> <span>= F(T₁) × F(T₂).</span></div></details>
 <p>In Strassen’s asymptotic spectrum, a spectral point assigns each tensor a nonnegative number. It obeys both rules, respects the order given by local linear maps, and assigns 0 to zero and 1 to the unit. The word “point” refers to one entire scoring rule. You do not need to compute any eigenvalues here.</p>
 <p class="provenance">This optimization perspective follows <a href="https://www.mmaaz.ca/writings/tensorgeometry.html" lang="en">Muhammad Maaz, An optimization view on tensor geometry</a>.</p>
 <h3>Why does sharing a color cost one bit?</h3>
 <p>A single choice gives the matrix [1]. Its rank is 1, so F([1]) = 1. That fixes the scale of the spectral point. The price uses a logarithm, so a label with only one possible value costs log₂ 1 = 0 bits.</p>
 <p>Now both ends must agree on red or blue. Their two matching possibilities give the identity matrix I₂ of rank 2. For two sites at distance d, the price is d times the log rank. We set the reference distance to 1 and use base 2 to measure information in bits.</p>
 <div class="formula focus">H(I₂) = 1 × log₂ 2 = 1.</div>
-<p>Move the sites twice as far apart and the price doubles. The color still carries one bit and the classifier’s loss stays the same. For a fixed layout S of positive diameter, the preprint uses W(S) for the price of sharing one unit of log label count. In the two-site example, W(S) = d.</p>
-<div class="formula focus split"><span>H(T) = W(S) log F(T)</span> <span>(T ≠ 0).</span></div>
+<p>Double the distance and the price doubles. The color still carries one bit and the loss stays the same. For a fixed layout of distinct sites, write w for the cost per bit. With two sites, w is their distance d. The classifier weights W play no role in this factor.</p>
+<div class="formula focus split"><span>H(T) = w × log₂ F(T)</span> <span>(T ≠ 0).</span></div>
+<details><summary>Which factor depends on the layout?</summary>
+<p>The preprint calls the set of sites S and writes W(S) for the factor we call w. Moving a site can change w. Keeping the tensor and spectral point fixed keeps F(T) unchanged.</p></details>
 <p>Compare two nonzero tensors at the same sites with the same H. If the target costs more than the source, local linear maps cannot build it. Passing a single price test does not generally guarantee a construction.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2328-L2340">§4 · Definition of a spectral point</a><a href="#triangle">Try the triangle</a></p>
 </section>
@@ -291,8 +297,8 @@
 <div class="eyebrow">Duality in the classifier</div>
 <h2>Can we rule out zero loss before training?</h2>
 <p>Take the red 2 and the blue 2. Encoder A gives them the same feature vector. If we ask for their digits, one answer works for both. If we ask for their colors as well, no single answer works. Can we prove this for every possible weight matrix at once?</p>
-<p>The primal problem is to find weights W that fit the one-hot targets Y exactly. We now measure squared error on the raw outputs, before softmax. This gives a literal test for zero loss, unlike the cross-entropy experiment at the start.</p>
-<div class="formula focus split"><span>L(W) = ‖XW − Y‖²<sub>F</sub> / 8.</span><span> L(W) = 0 ⟺ XW = Y.</span></div>
+<p>The primal problem asks whether any weights W can reproduce the one-hot targets Y exactly. This time we use squared error on the raw scores before softmax. The subscript sq stands for squared error. Zero squared error means every entry matches. Even with perfect accuracy, a finite softmax can only bring cross-entropy close to zero.</p>
+<div class="formula focus split"><span>L<sub>sq</sub>(W) = ‖XW − Y‖²<sub>F</sub> / 8.</span><span> L<sub>sq</sub>(W) = 0 ⟺ XW = Y.</span></div>
 <p>The dual question is how to prove that no W works. Give X and Y the same two sites. Multiplying X on the right by W cannot increase rank, so an exact fit requires H(Y) ≤ H(X).</p>
 <h3>What does distance mean here?</h3>
 <p>Put the row index (which image) at 0 on a number line. Put the column index (which feature or label) at 1 or 2. Their separation d is a choice we make for the layout. It sets the cost per bit shared across the two sites. We never measure the distance between the red 2 and the blue 2 in feature space.</p>
@@ -332,9 +338,9 @@
 <section id="geometry">
 <div class="eyebrow">From two indices to three</div>
 <h2>What changes when a third head needs the color?</h2>
-<p>Take the red 2 again. Encoder B reports “red, even”. Keep just its color for three prediction heads. U names the ink. V names the full class, “red 2”. C draws a clean red 2. V and C also need the digit from Encoder A. Otherwise they could not tell a red 2 from a red 4.</p>
-<p>Follow the three copies of B’s color. Each copy gets a point named after the head that reads it. The diagram leaves out A’s digit feature when computing the price. We choose the positions of U, V and C to study how the price changes. The network does not supply their coordinates.</p>
-<p>First switch from a red 2 to a blue 2. All three heads change their answers. Then drag C. The answers stay fixed. Only the geometric price changes.</p>
+<p>For the red 2, Encoder B reports “red, even”. Three prediction heads use the color. The color head returns “red”. The class head returns “red 2”. The redraw head draws a clean red 2. The last two also need the digit from Encoder A to distinguish a red 2 from a red 4.</p>
+<p>Each point in the layout represents the copy of the color that one head reads. We choose the positions. The price here covers only the shared color, leaving the digit feature out of the calculation.</p>
+<p>Switch from a red 2 to a blue 2. All three answers change. Now drag the point for the redraw head. Only the geometric price changes.</p>
 <figure class="lab geo-lab" id="triangle" aria-labelledby="triangle-title">
 <h3 id="triangle-title">One color, three prediction heads</h3>
 <div class="shared-views">
@@ -359,27 +365,27 @@
 <path class="digit-path" d="M225 0V30M162 49V30H262V49"/>
 <path class="arrows" d="M158 45l4 7 4-7M258 45l4 7 4-7"/></svg>
 <div class="model-heads">
-<div><b>U</b><span>Ink color</span><strong id="out-ink"></strong></div>
-<div><b>V</b><span>Full class</span><strong id="out-class"></strong></div>
-<div><b>C</b><span>Redraw</span><strong id="out-copy"></strong></div>
+<div><b>Color head</b><strong id="out-ink"></strong></div>
+<div><b>Class head</b><strong id="out-class"></strong></div>
+<div><b>Redraw head</b><strong id="out-copy"></strong></div>
 </div>
 </div>
 <div class="feature-legend"><span>Color from B</span><span>Digit from A</span></div>
 </div>
 <div class="layout-view">
-<h4>2 · Drag C in the layout</h4>
+<h4>2 · Move the redraw head</h4>
 <div class="switches" role="group" aria-label="Position of the third copy">
 <button type="button" data-tri="flat">On the line</button>
 <button type="button" data-tri="equilateral">Equilateral</button>
 <button type="button" data-tri="offset">Off center</button></div>
-<svg class="geo-plane" id="copy-plane" role="group" viewBox="0 0 400 256" aria-label="U and V are one unit apart. Move C with a pointer or arrow keys.">
+<svg class="geo-plane" id="copy-plane" role="group" viewBox="0 -26 400 286" aria-label="Color and class heads are one unit apart. Drag the redraw head or use the arrow keys.">
 <path id="copy-hull" fill="#c4eee3" stroke="#08736c" stroke-width="2.4" stroke-linejoin="round"/>
 <path id="copy-height" stroke="#44747a" stroke-dasharray="4 4" fill="none"/>
 <path d="M100 211H300" stroke="#143f51" stroke-width="3"/>
-<g class="fixed-sites"><circle cx="100" cy="211" r="14" fill="#086861"/><circle cx="300" cy="211" r="14" fill="#15567d"/>
-<text x="100" y="217">U</text><text x="300" y="217">V</text></g><text x="200" y="246">UV = 1</text>
-<g id="handle-c" class="geo-grip" tabindex="0" role="button" aria-label="Move C with arrow keys or press Enter to switch between line and triangle">
-<circle r="26" fill="transparent"/><circle r="18" class="halo"/><circle r="14" class="knob"/><text y="6">C</text></g></svg>
+<g class="fixed-sites"><circle cx="100" cy="211" r="8" fill="#086861"/><circle cx="300" cy="211" r="8" fill="#15567d"/>
+<text x="100" y="246" fill="#086861">Color head</text><text x="300" y="246" fill="#15567d">Class head</text></g><text x="200" y="246">1</text>
+<g id="handle-c" class="geo-grip" tabindex="0" role="button" aria-label="Use arrow keys to move the redraw head. Enter toggles the midpoint and the equilateral position.">
+<circle r="26" fill="transparent"/><circle r="18" class="halo"/><circle r="14" class="knob"/><text x="0" y="-24">Redraw head</text></g></svg>
 <div class="copy-readout" id="copy-readout"></div>
 <div class="geo-calc" id="perimeter"></div>
 <div class="scores-row triple" aria-live="polite"><div>Two sites<b>1</b></div><div>Three sites<b id="triangle-price"></b></div><div>Extra price<b id="triangle-gain"></b></div></div>
@@ -387,13 +393,13 @@
 </div>
 <figcaption id="triangle-note"></figcaption>
 </figure>
-<p>For copies of a single shared label, the planar formula multiplies half the perimeter of the convex hull by the log of the number of choices. Here red and blue give log₂ 2 = 1. With U and V one unit apart, their initial price is 1.</p>
-<div class="formula focus">H = (1 + UC + CV) / 2.</div>
+<p>For a shared label, the price is half the perimeter of the convex hull times the log of the number of choices. Red and blue give log₂ 2 = 1. The two fixed heads are one unit apart. Let d₁ and d₂ be the distances from the redraw head to the color head and the class head, respectively.</p>
+<div class="formula focus">H = (1 + d₁ + d₂) / 2.</div>
 <div class="layout-cases">
-<div><strong>C between U and V</strong><p>A tight loop around the sites goes from U to V and back. UC + CV = 1, so H stays at 1. The extra copy adds zero geometric price. Head C still has to draw the digit.</p></div>
-<div><strong>C off the line</strong><p>On either side of the line the loop encloses a triangle, so UC + CV exceeds 1. For an equilateral triangle, H = 3/2. The extra 0.5 measures the change in layout for the very same color.</p></div>
+<div><strong>Between the fixed heads</strong><p>The two distances add up to 1. The price stays at 1 because the new point lies on the original segment. The redraw head still has to draw the digit.</p></div>
+<div><strong>Off the line</strong><p>On either side of the line, d₁ + d₂ exceeds 1. In an equilateral triangle both distances equal 1, so the price is 1.5 for the same color.</p></div>
 </div>
-<p>The diagram models a shared label. It does not place the heads on physical devices or measure a trained network. Moving C changes no computation. To measure the cost of adding a head, compare runs with and without it on the same hardware. A 50% rise in geometric price says nothing by itself about the change in FLOPs, memory traffic or latency.</p>
+<p>The dots are mathematical positions. Moving one leaves the computation unchanged. To measure what the redraw head costs on a device, run the model with and without that head. A 50% rise in geometric price cannot tell us how FLOPs, memory traffic or latency will change.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L891-L904">Preprint · the third copy</a></p>
 <h3 id="directions">How do the authors choose positions in the RH argument?</h3>
 <p>In the ML example we picked the layout and calculated its price. In the RH preprint the authors work backwards. They want a constraint to hold for a particular range of directions. Where should they place the points?</p>
@@ -457,17 +463,18 @@
 </figure>
 <p>Modulo 3, only 2 and 5 collide. Half the images now cost one bit each, and the others cost zero. Average loss is 0.5 bits. Counting groups gives three before adding the label and four afterwards, so Δ = log₂(4/3) ≈ 0.415 bits. Accuracy and loss weight images by frequency. Rank counts distinct groups.</p>
 <details><summary>How do these two averages differ?</summary>
-<p>Let r count the distinct remainders. For a remainder c, let P(c) be its frequency and n(c) the number of possible digits. The best loss averages the uncertainty within each group, weighted by its frequency. The log rank gain counts each group once and takes the log of the average number of possible digits.</p>
-<div class="formula split"><span>L* = ∑<sub>c</sub> P(c) H₂(Y ∣ C = c),</span><span>Δ = log₂ (∑<sub>c</sub> n(c) / r).</span></div>
+<p>Here Z is the remainder group. There are r₀ such groups. For each remainder z, let Pr(Z = z) be its frequency and n(z) the number of digits in that group. The loss weights each group by its frequency. The log rank gain gives each group equal weight before taking the log.</p>
+<div class="formula split"><span>L* = ∑<sub>z</sub> Pr(Z = z) Ent₂(D ∣ Z = z),</span><span>Δ = log₂ (∑<sub>z</sub> n(z) / r₀).</span></div>
 <p>Neither quantity always dominates. Split 90% of the probability equally between 2 and 5, with the rest evenly on 3 and 4. The loss is 0.9 bits. Give 2 and 5 only 5% each instead and the loss is 0.1 bits. The same three groups remain, so Δ never changes.</p></details>
 <p>Modulo 2, the red 2 and red 4 again share a group, along with their blue versions. At 3 a different pair merges. These collisions are constrained by a single integer. Counting prime factors with multiplicity gives</p>
 <div class="formula">2 log 2 + log 3 = log 12.</div>
-<p>Now replace the integer by a nonzero integral tensor U. In the normalization used for RH, H(U) is its geometric price and Bₚ(U) is its local price at p. The drop at one prime is nonnegative. The drops together satisfy</p>
-<div class="formula focus">∑<sub>p</sub> [H(U) − B<sub>p</sub>(U)] ≤ log ‖U‖₂.</div>
+<p>In this identity and throughout the proof, log means the natural logarithm. We keep log₂ for quantities in bits.</p>
+<p>Replace 12 by a nonzero tensor T₀ with integer entries. Write H(T₀) for its geometric price and Bₚ(T₀) for its local price at prime p. The drop H(T₀) − Bₚ(T₀) is nonnegative. The product formula bounds all these drops together.</p>
+<div class="formula focus">∑<sub>p</sub> [H(T₀) − B<sub>p</sub>(T₀)] ≤ log ‖T₀‖₂.</div>
 <details><summary>Which price does a prime contribute?</summary>
 <p>For the particular H supplied by the ATG comparison theorem, Bₚ is the supremum over local functionals at p satisfying the theorem’s common bound for every nonzero tensor. For a nonzero integer N, the drop is exactly vₚ(N) log p. Here vₚ counts factors of p. This recovers the calculation for 12.</p></details>
 <p>Read the inequality as a budget. If one prime forces a large drop, less room remains for drops at other primes. To force a contradiction, find many primes that all demand a drop from the very same tensor, while keeping its entries small. Where could so many primes come from?</p>
-<p>The right side uses the Euclidean norm of all entries. Different primes can use different changes of basis, but they must all refer to the same U and H. The determinant of the four digit labels illustrated this accounting for an integer. The tensor inequality requires the ATG theorem.</p>
+<p>The right side uses the Euclidean norm of all entries. Different primes can use different changes of basis, but they must all refer to the same T₀ and H. The determinant of the four digit labels illustrated this accounting for an integer. The tensor inequality requires the ATG theorem.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L983-L1008">§2 · The product formula</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2342-L2415">§4 · Full hypotheses</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf">ATG preprint</a></p>
 </section>
 <section id="zeros-to-primes">
@@ -475,24 +482,24 @@
 <h2>What would a zero off the line do to prime counts?</h2>
 <p>We now have a way to add constraints from different primes. To see where the constraints come from, start with the Riemann zeta function. For real s greater than one, unique prime factorization gives</p>
 <div class="formula split"><span>ζ(s) = ∑<sub>n≥1</sub> n<sup>−s</sup></span><span>= ∏<sub>p</sub> (1 − p<sup>−s</sup>)<sup>−1</sup>.</span></div>
-<p>Analytic continuation extends the function beyond that region. RH says that every zero ρ = β + it in the strip 0 &lt; β &lt; 1 has β = ½. By symmetry, a counterexample would give a zero with β &gt; ½.</p>
-<p>Think of a prime count as a trend plus oscillations. An explicit formula relates the oscillations to zeros. In a familiar weighted count, a zero contributes a term proportional to X raised to ρ. Its size grows like X raised to β, and its phase moves with t log X.</p>
-<div class="formula">X<sup>ρ</sup> = X<sup>β</sup> e<sup>it log X</sup>.</div>
+<p>Analytic continuation extends the function beyond that region. Write a zero as ρ = β + iγ. Its real part β controls growth, and its imaginary part γ controls oscillation. RH says every zero in the strip 0 &lt; β &lt; 1 has β = ½. By symmetry, a counterexample would give a zero with β &gt; ½.</p>
+<p>Let x be the scale at which we count primes. Think of the count as a trend plus oscillations. An explicit formula connects these oscillations to zeros. In a standard weighted count, a zero contributes a term proportional to x raised to ρ. Its magnitude grows like x raised to β and its phase varies with γ log x.</p>
+<div class="formula">x<sup>ρ</sup> = x<sup>β</sup> e<sup>iγ log x</sup>.</div>
 <p>A larger amplitude alone proves nothing. A wave can change sign and different waves can cancel. The authors smooth on the log scale, isolate a contribution and choose a union of intervals E. Inside these intervals a weighted prime count beats its baseline. Crucially, the same E works over a range of shifts.</p>
-<p>Call this weighted count S. The letter X now denotes the scale at which we count primes. We will compare S with log q for a fixed auxiliary prime q. The proof needs the same excess even as the sampling window shifts.</p>
+<p>Write S for the weighted prime count. For a fixed auxiliary prime q, compare S with the baseline log q. The proof needs the excess to persist as the sampling window shifts.</p>
 <details><summary>Which count, and why does the excess need to persist?</summary>
-<p>For RH the sum is over primes p with rp/X in E. We use r for the dilation to keep it distinct from the complex argument s. The logarithmic length of E is at most log q, where q is a fixed auxiliary prime.</p>
-<div class="formula split"><span>S(X,r;E) = ∑<sub>rp/X ∈ E</sub></span><span>(p − 1) log p / p².</span></div>
+<p>For RH the sum is over primes p with rp/x in E. We use r for the dilation to keep it distinct from the complex argument s. The logarithmic length of E is at most log q, where q is a fixed auxiliary prime.</p>
+<div class="formula split"><span>S(x,r;E) = ∑<sub>rp/x ∈ E</sub></span><span>(p − 1) log p / p².</span></div>
 <p>Why compare with log q? In the smooth approximation, the prime density cancels the log p weight and leaves integration against dx/x. The baseline is therefore the logarithmic length of E, at most log q.</p>
 <p>If we chose E after seeing a single shift, a few tiny intervals could capture all the sampled primes. The proof needs one family of intervals with controlled lengths and gaps that works for all the dilations used by a single tensor.</p>
 </details>
 <p>The proof now amplifies the excess. It arranges m local contributions at each relevant prime. Here m measures multiplicity. For a fixed small ξ &gt; 0 the scaled count satisfies</p>
-<div class="formula focus">m S(X,r;E) ≥ m log q + m<sup>ξ</sup>.</div>
+<div class="formula focus">m S(x,r;E) ≥ m log q + m<sup>ξ</sup>.</div>
 <p>The main term matches the log size of m base-q digits. The surplus grows faster than the cost of a few extra digits. We are ready to ask what those digits can still tell us.</p>
 <details><summary>Why does the exponent ½ appear here?</summary>
-<p>For intuition, divide a wave of size X raised to β by the scale X of the main term. If β exceeds ½, a multiplier just below √X can still turn that relative fluctuation into a growing surplus. Take δ between 0 and β − ½.</p>
-<div class="formula split"><span>m ≍ X<sup>½−δ</sup>,</span><span>m X<sup>β−1</sup> ≍ X<sup>β−½−δ</sup>.</span></div>
-<p>Why not use an even larger multiplier? The construction needs about m signals per output, each already costing about m in the basic estimate. This is a heuristic per output. The expense per output must stay below X. With the choice above even m² times a sufficiently small extra power of m fits. At β = ½ this particular amplification stops working. The actual estimates also have to control cancellation and the geometry of the signals.</p>
+<p>For intuition, divide a wave of size x raised to β by the scale x of the main term. If β exceeds ½, a multiplier just below √x can still turn that relative fluctuation into a growing surplus. Take δ between 0 and β − ½.</p>
+<div class="formula split"><span>m ≍ x<sup>½−δ</sup>,</span><span>m x<sup>β−1</sup> ≍ x<sup>β−½−δ</sup>.</span></div>
+<p>Why not use an even larger multiplier? The construction needs about m signals per output, each already costing about m in the basic estimate. This is a heuristic per output. The expense per output must stay below x. With the choice above even m² times a sufficiently small extra power of m fits. At β = ½ this particular amplification stops working. The actual estimates also have to control cancellation and the geometry of the signals.</p>
 <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L3024-L3051">§5 · The scale comparison</a></details>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L664-L726">§2 · From a zero to an excess</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1533-L1599">§3 · Why several shifts matter</a></p>
 </section>
@@ -514,9 +521,11 @@
 <h3>How much of that gain belongs to the answer?</h3>
 <p>B already tells us the color. Counting the color again as part of the gain from learning the digit would give the answer too much credit. Start with four groups, finish with eight and count just the doubling. This subtraction motivates the next quantity in the preprint.</p>
 <h3>What the preprint must actually bound</h3>
-<p>The proof now leaves classification. It compares prices of tensors. The labels are integers, and the auxiliary features are remainders. Keep the same sufficiently large prime q. If we know only the remainder u of y modulo qᵐ, how much can we still learn from the exact y? In the range below, each u admits qᴬ possible quotients v.</p>
-<div class="formula split"><span>y = u + q<sup>m</sup>v,</span><span>0 ≤ u &lt; q<sup>m</sup>,</span><span>0 ≤ v &lt; q<sup>A</sup>.</span></div>
-<p>Here A counts how many extra base-q digits are needed to specify the answer. The plain one-hot rank grows by a factor of qᴬ. The proof has to keep a large gain even after adding auxiliary measurements at specified sites. The logarithms in the proof are natural. For positive y the log size is below (m + A) log q. The baseline m log q covers the first term. With A = ⌊√(log m)⌋ the remaining A log q grows, yet stays smaller than the surplus m raised to any fixed positive power for large m.</p>
+<p>Return to the integer labels in the proof. Keep the auxiliary prime q fixed. Suppose an integer y has m known low digits and room for K more digits in base q. Write u for the known remainder and v for the unknown quotient.</p>
+<div class="formula split"><span>y = u + q<sup>m</sup>v,</span><span>0 ≤ u &lt; q<sup>m</sup>,</span><span>0 ≤ v &lt; q<sup>K</sup>.</span></div>
+<p>For each u there are qᴷ possible values of v. Appending y therefore multiplies the rank of the full one-hot table by qᴷ. The proof must preserve a large gain after accounting for auxiliary observations. For positive y the log size is below (m + K) log q. After subtracting m log q, the allowance left is K log q. Taking K = ⌊√(log m)⌋ makes it grow more slowly than any fixed positive power of m.</p>
+<details><summary>Looking up the formulas in the preprint?</summary>
+<p>In the prime sum, the preprint writes X for the scale x and s for the dilation r. In the label construction it writes A for the number of extra digits K. This guide keeps X for the feature matrix and A for the digit encoder.</p></details>
 <p>Now count only the gain left after all allowances. The paper calls this excess per output e(T).</p>
 <div class="formula focus split"><span>e(T) = [ J(T⁺) − H(T)</span><span>− B<sub>low</sub> ] / n.</span></div>
 <dl class="tests ledger">
@@ -527,25 +536,25 @@
 </dl>
 <p>Two things can eat into this gain. First, H measures the original tensor in characteristic zero. J works over the finite field of q elements. After reducing coefficients modulo q, the starting price can fall, J(T̄) ≤ H(T). Second, the auxiliary copies may contribute less than their full allowance. The extra digits have to survive both deductions.</p>
 <p>Call a family admissible if it meets the paper’s size, placement and multiplicity conditions. The last test requires enough copies in the right places to justify all m local contributions. This is what links the layout of a tensor to the weighted count of primes.</p>
-<p>In the two bounds below, c is a fixed positive constant. The correction o(A) becomes negligible compared with A as A grows.</p>
-<p>The direction of the bound has changed. For a loss we asked how low it could go. For this gain we ask how large it can get. In the proposed proof X, m and A tend to infinity together. The two claims below then clash.</p>
+<p>The two bounds use a fixed constant c &gt; 0. The term o(K) may grow, but its ratio to K tends to zero.</p>
+<p>The question has changed. For the probe we asked how low the loss could go. Now we ask how large the gain can get. As the scale x, the multiplicity m and the number of extra digits K grow together, the two answers below conflict.</p>
 <div class="two-bounds">
- <div><strong>Arithmetic · every admissible family</strong><b>lim sup<sub>X→∞</sub> e(T) ≤ 0</b><p>Assuming the persistent excess of primes, even the best construction has no positive gain left in the limit.</p></div>
- <div><strong>Geometry · one admissible family</strong><b>e(T) ≥ c A − o(A)</b><p>For a fixed c &gt; 0, the authors construct a family that retains a gain growing with A. This step only uses the shapes of the intervals.</p></div>
+ <div><strong>Arithmetic · every admissible family</strong><b>lim sup<sub>x→∞</sub> e(T) ≤ 0</b><p>Assuming the persistent excess of primes, even the best construction has no positive gain left in the limit.</p></div>
+ <div><strong>Geometry · one admissible family</strong><b>e(T) ≥ c K − o(K)</b><p>For a fixed c &gt; 0, the authors construct a family that retains a gain growing with K. This step only uses the shapes of the intervals.</p></div>
 </div>
 <p>For the digit probe, a universal lower bound and an achievable limiting loss agreed. Here the authors seek a contradiction. Imagine proving that every probe on a frozen encoder has accuracy at most 50%, then finding one that is always correct under the very same rules.</p>
 <p>Here is the contradiction, conditional on the preprint’s steps. A zero off the critical line must first yield a persistent prime excess on E. The ATG comparison then has to give the upper bound for every admissible family. The lower construction uses just the shape of the same E and the same prices H and J, without assuming the excess. For that family the same e(T) would grow without bound and yet have upper limit at most zero.</p>
 <p>The upper bound encodes labels by powers, uses divisibility to limit which degrees can contribute, then recovers the labels by interpolation. The lower bound has to keep the auxiliary measurements from identifying the target on their own.</p>
 <details><summary>How do the primes control a tensor price?</summary>
-<p>A one-hot vector has only zeros and ones. Where would prime factors enter? The authors first encode an output z through its powers. Expanding (Y + z) to degree ℓ produces terms with integer coefficients involving powers of z. They group the terms by degree and use the same nearly optimal group as the tensor U at every prime.</p>
+<p>One-hot vectors contain only zeros and ones. Where do prime factors come from? The authors first encode an output z by its powers. They expand (τ + z) to degree ℓ with a formal variable τ, then group terms by degree. A nearly optimal group supplies the same tensor T₀ for every prime in the product formula.</p>
 <p>The reason for the weight (p − 1)/p² is a divisibility estimate. The authors use the congruence below to correct a power series. In degree j the correction coefficient contains at least j(p − 1)/p² powers of p, measured by its p-adic valuation.</p>
 <div class="formula">z<sup>p</sup> ≡ z (mod p).</div>
 <p>Each successful placement test lets the authors lower the score by (p − 1) log p / p² per power. The paper calls this a tag. Getting m such reductions at once is a separate theorem. Merely copying the same row m times would not achieve it.</p>
 <p>Recall the product formula. All local drops must fit within the log size of the same tensor. Section 2 models the comparison with a single exponent. For one nonzero output z raised to power k, the m local contributions at each selected prime add up to kmS. The output itself can supply at most k(m log q + o(log m)) in log size.</p>
 <div class="formula split"><span>kmS − k(m log q + o(log m))</span><span>≥ kR,　R = m<sup>ξ</sup>/2.</span></div>
-<p>Here C(ℓ, k) counts the ways to choose k factors out of ℓ in the power expansion.</p>
+<p>Here binom(ℓ, k) counts the ways to choose k of the ℓ factors in the expansion.</p>
 <p>For large m, the surplus in mS gives this deficit of at least kR. In the single-exponent model the binomial coefficient is the only remaining way to cover it. The full proof must justify the comparison for many exponents at once.</p>
-<div class="formula split"><span>kR ≤ log C(ℓ, k)</span><span>≤ k log(eℓ/k).</span></div>
+<div class="formula split"><span>kR ≤ log binom(ℓ, k)</span><span>≤ k log(eℓ/k).</span></div>
 <p>Thus k/ℓ ≤ exp(1 − R). Vanishingly little of the degree can go to the extra output. One exponent illustrates the constraint. A tensor has many such exponents at once.</p>
 <p>Each group earns a bonus proportional to its exponent. The best score as a function of the bonus rate has slope equal to the winning exponent per copy wherever differentiable. Bounding that slope limits how much extra score the output can earn. The paper applies this first at scales covered by the prime excess. It uses the Frobenius power map to pass the bounds to smaller scales. Interpolation in characteristic zero then converts the powers into one-hot labels. Reducing first would make 0 and q indistinguishable.</p>
 </details>
@@ -560,9 +569,9 @@
 <h2>What if the excess hides in one class?</h2>
 <p>A classifier can have the right overall prediction frequency and still overpredict one class and underpredict another. A similar cancellation can hide an excess of primes. In a quadratic number field, for example, one can count split and inert primes separately.</p>
 <p>The extended Riemann hypothesis here concerns the Dedekind zeta function of every number field. For each such function, all zeros in the open critical strip must have real part ½. Its product runs over prime ideals, with their norms replacing ordinary primes. For the rational numbers this is exactly the original zeta function.</p>
-<p>The authors reduce a hypothetical failure to a Galois extension of degree d. They group unramified primes by Frobenius class, which records how primes behave in the extension. After weighting the selected class, the baseline becomes (log q)/d. The leading size of each digit also drops by the same factor d. The leading terms cancel again. The authors still have to find a persistent excess in a Frobenius class and establish both estimates over the relevant fields.</p>
-<details><summary>Where does the factor 1/d come from?</summary>
-<p>A class C has density ∣C∣/d. Give its primes weight 1/∣C∣ and all others zero. The average is 1/d. The comparison normalizes the contributions of places by the field degree. On the size side the authors also choose representatives of m digits whose log width is m(log q)/d up to a bounded error depending on the field. Both leading terms cancel, leaving the amplified excess.</p>
+<p>The authors reduce a hypothetical counterexample to a Galois extension of degree g. They group unramified primes by Frobenius class, which records how the primes behave in the extension. After weighting the selected class, the baseline becomes (log q)/g. The leading cost per digit falls by the same factor. The proof still needs a persistent excess in a class and both estimates over the relevant fields.</p>
+<details><summary>Where does the factor 1/g come from?</summary>
+<p>If the selected class has g₀ elements, its density is g₀/g. Give its primes weight 1/g₀ and all others zero. The average is 1/g. The authors also choose representatives of m digits whose log width is m(log q)/g up to a bounded error depending on the field. The leading terms cancel, leaving the amplified excess.</p>
 </details>
 <h3>What did the classifier teach us?</h3>
 <p>We started with a red 2 and a red 4. Training longer could not separate them because every probe received identical features. What carries over to the proof is the distinction between a bound for every model and a construction of one model. A zero off the line would constrain every admissible tensor family. One family retaining enough information would contradict that constraint. The quantity at stake is the geometric increment e(T).</p>

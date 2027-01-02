@@ -340,7 +340,7 @@
     set('out-ink',color(ink));
     set('out-class',name({ink,y}));
     $('out-copy').innerHTML = glyph({ink,y});
-    set('copy-readout',say('Color at U, V and C','U、V、C 各自收到的颜色') + '  ·  ' + color(ink));
+    set('copy-readout',say('Color shared by all three heads','三个头收到的颜色') + '  ·  ' + color(ink));
   }
 
   // Convert pointer positions back to the SVG's coordinates at any viewport size.
@@ -386,16 +386,16 @@
     const u = Math.hypot(cx,cy), v = Math.hypot(1-cx,cy);
     const price = (1+u+v)/2;
     const exact = !cy || (cx===.5 && cy===rootHeight);
-    set('perimeter','(UV + UC + CV) / 2 '+(exact?'=':'≈')+' (1 + '+decimal(u)+' + '+decimal(v)+') / 2');
+    set('perimeter','H '+(exact?'=':'≈')+' (1 + '+decimal(u)+' + '+decimal(v)+') / 2');
     set('triangle-price',decimal(price));
     set('triangle-gain',decimal(price-1));
     set('triangle-note',!cy ?
-      say('C is between U and V. The two short segments add up to 1, so the extra price is zero.',
-        'C 在 U 和 V 之间。两段相加正好是 1，新增价格为零。') :
-      exact ? say('Three unit sides give a perimeter of 3. Half of 3 is 1.5. Move C down to the segment to see the extra 0.5 disappear.',
-        '三条边各长 1，周长为 3。取一半得到 1.5。把 C 拖回线段上，就能看到多出的 0.5 消失。') :
-      say('Going via C adds about '+decimal(u+v-1)+' units of length. Half that detour is the extra price.',
-        '经过 C 比直接走多出约 '+decimal(u+v-1)+' 个长度单位。新增价格是这段绕路长度的一半。'));
+      say('The redraw head sits between the other two. The two short segments add up to 1, so the extra price is zero.',
+        '重绘头位于颜色头和类别头之间。两段相加正好是 1，新增价格为零。') :
+      exact ? say('Three unit sides give a perimeter of 3. Half of 3 is 1.5. Drag the redraw head down to the segment to see the extra 0.5 disappear.',
+        '三条边各长 1，周长为 3。取一半得到 1.5。把重绘头拖回线段上，就能看到多出的 0.5 消失。') :
+      say('Going via the redraw head adds about '+decimal(u+v-1)+' units of length. Half that detour is the extra price.',
+        '经过重绘头比直接走多出约 '+decimal(u+v-1)+' 个长度单位。新增价格是这段绕路长度的一半。'));
     document.querySelectorAll('[data-tri]').forEach(el=>{
       const [a,b]=triPresets[el.dataset.tri];
       el.setAttribute('aria-pressed',String(cx===a && cy===b));
