@@ -219,14 +219,12 @@
       say('The lines intersect only at zero. A unit vector cannot satisfy both tasks exactly.', '两条直线只在原点相交。单位向量无法同时让两个任务的损失为零。'));
   }
   function render() {
-    const atlas = say('../Langlands/#en/', '../Langlands/#');
-    document.querySelectorAll('[data-atlas-scene]').forEach(link => {
-      link.href = atlas + link.dataset.atlasScene;
-    });
+    const index = location.protocol === 'file:' ? 'index.html' : '';
+    const atlas = '../Langlands/' + index + say('#en/', '#');
     if ($('atlas-reader')) $('atlas-reader').href = atlas + 'start';
     if ($('atlas-end')) $('atlas-end').href = atlas + 'start';
-    if ($('atg-reader')) $('atg-reader').href = say('../ATG/', '../ATG/?lang=zh');
-    if ($('hub-reader')) $('hub-reader').href = say('../#en', '../#zh');
+    if ($('atg-reader')) $('atg-reader').href = '../ATG/' + index + say('', '?lang=zh');
+    if ($('hub-reader')) $('hub-reader').href = '../' + index + say('#en', '#zh');
     if ($('sigma')) energy();
     if ($('noise')) { fit(); scoreTests(); }
     if ($('angle')) joint();

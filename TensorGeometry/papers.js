@@ -32,9 +32,7 @@
   const nodes = [];
   const related = map.querySelector('#related');
   function localizeLink() {
-    if (related.pathname.endsWith('.html')) {
-      related.search = document.documentElement.lang.startsWith('zh') ? '?lang=zh' : '';
-    }
+    if (related.dataset.path) related.href = window.tgPageHref(related.dataset.path);
   }
   addEventListener('guide:language',localizeLink);
   function select(id) {
@@ -43,7 +41,7 @@
     map.querySelector('#paper-id').textContent=id;
     map.querySelector('#paper-question').textContent=question;
     map.querySelector('#paper-answer').textContent=answer;
-    related.href=href;
+    related.dataset.path=href;
     localizeLink();
     related.textContent=label+' ↗';
     const paper = map.querySelector('#open-paper');

@@ -12,9 +12,8 @@
   const fragment = () => location.hash.slice(1);
   const setHash = id => history.replaceState(null, '', location.pathname+location.search+(id?'#'+id:''));
   const link = (path,label,cls='') => {
-    const [dest, id] = path.split('#');
-    const lang = zh() && (!dest || dest.endsWith('.html')) ? '?lang=zh' : '';
-    return '<a class="'+cls+'" href="./'+dest+lang+(id?'#'+id:'')+'">'+label+'</a>';
+    const href = window.tgPageHref('./'+path);
+    return '<a class="'+cls+'" href="'+href+'">'+label+'</a>';
   };
   const concept = id => link('concepts.html#'+id, t(terms.find(r=>r[0]===id)[3]));
   const guide = path => link(path, t(path.includes('.pdf')?'Read the paper ↗|论文原文 ↗':'Read the argument ↗|查看论证 ↗'));
@@ -23,6 +22,7 @@
   let category='all', query='', active=rel[0][0], opened='';
   function route() {
     const hash=fragment();
+    if ((hash==='article'||hash==='top') && view.childElementCount) return;
     category='all'; query='';opened='';
     if (map) active=(rel.find(e=>e[0]===hash)||rel[0])[0];
     else if (glossary && terms.some(e=>e[0]===hash)) opened=hash;
@@ -69,13 +69,13 @@
       t('Select a line or paper. Only solid arrows mark results used in a proof. Dashed lines mark an idea borrowed from a method. Dots mark a comparison only.|点选连线或论文。只有实线箭头表示证明用到了左侧的结果。虚线表示方法启发，点线只表示概念类比。')+'</p><div id="plot"></div>'+
       '<div class="links map-links">'+link('#map',t('TG, GST and T1–T8|TG、GST 与 T1–T8'))+link('atg-and-ml.html#questions',t('Compare the research questions|对照研究问题'))+link('experiments.html#geometry',t('Try the geometry experiments|试试几何实验'))+'</div>'+proofPath()+
       '<p class="source-note">'+t('This is a reading map of selected links, not an independent verification of the preprints. The ML conclusions do not assume RH. See the original sources linked in each guide.|本图只列出部分关系，未独立核验整套预印本。ML 结论不以 RH 成立为前提。原始文献见各篇导读。')+' <a href="https://arithmetictensorgeometry.org/dependencies">'+t('Further reading · ATG dependencies ↗|延伸阅读 · ATG 定理依赖图 ↗')+'</a></p>';
-    draw();
+    draw(!['top','article'].includes(fragment()));
   }
-  function draw(){
+  function draw(syncHash=true){
     const plot=document.getElementById('plot');
     plot.innerHTML=diagram();
     mark();
-    setHash(active);
+    if (syncHash && fragment() !== active) setHash(active);
   }
 
   // The miniatures are topic icons. The linked experiments hold the numerical plots.

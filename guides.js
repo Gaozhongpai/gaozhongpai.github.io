@@ -22,6 +22,7 @@
   const toggle = group.querySelector('.guide-toggle');
   const panel = group.querySelector('#guide-links');
 
+  const index = location.protocol === 'file:' ? 'index.html' : '';
   function localize() {
     const zh = document.documentElement.lang.startsWith('zh');
     toggle.querySelector('span').textContent = zh ? '导读' : 'Guides';
@@ -30,11 +31,11 @@
     panel.setAttribute('aria-label', zh ? '互动数学导读' : 'Interactive mathematics');
     panel.innerHTML = guides.map(([id, en, cn]) => {
       const target = id === 'Langlands' ? (zh ? '#start' : '#en/start') : (zh ? '?lang=zh' : '');
-      return `<a href="../${id}/${target}" ${id === current ? 'aria-current="true"' : ''}>
+      return `<a href="../${id}/${index}${target}" ${id === current ? 'aria-current="true"' : ''}>
         <img src="../${id}/mark.svg" alt="" width="26" height="26">
         <span>${zh ? cn : en}</span>
       </a>`;
-    }).join('') + `<a href="../${zh ? '#zh' : '#en'}">${zh ? '全部导读' : 'All guides'} <span aria-hidden="true">→</span></a>`;
+    }).join('') + `<a href="../${index}${zh ? '#zh' : '#en'}">${zh ? '全部导读' : 'All guides'} <span aria-hidden="true">→</span></a>`;
   }
   localize();
   new MutationObserver(localize).observe(document.documentElement, {attributeFilter:['lang']});

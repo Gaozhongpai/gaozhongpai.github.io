@@ -127,19 +127,44 @@
     visit(document.querySelector('title'),zh);
     visit(document.body,zh);
     for (const link of localLinks) {
-      if (zh) link.element.search = '?lang=zh';
+      if (window.tgPageHref) link.element.href = window.tgPageHref(link.path, zh);
+      else if (zh) link.element.search = '?lang=zh';
       else link.element.setAttribute('href',link.path);
     }
     dispatchEvent(new CustomEvent('guide:language',{detail:{zh, initial}}));
     if (zh) observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributeFilter:attributes});
   }
-  button.addEventListener('click',()=>{
+  function switchLanguage(zh) {
     const url = new URL(location.href);
-    const zh = !root.lang.startsWith('zh');
     if (zh) url.searchParams.set('lang','zh');
     else url.searchParams.delete('lang');
     history.replaceState(history.state,'',url);
     setLanguage(zh);
+  }
+  button.addEventListener('click',()=>switchLanguage(!root.lang.startsWith('zh')));
+  const initialZh = new URLSearchParams(location.search).get('lang')==='zh';
+  if (!window.tgPageHref) {
+    setLanguage(initialZh,true);
+    return;
+  }
+
+  // Direct links keep their own language. When traversing this tab's history,
+  // retain the language the reader last saw, even if a page was frozen.
+  const key = 'TensorGeometry.language';
+  function remembered(zh) {
+    try {
+      const saved = sessionStorage.getItem(key);
+      return saved === null ? zh : saved === 'zh';
+    } catch { return zh; }
+  }
+  addEventListener('guide:language', ({detail}) => {
+    try { sessionStorage.setItem(key, detail.zh ? 'zh' : 'en'); } catch {}
   });
-  setLanguage(new URLSearchParams(location.search).get('lang')==='zh',true);
+  addEventListener('pageshow', e => {
+    const zh = root.lang.startsWith('zh');
+    if (e.persisted && remembered(zh) !== zh) switchLanguage(!zh);
+  });
+  const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  if (back && remembered(initialZh) !== initialZh) switchLanguage(!initialZh);
+  else setLanguage(initialZh,true);
 })();

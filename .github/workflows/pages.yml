@@ -22,6 +22,8 @@ jobs:
         run: |
           mkdir _site
           git archive HEAD -- . ':!.github' | tar -x -C _site
+          # Stamp only the exported TG pages. navigation.js uses the same key for HTML links.
+          sed -i "s/?rev=tg-local/?rev=tg-${GITHUB_SHA:0:12}/g" _site/TensorGeometry/*.html
       - name: Read NDSplat projects
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
