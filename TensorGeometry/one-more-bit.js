@@ -334,6 +334,26 @@
   }
   $('dual-k').addEventListener('input',compareExcess);
 
+  // Freeze the illustrative per-output bounds from compareExcess at K = 8.
+  function drawOffset() {
+    const h = Number($('offset-h').value);
+    const outputs = 4, allowance = 3, k = 8;
+    const upper = h + allowance + outputs * (4 / k);
+    const lower = h + allowance + outputs * (k / 4);
+    set('offset-value', 'h = ' + h);
+    set('offset-upper', h + ' + 3 + 4 × 0.5 = ' + upper);
+    set('offset-lower', h + ' + 3 + 4 × 2 = ' + lower);
+    const plot = $('offset-plot');
+    plot.style.setProperty('--ceiling', 100 * upper / 30 + '%');
+    plot.style.setProperty('--floor', 100 * lower / 30 + '%');
+    set('offset-upper-tick', upper);
+    set('offset-lower-tick', lower);
+    set('offset-width', '+' + (lower - upper));
+    set('offset-verdict', say('J(T⁺) must be at most ' + upper + ' and at least ' + lower + '.',
+      'J(T⁺) 既要不超过 ' + upper + '，又要至少达到 ' + lower + '。'));
+  }
+  $('offset-h').addEventListener('input', drawOffset);
+
   function priceTest() {
     const joint = state.source === 'joint', shape = state.source === 'shape';
     const both = state.goal === 'both';
@@ -765,7 +785,7 @@
   }
   $('extra').addEventListener('input', grow);
   function render() {
-    drawPowerBudget();
+    drawOffset(); drawPowerBudget();
     showCounts(); showWave(); compareRank(); compareExcess();
     $('samples').innerHTML = samples.map(s=>'<span>'+glyph(s)+'</span>').join('');
     $('pair-prob').innerHTML = [0,2].map((idx,i) =>

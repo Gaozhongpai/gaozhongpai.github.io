@@ -475,3 +475,38 @@
 .power-strip i.selected{outline:2px solid #0b2b3e;outline-offset:1px}
 .power-axis{display:flex;justify-content:space-between;margin:6px 0 13px;color:#435c6b;font:500 13px/1.4 var(--sans)}
 .power-lab .dual-outcome{min-height:80px}
+
+/* Read both bounds on one fixed axis, with the same common offset. */
+#common-price,#common-offset{scroll-margin-top:96px}
+.essay .h-values{width:100%;margin:20px 0;font:480 16px/1.5 var(--sans);border-collapse:collapse}
+.h-values caption{color:#18515c;font:600 15px/1.5 var(--sans);text-align:left;padding-bottom:9px}
+.h-values th,.h-values td{text-align:left;vertical-align:middle;padding:11px;border-bottom:1px solid var(--line)}
+.h-values thead{background:#e8f4f2;color:#144f57}
+.h-values tbody th{width:55%;font-weight:480}
+.h-values td{color:#075954;font:500 19px/1.45 var(--math)}
+.h-values td span{display:block;color:#405869;font:460 14px/1.45 var(--sans)}
+.offset-lab{--arithmetic:#076963;--geometry:#ae440e}
+.offset-readout{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
+.offset-readout div{padding:12px 14px;background:#e9f6f2;border-radius:9px;color:var(--arithmetic)}
+.offset-readout div+div{background:#fdf0e6;color:var(--geometry)}
+.offset-readout span{display:block;font:560 14px/1.5 var(--sans)}
+.offset-readout b{font:600 clamp(16px,2vw,20px)/1.55 var(--sans)}
+.offset-plot{padding:38px 7px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;color:#476174;font:500 14px/1.5 var(--sans)}
+.offset-axis{position:relative;width:100%;height:9px;background:#e4eaed;border-radius:5px;margin:0 0 7px}
+.offset-axis i{position:absolute;top:0;height:100%;font:650 17px/1 var(--sans);font-style:normal}
+.offset-axis i::after{content:"";display:block;position:absolute;top:-4px;width:17px;height:17px;border-radius:50%;background:currentColor}
+#offset-left{left:0;width:var(--ceiling);color:var(--arithmetic);background:currentColor;border-radius:5px 0 0 5px}
+#offset-right{left:var(--floor);right:0;color:var(--geometry);background:currentColor;border-radius:0 5px 5px 0}
+#offset-left::after{right:-8.5px}
+#offset-right::after{left:-8.5px}
+.offset-axis i span{position:absolute;top:-28px;transform:translateX(-50%)}
+#offset-left span{left:100%}
+#offset-right span{left:0}
+#offset-width{position:absolute;left:var(--ceiling);right:calc(100% - var(--floor));top:16px;text-align:center;color:#153c50;border-top:1px solid #708896}
+@media(max-width:600px){
+ .offset-readout{grid-template-columns:1fr;gap:6px}
+ .offset-readout div{padding:8px 12px}
+ .essay .h-values,.h-values td span{font-size:14px}
+ .h-values th,.h-values td{padding:9px 5px}
+ .h-values td{font-size:16px}
+}

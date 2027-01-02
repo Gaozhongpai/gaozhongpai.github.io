@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=15">
+<link rel="stylesheet" href="./one-more-bit.css?v=16">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=19"></script>
+<script defer src="./why-one-half-zh.js?v=20"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=14"></script>
+<script defer src="./one-more-bit.js?v=15"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -493,6 +493,29 @@
 <p>For example, the rows (1, 1) and (1, 3) are independent but coincide modulo 2, even though all four entries are odd. Looking for a common factor misses this collision. The theorem bounds all the drops together for the same tensor and the same H. The sum can fall short of the budget.</p>
 <details><summary>Which local prices does the theorem allow?</summary>
 <p>Use the geometric functional H from the ATG comparison theorem with λ = 1. At each p, Bₚ(T₀) is the supremum of the local prices satisfying the theorem’s common bound for every nonzero tensor. Each drop is nonnegative. For any nonzero integer N, the drop at p is vₚ(N) log p, where vₚ(N) is the exponent of p in N.</p></details>
+<h3 id="common-price">How do we find H if we don’t know F?</h3>
+<p>For a general tensor the formula connecting H and F converts one score into the other. If both are unknown, the formula alone gives no numerical answer. How far can we get anyway?</p>
+<p>Think back to the eight images. Suppose I hide every entry of the feature matrix X and tell you only that it has four columns. Can you still rule out XW = I₈? Yes. Every output column lies in the span of those four columns. We know enough without knowing the exact rank.</p>
+<div class="formula split"><span>rank(XW) ≤ rank(X) ≤ 4</span><span>&lt; rank(I₈) = 8.</span></div>
+<p>The preprint makes a similar distinction between evaluating a function and knowing enough about it to prove a bound. For some tensors the rules give the price exactly. We now use natural logs.</p>
+<table class="h-values">
+<caption>When can we calculate H directly?</caption>
+<thead><tr><th scope="col">Tensor and layout</th><th scope="col">Geometric price H</th></tr></thead>
+<tbody>
+<tr><th scope="row">A nonzero scalar such as [12]</th><td>0</td></tr>
+<tr><th scope="row">A nonzero matrix M between sites a distance d apart</th><td>d log rank(M)</td></tr>
+<tr><th scope="row">One label with r choices shared at sites S in the plane</th><td>w log r<span>w is half the perimeter of the convex hull of S.</span></td></tr>
+<tr><th scope="row">A tensor product T₁ ⊗ T₂ with both prices known</th><td>H(T₁) + H(T₂)</td></tr>
+</tbody></table>
+<p>For example, one red-or-blue label at the vertices of a unit equilateral triangle costs (3/2) log 2. That is 1.5 in the base-two units of the triangle experiment. An arbitrary three-way tensor need not represent copies of one label.</p>
+<h4>Think of H as a solution to a feasibility problem</h4>
+<p>Imagine a spreadsheet with one unknown number for each nonzero tensor and its layout. H is the rule that fills the whole sheet. If local linear maps turn one tensor into another, the second entry cannot be larger. A tensor product adds two entries. The product formula links this same sheet to the local prices at all primes.</p>
+<p>Can all those constraints hold at once? The authors use ATG to satisfy any finite list of them. Each unknown lies in a bounded closed interval, and the conditions are closed. A compactness argument then gives one choice that works simultaneously. This establishes existence without requiring a unique solution or an algorithm for every entry.</p>
+<details><summary>Why can we bound each unknown?</summary>
+<p>Move all indices to one point. The price there is zero. Moving index j back by distance dⱼ changes the price by at most dⱼ log rⱼ, where rⱼ is its dimension. Adding these bounds gives a finite interval for each fixed tensor. The argument also bounds the local prices using their prescribed values at a single point.</p>
+</details>
+<p>Once H is fixed, the proof pairs it with a compatible price J for coefficients reduced modulo q. Later we will compare the cost before and after adding labels. Both estimates must use the same pair.</p>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2262-L2319">§4 · Exact prices and movement</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2451-L2476">Existence by compactness</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2488-L2499">Choosing J</a><a href="#common-offset">Try moving the starting price</a></p>
 <h3>How could this rule out a counterexample to RH?</h3>
 <p>Recall the red 2 and red 4. Encoder B gives them identical features. No choice of weights can make the same input produce two different answers. That one constraint rules out a perfect classifier without training any of them.</p>
 <p>The preprint asks a similar feasibility question. Suppose a zero lies off the critical line. The authors use that assumption to find a persistent excess in a weighted count of primes. Each of those primes puts pressure on the same budget. Together with the product formula, this limits the extra information any allowed construction can retain.</p>
@@ -711,6 +734,26 @@
 <div><strong>Arithmetic · every admissible family</strong><b>lim sup<sub>x→∞</sub> e(Tₓ) ≤ 0</b><p>Only this side needs the prime excess implied by the hypothetical zero.</p></div>
 <div><strong>Geometry · one admissible family</strong><b>e(Tₓ) ≥ c K − o(K)</b><p>The construction uses the shape of the same intervals Eₓ. Here c is positive and fixed, and o(K) divided by K tends to zero.</p></div>
 </div>
+<h3 id="common-offset">Why can we leave H(T) unknown?</h3>
+<p>Take the family the authors construct and look at one scale. Write h for its starting price H(T). To convert a gain per output back to the final price, multiply by the number n of outputs and add back the starting price and the allowance for auxiliary copies.</p>
+<div class="formula focus split"><span>J(T⁺) = h + B<sub>low</sub></span><span>+ n e(T).</span></div>
+<figure class="lab offset-lab" aria-labelledby="offset-title">
+<h3 id="offset-title">Can a different starting price close the gap?</h3>
+<p class="reading-key">Freeze the earlier illustration at K = 8. The ceiling on the gain is 4/8 = 0.5 and the floor is 8/4 = 2. Take four outputs and an allowance of 3. What final price could meet both requirements?</p>
+<label class="power-slider" for="offset-h"><span>Starting price H(T)</span><b id="offset-value">h = 8</b><input id="offset-h" type="range" min="0" max="16" value="8" step="1" aria-describedby="offset-note"></label>
+<div class="offset-readout">
+<div><span>Arithmetic ceiling</span><b id="offset-upper"></b></div>
+<div><span>Geometric floor</span><b id="offset-lower"></b></div>
+</div>
+<div class="offset-plot" id="offset-plot" aria-hidden="true">
+<div class="offset-axis"><i id="offset-left"><span id="offset-upper-tick"></span></i><i id="offset-right"><span id="offset-lower-tick"></span></i><b id="offset-width"></b></div>
+<span>0</span><span>30</span>
+</div>
+<div class="dual-outcome" aria-live="polite"><strong id="offset-verdict"></strong><span>The floor stays 4 × (2 − 0.5) = 6 above the ceiling. No final price fits.</span></div>
+<figcaption id="offset-note">These numbers illustrate the algebra. The slider shifts a common term in both expressions. In the proof H is fixed, and the bounds apply in the limit.</figcaption>
+</figure>
+<p>The same cancellation works at every scale. Subtract h and the allowance from both bounds, then divide by n. All that remains is a comparison of the gains. For this step we need the same starting price on both sides, whatever its value.</p>
+<p>The construction uses this idea internally too. When the authors add copies of auxiliary labels, they track how much each price changes. Contributions common to both sides cancel, and the cost of the extra copies gives the allowance.</p>
 <p>Apply the universal bound to the constructed family with the same Eₓ, H and J. Its upper limit is at most 0, so its gain must eventually stay below 1. But cK − o(K) tends to infinity, so that same gain must eventually stay above 1. Any fixed positive threshold works. Since the construction satisfies the rules, the preprint rules out the zero that would force the upper bound.</p>
 <table class="dual-map" id="dual-map">
 <caption>Duality · what corresponds to what?</caption>
@@ -732,7 +775,7 @@
 <p>Look at the red 2 again. Combining both branches identifies it. A test that sees only B still cannot distinguish it from the red 4. In the proof the authors distribute summands of an output across sites. They must support enough local reductions at the other primes while keeping the auxiliary measurements from disclosing the exact output prematurely.</p>
 <p>Even knowing the digit is 2 leaves both ink colors possible. So the color still adds its full share. Subtracting that share leaves the gain from the digit intact. To make this work across many positions, the authors build independent tensors and bound the loss per output by o(K). The drawings illustrate only the accounting.</p>
 </details>
-<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1009-L1058">The two bounds</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1087-L1173">Powers and multiplicity</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1174-L1227">The single-power calculation</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1228-L1296">Keeping digits independent</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2969-L3051">§5 · The contradiction</a></p>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1009-L1058">The two bounds</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1087-L1173">Powers and multiplicity</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1174-L1227">The single-power calculation</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L1228-L1296">Keeping digits independent</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2969-L3051">§5 · The contradiction</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L10838-L10859">Cancellation in the construction</a></p>
 </section>
 <section id="erh">
 <div class="eyebrow">From RH to ERH</div>
