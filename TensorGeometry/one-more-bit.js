@@ -1,4 +1,4 @@
-// The labs compute finite one-hot ranks and integer factors, not tensor prices.
+// The geometry labs use the shared-label formula and the scaled coordinates of the RH construction.
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -326,6 +326,152 @@
     set('price-loss',loss);
   }
 
+  // Convert pointer positions back to the SVG's coordinates at any viewport size.
+  function dragPoint(id, move, onKey) {
+    const node = $(id);
+    let active = null;
+    // Some touch browsers ignore touch-action on SVG groups. Keep the rest
+    // of the plot scrollable and reserve only a grip for dragging.
+    node.addEventListener('touchstart', e => {
+      if (e.cancelable && e.touches.length === 1) e.preventDefault();
+    }, {passive:false});
+    const point = e => new DOMPoint(e.clientX,e.clientY)
+      .matrixTransform(node.ownerSVGElement.getScreenCTM().inverse());
+    node.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || active) return;
+      const p = point(e), center = node.transform.baseVal.getItem(0).matrix;
+      active = {id:e.pointerId, dx:p.x-center.e, dy:p.y-center.f};
+      node.setPointerCapture(e.pointerId);
+    });
+    node.addEventListener('pointermove', e => {
+      if (e.pointerId !== active?.id) return;
+      const p = point(e);
+      move(p.x-active.dx, p.y-active.dy);
+    });
+    node.addEventListener('lostpointercapture', e => {
+      if (e.pointerId === active?.id) active = null;
+    });
+    node.addEventListener('keydown', e => {
+      if (onKey(e.key)) e.preventDefault();
+    });
+  }
+
+  const clamp = (x,min,max) => Math.min(max,Math.max(min,x));
+  const rootHeight = Math.sqrt(3)/2;
+  const triPresets = {flat:[.5,0], equilateral:[.5,rootHeight], offset:[.22,.58]};
+  let [cx,cy] = triPresets.equilateral;
+  const decimal = x => String(+x.toFixed(3));
+  function drawCopy() {
+    const x = 100+200*cx, y = 211-200*cy;
+    $('handle-c').setAttribute('transform','translate('+x+' '+y+')');
+    $('copy-height').setAttribute('d','M'+x+' '+y+'V211');
+    $('copy-hull').setAttribute('d','M100 211L'+x+' '+y+'L300 211Z');
+    const u = Math.hypot(cx,cy), v = Math.hypot(1-cx,cy);
+    const price = (1+u+v)/2;
+    const exact = !cy || (cx===.5 && cy===rootHeight);
+    set('perimeter','(UV + UC + CV) / 2 '+(exact?'=':'≈')+' (1 + '+decimal(u)+' + '+decimal(v)+') / 2');
+    set('triangle-price',decimal(price));
+    set('triangle-gain',decimal(price-1));
+    set('triangle-note',!cy ?
+      say('C is between U and V. The two short segments add up to 1, so the extra price is zero.',
+        'C 在 U 和 V 之间。两段相加正好是 1，新增价格为零。') :
+      exact ? say('Three unit sides give a perimeter of 3. Half of 3 is 1.5. Move C down to the segment to see the extra 0.5 disappear.',
+        '三条边各长 1，周长为 3。取一半得到 1.5。把 C 拖回线段上，就能看到多出的 0.5 消失。') :
+      say('Going via C adds about '+decimal(u+v-1)+' units of length. Half that detour is the extra price.',
+        '经过 C 比直接走多出约 '+decimal(u+v-1)+' 个长度单位。新增价格是这段绕路长度的一半。'));
+    document.querySelectorAll('[data-tri]').forEach(el=>{
+      const [a,b]=triPresets[el.dataset.tri];
+      el.setAttribute('aria-pressed',String(cx===a && cy===b));
+    });
+  }
+  function changeCopy(x,y) {
+    cx = Math.abs(x-.5)<.015 ? .5 : clamp(x,.15,.85);
+    cy = y<.035 ? 0 : Math.abs(y-rootHeight)<.015 ? rootHeight : clamp(y,0,.9);
+    drawCopy();
+  }
+  document.querySelectorAll('[data-tri]').forEach(el=>el.addEventListener('click',
+    ()=>changeCopy(...triPresets[el.dataset.tri])));
+  dragPoint('handle-c',(x,y)=>changeCopy((x-100)/200,(211-y)/200),key=>{
+    if (key==='ArrowLeft') changeCopy(cx-.05,cy);
+    else if (key==='ArrowRight') changeCopy(cx+.05,cy);
+    else if (key==='ArrowDown') changeCopy(cx,cy-.05);
+    else if (key==='ArrowUp') changeCopy(cx,cy+.05);
+    else if (key==='Enter'||key===' ') changeCopy(.5,cy?0:rootHeight);
+    else return false;
+    return true;
+  });
+
+  // Store the cutoffs in tenths so boundary ties survive pointer and key input.
+  const windows = {paper:[20,30],wide:[10,35],empty:[30,20]};
+  let [lower,upper] = windows.paper;
+  const signed = n => (n<0?'−':'') + Math.abs(n)/10;
+  function directionTest() {
+    const t = Math.round(Number($('test-slope').value)*10);
+    const angle = Math.atan(t/10);
+    $('probe-arrow').setAttribute('transform','translate(200 98) rotate('+(-angle*180/Math.PI)+')');
+    $('probe-label').setAttribute('x',200 + 70*Math.cos(angle) + 15);
+    $('probe-label').setAttribute('y',98 - 70*Math.sin(angle) - 6);
+    const xA = 200 + 4*lower, xB = 200 - 4*upper;
+    $('rh-hull').setAttribute('d','M200 98L'+xA+' 138L'+xB+' 58Z');
+    for (const [key,x,y,n] of [['a',xA,138,lower],['b',xB,58,-upper]]) {
+      const handle=$('handle-'+key);
+      handle.setAttribute('transform','translate('+x+' '+y+')');
+      handle.setAttribute('aria-valuenow',n/10);
+      $('pos-'+key).setAttribute('x',clamp(x,52,348));
+      set('pos-'+key,'('+signed(n)+', '+(key==='a'?'−1':'1')+')');
+    }
+    set('test-a','a · P / L₀ = '+signed(lower)+' − t');
+    set('test-b','b · P / L₀ = t − '+signed(upper));
+    const lab=$('aperture');
+    for (const [name,n] of [['lower',lower],['upper',upper],['probe',t]]) {
+      lab.style.setProperty('--'+name,(n*2.5)+'%');
+    }
+    lab.dataset.interval = lower>upper?'empty':lower===upper?'point':'range';
+    set('slope-readout','t = '+signed(t));
+    set('window-result',lower>upper ? say('None','无解') : lower===upper ?
+      't = '+signed(lower) : signed(lower)+' ≤ t ≤ '+signed(upper));
+    const a=lower-t,b=t-upper;
+    const scores = say('Scaled scores for a and b are '+signed(a)+' and '+signed(b)+'. ',
+      '除以 L₀ 后，a 和 b 的分数分别是 '+signed(a)+' 和 '+signed(b)+'。');
+    set('window-note',scores+(lower>upper ?
+      say('No slope can satisfy both constraints. The lower bound exceeds the upper bound.',
+        '下界大于上界，没有斜率能同时通过。') :
+      a>0 ? say('Point a beats the origin. Increase t to at least '+signed(lower)+'.',
+        'a 的分数超过原点。把 t 增大到至少 '+signed(lower)+'。') :
+      b>0 ? say('Point b beats the origin. Decrease t to at most '+signed(upper)+'.',
+        'b 的分数超过原点。把 t 减小到不超过 '+signed(upper)+'。') :
+      a===0||b===0 ? say('The origin ties for first. This boundary is included.',
+        '原点并列第一，边界也通过。') :
+      say('Both scores are negative. The origin wins with a score of zero.',
+        '两个分数都为负。原点得 0 分，排第一。')));
+    document.querySelectorAll('[data-window]').forEach(el=>{
+      const [lo,hi]=windows[el.dataset.window];
+      el.setAttribute('aria-pressed',String(lower===lo && upper===hi));
+    });
+  }
+  function moveCutoff(key,n) {
+    if (key==='a') lower=clamp(Math.round(n),0,40);
+    else upper=clamp(-Math.round(n),0,40);
+    directionTest();
+  }
+  for (const key of ['a','b']) {
+    dragPoint('handle-'+key,x=>moveCutoff(key,(x-200)/4),button=>{
+      const n=key==='a'?lower:-upper;
+      if (button==='ArrowLeft'||button==='ArrowDown') moveCutoff(key,n-1);
+      else if (button==='ArrowRight'||button==='ArrowUp') moveCutoff(key,n+1);
+      else if (button==='Home') moveCutoff(key,-40);
+      else if (button==='End') moveCutoff(key,40);
+      else return false;
+      return true;
+    });
+  }
+  document.querySelectorAll('[data-window]').forEach(el=>el.addEventListener('click',()=>{
+    [lower,upper]=windows[el.dataset.window];
+    $('test-slope').value='2.5';
+    directionTest();
+  }));
+  $('test-slope').addEventListener('input',directionTest);
+
   function factors() {
     const p = Number(state.mod);
     const result = groupByCode(samples.map(s=>s.y%p),samples.map(digit));
@@ -394,7 +540,7 @@
       '<tr><th scope="row">' + glyph(samples[idx]) + '</th>' +
       digits.map((y,j) => '<td class="prob' + (j===idx?' correct':'') +
         '" id="prob-' + i + '-' + j + '"></td>').join('') + '</tr>').join('');
-    stop(); training(); labelRows(); splitRows(); access(); unfold(); spectrum(); priceTest(); factors(); grow();
+    stop(); training(); labelRows(); splitRows(); access(); unfold(); spectrum(); priceTest(); drawCopy(); directionTest(); factors(); grow();
   }
   window.addEventListener('guide:language', render);
   window.addEventListener('pageshow', render);

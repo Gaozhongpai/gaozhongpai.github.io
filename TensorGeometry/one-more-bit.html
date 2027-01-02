@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=8">
+<link rel="stylesheet" href="./one-more-bit.css?v=9">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=12"></script>
+<script defer src="./why-one-half-zh.js?v=13"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=8"></script>
+<script defer src="./one-more-bit.js?v=9"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -55,6 +55,7 @@
 <a href="#placement">Feature fusion</a>
 <a href="#spectrum">Spectral points</a>
 <a href="#duality">The price test</a>
+<a href="#geometry">Why geometry?</a>
 <a href="#product">ATG product formula</a>
 <a href="#zeros-to-primes">Zeros and primes</a>
 <a href="#bounds">Two bounds</a>
@@ -76,15 +77,16 @@
 <p>Imagine two pretrained vision models. For this experiment we specify exactly what each one keeps. Encoder A recognizes four digit shapes and ignores color. Encoder B keeps the ink color and whether the digit is even or odd. To B, a red 2 and a red 4 look identical.</p>
 <p>Freeze each model and train only a linear classifier on its features. This is linear probing. Before you run it, try to predict what the classifier will do with those two red images.</p>
 <table class="concept-key">
-<caption>Five questions, one experiment</caption>
+<caption>From classification to arithmetic</caption>
 <thead><tr><th scope="col">ML question</th><th scope="col">Mathematical tool</th></tr></thead>
 <tbody>
 <tr><td>Would more training help?</td><td><a href="#train">Optimal loss</a></td></tr>
 <tr><td>Why can equal ranks give different accuracies?</td><td><a href="#side">Features and labels</a></td></tr>
 <tr><td>Which predictions require feature fusion?</td><td><a href="#placement">Tensor geometry</a></td></tr>
-<tr><td>How can we rule out all choices of weights?</td><td><a href="#spectrum">Spectral points</a></td></tr>
-<tr><td>Can we combine many local bounds?</td><td><a href="#duality">The price test</a>
-<a href="#product">ATG product formula</a></td></tr>
+<tr><td>Which scores cannot increase under a linear map?</td><td><a href="#spectrum">Spectral points</a></td></tr>
+<tr><td>Can we prove zero loss is impossible?</td><td><a href="#duality">The price test</a></td></tr>
+<tr><td>Who chooses the distances?</td><td><a href="#geometry">Three sites and two constraints</a></td></tr>
+<tr><td>Can we combine many local bounds?</td><td><a href="#product">ATG product formula</a></td></tr>
 </tbody></table>
 <p>A training run tells us what one set of weights can do. To know when to stop, we also need a bound that holds for every set of weights. We will use these two ways of thinking all the way to OpenAI’s proposed proof of the Riemann hypothesis.</p>
 <p class="provenance">This is a reading guide to the December 11 preprint. We can check the small examples here. The full proof and its verification are separate from these experiments. <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf">Original preprint</a> · <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/README.md#L3-L12">Verification note</a></p>
@@ -283,7 +285,7 @@
 <p>Move the sites twice as far apart and the price doubles. The color still carries one bit and the classifier’s loss stays the same. For a fixed layout S of positive diameter, the preprint uses W(S) for the price of sharing one unit of log label count. In the two-site example, W(S) = d.</p>
 <div class="formula focus split"><span>H(T) = W(S) log F(T)</span> <span>(T ≠ 0).</span></div>
 <p>Compare two nonzero tensors at the same sites with the same H. If the target costs more than the source, local linear maps cannot build it. Passing a single price test does not generally guarantee a construction.</p>
-<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2328-L2340">§4 · Definition of a spectral point</a><a href="./atg-and-ml.html#experiment">Try the triangle</a></p>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2328-L2340">§4 · Definition of a spectral point</a><a href="#triangle">Try the triangle</a></p>
 </section>
 <section id="duality">
 <div class="eyebrow">Duality in the classifier</div>
@@ -325,16 +327,85 @@
 <details><summary>Where does duality enter?</summary>
 <p>In the primal problem we look for local maps that build a target tensor. On the certificate side we look for a spectral point assigning the target a higher score than the source. One such witness suffices to rule out the maps. Strassen’s duality goes further in the asymptotic setting, where we allow many tensor copies and subexponential overhead. There the full set of spectral points characterizes the asymptotic restriction order. This conclusion does not follow for a single finite training run.</p>
 </details>
-<p>With only two sites, changing their distance multiplies both prices by the same positive factor. It cannot reverse the comparison. In the triangle experiment a third site must share the label, so the relative distances also matter.</p>
+<p>Changing the distance scales both prices equally. We could have ruled out the same weights using rank alone. So what does geometry buy us?</p>
+</section>
+<section id="geometry">
+<div class="eyebrow">From two indices to three</div>
+<h2>What changes when a third head needs the color?</h2>
+<p>Imagine two prediction heads U and V that already share the same red or blue label. A third head C needs an exact copy. We keep the labels and the distance UV fixed. Only C moves. These points describe where the three copies live in the mathematical model, not where images fall in an embedding.</p>
+<p>For copies of one common label, the planar formula is especially simple. Draw the shortest loop around the sites and take half its length. Multiply by log₂ of the number of possible labels. Here log₂ 2 = 1, so we can read the price from the triangle alone.</p>
+<figure class="lab geo-lab" id="triangle" aria-labelledby="triangle-title">
+<h3 id="triangle-title">Drag C and watch the extra price</h3>
+<div class="switches" role="group" aria-label="Position of the third copy">
+<button type="button" data-tri="flat">On the line</button>
+<button type="button" data-tri="equilateral">Equilateral</button>
+<button type="button" data-tri="offset">Off center</button></div>
+<svg class="geo-plane" id="copy-plane" role="group" viewBox="0 0 400 256" aria-label="U and V are one unit apart. Move C with a pointer or arrow keys.">
+<path id="copy-hull" fill="#c4eee3" stroke="#08736c" stroke-width="2.4" stroke-linejoin="round"/>
+<path id="copy-height" stroke="#44747a" stroke-dasharray="4 4" fill="none"/>
+<path d="M100 211H300" stroke="#143f51" stroke-width="3"/>
+<g fill="#143f51"><circle cx="100" cy="211" r="6"/><circle cx="300" cy="211" r="6"/></g>
+<text x="100" y="240">U</text><text x="200" y="240">1</text><text x="300" y="240">V</text>
+<g id="handle-c" class="geo-grip" tabindex="0" role="button" aria-label="Move C with arrow keys or press Enter to switch between line and triangle">
+<circle r="26" fill="transparent"/><circle r="18" class="halo"/><circle r="14" class="knob"/><text y="6">C</text></g></svg>
+<div class="geo-calc" id="perimeter"></div>
+<div class="scores-row triple" aria-live="polite"><div>Two sites<b>1</b></div><div>Three sites<b id="triangle-price"></b></div><div>Extra price<b id="triangle-gain"></b></div></div>
+<figcaption id="triangle-note"></figcaption>
+</figure>
+<p>On the segment, the path from U through C to V is still one unit long. Move C off the line and that path gets longer. The third copy can therefore change the geometric price even though it reveals no new color. This price measures the layout of the shared label. It does not predict the classifier’s loss or its hardware latency.</p>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L891-L904">Preprint · the third copy</a></p>
+<h3 id="directions">How do the authors choose positions in the RH argument?</h3>
+<p>In the color example we chose a layout and computed its price. Now we work backwards from a constraint. The triangle below describes a set of positions for one output. We will compare projections onto a direction instead of measuring its perimeter.</p>
+<p>Think of designing a linear classifier backwards. Usually we know the weights and ask which inputs pass. Here we want a chosen range of inputs to pass two tests at once. Which weights give us that range?</p>
+<p>The preprint uses this idea in one step of its construction. It places an output on the triangle with vertices O, a and b. Look along a direction P = (1, t). The dot product with P gives each vertex a score. We want the origin O, whose score is zero, to tie or beat both other vertices.</p>
+<p>The authors choose a = L₀(2, −1) and b = L₀(−3, 1). Divide both scores by the same positive L₀. Their signs stay the same. The two tests become</p>
+<div class="geo-equations"><div>a · P / L₀ = 2 − t ≤ 0　⟺　t ≥ 2</div><div>b · P / L₀ = t − 3 ≤ 0　⟺　t ≤ 3</div></div>
+<figure class="lab geo-lab" id="aperture" aria-labelledby="aperture-title">
+<h3 id="aperture-title">Which directions pass both tests?</h3>
+<p class="reading-key">Drag a or b horizontally. The axes show coordinates divided by L₀. Move the slider to test a slope t.</p>
+<div class="switches" role="group" aria-label="Choose two constraints">
+<button type="button" data-window="paper">Paper setting</button>
+<button type="button" data-window="wide">Wider range</button>
+<button type="button" data-window="empty">No overlap</button></div>
+<svg class="geo-plane" viewBox="0 0 400 196" id="rh-plane" role="group" aria-label="Scaled positions of a and b relative to the origin">
+<path d="M20 98H380M200 12V184" stroke="#8da9ad" stroke-width="1.2"/>
+<path d="M40 58H200M200 138H360" stroke="#78a0a3" stroke-dasharray="4 4"/>
+<path id="rh-hull" fill="#c4eee3" stroke="#177b77" stroke-width="2"/>
+<path id="probe-arrow" stroke="#183d50" fill="#183d50" stroke-width="2.5" d="M0 0H70M70 0L61 -4V4Z"/>
+<text id="probe-label">P</text>
+<circle cx="200" cy="98" r="3" fill="#183d50"/><text x="187" y="117">O</text>
+<text id="pos-a" y="178"></text><text id="pos-b" y="29"></text>
+<g id="handle-a" class="geo-grip" tabindex="0" role="slider" aria-label="Horizontal coordinate of a divided by L₀" aria-valuemin="0" aria-valuemax="4">
+<circle r="26" fill="transparent"/><circle r="18" class="halo"/><circle r="14" class="knob"/><text y="6">a</text></g>
+<g id="handle-b" class="geo-grip second" tabindex="0" role="slider" aria-label="Horizontal coordinate of b divided by L₀" aria-valuemin="-4" aria-valuemax="0">
+<circle r="26" fill="transparent"/><circle r="18" class="halo"/><circle r="14" class="knob"/><text y="6">b</text></g>
+</svg>
+<div class="geo-conditions"><div id="test-a"></div><div id="test-b"></div></div>
+<p class="reading-key geo-key">The orange and blue bars show where a and b each score at most zero. Green marks their overlap. The black line tracks the slope of P.</p>
+<div class="geo-band" aria-hidden="true"><i></i><i></i><i></i><em></em></div>
+<label class="range-label" for="test-slope"><span>Test slope</span><b id="slope-readout"></b></label>
+<input id="test-slope" type="range" min="0" max="4" step="0.1" value="2.5">
+<div class="geo-limits"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+<div class="cost"><span>Allowed slopes</span><b id="window-result"></b></div>
+<figcaption id="window-note" aria-live="polite"></figcaption>
+</figure>
+<p>The coordinates encode the endpoints. Replacing 2 by 1 moves the lower cutoff to 1. With the paper’s choice, the origin wins exactly for 2 ≤ t ≤ 3, including ties. This interval comes from the design of the proof. No distance between primes was measured.</p>
+<details><summary>What does this interval do in the proof?</summary>
+<p>For P = (1, t), the largest score on the triangle is h = L₀ max(0, 2 − t, t − 3). This is the support function in that direction. The construction needs a contribution that stays at full strength on the chosen interval and quickly vanishes outside it.</p>
+<p>The paper chooses L₀ = m¹⁰ and uses min(1, max(0, 2 − h)) for this contribution at horizontal coordinate 1. On [2, 3] it equals 1. At a distance of 2/L₀ or more outside that interval it is zero. The scale controls how sharply this happens. The two sign tests above illustrate just the choice of interval. The arithmetic estimates and the lower bound still need separate proofs.</p></details>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L7147-L7172">Preprint · choosing a and b</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L7224-L7248">How the proof uses these directions</a></p>
 <h3>What would play the role of an impossible fit in RH?</h3>
 <p>In the classifier, an exact fit would force the target price to fit inside the input budget. In the preprint, the authors assume a zero off the critical line. They use the resulting excess in a weighted prime count to constrain a family of tensors. Two estimates for the same gain then conflict. The first step is to see how constraints at many primes can share one budget.</p>
 </section>
 <section id="product">
 <div class="eyebrow">Arithmetic tensor geometry · ATG</div>
 <h2>How much can disappear at different primes?</h2>
-<p>Return to the eight images. Imagine a frozen encoder that reports the remainder of the digit on division by a prime p and ignores color. It is deliberately artificial. It connects an ML question, which labels are indistinguishable, to an arithmetic one, which differences are divisible by p.</p>
-<p>Each digit appears twice, so we can calculate once per digit. Multiply the six positive differences between the four digits. Their product is the absolute value of a Vandermonde determinant.</p>
-<div class="formula focus split"><span>(3 − 2)(4 − 2)(5 − 2)</span><span>× (4 − 3)(5 − 3)(5 − 4) = 12.</span></div>
+<p>Back to the eight drawings. Ignore ink color for now. Red 2 and blue 2 both carry the label 2, and the same goes for 3, 4 and 5. This leaves four distinct labels. We will use the labels themselves as integers, not their one-hot vectors.</p>
+<p>Suppose the encoder reports only the remainder after division by a prime p. Which labels become indistinguishable? At p = 2, both 2 and 4 give remainder zero. The clue is their difference, 4 − 2 = 2. Two labels give the same remainder exactly when p divides their difference.</p>
+<p>Check each pair once, always subtracting the smaller digit. Start with 2 and compare it with 3, 4 and 5. Next compare 3 with 4 and 5. Finally compare 4 with 5. That gives 3 + 2 + 1 = 6 differences.</p>
+<div class="pair-list"><span>(3 − 2) (4 − 2) (5 − 2)</span><span>(4 − 3) (5 − 3)</span><span>(5 − 4)</span></div>
+<p>Multiply the six differences. A prime divides this product if and only if at least one pair collides. We can now test all six pairs with one number, the absolute value of a Vandermonde determinant.</p>
+<div class="formula focus">1 × 2 × 3 × 1 × 2 × 1 = 12.</div>
 <figure class="lab prime-lab" aria-labelledby="mod-heading">
  <h3 id="mod-heading">Which labels coincide after reduction?</h3>
  <div class="switches controls-live" role="group" aria-label="Reduce modulo"><button type="button" data-mod="2" aria-pressed="true">mod 2</button><button type="button" data-mod="3">mod 3</button><button type="button" data-mod="5">mod 5</button></div>
