@@ -1326,3 +1326,24 @@ Object.assign(guideChinese, {
   "T6 weights directions by their relevance to the target. The best feature bank can change when we limit training steps.": "T6 按各方向对目标的重要程度加权。限制训练步数后，最优特征库可能改变。",
   "Next pairing with this cost →": "同一代价，换种配对 →"
 });
+
+Object.assign(guideChinese, {
+  "Compare RH and the ML papers": "对照 RH 与 ML 论文",
+  "Browse all interactive experiments": "浏览全部交互实验",
+  "Modes and zeros": "模态与零点",
+  "Spectral points": "谱点",
+  "Sharing cost": "共享代价",
+  "Frobenius": "Frobenius",
+  "Theory map · Tensor Geometry for Machine Learning": "理论地图 · 面向机器学习的张量几何",
+  "Theory map": "理论地图",
+  "Explore what the Tensor Geometry papers use from arithmetic geometry and where the parallels end.": "从算术几何到机器学习，哪些结论直接用于证明，哪些联系只帮助理解？",
+  "Experiments · Tensor Geometry for Machine Learning": "实验目录 · 面向机器学习的张量几何",
+  "Experiments": "实验目录",
+  "Change an input, watch the result and follow the link to the mathematics behind it.": "改变一个条件，观察结果，再查阅对应的数学概念。",
+  "Concepts · Tensor Geometry for Machine Learning": "概念百科 · 面向机器学习的张量几何",
+  "Concepts": "概念百科",
+  "Start with an ML question. Check the definition, see where it applies and try a concrete example.": "从一个机器学习问题出发，查定义、看适用条件，再试一个具体例子。",
+  "Concepts ·": "概念 ·",
+  "Explore the series": "探索系列",
+  "Papers": "论文"
+});
