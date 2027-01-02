@@ -809,6 +809,7 @@
  white-space: nowrap;
  font: 600 15.5px/1.35 var(--math);
  color: #095953;
+ background: #e1f2ee;
  width: 22%;
 }
 .essay .symbol-table td:nth-child(2) { width: 33%; font-weight: 560; color: var(--ink); }
