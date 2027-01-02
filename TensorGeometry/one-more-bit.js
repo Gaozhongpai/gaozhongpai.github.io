@@ -12,7 +12,7 @@
     4:'M14 4L4 20Q12 20 24 18M20 7L17 29',
     5:'M22 5L10 5 7 16C20 9 28 22 15 27Q9 29 4 25'
   };
-  const state = {code:'ink', task:'digit', access:'ink', unfold:'sample', combine:'copy', mod:'2'};
+  const state = {code:'ink', task:'digit', access:'ink', unfold:'sample', combine:'copy', source:'shape', goal:'both', spacing:'1', mod:'2'};
   const samples = [0,1].flatMap(ink => digits.map(y => ({ink,y})));
   const digit = s => s.y - 2;
   const encode = (s, mode = state.code) => mode === 'shape' ? digit(s) : 2*s.ink + s.y%2;
@@ -253,20 +253,77 @@
   function spectrum() {
     const mode = state.combine;
     let choices;
-    if (mode === 'product') choices = samples.map(s => glyph(s));
+    if (mode === 'product') choices = samples.map(s =>
+      glyph(s) + '<span aria-hidden="true">' + name(s) + '</span>');
     if (mode === 'copy') choices = digits.map(y => say('Digit ','数字 ') + y + ' → ' + y);
     if (mode === 'sum') choices = digits.map(y => say('Digit ','数字 ') + y)
       .concat([0,1].map(ink => say('Ink · ','颜色 · ') + color(ink)));
     $('code-set').innerHTML = choices.map(c => '<b>' + c + '</b>').join('');
-    set('spec-rank',mode === 'copy' ? '4' : mode === 'sum' ? '4 + 2 = 6' : '4 × 2 = 8');
+    const n = choices.length;
+    drawMatrix('answer-matrix', choices.map((_, i) => choices.map((_, j) => Number(i === j))));
+    set('spec-rank',mode === 'copy' ? String(n) : (mode === 'sum' ? '4 + 2 = ' : '4 × 2 = ') + n);
     set('spec-note',mode === 'copy' ?
-      say('A second copy of the digit cannot tell us the ink color. Four outcomes remain.',
-        '把同一个数字再抄一次，仍然看不出颜色。答案还是四种。') :
+      say('Only four pairs occur, from (2, 2) to (5, 5). Copying the same digit gives four independent rows, so the rank stays at 4.',
+        '两次都报同一个数字，只有 (2, 2)、(3, 3)、(4, 4)、(5, 5) 四种答案。四行线性无关，秩仍是 4。') :
       mode === 'product' ?
-      say('Every digit occurs in both colors. The eight joint answers form the basis of a tensor product.',
-        '每个数字都有两种颜色。八种联合答案对应张量积的一组基。') :
-      say('The request specifies either digit or ink. The two tagged answer lists give a direct sum.',
-        '一次请求只问数字或颜色。两套带有任务标记的答案放在一起，对应直和。'));
+      say('Red 2 and blue 2 now have separate columns. Each of the four digits comes in two colors, giving eight independent rows and rank 8.',
+        '红色的 2 和蓝色的 2 各占一列。四个数字各有两种颜色，共八行，彼此线性无关，所以秩是 8。') :
+      say('Four rows answer the digit question and two answer the color question. The two groups use separate columns, so their ranks add to 6.',
+        '前四行回答数字，后两行回答颜色。两组的 1 落在不同的列里，秩相加得到 6。'));
+  }
+
+  // One column per observed feature group or target. Each used column
+  // has disjoint support, so the number of groups is the matrix rank.
+  function priceTest() {
+    const joint = state.source === 'joint', shape = state.source === 'shape';
+    const both = state.goal === 'both';
+    const keys = samples.map(s => joint ? [encode(s,'shape'), encode(s,'ink')].join(':') : encode(s,state.source));
+    const targets = samples.map(s => both ? s.y + ':' + s.ink : s.y);
+    const classes = [...new Set(targets)];
+    const groups = new Map();
+    keys.forEach((key,i) => {
+      if (!groups.has(key)) groups.set(key, Array(classes.length).fill(0));
+      groups.get(key)[classes.indexOf(targets[i])]++;
+    });
+    // The least-squares optimum predicts the mean one-hot target in each group.
+    const loss = [...groups.values()].reduce((total, counts) => {
+      const n = counts.reduce((a,b) => a+b);
+      return total + counts.reduce((s,c) => s+c*(1-c/n),0);
+    },0) / samples.length;
+    const d = Number(state.spacing);
+    $('price-axis').dataset.distance = d;
+    const available = d * Math.log2(groups.size), required = d * Math.log2(classes.length);
+    for (const [id,rank] of [['input',groups.size],['target',classes.length]]) {
+      set(id+'-dims', samples.length + ' × ' + rank);
+      set(id+'-rank',rank);
+      set(id+'-price',d + ' × log₂ ' + rank + ' = ' + d * Math.log2(rank));
+    }
+    set('price-source',joint ?
+      say('Fusion gives each observed pair of features its own column. All eight images get different rows.',
+        '融合时，每种实际出现的特征组合独占一列。八张图的特征行都不同。') :
+      shape ? say('A keeps digit shape. A red 2 and a blue 2 produce the same row.',
+        'A 保留数字轮廓。红色的 2 和蓝色的 2 特征相同。') :
+      say('B keeps color and parity. A red 2 and a red 4 produce the same row.',
+        'B 保留颜色和奇偶。红色的 2 和红色的 4 特征相同。'));
+    const blocked = groups.size < classes.length;
+    $('price-test').parentElement.dataset.result = blocked ? 'blocked' : loss ? 'collision' : 'fit';
+    set('price-test',blocked ?
+      say('Target price ' + required + ' exceeds input price ' + available + '. Zero loss is impossible.',
+        '目标价格 ' + required + ' 高于输入价格 ' + available + '，无法达到零损失。') :
+      loss ? say('Both prices are ' + available + ', yet zero loss is impossible.',
+        '两边的价格都是 ' + available + '，仍然无法达到零损失。') :
+      say('The price test passes. Here is a zero-loss solution.',
+        '通过价格检验，还能直接构造零损失解。'));
+    set('price-proof',blocked ?
+      say('Every XW has rank at most 4. The eight target columns are independent, so no W can produce Y.',
+        '无论 W 怎么选，XW 的秩最多是 4。目标 Y 有 8 个线性无关的列，所以 XW 不可能等于 Y。') :
+      loss ? say('The red 2 and red 4 must get identical predictions. Their digit targets differ, so at least one prediction must be wrong.',
+        '红色的 2 和红色的 4 被迫共用一个预测。它们的数字标签不同，同一个预测不可能同时等于两个标签。') :
+      joint ? say('Order the feature columns by image. Then X is the identity, so choose W = Y.',
+        '把特征列按图片顺序排列，X 就是单位矩阵，取 W = Y 即可。') :
+      say('A already encodes each digit in its own column. X equals Y, so take W to be the four by four identity.',
+        'A 的四列已经分别对应四个数字。X 和 Y 相同，取 W 为四阶单位矩阵即可。'));
+    set('price-loss',loss);
   }
 
   function factors() {
@@ -317,7 +374,7 @@
   }
 
   const updates = {code: () => { stop(); training(); labelRows(); splitRows(); grow(); },
-    task:labelRows, unfold, combine:spectrum, access, mod:factors};
+    task:labelRows, unfold, combine:spectrum, access, source:priceTest, goal:priceTest, spacing:priceTest, mod:factors};
   for (const key of Object.keys(state)) {
     const group = document.querySelectorAll('button[data-' + key + ']');
     const select = value => {
@@ -337,7 +394,7 @@
       '<tr><th scope="row">' + glyph(samples[idx]) + '</th>' +
       digits.map((y,j) => '<td class="prob' + (j===idx?' correct':'') +
         '" id="prob-' + i + '-' + j + '"></td>').join('') + '</tr>').join('');
-    stop(); training(); labelRows(); splitRows(); access(); unfold(); spectrum(); factors(); grow();
+    stop(); training(); labelRows(); splitRows(); access(); unfold(); spectrum(); priceTest(); factors(); grow();
   }
   window.addEventListener('guide:language', render);
   window.addEventListener('pageshow', render);

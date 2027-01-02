@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=6">
+<link rel="stylesheet" href="./one-more-bit.css?v=8">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=10"></script>
+<script defer src="./why-one-half-zh.js?v=12"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=6"></script>
+<script defer src="./one-more-bit.js?v=8"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -54,6 +54,7 @@
 <a href="#side">What labels add</a>
 <a href="#placement">Feature fusion</a>
 <a href="#spectrum">Spectral points</a>
+<a href="#duality">The price test</a>
 <a href="#product">ATG product formula</a>
 <a href="#zeros-to-primes">Zeros and primes</a>
 <a href="#bounds">Two bounds</a>
@@ -82,7 +83,8 @@
 <tr><td>Why can equal ranks give different accuracies?</td><td><a href="#side">Features and labels</a></td></tr>
 <tr><td>Which predictions require feature fusion?</td><td><a href="#placement">Tensor geometry</a></td></tr>
 <tr><td>How can we rule out all choices of weights?</td><td><a href="#spectrum">Spectral points</a></td></tr>
-<tr><td>Can we combine many local bounds?</td><td><a href="#product">ATG product formula</a></td></tr>
+<tr><td>Can we combine many local bounds?</td><td><a href="#duality">The price test</a>
+<a href="#product">ATG product formula</a></td></tr>
 </tbody></table>
 <p>A training run tells us what one set of weights can do. To know when to stop, we also need a bound that holds for every set of weights. We will use these two ways of thinking all the way to OpenAI’s proposed proof of the Riemann hypothesis.</p>
 <p class="provenance">This is a reading guide to the December 11 preprint. We can check the small examples here. The full proof and its verification are separate from these experiments. <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf">Original preprint</a> · <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/README.md#L3-L12">Verification note</a></p>
@@ -248,21 +250,23 @@
 <figcaption id="unfold-note" aria-live="polite"></figcaption>
 </figure>
 <p>A local linear map acts on one side of any such matrix or on the other. Neither can increase rank. For instance, giving A alone a separate one-hot answer for every colored image would require rank eight across the A split. Its rank is only four. A fusion layer changes the access rule, so that bound no longer applies.</p>
-<h3>What makes this a spectral point?</h3>
-<p>Keep the same split for every tensor we compare. Its matrix rank has two more useful properties. We can see them first in the answer tables for our digits.</p>
+<h3 id="rank-rule">Why does matrix rank give us a spectral point?</h3>
+<p>The rank of a matrix is the largest number of linearly independent rows you can pick. In other words, no row you pick can be written as a weighted sum of the others. Two different rows can still be dependent. Doubling a row changes its entries but adds no new direction.</p>
+<p>Fix a split and let F(T) be the rank of the matrix you get by unfolding T along that split. Above, the image split gave 8 and the A split gave 4. Those are two different rules. To test one rule, keep the split fixed and ask how the rank changes when we combine tasks.</p>
 <figure class="lab spectrum-lab" aria-labelledby="spec-title">
-<h3 id="spec-title">How many different answers can we encode?</h3>
+<h3 id="spec-title">What is the rank of the answer matrix?</h3>
 <div class="switches" role="group" aria-label="Combination rule">
 <button type="button" data-combine="copy">Copy digit</button>
 <button type="button" data-combine="product">Digit and color</button>
 <button type="button" data-combine="sum">Digit or color</button>
 </div>
-<div id="code-set"></div>
+<p class="reading-key">Each row is one distinct answer. The columns list the same answers in the same order. A 1 marks the matching column.</p>
+<div class="answer-grid"><div id="code-set"></div><div id="answer-matrix" class="matrix-cells" aria-hidden="true"></div></div>
 <div class="cost"><span>One-hot rank</span><b id="spec-rank"></b></div>
 <figcaption id="spec-note" aria-live="polite"></figcaption>
 </figure>
-<p>Copying the digit still gives four answers. Recording a digit together with a color gives every pair, so the counts multiply. If each request asks for just one attribute and we tag which one, the two answer lists are disjoint and their counts add.</p>
-<p>Up to row and column order, the joint answer matrix is the tensor product of the two identity matrices. The tagged alternatives form their block diagonal sum. The same rules hold when we unfold larger tensors along a fixed split. This makes the rank of that unfolding a concrete example of a spectral point.</p>
+<p>Here every row has a 1 in a column where all other rows have 0. No weighted sum of those other rows can put a 1 there. That is why the rank equals the number of distinct answers in these one-hot tables. Counting distinct rows would fail for a general feature matrix.</p>
+<p>Write the four digit answers as the identity matrix I₄ and the two colors as I₂. Asking for both gives I₄ ⊗ I₂, with rank 8. Asking for one or the other gives the block diagonal matrix I₄ ⊕ I₂, with rank 6. The same multiplication and addition laws hold for arbitrary matrices and for tensor unfoldings along a fixed split.</p>
 <table class="operations">
 <caption>Two ways to combine tasks. U stands for digit answers and V for color answers.</caption>
 <thead><tr><th scope="col">Request</th><th scope="col">Answer count</th><th scope="col">Scoring rule</th></tr></thead>
@@ -271,15 +275,59 @@
 <tr><th scope="row">Digit and color</th><td>4 × 2 = 8</td><td><span>F(U ⊗ V)</span> <span>= F(U) F(V)</span></td></tr>
 </tbody></table>
 <p>In Strassen’s asymptotic spectrum, a spectral point assigns each tensor a nonnegative number. It obeys both rules, respects the order given by local linear maps, and assigns 0 to zero and 1 to the unit. The word “point” refers to one entire scoring rule. You do not need to compute any eigenvalues here.</p>
-<details><summary>Where does duality enter?</summary>
-<p>In the primal problem we look for local maps that build a target tensor. On the certificate side we look for a spectral point assigning the target a higher score than the source. One such witness suffices to rule out the maps. Strassen’s duality goes further in the asymptotic setting, where we allow many tensor copies and subexponential overhead. There the full set of spectral points characterizes the asymptotic restriction order. This conclusion does not follow for a single finite training run.</p>
-</details>
 <p class="provenance">This optimization perspective follows <a href="https://www.mmaaz.ca/writings/tensorgeometry.html" lang="en">Muhammad Maaz, An optimization view on tensor geometry</a>.</p>
-<p>Geometry enters when we specify where the indices live. A label for the ink color can take two values. Sharing it across two sites a unit apart costs one bit in this normalization. Double their distance and the price doubles. The classification loss on our eight images has not changed.</p>
-<p>For a fixed configuration of sites S of positive diameter, the preprint relates the geometric price H to a spectral point F. The scale W(S) is the cost of sharing a common label per unit of log label count. At two sites a unit apart H is log rank.</p>
+<h3>Why does sharing a color cost one bit?</h3>
+<p>A single choice gives the matrix [1]. Its rank is 1, so F([1]) = 1. That fixes the scale of the spectral point. The price uses a logarithm, so a label with only one possible value costs log₂ 1 = 0 bits.</p>
+<p>Now both ends must agree on red or blue. Their two matching possibilities give the identity matrix I₂ of rank 2. For two sites at distance d, the price is d times the log rank. We set the reference distance to 1 and use base 2 to measure information in bits.</p>
+<div class="formula focus">H(I₂) = 1 × log₂ 2 = 1.</div>
+<p>Move the sites twice as far apart and the price doubles. The color still carries one bit and the classifier’s loss stays the same. For a fixed layout S of positive diameter, the preprint uses W(S) for the price of sharing one unit of log label count. In the two-site example, W(S) = d.</p>
 <div class="formula focus split"><span>H(T) = W(S) log F(T)</span> <span>(T ≠ 0).</span></div>
 <p>Compare two nonzero tensors at the same sites with the same H. If the target costs more than the source, local linear maps cannot build it. Passing a single price test does not generally guarantee a construction.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2328-L2340">§4 · Definition of a spectral point</a><a href="./atg-and-ml.html#experiment">Try the triangle</a></p>
+</section>
+<section id="duality">
+<div class="eyebrow">Duality in the classifier</div>
+<h2>Can we rule out zero loss before training?</h2>
+<p>Take the red 2 and the blue 2. Encoder A gives them the same feature vector. If we ask for their digits, one answer works for both. If we ask for their colors as well, no single answer works. Can we prove this for every possible weight matrix at once?</p>
+<p>The primal problem is to find weights W that fit the one-hot targets Y exactly. We now measure squared error on the raw outputs, before softmax. This gives a literal test for zero loss, unlike the cross-entropy experiment at the start.</p>
+<div class="formula focus split"><span>L(W) = ‖XW − Y‖²<sub>F</sub> / 8.</span><span> L(W) = 0 ⟺ XW = Y.</span></div>
+<p>The dual question is how to prove that no W works. Give X and Y the same two sites. Multiplying X on the right by W cannot increase rank, so an exact fit requires H(Y) ≤ H(X).</p>
+<h3>What does distance mean here?</h3>
+<p>Put the row index (which image) at 0 on a number line. Put the column index (which feature or label) at 1 or 2. Their separation d is a choice we make for the layout. It sets the cost per bit shared across the two sites. We never measure the distance between the red 2 and the blue 2 in feature space.</p>
+<div class="formula focus">H(M) = d × log₂ rank(M).</div>
+<figure class="lab price-lab" aria-labelledby="price-title">
+<h3 id="price-title">Can this representation meet the target?</h3>
+<div class="switches" role="group" aria-label="Input representation"><button type="button" data-source="shape">Encoder A</button><button type="button" data-source="ink">Encoder B</button><button type="button" data-source="joint">Fuse A + B</button></div>
+<div class="switches" role="group" aria-label="One-hot target"><button type="button" data-goal="both">Digit and color · 8 classes</button><button type="button" data-goal="digit">Digit only · 4 classes</button></div>
+<p class="reading-key" id="price-source"></p>
+<div class="price-controls"><span>Move the column site</span><div class="switches" role="group" aria-label="Site distance"><button type="button" data-spacing="1">Distance 1</button><button type="button" data-spacing="2">Distance 2</button></div></div>
+<div class="price-sites" id="price-axis">
+<div class="price-ticks"><span>0</span><span>1</span><span>2</span></div>
+<div class="price-track"><span></span></div>
+<span class="price-left">Rows</span><span class="price-right">Columns</span>
+</div>
+<table class="price-table">
+<thead><tr><th scope="col">Matrix</th><th scope="col">Rank F</th><th scope="col">Price H</th></tr></thead>
+<tbody>
+<tr><th scope="row">Input X<small id="input-dims"></small></th><td id="input-rank"></td><td id="input-price"></td></tr>
+<tr><th scope="row">Target Y<small id="target-dims"></small></th><td id="target-rank"></td><td id="target-price"></td></tr>
+</tbody></table>
+<div class="price-decision" aria-live="polite" aria-atomic="true"><strong id="price-test"></strong><div id="price-proof"></div></div>
+<div class="cost"><span>Minimum squared error per image</span><b id="price-loss"></b></div>
+<figcaption>Double the distance and watch the prices change while the loss stays fixed. Then try B with the digit task. Is the price test enough?</figcaption>
+</figure>
+<p>At distance 1, each branch alone has price 2 and the eight-class target has price 3. This gap rules out every W. For the digit task, B passes the price test but still fails. Its columns span four dimensions, but they do not span the directions Y needs.</p>
+<details><summary>How can we compute the exact minimum loss?</summary>
+<p>A one-hot input selects one row of W. Within each feature group, the best row is the mean of its target vectors. To see why, expand the squared distances about the mean. The cross terms sum to zero, leaving the error at the mean plus a nonnegative squared distance to it.</p>
+<p>When the two labels differ, the mean gives each a score of ½. Each image contributes (1 − ½)² + (0 − ½)² = ½. In this experiment every group then has the same conflict. If a group has only one label, its error is zero. The price test alone never supplied the value ½.</p></details>
+<details><summary>What changes when we fuse the branches?</summary>
+<p>Fusion assigns one feature to each observed pair of A and B outputs. Here every pair occurs once, so X is an identity matrix up to column order. Assign each row of W its image’s target. This explicitly constructs a solution. Simply concatenating the two feature vectors can predict the winning class, but it does not give this one-hot pair encoding.</p></details>
+<details><summary>Where does duality enter?</summary>
+<p>In the primal problem we look for local maps that build a target tensor. On the certificate side we look for a spectral point assigning the target a higher score than the source. One such witness suffices to rule out the maps. Strassen’s duality goes further in the asymptotic setting, where we allow many tensor copies and subexponential overhead. There the full set of spectral points characterizes the asymptotic restriction order. This conclusion does not follow for a single finite training run.</p>
+</details>
+<p>With only two sites, changing their distance multiplies both prices by the same positive factor. It cannot reverse the comparison. In the triangle experiment a third site must share the label, so the relative distances also matter.</p>
+<h3>What would play the role of an impossible fit in RH?</h3>
+<p>In the classifier, an exact fit would force the target price to fit inside the input budget. In the preprint, the authors assume a zero off the critical line. They use the resulting excess in a weighted prime count to constrain a family of tensors. Two estimates for the same gain then conflict. The first step is to see how constraints at many primes can share one budget.</p>
 </section>
 <section id="product">
 <div class="eyebrow">Arithmetic tensor geometry · ATG</div>
