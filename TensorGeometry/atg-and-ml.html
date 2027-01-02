@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fffefa">
-<title>OpenAI’s ATG and machine learning · Tensor Geometry for Machine Learning</title>
+<title>From RH to shared representations · Tensor Geometry for Machine Learning</title>
 <meta name="description" content="Compare OpenAI’s arithmetic tensor geometry with shared representation learning. Try the two costs, then see which results use ATG, which draw inspiration from it and which have independent ML proofs.">
 <link rel="canonical" href="https://gaozhongpai.github.io/TensorGeometry/atg-and-ml.html">
 <link rel="icon" href="./icon.svg?v=amber" type="image/svg+xml">
-<meta property="og:title" content="One shared index, two kinds of cost">
-<meta property="og:description" content="How does OpenAI’s Arithmetic Tensor Geometry enter bounds on shared representations? Try a four-input classification problem.">
+<meta property="og:title" content="From RH to shared representations">
+<meta property="og:description" content="How can local tests constrain a shared model? Explore the links between the RH preprints and TG, GST and the Tensor Geometry papers.">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://gaozhongpai.github.io/TensorGeometry/cover.png?v=amber">
 <meta property="og:image:alt" content="Two signals pass through a shared representation.">
@@ -20,12 +20,12 @@
 <link rel="stylesheet" href="./reading.css?rev=32">
 <link rel="stylesheet" href="./models.css?rev=28">
 <link rel="stylesheet" href="../guides.css?v=2">
-<link rel="stylesheet" href="./atg-and-ml.css?rev=8">
+<link rel="stylesheet" href="./atg-and-ml.css?rev=9">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
-<script defer src="./zh.js?rev=37"></script>
+<script defer src="./zh.js?rev=38"></script>
 <script defer src="../language.js"></script>
-<script defer src="./atg-and-ml.js?rev=2"></script>
+<script defer src="./atg-and-ml.js?rev=3"></script>
 <noscript><style>.compare-controls{display:none}</style></noscript>
 </head>
 <body id="top">
@@ -46,18 +46,92 @@
 <aside aria-label="On this page">
  <nav id="outline" aria-label="Sections">
   <p>On this page</p>
+  <a href="#questions">RH and the papers</a>
   <a href="#experiment">Triangle experiment</a>
-  <a href="#questions">Questions</a>
   <a href="#grand-rh">Grand RH</a>
+  <a href="#pairings">TG and GST</a>
   <a href="#reciprocity">Langlands reciprocity</a>
+  <a href="#method">Task spectra</a>
+  <a href="#results">Proof dependencies</a>
+  <a href="#contributions">ML results</a>
  </nav>
 </aside>
 <header class="compare-heading">
- <div class="section-tag">OpenAI’s Arithmetic Tensor Geometry &amp; ML</div>
- <h1>One shared index, <em>two kinds of cost</em></h1>
- <p class="lead">Each image becomes one symbol. Two classifiers read it to predict the digit and its color. How many symbols do they need to get both right every time?</p>
+ <div class="section-tag">The Riemann hypothesis and machine learning</div>
+ <h1>From local tests to <em>one shared model</em></h1>
+ <p class="lead">A digit classifier and a color classifier can each be perfect. Can they still be perfect when both read the same features? TG measures the extra loss. GST asks whether the measurements we kept are enough to determine it.</p>
+ <div class="proof-links"><a href="#pairings">Try the 24 pairings ↓</a><a href="#experiment">Compare the two costs ↓</a><a href="./#map">Theory map ↗</a></div>
 </header>
-<section class="compare-lab" id="experiment" aria-labelledby="experiment-title">
+<section id="questions" aria-labelledby="questions-title">
+ <div class="application-intro">
+  <h2 id="questions-title">How does RH relate to our papers?</h2>
+  <p>In the RH argument, contributions at many primes must fit one global bound. In OpenAI’s Grand RH preprints, one representation must account for data from many primes. In multitask learning, one encoder must serve many tasks. Both questions turn on what can hold simultaneously. Our ML results do not assume RH.</p>
+ </div>
+ <div class="concept-frame">
+ <table class="question-map paper-routes" aria-labelledby="questions-title">
+ <thead><tr><th scope="col">In the RH guides</th><th scope="col">In machine learning</th><th scope="col">What our papers establish</th></tr></thead>
+ <tbody>
+ <tr>
+ <th scope="row"><a href="./one-more-bit.html#product">I · What rules out a perfect fit?</a><small>ATG · Proof input</small></th>
+ <td>Each task fits with its own layout. Can any weights make both tasks fit one layout?</td>
+ <td><a href="#tg">TG · Width limits</a>In the two-route model, a geometric capacity bound rules out entire families of predictors under the stated hypotheses.</td>
+ </tr>
+ <tr>
+ <th scope="row"><a href="./one-more-bit.html#triangle">I · How does distance affect the price?</a><small>ATG and ATC I · Proof inputs</small></th>
+ <td>Can extra precision undo a routing constraint? Can one spectral point describe an entire layout?</td>
+ <td><a href="#results">T4 · RTG · Geometry and precision</a>T4 bounds the gain from integer corrections. RTG studies which distances one spectral point can reproduce.</td>
+ </tr>
+ <tr>
+ <th scope="row"><a href="./from-constraints.html#collision">II · When do constraints overlap?</a><small>SAC · Analogy</small></th>
+ <td>Can tasks share the same input features? What if the code must follow a fixed distribution?</td>
+ <td><a href="#paper-family">T1–T5 · Feasible representations</a>These papers separate the limits imposed by the input, routing, precision and the distribution of the code.</td>
+ </tr>
+ <tr>
+ <th scope="row"><a href="./from-constraints.html#prime-orbits">II · What repeats after one lap?</a><small>ATC · Analogy</small></th>
+ <td>A first trace can miss what happens on the next lap. Can a few measurements miss an interaction between features?</td>
+ <td><a href="#pairings">GST · T7 · T8 · Measurement</a>GST bounds the ambiguity in loss records. T7 studies which tests resolve it. T8 studies what paired samples reveal.</td>
+ </tr>
+ <tr>
+ <th scope="row"><a href="./why-one-half.html#common">III · Can one source fit all primes?</a><small>Grand RH · Analogy</small></th>
+ <td>The best digit score and the best color score may come from different encoders. Can both occur in one row?</td>
+ <td><a href="#grand-rh">TG · GST · A common solution</a>TG compares one shared optimum with separate optima. GST studies which losses one choice can produce together.</td>
+ </tr>
+ <tr>
+ <th scope="row"><a href="./why-one-half.html#zeros">III · Which modes can grow?</a><small>Time evolution · Analogy</small></th>
+ <td>During gradient descent, which error components decay slowly enough to matter at the training deadline?</td>
+ <td><a href="#method">T6 · Training budgets</a>T6 weights directions by their relevance to the target. The best feature bank can change when we limit training steps.</td>
+ </tr>
+ <tr>
+ <th scope="row"><a href="./why-one-half.html#reciprocity">III · Can we reverse the map?</a><small>Langlands reciprocity · Analogy</small></th>
+ <td>If we knew the best loss for every target, could we recover what a model family can predict?</td>
+ <td><a href="#reciprocity">GST · Inverse question</a>On a fixed batch, the optimal cross-entropy function determines the closure of the achievable predictions. It can leave weights unidentified.</td>
+ </tr>
+ </tbody></table>
+ </div>
+ <p class="paper-key">Follow the first column to the three essays. The last column leads to the ML arguments.</p>
+ <details id="paper-family" class="technical">
+ <summary>Paper guide · TG, GST, T1–T8 and RTG</summary>
+ <div class="family-index">
+<a href="./framework.pdf#page=20"><b>TG</b><span>How much does sharing cost?</span></a>
+<a href="./GST.pdf#page=3"><b>GST</b><span>How precisely can we know that cost?</span></a>
+<a href="./T1.pdf#page=2"><b>T1</b><span>Which directions should tasks share?</span></a>
+<a href="./T2.pdf#page=3"><b>T2</b><span>Which input interactions escape low-order tests?</span></a>
+<a href="./T3.pdf#page=2"><b>T3</b><span>How wide must the routes be?</span></a>
+<a href="./T4.pdf?v=4#page=4"><b>T4</b><span>Can more bits compensate for fewer channels?</span></a>
+<a href="./T5.pdf#page=3"><b>T5</b><span>What does a prescribed feature distribution cost?</span></a>
+<a href="./T6.pdf?v=3#page=37"><b>T6</b><span>How should a fixed budget be allocated?</span></a>
+<a href="./T7.pdf#page=7"><b>T7</b><span>Which measurements determine the optimum?</span></a>
+<a href="./T8.pdf?v=3#page=5"><b>T8</b><span>How many paired samples do we need?</span></a>
+<a href="./RTG.pdf#page=2"><b>RTG</b><span>Can one spectral point recover all pairwise distances?</span></a>
+ </div>
+ </details>
+</section>
+<div class="application-intro cost-opening" id="experiment">
+ <div class="section-tag">ATG and TG</div>
+ <h2>One symbol, two different costs</h2>
+ <p>Each image becomes one symbol. Two classifiers read it to predict the digit and its color. How many symbols do they need to get both right every time?</p>
+</div>
+<section class="compare-lab" aria-labelledby="experiment-title">
  <h2 class="sr" id="experiment-title">What changes when we add a symbol?</h2>
  <div class="compare-controls">
   <fieldset>
@@ -217,51 +291,11 @@
  <p id="concept-note">These are conceptual parallels. The two costs have different units, and H alone cannot determine Γ.</p>
 </details>
 </div>
-<section id="questions" aria-labelledby="questions-title">
- <div class="application-intro">
-  <div class="section-tag">A guide to the research</div>
-  <h2 id="questions-title">Where does the mathematics enter?</h2>
-  <p>Choose a question to see how a mathematical idea led to an experiment or entered a proof.</p>
- </div>
- <div class="concept-frame">
-  <table class="question-map" aria-labelledby="questions-title">
-   <thead><tr><th scope="col">Mathematical idea</th><th scope="col">Our research</th><th scope="col">Key question</th></tr></thead>
-   <tbody>
-    <tr>
-     <th scope="row">Local and global data in Grand RH<small>Analogy</small></th>
-     <td><b>TG · GST</b>Shared prediction</td>
-     <td><a href="#grand-rh">Can one encoder match the best results of two separate encoders?<span aria-hidden="true">↓</span></a></td>
-    </tr>
-    <tr>
-     <th scope="row">Langlands reciprocity<small>Analogy</small></th>
-     <td><b>GST</b>Task–representation reciprocity</td>
-     <td><a href="#reciprocity">Can optimal losses tell us which predictions a network can make?<span aria-hidden="true">↓</span></a></td>
-    </tr>
-    <tr>
-     <th scope="row">Projections in arithmetic geometry<small>Inspiration</small></th>
-     <td><b>T6</b>Training with shared features</td>
-     <td><a href="#method">Why can one gradient step solve one task but leave error on another?<span aria-hidden="true">↓</span></a></td>
-    </tr>
-    <tr>
-     <th scope="row">Geometric capacity<small>Used in proofs</small></th>
-     <td><b>TG · T4 · RTG</b>Routing, precision and distances</td>
-     <td><a href="#results">Which bounds use theorems from OpenAI’s tensor geometry?<span aria-hidden="true">↓</span></a></td>
-    </tr>
-    <tr>
-     <th scope="row">Paired observations<small>Independent ML result</small></th>
-     <td><b>GST · T8</b>Measuring the cost of sharing</td>
-     <td><a href="#contributions">What can paired measurements reveal that separate measurements miss?<span aria-hidden="true">↓</span></a></td>
-    </tr>
-   </tbody>
-  </table>
- </div>
- <p class="paper-key"><a href="./#directory">Find the papers behind the abbreviations</a></p>
-</section>
 <section id="grand-rh" aria-labelledby="grand-title">
  <div class="application-intro">
   <div class="section-tag">Grand RH and machine learning</div>
   <h2 id="grand-title">Can one object fit all the local data?</h2>
-  <p>With two symbols, either classifier can be perfect on its own. The difficulty is finding one encoder that works for both. A similar compatibility question arises in OpenAI’s paper on the grand Riemann hypothesis (Grand RH). One representation on a curve must match data at every prime.</p>
+  <p>In the preprints, local data come from an automorphic representation π. The authors construct a representation Vπ on the curve that gives the same completed L-function. In TG we ask how close one encoder can get to both task optima, even when it cannot reach them.</p>
  </div>
  <figure class="joint-figure">
   <div class="joint-map">
@@ -272,7 +306,7 @@
     <svg class="join-lines" viewBox="0 0 210 36" preserveAspectRatio="none" aria-hidden="true"><path d="M35 0C35 24 105 8 105 36M105 0V36M175 0C175 24 105 8 105 36"/></svg>
     <div class="joint-object"><i>V<sub>π</sub></i><span aria-hidden="true">Analogy</span></div>
     <strong>One representation on the curve</strong>
-    <div class="inference">Divisor theorem</div>
+    <div class="inference">Count modes and bound growth</div>
     <div class="joint-outcome">Re(ρ) = ½</div>
     <div class="outcome-note">Every zero ρ of the completed L‑function lies on the critical line.</div>
    </div>
@@ -320,7 +354,7 @@
     </tr>
     <tr>
      <th scope="row">Key step</th>
-     <td>The divisor theorem identifies the multiplicity of a zero at ½ + it with the dimension of the corresponding eigenspace of harmonic forms.</td>
+     <td>ATC VII identifies the completed functions. IV turns a zero into a mode in H¹. The squared norm grows by exp(x) in time x, so II forces twice the real part to equal 1.</td>
      <td>Subtract each task’s minimum from its loss. The two gaps are nonnegative, so their mean is zero only if both vanish for the same f.</td>
     </tr>
     <tr>
@@ -334,12 +368,46 @@
  </details>
  <div class="application-sources">
   <div><strong>OpenAI · The Arithmetic Tensor Curve VII</strong>
-   <div class="proof-links"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VII/paper.pdf#page=2">Theorems 1.1 and 1.3 · p. 2</a></div>
+   <div class="proof-links"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VII/paper.pdf#page=2">Theorems 1.1 and 1.3 · p. 2</a><a href="./why-one-half.html#zeros">Why ½? · III</a></div>
   </div>
   <div><strong>Tensor Geometry for Machine Learning</strong>
    <div class="proof-links"><a href="./framework.pdf#page=20">TG · Shared loss</a><a href="./GST.pdf#page=3">GST · Joint loss records</a><a href="#reciprocity">What can losses reveal?</a></div>
   </div>
  </div>
+</section>
+<section id="pairings" class="method" aria-labelledby="pair-title">
+ <div class="section-tag">TG and GST · A measurement experiment</div>
+ <h2 id="pair-title">What if we lose the model IDs?</h2>
+ <p>Take the three images from our homepage, a blue 7, a red 7 and a blue 2. Test four frozen encoders with the same two classifiers. One report says the digit error counts are 0, 1, 2 and 3. The color report lists the same four counts. Neither report says which encoder made which mistakes.</p>
+ <p>TG asks for the best shared row. Each task has a perfect encoder, so I* = 0. A shared encoder gives six answers. Add the two error counts in its row and divide by six. The smallest row loss is E*, which here equals Γ.</p>
+ <figure class="pair-lab" aria-labelledby="pair-head">
+  <h3 id="pair-head">GST asks which answers still fit the reports</h3>
+  <div class="pair-switch" role="group" aria-label="Information available">
+   <button type="button" data-report="0" aria-pressed="true">Separate counts</button>
+   <button type="button" data-report="1" aria-pressed="false">Add correlation</button>
+   <button type="button" data-report="2" aria-pressed="false">Restore IDs</button>
+  </div>
+  <p id="pair-info"></p>
+  <div class="pair-summary" aria-live="polite">
+   <div><span>Compatible pairings</span><b id="pair-count"></b></div>
+   <div><span>Possible values of Γ</span><b id="pair-values"></b></div>
+  </div>
+  <div class="pair-picks"><span>Inspect one pairing</span><div id="pair-buttons" role="group" aria-label="Choose a sharing cost"></div></div>
+  <div id="pair-more"><span id="pair-position"></span><button id="next-pair" type="button">Next pairing with this cost →</button></div>
+  <table>
+   <thead><tr><th scope="col">Encoder</th><th scope="col">Digit errors</th><th scope="col">Color errors</th><th scope="col">Row loss</th></tr></thead>
+   <tbody id="pair-rows"></tbody>
+  </table>
+  <figcaption id="pair-answer" aria-live="polite"></figcaption>
+ </figure>
+ <p>With the correlation fixed at 1/5, only two pairings survive. In one, the same encoder is perfect on both tasks. In the other, even the best encoder makes two mistakes. The two reports agree on every joint moment through degree two. Their optimal losses differ by 2/6 = 1/3.</p>
+ <p>GST Theorem 6 proves that this gap is sharp for four equally likely encoders, equal task weights and losses in [0, 1] with the same marginal distributions and joint moments through degree two. The experiment enumerates one example. The theorem covers every such pair of reports.</p>
+ <details class="technical">
+  <summary>Why do exactly two pairings survive?</summary>
+  <p>Sort the rows by digit errors i. Write cᵢ for color errors. Both lists have mean 1.5 and variance 1.25. Their correlation is (Σ i cᵢ − 9)/5. A correlation of 1/5 therefore requires Σ i cᵢ = 10. Of the 24 permutations only (0, 3, 2, 1) and (2, 1, 0, 3) pass.</p>
+ </details>
+ <p>There is a closer link to the prime example in GST Appendix E. It asks when observations at many primes can be generated, up to controlled error, using one set of mixture weights. In the learning problem, optimizing over all compatible sources gives bounds on Γ. These results have their own hypotheses and do not require Grand RH.</p>
+ <div class="proof-links"><a href="./#gst">See the classifiers</a><a href="./GST.pdf#page=9">GST · Theorem 6</a><a href="./GST.pdf#page=88">E.3 · Common weights</a><a href="./GST.pdf#page=98">E.6 · Bounds on Γ</a></div>
 </section>
 <section class="method" id="reciprocity" aria-labelledby="reciprocity-title">
  <div class="section-tag">Langlands reciprocity · Analogy</div>

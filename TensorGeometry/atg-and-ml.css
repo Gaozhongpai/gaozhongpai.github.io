@@ -428,3 +428,55 @@
  .compare-lab { break-inside: avoid }
  .proof-list > div { break-inside: avoid }
 }
+
+/* Reading routes and the finite GST example. */
+.compare-heading .proof-links {justify-content:center;margin:20px auto 0}
+#questions {margin-top:24px;padding-top:22px}
+.paper-routes a {display:block;color:#005f69;line-height:1.4;text-decoration:underline;text-decoration-color:#99bcbf;text-underline-offset:3px}
+.paper-routes td:last-child a {font-weight:680;margin-bottom:4px}
+.paper-routes tbody tr:last-child {border-top:0}
+.paper-routes small,.paper-routes tbody tr:last-child small {color:#795026}
+.paper-routes tbody tr:first-child small {color:#05675c}
+.family-index {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+.family-index a {display:grid;grid-template-columns:42px 1fr;align-items:baseline;gap:4px;padding:10px 0;font:490 15px/1.5 var(--sans);color:#1a394c;border-top:1px solid #c9dfdd;text-decoration:none}
+.family-index b {color:#006261}
+.family-index a:is(:hover,:focus-visible) span {text-decoration:underline}
+.cost-opening {padding-top:33px;margin:36px auto 24px;border-top:1px solid var(--line)}
+.pair-lab {border:1px solid #bdd6d5;border-radius:16px;background:#fff;box-shadow:0 6px 24px #1833380a;margin:24px 0;padding:clamp(14px,3vw,26px);font:510 16px/1.55 var(--sans);font-variant-numeric:tabular-nums}
+.pair-lab h3 {margin:0 0 16px;font:680 22px/1.35 var(--sans)}
+.pair-switch {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pair-lab button {background:#f7fbfa;border:1px solid #bad2d4;color:#0e4754;border-radius:8px;font:610 15px/1.35 var(--sans);padding:9px 7px;min-height:43px;cursor:pointer}
+.pair-lab button[aria-pressed=true] {background:#095e65;color:white;border-color:#095e65}
+.pair-lab button:is(:hover,:focus-visible) {outline:2px solid #b75017;outline-offset:1px}
+#pair-info {margin:15px 0;font:500 16px/1.5 var(--sans)}
+.pair-summary {display:grid;grid-template-columns:1fr 2fr;padding:15px 0;background:#113445;color:#f4fbff;text-align:center;border-radius:10px}
+.pair-summary div+div {border-left:1px solid #6b919a}
+.pair-summary span,.pair-summary b {display:block;padding-inline:5px}
+.pair-summary b {font-size:23px;color:#a7efdd}
+.pair-picks,#pair-buttons {display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.pair-picks {justify-content:space-between;margin:20px 0 12px}
+#pair-buttons button {min-width:74px;padding-inline:12px}
+.pair-lab table {width:100%;table-layout:fixed;font-size:16px;margin:0}
+.pair-lab :is(td,th) {text-align:center;color:#21394b;padding:9px 4px;border-bottom:1px solid #cfe0de;background:#fff}
+.pair-lab thead th {background:#f1f6f9}
+.pair-lab .winning>* {background:#e1f5ee;color:#005851;font-weight:680}
+.pair-lab figcaption {font:600 16px/1.55 var(--sans);color:#005854;margin:14px 0 0}
+#pairings .proof-links {margin-top:16px}
+@media(max-width:700px) {
+ .family-index {grid-template-columns:1fr}
+ .paper-routes a {min-height:0}
+ .paper-routes tbody th {align-items:start}
+ .paper-routes tbody td:first-of-type {font-size:15px;color:#29485a}
+ .paper-routes td:last-child a {display:block}
+ .pair-switch {gap:4px}
+ .pair-lab h3 {font-size:19px}
+ .pair-lab button,.pair-lab table,.pair-lab figcaption,.pair-summary {font-size:14px}
+ .pair-summary b {font-size:17px}
+ .pair-summary div {display:flex;flex-direction:column;justify-content:space-between}
+ .pair-picks {display:block}
+ #pair-buttons {display:grid;grid-template-columns:repeat(auto-fit,minmax(53px,1fr));gap:4px;margin-top:8px}
+ #pair-buttons button {min-width:0;padding-inline:1px;font-size:13px}
+}
+.paper-routes tbody tr:nth-child(2) small {color:#05675c}
+#pair-more:not([hidden]) {display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:#29485a;margin:0 0 10px}
+#next-pair {font-size:14px;min-height:36px;padding:6px 8px}
