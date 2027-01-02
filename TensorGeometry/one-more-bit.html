@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=13">
+<link rel="stylesheet" href="./one-more-bit.css?v=14">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=17"></script>
+<script defer src="./why-one-half-zh.js?v=18"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=12"></script>
+<script defer src="./one-more-bit.js?v=13"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -333,6 +333,7 @@
 <details><summary>Where does duality enter?</summary>
 <p>In the primal problem we look for local maps that build a target tensor. On the certificate side we look for a spectral point assigning the target a higher score than the source. One such witness suffices to rule out the maps. Strassen’s duality goes further in the asymptotic setting, where we allow many tensor copies and subexponential overhead. There the full set of spectral points characterizes the asymptotic restriction order. This conclusion does not follow for a single finite training run.</p>
 </details>
+<p class="refs"><a href="#dual-compare">Compare this rank test with the RH argument</a></p>
 <p>Changing the distance scales both prices equally. We could have ruled out the same weights using rank alone. So what does geometry buy us?</p>
 </section>
 <section id="geometry">
@@ -597,15 +598,90 @@
 </dl>
 <p>Two things can eat into this gain. First, H measures the original tensor in characteristic zero. J works over the finite field of q elements. After reducing coefficients modulo q, the starting price can fall, J(T̄) ≤ H(T). Second, the auxiliary copies may contribute less than their full allowance. The extra digits have to survive both deductions.</p>
 <p>Call a family admissible if it meets the paper’s size, placement and multiplicity conditions. The last test requires enough copies in the right places to justify all m local contributions. This is what links the layout of a tensor to the weighted count of primes.</p>
-<p>The two bounds use a fixed constant c &gt; 0. The term o(K) may grow, but its ratio to K tends to zero.</p>
-<p>The question has changed. For the probe we asked how low the loss could go. Now we ask how large the gain can get. As the scale x, the multiplicity m and the number of extra digits K grow together, the two answers below conflict.</p>
-<div class="two-bounds">
- <div><strong>Arithmetic · every admissible family</strong><b>lim sup<sub>x→∞</sub> e(T) ≤ 0</b><p>Assuming the persistent excess of primes, even the best construction has no positive gain left in the limit.</p></div>
- <div><strong>Geometry · one admissible family</strong><b>e(T) ≥ c K − o(K)</b><p>For a fixed c &gt; 0, the authors construct a family that retains a gain growing with K. This step only uses the shapes of the intervals.</p></div>
+<h3 id="dual-compare">What plays the role of the rank bound in RH?</h3>
+<p>There are two ways into the comparison. In the classifier example, start with a matrix and ask what a linear head can do. In the preprint, one part of the construction runs backwards. Decide which directions should pass a test, then choose the positions that make it work.</p>
+<div class="dual-routes" id="dual-routes">
+<div>
+<h4>ML · evaluate a given model</h4>
+<ol>
+<li><a href="#duality">Freeze A or B</a><span>The eight rows of X fall into four groups.</span></li>
+<li><b>Identify a spectral point</b><span>For matrices, F(X) = rank(X).</span></li>
+<li><b>Price the two sites</b><span>At distance 1, H(X) = log₂ 4 = 2.</span></li>
+<li><b>Test all weights at once</b><span>For XW ≠ 0, H(XW) ≤ 2. The target costs 3.</span></li>
+</ol>
 </div>
-<h3>Test the upper bound on the constructed family</h3>
-<p>Think of maximizing a validation score. If a bound covers every allowed model, it must cover the particular model you trained. Here the score is the net gain e(T) per output. Both estimates use the same intervals E and the same prices H and J. The geometric construction meets the conditions of the arithmetic bound.</p>
-<p>Take 1 as a threshold. Under the assumed zero, the upper limit is at most 0, so eventually every score along this family is below 1. Yet cK − o(K) grows without bound, so eventually every score along the very same family is above 1. The contradiction rules out the assumed zero in the preprint’s argument.</p>
+<div>
+<h4>RH · design a geometric test</h4>
+<ol>
+<li><a href="#directions">Choose the desired slopes</a><span>Let the origin win for 2 ≤ t ≤ 3, ties included.</span></li>
+<li><b>Solve for the positions</b><span>Use (2, −1) and (−3, 1), both scaled by L₀.</span></li>
+<li><b>Use a common price</b><span>ATG supplies an H that works across primes.</span></li>
+<li><b>Test the constructed family</b><span>Use the same H and J on both sides.</span></li>
+</ol>
+</div>
+</div>
+<p>The direction reverses in two distinct senses. First, we design the positions from the desired test. Second, we can read the price formula in either direction. For a fixed layout of positive width w and a nonzero tensor T, the preprint uses natural logs.</p>
+<div class="formula split"><span>H(T) = w log F(T)</span> <span>⟺ F(T) = exp(H(T) / w).</span></div>
+<p>ML · F → H. We recognize matrix rank as a spectral point, then use distance to price it in bits. At two sites this gives H = d log₂ rank.</p>
+<p>RH · H → F. The comparison theorem supplies a geometric functional H. Once H is fixed, the formula gives a spectral point on each such layout. Coordinates alone do not select a unique F. The proof can compare prices H and J directly without computing F separately.</p>
+<p>Both impossibility arguments still run in the same direction. Every feasible solution must obey a bound. One violation rules out the assumption that led to it.</p>
+<p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L2328-L2340">§4 · From H to a spectral point</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L7149-L7171">The slope test</a><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L3013-L3022">Using the same H and J</a></p>
+<p>For the eight colored digits, Y = I₈. Every column of XW is a linear combination of columns of X. Whatever training does to W, the output rank cannot exceed 4.</p>
+<p>To compare this with e(T), measure the gain in log rank over the input. For any nonzero prediction matrix the gain is at most zero. The target needs one extra bit.</p>
+<div class="gain-identity">
+<div><span>Any nonzero prediction</span><b>log₂ rank(XW) − log₂ 4 ≤ 0</b></div>
+<div><span>Exact target</span><b>log₂ rank(Y) − log₂ 4 = 1</b></div>
+</div>
+<p>In RH, the analogue of “for every W” is “for every admissible tensor family”. The analogue of the extra bit is more surprising. The authors actually build a family whose gain grows without bound. The proposed upper bound would forbid that family if a zero lay off the line.</p>
+<figure class="lab dual-lab" id="dual-lab" aria-labelledby="dual-title">
+<h3 id="dual-title">Can both conditions hold at once?</h3>
+<div class="compare-layout">
+<div class="compare-case">
+<h4>ML · exact calculation</h4>
+<div class="case-question">Can a linear head recover all eight one-hot labels?</div>
+<div class="switches" role="group" aria-label="Choose features for all eight classes">
+<button type="button" data-witness="shape">A</button>
+<button type="button" data-witness="ink" aria-pressed="true">B</button>
+<button type="button" data-witness="joint">Fuse A + B</button>
+</div>
+<div class="dual-bar"><div>Rank limit · X<b id="cap-rank"></b></div><div class="dual-track"><i id="cap-rank-bar"></i></div></div>
+<div class="dual-bar demand"><div>Target rank · Y<b id="need-rank"></b></div><div class="dual-track"><i id="need-rank-bar"></i></div></div>
+<div class="dual-outcome" aria-live="polite"><strong id="rank-verdict"></strong><span id="rank-reason"></span></div>
+</div>
+<div class="compare-case">
+<h4>RH · illustration only</h4>
+<div class="case-question">Can one gain satisfy both bounds?</div>
+<label for="dual-k" class="k-control"><b id="dual-k-value">K = 8</b><input id="dual-k" type="range" min="1" max="16" step="1" value="8" aria-describedby="dual-caption"></label>
+<div class="dual-bar"><div>Example ceiling · 4/K<b id="cap-excess"></b></div><div class="dual-track"><i id="cap-excess-bar"></i></div></div>
+<div class="dual-bar demand"><div>Example floor · K/4<b id="need-excess"></b></div><div class="dual-track"><i id="need-excess-bar"></i></div></div>
+<div class="dual-outcome" aria-live="polite"><strong id="excess-verdict"></strong><span id="excess-reason"></span></div>
+</div>
+</div>
+<figcaption id="dual-caption">Each panel has its own units. The RH panel uses invented bounds 4/K and K/4 to show how an interval disappears. Their crossing at K = 4 has no significance for RH. The preprint gives asymptotic bounds, shown below.</figcaption>
+</figure>
+<h3>Why does the arithmetic bound cover every construction?</h3>
+<p>Assume a zero lies off the line. The resulting prime excess gives the authors many primes at which to apply divisibility estimates to powers of each output. Higher powers incur larger price drops. The ATG product formula charges all those drops to the size of the same integer tensor. The admissibility conditions limit that size and require the repetitions. They leave the choice of construction open.</p>
+<p>To pass from powers to labels, the authors use interpolation. The arithmetic bound requires this step as well as the ATG product formula. As the scale x grows, the multiplicity m and the extra digit count K grow with it.</p>
+<div class="two-bounds">
+<div><strong>Arithmetic · every admissible family</strong><b>lim sup<sub>x→∞</sub> e(T) ≤ 0</b><p>Only this side needs the prime excess implied by the hypothetical zero.</p></div>
+<div><strong>Geometry · one admissible family</strong><b>e(T) ≥ c K − o(K)</b><p>The construction uses the shape of the same intervals E. Here c is positive and fixed, and o(K) divided by K tends to zero.</p></div>
+</div>
+<p>Apply the universal bound to this particular family, with the same E, H and J. Its upper limit is at most 0, so its gain must eventually stay below 1. But cK − o(K) tends to infinity, so that same gain must eventually stay above 1. Any fixed positive threshold would work. The construction satisfies the rules, so the preprint rejects the assumption that produced the upper bound.</p>
+<table class="dual-map" id="dual-map">
+<caption>Duality · what corresponds to what?</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">ML · frozen encoder</th><th scope="col">RH · preprint argument</th></tr></thead>
+<tbody>
+<tr><th scope="row">Goal</th><td>Find W with XW = Y.</td><td>Test whether a zero off the line is possible.</td></tr>
+<tr><th scope="row">Fixed</th><td>X from A or B, eight-class target Y</td><td>Intervals E, admissibility rules and prices H, J</td></tr>
+<tr><th scope="row">Choice</th><td>Weights of the linear head</td><td>Any admissible tensor family</td></tr>
+<tr><th scope="row">Measure</th><td>Gain in log rank over X</td><td>Net gain e(T) per output after allowances</td></tr>
+<tr><th scope="row">Bound</th><td>Right multiplication cannot increase rank.</td><td>Prime excess, ATG and interpolation</td></tr>
+<tr><th scope="row">Limit</th><td>Every nonzero prediction gains at most 0 bits.</td><td>Under the hypothesis, every admissible family has lim sup e(T) ≤ 0.</td></tr>
+<tr><th scope="row">Conflict</th><td>The given target needs 1 extra bit.</td><td>A constructed family achieves e(T) → +∞.</td></tr>
+<tr><th scope="row">Verdict</th><td>No W can fit all eight targets on a single branch.</td><td>The off-line zero that would imply the bound cannot exist.</td></tr>
+</tbody>
+</table>
+<p class="provenance">Here “duality” describes an optimization strategy. Look for a feasible construction and, separately, a certificate that excludes it. Rank and e(T) measure different quantities. The comparison does not assert Lagrangian strong duality or identify the RH argument with Strassen’s asymptotic duality.</p>
 <p>The upper bound encodes labels by powers, uses divisibility to limit which degrees can contribute, then recovers the labels by interpolation. The lower bound has to keep the auxiliary measurements from identifying the target on their own.</p>
 <details><summary>How do the primes control a tensor price?</summary>
 <p>One-hot vectors contain only zeros and ones. Where do prime factors come from? The authors first encode an output z by its powers. They expand (τ + z) to degree ℓ with a formal variable τ, then group terms by degree. A nearly optimal group supplies the same tensor T₀ for every prime in the product formula.</p>

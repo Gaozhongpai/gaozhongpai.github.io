@@ -12,7 +12,7 @@
     4:'M14 4L4 20Q12 20 24 18M20 7L17 29',
     5:'M22 5L10 5 7 16C20 9 28 22 15 27Q9 29 4 25'
   };
-  const state = {code:'ink', task:'digit', access:'ink', unfold:'sample', combine:'copy', source:'shape', goal:'both', spacing:'1', example:'0', mod:'2'};
+  const state = {code:'ink', task:'digit', access:'ink', unfold:'sample', combine:'copy', source:'shape', goal:'both', spacing:'1', example:'0', mod:'2', witness:'ink'};
   const samples = [0,1].flatMap(ink => digits.map(y => ({ink,y})));
   const digit = s => s.y - 2;
   const encode = (s, mode = state.code) => mode === 'shape' ? digit(s) : 2*s.ink + s.y%2;
@@ -274,10 +274,9 @@
 
   // One column per observed feature group or target. Each used column
   // has disjoint support, so the number of groups is the matrix rank.
-  function priceTest() {
-    const joint = state.source === 'joint', shape = state.source === 'shape';
-    const both = state.goal === 'both';
-    const keys = samples.map(s => joint ? [encode(s,'shape'), encode(s,'ink')].join(':') : encode(s,state.source));
+  function oneHotFit(source,both) {
+    const joint = source === 'joint';
+    const keys = samples.map(s => joint ? [encode(s,'shape'), encode(s,'ink')].join(':') : encode(s,source));
     const targets = samples.map(s => both ? s.y + ':' + s.ink : s.y);
     const classes = [...new Set(targets)];
     const groups = new Map();
@@ -290,6 +289,55 @@
       const n = counts.reduce((a,b) => a+b);
       return total + counts.reduce((s,c) => s+c*(1-c/n),0);
     },0) / samples.length;
+    return {groups,classes,loss};
+  }
+
+  function comparisonBar(id,value,scale,display=String(value)) {
+    set(id,display);
+    $(id+'-bar').style.width=100*value/scale+'%';
+  }
+
+  function compareRank() {
+    const {groups,classes,loss}=oneHotFit(state.witness,true);
+    const capacity=groups.size, target=classes.length;
+    comparisonBar('cap-rank',capacity,samples.length);
+    comparisonBar('need-rank',target,samples.length);
+    const short=capacity<target;
+    set('rank-verdict',short ?
+      say('No exact fit · '+capacity+' < '+target,'无法精确拟合 · '+capacity+' < '+target) :
+      say('Exact fit · '+capacity+' = '+target,'可以精确拟合 · '+capacity+' = '+target));
+    const collision=state.witness==='shape' ?
+      say('A merges the red 2 and blue 2.','A 把红色 2 和蓝色 2 分到同一组。') :
+      say('B merges the red 2 and red 4.','B 把红色 2 和红色 4 分到同一组。');
+    set('rank-reason',(short ? collision :
+      say('One-hot pairs give X = I₈ in image order. Choose W = Y.','每对特征独占一列，按图排序后 X = I₈。取 W = Y 即可。'))+
+      say(' Minimum mean squared loss is '+loss+'.','平均平方损失最低为 '+loss+'。'));
+  }
+
+  // Illustrative bounds only. Neither rate nor the crossing is a theorem about RH.
+  function compareExcess() {
+    const k=Number($('dual-k').value);
+    const upper=4/k, lower=k/4;
+    set('dual-k-value','K = '+k);
+    // Retain exact fractions in the inequality when two decimal places would round.
+    comparisonBar('cap-excess',upper,4, +upper.toFixed(2)===upper ? String(upper) : '4/'+k);
+    comparisonBar('need-excess',lower,4);
+    const range=$('need-excess').textContent+' ≤ e ≤ '+$('cap-excess').textContent;
+    set('excess-verdict',range);
+    set('excess-reason',lower>upper ?
+      say('Impossible. The floor exceeds the ceiling. No number satisfies both bounds.',
+        '下界已经高于上界。没有一个数能同时满足这两个条件。') :
+      lower===upper ? say('Only 1 fits. Move K one step to the right to rule it out.',
+        '只剩下 1。把 K 再往右移一格，看看它还能不能满足两条界。') :
+      say('Some numbers fit this interval. These bounds alone cannot prove that a tensor exists.',
+        '还有数值满足两条界。仅凭这一点，不能断定有张量能达到这些值。'));
+  }
+  $('dual-k').addEventListener('input',compareExcess);
+
+  function priceTest() {
+    const joint = state.source === 'joint', shape = state.source === 'shape';
+    const both = state.goal === 'both';
+    const {groups,classes,loss} = oneHotFit(state.source,both);
     const d = Number(state.spacing);
     $('price-axis').dataset.distance = d;
     const available = d * Math.log2(groups.size), required = d * Math.log2(classes.length);
@@ -658,7 +706,7 @@
   chartResize.observe($('zero-wave'));
 
   const updates = {code: () => { stop(); training(); labelRows(); splitRows(); grow(); },
-    task:labelRows, unfold, combine:spectrum, access, source:priceTest, goal:priceTest, spacing:priceTest, example:predictionHeads, mod:factors};
+    task:labelRows, unfold, combine:spectrum, access, source:priceTest, goal:priceTest, spacing:priceTest, example:predictionHeads, mod:factors, witness:compareRank};
   for (const key of Object.keys(state)) {
     const group = document.querySelectorAll('button[data-' + key + ']');
     const select = value => {
@@ -673,7 +721,7 @@
   }
   $('extra').addEventListener('input', grow);
   function render() {
-    showCounts(); showWave();
+    showCounts(); showWave(); compareRank(); compareExcess();
     $('samples').innerHTML = samples.map(s=>'<span>'+glyph(s)+'</span>').join('');
     $('pair-prob').innerHTML = [0,2].map((idx,i) =>
       '<tr><th scope="row">' + glyph(samples[idx]) + '</th>' +
