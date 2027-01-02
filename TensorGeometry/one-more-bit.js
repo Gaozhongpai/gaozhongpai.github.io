@@ -698,7 +698,7 @@
     return {x,y,pt,grid,height};
   }
 
-  function showCounts() {
+  function showCounts(sync=true) {
     const n = Number($('prime-x').value);
     const value = psi[n], error = value - n, base = primeBase[n];
     set('cutoff-value','x = '+n);
@@ -728,6 +728,7 @@
         '<path class="plot-cursor" d="M'+pos+' 9V'+(height-28)+'"/>' +
         '<circle class="plot-dot" cx="'+pos+'" cy="'+y(selected)+'" r="5"/>';
     }
+    if(sync)rebuild();
   }
   $('prime-x').addEventListener('input',showCounts);
   for (const svg of document.querySelectorAll('.signal-plot.measured')) {
@@ -748,8 +749,176 @@
     svg.addEventListener('pointermove',e=>{ if(svg.hasPointerCapture(e.pointerId)) scan(e); });
   }
 
+  // First 128 positive ordinates, mpmath.zetazero(1..128), computed at 26 decimal digits.
+  const ordinates = [
+    14.134725141735, 21.022039638772, 25.010857580146, 30.424876125860,
+    32.935061587739, 37.586178158826, 40.918719012147, 43.327073280915,
+    48.005150881167, 49.773832477672, 52.970321477714, 56.446247697063,
+    59.347044002602, 60.831778524610, 65.112544048082, 67.079810529494,
+    69.546401711174, 72.067157674482, 75.704690699084, 77.144840068875,
+    79.337375020249, 82.910380854086, 84.735492980517, 87.425274613125,
+    88.809111207634, 92.491899270558, 94.651344040520, 95.870634228245,
+    98.831194218194, 101.317851005731, 103.725538040478, 105.446623052326,
+    107.168611184276, 111.029535543170, 111.874659176993, 114.320220915453,
+    116.226680320858, 118.790782865976, 121.370125002421, 122.946829293553,
+    124.256818554346, 127.516683879596, 129.578704199956, 131.087688530933,
+    133.497737202998, 134.756509753374, 138.116042054533, 139.736208952121,
+    141.123707404021, 143.111845807621, 146.000982486766, 147.422765342560,
+    150.053520420785, 150.925257612241, 153.024693811199, 156.112909294238,
+    157.597591817594, 158.849988171421, 161.188964137596, 163.030709687182,
+    165.537069187900, 167.184439978175, 169.094515415569, 169.911976479412,
+    173.411536519592, 174.754191523366, 176.441434297710, 178.377407776100,
+    179.916484020257, 182.207078484366, 184.874467848387, 185.598783677707,
+    187.228922583502, 189.416158656017, 192.026656360714, 193.079726603846,
+    195.265396679529, 196.876481840958, 198.015309676252, 201.264751943704,
+    202.493594514141, 204.189671803105, 205.394697202163, 207.906258887806,
+    209.576509716856, 211.690862595365, 213.347919359713, 214.547044783491,
+    216.169538508264, 219.067596349021, 220.714918839314, 221.430705554693,
+    224.007000254604, 224.983324669582, 227.421444279679, 229.337413305525,
+    231.250188700499, 231.987235253180, 233.693404178908, 236.524229665816,
+    237.769820480925, 239.555477573328, 241.049157796217, 242.823271934223,
+    244.070898497078, 247.136990074898, 248.101990060148, 249.573689644707,
+    251.014947795016, 253.069986747999, 255.306256454914, 256.380713694434,
+    258.610439491531, 259.874406989678, 260.805084504597, 263.573893904870,
+    265.557851838876, 266.614973781501, 267.921915082824, 269.970449023998,
+    271.494055641645, 273.459609188403, 275.587492649344, 276.452049503133,
+    278.250743529842, 279.229250927745, 282.465114765052, 283.211185733234
+  ];
+  const pairPicker=$('pair-index'), plane=$('zero-plane');
+  ordinates.slice(0,8).forEach((g,i)=>pairPicker.add(new Option('#'+(i+1)+' · '+g.toFixed(3),i)));
+  function pairState() {
+    const index=+pairPicker.value, beta=+$('wave-beta').value;
+    const raw=+$('wave-gamma').value, actual=ordinates[index];
+    // The slider rounds to hundredths. Use the full ordinate at its home tick.
+    const gamma=raw===+actual.toFixed(2)?actual:raw;
+    return {index,beta,gamma,trial:beta!==.5||gamma!==actual};
+  }
+  const planeX=b=>36+(b-.2)*420, planeY=g=>244-(g-2)*5;
+  function showPlane({index,beta,gamma,trial}) {
+    let svg='';
+    for(const b of [.2,.35,.5,.65,.8]){
+      const x=planeX(b);
+      svg+='<path d="M'+x+' 12V244" class="'+(b===.5?'critical':'guide')+'"/><text x="'+x+'" y="263">'+b+'</text>';
+    }
+    for(const g of [5,15,25,35,45]){
+      const y=planeY(g);
+      svg+='<path class="guide" d="M36 '+y+'H288"/><text x="19" y="'+(y+4)+'">'+g+'</text>';
+    }
+    svg+='<text x="18" y="15">γ</text><text x="304" y="262">β</text>';
+    for(let i=0;i<8;i++){
+      const y=planeY(ordinates[i]);
+      svg+='<circle class="home-zero" cx="162" cy="'+y+'" r="4.4"/>';
+    }
+    const x=planeX(beta),y=planeY(gamma);
+    if(trial)svg+='<path class="shift" d="M162 '+planeY(ordinates[index])+'L'+x+' '+y+'"/>';
+    plane.innerHTML=svg+'<circle class="pair-halo" cx="'+x+'" cy="'+y+'" r="11"/><circle id="active-pair" cx="'+x+'" cy="'+y+'" r="6.7"/>';
+    const name=trial?say('Hypothetical pair','假设零点对'):say('Computed pair','数值零点对');
+    set('pair-status',name+' #'+(index+1)+' · '+beta.toFixed(2)+' ± '+gamma.toFixed(3)+'i');
+    $('pair-status').classList.toggle('trial',trial);
+    $('pair-reset').disabled=!trial;
+  }
+  function choosePair(i) {
+    pairPicker.value=String(i);
+    $('wave-beta').value='0.5';
+    $('wave-gamma').value=ordinates[i].toFixed(2);
+    if(+$('pair-count').value<=i)$('pair-count').value=i+1;
+    showWave();
+  }
+  pairPicker.addEventListener('change',()=>choosePair(+pairPicker.value));
+  $('pair-reset').addEventListener('click',()=>choosePair(+pairPicker.value));
+  const planePoint=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(plane.getScreenCTM().inverse());
+  let dragPair=null;
+  plane.addEventListener('pointerdown',e=>{
+    if(e.button!==0||dragPair)return;
+    const point=planePoint(e), {index,beta,gamma}=pairState();
+    const distance=(x,y)=>Math.hypot(point.x-x,point.y-y);
+    let best=distance(planeX(beta),planeY(gamma)), pick=index, restore=false;
+    for(let i=0;i<8;i++){
+      const d=distance(162,planeY(ordinates[i]));
+      if(d<best){best=d;pick=i;restore=true;}
+    }
+    if(best>20)return;
+    plane.setPointerCapture(e.pointerId);
+    if(restore)choosePair(pick);
+    const state=pairState();
+    dragPair={id:e.pointerId,point,beta:state.beta,gamma:state.gamma};
+  });
+  plane.addEventListener('pointermove',e=>{
+    if(!dragPair||e.pointerId!==dragPair.id)return;
+    const point=planePoint(e), dx=point.x-dragPair.point.x,dy=point.y-dragPair.point.y;
+    $('wave-beta').value=clamp(dragPair.beta+(Math.abs(dx)<3?0:dx/420),.2,.8).toFixed(2);
+    $('wave-gamma').value=clamp(dragPair.gamma-(Math.abs(dy)<3?0:dy/5),2,46).toFixed(2);
+    showWave();
+  });
+  plane.addEventListener('lostpointercapture',()=>{dragPair=null;});
+
+  // Each addend is -2 Re(exp(rho * u) / rho). Cache the genuine partial sums
+  // so dragging replaces only one term, including its conjugate.
+  function pairTerm(u,b,g) {
+    return -2*Math.exp(b*u)*(b*Math.cos(g*u)+g*Math.sin(g*u))/(b*b+g*g);
+  }
+  const sampleX=Array.from({length:1601},(_,i)=>2*Math.exp(i*Math.log(maxX/2)/1600));
+  const gridSize=sampleX.length;
+  const midpoints=Array.from({length:maxX-2},(_,i)=>i+2.5);
+  const allU=[...sampleX,...midpoints,...midpoints.map(x=>x-.5),maxX].map(Math.log);
+  const partial=[Float64Array.from(allU,u=>-Math.log(2*Math.PI)-.5*Math.log1p(-Math.exp(-2*u)))];
+  for(const g of ordinates){
+    const last=partial[partial.length-1];
+    partial.push(last.map((v,i)=>v+pairTerm(allU[i],.5,g)));
+  }
+  const countInput=$('pair-count');
+  function rebuild() {
+    const {index,beta,gamma,trial}=pairState();
+    const count=Number(countInput.value), changed=trial&&index<count;
+    const value=i=>partial[count][i]+(changed ?
+      pairTerm(allU[i],beta,gamma)-pairTerm(allU[i],.5,ordinates[index]) : 0);
+    const pos=+$('prime-x').value;
+    const current=Math.max(2,pos);
+    $('inspect-x').value=current;
+    set('inspect-value','x = '+current);
+    set('pair-total',count);
+    document.querySelectorAll('[data-pairs]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.pairs===count)));
+    const number='#'+(index+1);
+    set('sum-status',changed ? say('Simulation · '+number+' is replaced. The counted data stay fixed.',
+      '模拟 · 已替换第 '+(index+1)+' 对，实测数据保持不变。') :
+      index>=count ? say('Computed zeros only. '+number+' is outside this sum.','只用数值零点。当前叠加范围不含第 '+(index+1)+' 对。') :
+      say('Computed zeros only · includes '+number+'.','只用数值零点 · 包含第 '+(index+1)+' 对。'));
+    $('sum-status').classList.toggle('trial',changed);
+    let min=-5,max=2;
+    for(let i=0;i<gridSize;i++){min=Math.min(min,value(i));max=Math.max(max,value(i));}
+    const left=2, frac=x=>(x-left)/(maxX-left);
+    const top=Math.ceil(max),bottom=Math.floor(min);
+    const {pt,grid,x,y}=plotAxes($('reconstruction'),[2,10,20,30,40].map(t=>[frac(t),t]),
+      [bottom,0,top],top,bottom);
+    let truth='M'+pt(0,psi[1]-2),sum='';
+    for(let j=2;j<=maxX;j++)truth+='L'+pt(frac(j),psi[j-1]-j)+'L'+pt(frac(j),psi[j]-j);
+    for(let i=0;i<gridSize;i++)sum+=(i?'L':'M')+pt(frac(sampleX[i]),value(i));
+    const actual=psi[current]-current, jump=primeBase[current]!==0;
+    const target=actual-.5*Math.log(primeBase[current]||1);
+    const prediction=value(gridSize+midpoints.length+current-2);
+    const cursor=x(frac(current));
+    $('reconstruction').innerHTML=grid+'<path class="data-line" d="'+truth+'"/><path class="sum-line" d="'+sum+'"/>'+
+      '<path class="plot-cursor" d="M'+cursor+' 9V132"/><circle class="plot-dot" cx="'+cursor+'" cy="'+y(target)+'" r="5"/>'+
+      '<circle class="sum-dot" cx="'+cursor+'" cy="'+y(prediction)+'" r="3.4"/>';
+    const mse=midpoints.reduce((s,t,i)=>s+(value(gridSize+i)-(psi[Math.floor(t)]-t))**2,0)/midpoints.length;
+    set('fit-error',Math.sqrt(mse).toFixed(4));
+    set('target-kind',jump?say('Jump midpoint','跳跃中点'):say('Residual','实测残差'));
+    set('target-residual',target.toFixed(4));
+    set('rebuilt-value',prediction.toFixed(4));
+    set('fit-note',(pos===1?say('The formula needs x > 1. This panel starts at 2. ','公式要求 x > 1，本图从 2 开始。'):'')+
+      (jump?say('At '+current+' panel 2 takes the full jump ('+actual.toFixed(3)+'). The formula takes its midpoint, half a log '+primeBase[current]+' lower.',
+        '在 '+current+' 处，图 2 取跳完后的残差 '+actual.toFixed(3)+'。公式取跳跃中点，所以要减去 ½ log '+primeBase[current]+'。'):
+        say('No jump at '+current+'. The target is the same residual as in panel 2.','在 '+current+' 处没有跳跃，比较的正是图 2 的残差。')));
+  }
+  countInput.addEventListener('input',rebuild);
+  document.querySelectorAll('[data-pairs]').forEach(btn=>btn.addEventListener('click',()=>{
+    countInput.value=btn.dataset.pairs;rebuild();
+  }));
+  $('inspect-x').addEventListener('input',()=>{$('prime-x').value=$('inspect-x').value;showCounts();});
+
   function showWave() {
-    const beta = +$('wave-beta').value, gamma = +$('wave-gamma').value;
+    const pair=pairState(), {beta,gamma}=pair;
+    showPlane(pair); rebuild();
     const span = Math.log(1000);
     const amplitude = (b,u) => 2*Math.exp(b*u)/Math.hypot(b,gamma);
     const end = amplitude(beta,span), ref = amplitude(0.5,span);
@@ -771,7 +940,8 @@
     for (let i=119; i>=0; i--) edge+='L'+pt(i/120,-amplitude(beta,span*i/120));
     svg.innerHTML='<path class="wave-band" d="'+band+edge+'Z"/>'+grid+'<path class="reference-line" d="'+upper+lower+'"/><path class="data-line" d="'+wave+'"/>';
     set('beta-value',beta.toFixed(2));
-    set('gamma-value',gamma.toFixed(1));
+    set('gamma-value',gamma.toFixed(3));
+    $('wave-gamma').setAttribute('aria-valuetext',gamma.toFixed(3));
     set('cycles',(gamma*span/(2*Math.PI)).toFixed(2));
     set('wave-amplitude',end.toFixed(2));
     set('wave-note',beta===0.5 ? say('The wave stays inside the square-root envelope. Raise β to compare growth rates.',
@@ -780,9 +950,10 @@
       '固定 γ，在 x = 1000 处，振幅是 '+end.toFixed(2)+'，而 β = ½ 时是 '+ref.toFixed(2)+'。前者是后者的 '+(end/ref).toFixed(2)+' 倍。'));
   }
   for(const id of ['wave-beta','wave-gamma']) $(id).addEventListener('input',showWave);
-  const chartResize = new ResizeObserver(()=>{showCounts();showWave();});
+  const chartResize = new ResizeObserver(()=>{showCounts(false);showWave();});
   chartResize.observe($('prime-regression'));
   chartResize.observe($('zero-wave'));
+  chartResize.observe($('rebuild'));
 
   // Section 2's one-power estimate, in natural logarithms.
   const totalDegree = Number($('power-degree').max);
@@ -845,7 +1016,7 @@
   $('extra').addEventListener('input', grow);
   function render() {
     drawOffset(); drawPowerBudget(); primeSum();
-    showCounts(); showWave(); compareRank(); compareExcess();
+    showCounts(false); showWave(); compareRank(); compareExcess();
     $('samples').innerHTML = samples.map(s=>'<span>'+glyph(s)+'</span>').join('');
     $('pair-prob').innerHTML = [0,2].map((idx,i) =>
       '<tr><th scope="row">' + glyph(samples[idx]) + '</th>' +

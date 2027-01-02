@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=17">
+<link rel="stylesheet" href="./one-more-bit.css?v=18">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=21"></script>
+<script defer src="./why-one-half-zh.js?v=22"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=16"></script>
+<script defer src="./one-more-bit.js?v=17"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -567,6 +567,7 @@
 <section id="zeros-to-primes">
 <div class="eyebrow">From regression to RH</div>
 <h2>What can we learn from the residuals?</h2>
+<p>Follow one signal through four panels. Count the jumps, subtract the trend, select a zero pair and add the waves back together.</p>
 <p>Switch from classification to regression. Given a cutoff x, predict a weighted count of primes up to x. Start the count at zero. Each time you reach a prime p or one of its powers, add log p. At 2, 4 and 8 you add log 2 each time. At 6 you add nothing, since 6 has two different prime factors.</p>
 <p>Call the running total ψ(x). The prime number theorem says that ψ(x) / x tends to 1. So try a simple baseline that predicts x itself. Subtract that prediction from the observed count to get the residual. A positive residual means the baseline predicted too little.</p>
 <div class="formula split"><span>ψ(x) = ∑<sub>pᵏ ≤ x, k ≥ 1</sub> log p,</span> <span>residual = ψ(x) − x.</span></div>
@@ -584,35 +585,83 @@
 <figcaption id="count-note"></figcaption>
 </figure>
 <p>Move from 19 to 20. The count stays at 19.266 while the prediction rises by one. The residual drops from +0.266 to −0.734. The two plots show the same data. Subtracting the trend makes the small fluctuations visible.</p>
-<h3>Fourier analysis of the residual</h3>
-<p>In ML, you might look for a daily cycle in a forecasting model’s errors. Here the surprising part is where the frequencies come from. They are encoded in the zeros of the Riemann zeta function. Its connection to primes begins with unique factorization. For real s greater than 1,</p>
+<h3 id="zero-to-pole">How can a zero produce a wave?</h3>
+<p>Suppose your forecast misses a weekly cycle. In Fourier analysis you look for a frequency in the residuals, then add a wave at that frequency to your prediction. We can try the same idea here. The surprise is that we can get the frequencies from a formula before looking at the plot.</p>
+<p>Use a new horizontal axis u = log x. Each step of equal length now multiplies x by the same factor. A wave on this axis looks like cos(γu). Each time γu increases by 2π, the wave completes one cycle. Where does γ come from?</p>
+<h4>Start with the jumps we counted</h4>
+<p>Unique factorization lets us write the zeta function as a product, one factor per prime. For real s greater than 1,</p>
 <div class="formula split"><span>ζ(s) = ∑<sub>n≥1</sub> n<sup>−s</sup></span><span>= ∏<sub>p</sub> (1 − p<sup>−s</sup>)<sup>−1</sup>.</span></div>
-<p>Analytic continuation extends ζ beyond this region. Write a zero in the strip 0 &lt; β &lt; 1 as ρ = β + iγ. These are the nontrivial zeros. The explicit formula assigns a contribution to each such zero. Pair ρ with its conjugate ρ̄ = β − iγ. The imaginary parts cancel, leaving a real wave. Re means “take the real part”.</p>
-<div class="formula split"><span>−x<sup>ρ</sup>/ρ − x<sup>ρ̄</sup>/ρ̄</span> <span>= −2 Re(x<sup>ρ</sup>/ρ).</span></div>
-<p>The key is the horizontal axis. Equal steps in log x multiply x by the same factor. The phase advances by γ for each unit of log x. Once it advances by 2π, the oscillation has completed one cycle. The amplitude grows like x to the power β.</p>
-<div class="formula">x<sup>ρ</sup> = x<sup>β</sup> e<sup>iγ log x</sup>.</div>
-<details><summary>How do the waves add up to the residual?</summary>
-<p>For x greater than 1 away from prime powers, the full identity is</p>
-<div class="formula split"><span>ψ(x) − x = −∑<sub>ρ</sub> x<sup>ρ</sup>/ρ</span> <span>− log(2π) − ½ log(1 − x<sup>−2</sup>).</span></div>
-<p>Sum over nontrivial zeros in order of increasing absolute imaginary part, including multiplicities. At a jump this formula gives the midpoint of the two limits. The plots above include the full jump. The frequencies come from the identity itself. We did not fit a Fourier series to 40 samples.</p>
-<a href="https://www2.math.uu.se/~ast10761/analtalt08/www_notes.pdf#page=200">Explicit formula and endpoint convention · §13</a>
+<p>Take the log to turn the product into a sum. Differentiate and change the sign. Each prime power now carries exactly the weight we counted in panel 1. For example, the terms for 2, 4 and 8 all have the same numerator log 2.</p>
+<div class="formula split"><span>−ζ′(s)/ζ(s)</span><span>= ∑<sub>p, k ≥ 1</sub> (log p) / (pᵏ)<sup>s</sup>.</span></div>
+<p>So the quantity that encodes the jumps is a ratio. At a simple zero ρ we have ζ(ρ) = 0, so the denominator vanishes. Close to ρ the ratio behaves like −1/(s − ρ). This kind of singularity is called a pole.</p>
+<details><summary>Why doesn’t the numerator cancel it?</summary>
+<p>Near a simple zero, ζ(s) is approximately ζ′(ρ)(s − ρ), and ζ′(ρ) is nonzero. Dividing cancels the slope but leaves 1/(s − ρ). At a zero of multiplicity m, the pole remains simple and its contribution is repeated m times. Analytic continuation lets us study the ratio near these zeros outside the region where the prime sum converges.</p>
 </details>
-<h3>What would a zero off the line do to prime counts?</h3>
-<p>RH says that every nontrivial zero has β = ½. That would give every pair a square-root growth rate. By symmetry, if RH fails, some zero has β &gt; ½. Try that possibility below. The sliders let us test hypothetical values for a single pair. The measured residual above stays fixed.</p>
+<h4>Turn a pole back into a signal</h4>
+<p>To recover the running total, we need to undo the transform. Here is the key pair from the Laplace transform, a close relative of the Fourier transform. A signal on the left gives the fraction on the right.</p>
+<div class="formula focus">e<sup>ρu</sup>　⟷　1/(s − ρ).</div>
+<p>Read it backwards. A pole at ρ contributes an exponential. For the running total the coefficient at a simple zero is −1/ρ. The pole at s = 1 gives the baseline x. Each pair of nontrivial zeros contributes to the residual.</p>
+<details><summary>Where does the factor −1/ρ come from?</summary>
+<p>A jump at x = pᵏ contributes log p to the total from u = log(pᵏ) onwards. Integrating that step against exp(−su) gives (log p)/(s (pᵏ)ˢ). This explains the extra factor 1/s for the running total. For Re(s) &gt; 1,</p>
+<div class="formula split"><span>∫₀<sup>∞</sup> ψ(e<sup>u</sup>) e<sup>−su</sup> du</span><span>= −ζ′(s)/(s ζ(s)).</span></div>
+<p>At a simple zero the singular part is −1/[ρ(s − ρ)]. The inverse transform gives −exp(ρu)/ρ. Justifying the inversion and summing the infinitely many terms is the work of the explicit formula.</p>
+</details>
+<p>Now write a nontrivial zero as ρ = β + iγ, with 0 &lt; β &lt; 1. Its real part sets the growth rate. Its imaginary part sets the angular frequency on the log axis.</p>
+<div class="formula split"><span>e<sup>ρu</sup> = x<sup>β</sup></span><span>× [cos(γu) + i sin(γu)].</span></div>
+<p>The zero below the real axis is the mirror image of the one above. Add the two contributions and their imaginary parts cancel. We are left with one real cosine wave. The division by ρ fixes its scale and shifts its phase.</p>
+<div class="formula split"><span>−2 Re(x<sup>ρ</sup>/ρ)</span><span>= −(2x<sup>β</sup>/|ρ|) cos(γ log x − arg ρ).</span></div>
+<p>For the first pair, β = ½ and γ ≈ 14.135. Multiply x by about 1.56 and the wave completes one cycle. Select a higher point and the cycles get shorter. Drag right and the envelope grows faster.</p>
+<p class="provenance">The horizontal axis of the complex plane is β. The dashed line at ½ is the critical line. The menu lists each pair by its positive γ. Restoring the pair returns it to its computed position.</p>
 <figure class="lab signal-lab" id="zero-wave" aria-labelledby="wave-title">
-<h3 id="wave-title">3 · Simulate one conjugate pair</h3>
-<div class="wave-controls">
-<label for="wave-beta">Growth β <b id="beta-value">0.70</b><input id="wave-beta" type="range" min="0.5" max="0.8" step="0.01" value="0.7" aria-controls="wave-plot"></label>
-<label for="wave-gamma">Frequency γ <b id="gamma-value">5.0</b><input id="wave-gamma" type="range" min="2" max="16" step="0.1" value="5" aria-controls="wave-plot"></label>
+<h3 id="wave-title">3 · Pick a zero and follow its wave</h3>
+<p class="reading-key">Choose one of the first eight zeros above the real axis. Its conjugate moves with it. Drag the highlighted point or use the sliders to try a hypothetical pair.</p>
+<div class="zero-choice"><label for="pair-index">Zero pair</label><select id="pair-index"></select><button type="button" id="pair-reset">Restore pair</button></div>
+<div class="zero-panels">
+<div>
+<svg id="zero-plane" viewBox="0 0 312 272" role="img" aria-label="Upper half of the complex plane. Select a dot or use the menu above."></svg>
+<div class="wave-scale">Horizontal β · vertical γ</div>
 </div>
+<div class="zero-adjust">
+<div id="pair-status" aria-live="polite"></div>
+<div class="wave-controls">
+<label for="wave-beta">Growth β <b id="beta-value"></b><input id="wave-beta" type="range" min="0.2" max="0.8" step="0.01" value="0.5" aria-controls="zero-plane wave-plot reconstruction"></label>
+<label for="wave-gamma">Frequency γ <b id="gamma-value"></b><input id="wave-gamma" type="range" min="2" max="46" step="0.01" value="14.13" aria-controls="zero-plane wave-plot reconstruction"></label>
+</div>
+</div></div>
 <div class="plot-key"><span class="ink-solid">One pair</span><span class="ink-band">Amplitude range</span><span class="ink-dash">Envelope at β = ½</span></div>
 <svg id="wave-plot" class="signal-plot" role="img" aria-labelledby="wave-title" aria-describedby="wave-note"></svg>
 <div class="wave-scale">Log scale · each step multiplies x by 10</div>
 <div class="wave-meters"><div>Cycles shown<b id="cycles"></b></div><div>Amplitude at x = 1000<b id="wave-amplitude"></b></div></div>
-<figcaption id="wave-note" aria-live="polite"></figcaption>
+<figcaption id="wave-note"></figcaption>
 </figure>
-<p>Read the amplitude from the top edge of the shaded region. The solid curve gives the value at each x. Set β to 0.50 and the shaded region fits exactly between the dashed curves. Increase β to 0.70 with γ fixed. Each tenfold increase in x now multiplies the amplitude by about 5 instead of 3.16. Change γ to see more or fewer cycles. It also changes the scale through the factor 2/∣ρ∣. The vertical axis adjusts to fit.</p>
+<figure class="lab signal-lab" id="rebuild" aria-labelledby="rebuild-title">
+<h3 id="rebuild-title">4 · Reconstruct the residual from the waves</h3>
+<p class="reading-key">Panel 3 used log x to show regular cycles. Here we use x again to line up the waves with the jumps in panel 2. The green trace comes from counting prime powers. The orange trace uses the first N pairs, ordered by their original frequencies, plus two fixed correction terms.</p>
+<div class="switches" role="group" aria-label="Number of pairs to include">
+<button type="button" data-pairs="1">1 pair</button><button type="button" data-pairs="8">8 pairs</button><button type="button" data-pairs="32">32 pairs</button><button type="button" data-pairs="128">128 pairs</button>
+</div>
+<label for="pair-count">Pairs included <b id="pair-total"></b></label>
+<input id="pair-count" type="range" min="1" max="128" value="8" step="1">
+<div id="sum-status" aria-live="polite"></div>
+<div class="plot-key"><span class="ink-solid">Counted residual</span><span class="ink-sum">Wave sum + correction</span></div>
+<svg id="reconstruction" class="signal-plot" role="img" aria-labelledby="rebuild-title" aria-describedby="sum-status fit-note"></svg>
+<label for="inspect-x">Inspect x · linked to panels 1 and 2<b id="inspect-value"></b></label>
+<input id="inspect-x" type="range" min="2" max="40" step="1" value="19">
+<div class="fit-values" aria-live="polite"><div><span id="target-kind"></span><b id="target-residual"></b></div><div>Reconstruction<b id="rebuilt-value"></b></div><div>RMSE · 38 points<b id="fit-error"></b></div></div>
+<p id="fit-note" class="reading-key"></p>
+<figcaption>The error compares the two curves at 2.5, 3.5, …, 39.5 to avoid jumps. Adding pairs can sharpen the fit without improving every point. Near a jump a finite sum can overshoot.</figcaption>
+</figure>
+<p>Try 1 pair, then 128 with the zeros in their original positions. Watch the jump at 29 come into focus. The frequencies and amplitudes come from the explicit formula. We never fitted them to these observations.</p>
+<details><summary>How do the waves add up to the residual?</summary>
+<p>For x greater than 1 away from prime powers, the full identity is</p>
+<div class="formula split"><span>ψ(x) − x = −∑<sub>ρ</sub> x<sup>ρ</sup>/ρ</span> <span>− log(2π) − ½ log(1 − x<sup>−2</sup>).</span></div>
+<p>Each conjugate pair in the sum gives one wave. The last two terms are the fixed correction. The identity takes the limit over zeros in order of increasing absolute imaginary part, with multiplicities. At a jump it gives the midpoint. We computed the first 128 positive ordinates with mpmath and stored them locally.</p>
+<p class="refs"><a href="https://terrytao.wordpress.com/2021/02/12/246b-notes-4-the-riemann-zeta-function-and-the-prime-number-theorem/">Terence Tao · Theorem 8</a><a href="https://www2.math.uu.se/~ast10761/analtalt08/www_notes.pdf#page=200">Explicit formula and endpoint convention · §13</a><a href="https://mpmath.org/doc/current/functions/zeta.html#mpmath.zetazero">Numerical zeros · mpmath</a></p></details>
+<h3>What would a zero off the line do to prime counts?</h3>
+<p>RH says that every nontrivial zero has β = ½. At this value a tenfold increase in x multiplies a pair’s amplitude by √10 ≈ 3.16. At β = 0.70 the factor is about 5. By symmetry, if RH fails, some zero has β &gt; ½.</p>
+<p>Moving a pair changes its wave in our simulation. It leaves the prime data untouched. This isolates one contribution and does not model all the symmetries of ζ or test RH.</p>
 <h3>How does a wave constrain a tensor?</h3>
+<p>The plots show why an off-line zero would matter. They also show the obstacle. A large amplitude for one pair gives no guarantee that the total residual is positive where we need it.</p>
 <p>A large wave can point down, and other waves can cancel it. The authors of the preprint smooth the count on the log scale to damp high frequencies. They isolate a dominant pair and select intervals where its contribution is positive.</p>
 <p>The proof now switches from the running total ψ to a weighted sum S over primes in a moving window. The baseline changes from x to log q for a fixed auxiliary prime q. One set of intervals E must keep S above this baseline across a range of shifts. Those shifts test different parts of the same tensor. Picking fresh intervals for each shift would give no common constraint for ATG to use.</p>
 <p>For RH the sum is over primes p with rp/x in E. We use r for the dilation to keep it distinct from the complex argument s. The logarithmic length of E is at most log q, where q is a fixed auxiliary prime.</p>

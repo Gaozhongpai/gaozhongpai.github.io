@@ -555,3 +555,49 @@
 }
 .essay .formula .int-limits{display:inline-grid;vertical-align:middle;text-align:left;margin:0 .1em;gap:2px}
 .essay .int-limits :is(sup,sub){position:static;line-height:1.15;font-size:.65em}
+
+/* A selected zero, its wave, and the partial sum share one state. */
+#zero-to-pole,#zero-wave,#rebuild{scroll-margin-top:90px}
+.zero-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.zero-choice select,.zero-choice button{min-height:42px;border:1px solid #89afb0;color:#135763;background:#f5faf9;font:590 15px var(--sans);padding:6px 12px;border-radius:8px;cursor:pointer}
+.zero-choice button:disabled{color:#596e79;background:#f6f7f8;border-color:#d2dfe2;cursor:default}
+.zero-choice select{flex:1;min-width:120px;background:white}
+.zero-panels{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:18px;margin-bottom:20px}
+#zero-plane{max-width:332px;margin:auto;background:#f4f9f9;border-radius:10px;touch-action:none;user-select:none;cursor:grab}
+#zero-plane:active{cursor:grabbing}
+#zero-plane text{fill:#375469;text-anchor:middle;font:520 13px var(--sans)}
+#zero-plane .guide{stroke:#d5e2e3}
+#zero-plane .critical{stroke:#08655f;stroke-dasharray:4 3;stroke-width:1.5}
+#zero-plane .home-zero{fill:#0b726c;stroke:white;stroke-width:1.5}
+#zero-plane .pair-halo{fill:#db6d21;fill-opacity:.21}
+#zero-plane #active-pair{fill:#bf4911;stroke:white;stroke-width:1.5}
+#zero-plane .shift{fill:none;stroke:#a64a19;stroke-dasharray:3 2}
+.zero-panels .wave-controls{display:block;margin:0}
+.zero-adjust label{margin:14px 0 0}
+#pair-status,#sum-status{background:#e9f6f2;color:#095751;border-radius:8px;padding:10px 12px;font:600 15px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+#sum-status{margin:2px 0 15px}
+#pair-status.trial,#sum-status.trial{color:#8c3713;background:#fcf0e5}
+.plot-key .ink-sum::before{border-color:var(--reference)}
+.signal-plot .sum-line{stroke:var(--reference);stroke-width:1.6}
+.signal-plot .sum-dot{fill:var(--reference);stroke:#fff;stroke-width:1}
+.fit-values{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;text-align:center;color:#395267;background:#f1f6f7;font:540 14px/1.4 var(--sans);border-radius:9px;padding:12px 0}
+.fit-values div{padding:0 5px}
+.fit-values div+div{border-left:1px solid #c9dadc}
+.fit-values b{display:block;font:650 19px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+.fit-values div:first-child b{color:var(--observed)}
+.fit-values div:nth-child(2) b{color:#a34211}
+@media(max-width:620px){
+ .zero-panels{grid-template-columns:1fr;gap:8px}
+ .zero-panels .wave-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ .zero-choice select,.zero-choice button{font-size:14px;padding:5px 8px}
+ .zero-choice label{width:100%}
+ .fit-values{font-size:13px}
+ .fit-values b{font-size:16px}
+ #rebuild .switches{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ #rebuild .switches button{padding:4px 1px;min-height:42px}
+}
+@media(max-width:380px){
+ .zero-panels .wave-controls{display:block}
+ .fit-values b{font-size:14px}
+ #rebuild .switches button{font-size:12px}
+}
