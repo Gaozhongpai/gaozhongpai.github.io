@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="./guide.css?rev=29">
 <link rel="stylesheet" href="../guides.css?v=2">
 <link rel="stylesheet" href="./why-one-half.css?v=3">
-<link rel="stylesheet" href="./one-more-bit.css?v=5">
+<link rel="stylesheet" href="./one-more-bit.css?v=6">
 <script defer src="./guide.js?rev=29"></script>
 <script defer src="../guides.js?v=3" data-guide="TensorGeometry"></script>
 <script defer src="./zh.js?rev=37"></script>
-<script defer src="./why-one-half-zh.js?v=9"></script>
+<script defer src="./why-one-half-zh.js?v=10"></script>
 <script defer src="../language.js"></script>
-<script defer src="./one-more-bit.js?v=5"></script>
+<script defer src="./one-more-bit.js?v=6"></script>
 <noscript><style>.controls-live {display:none!important}</style></noscript>
 </head>
 <body id="top">
@@ -150,19 +150,22 @@
 <section id="rank">
 <div class="eyebrow">Inspect the frozen features</div>
 <h2>What does rank count here?</h2>
-<p>Stack the eight feature vectors into a matrix X. Two pictures in the same group give identical rows. Different groups give perpendicular one-hot rows. So the rank counts how many groups are occupied. Try predicting ink color instead of the digit without changing X.</p>
+<p>Each of the eight images contributes one row to the feature matrix X. Each encoder has four groups, so its one-hot vector has four entries. That gives X eight rows and four columns. Two images in the same group still get separate rows, even though the entries match.</p>
 <figure class="lab label-lab" aria-labelledby="lab-heading">
-<h3 id="lab-heading">Which images share a prediction?</h3>
+<h3 id="lab-heading">Which image has the same features as the red 2?</h3>
 <div class="switches" role="group" aria-label="Choose a frozen encoder"><button type="button" data-code="shape">A · Digit shape</button><button type="button" data-code="ink">B · Color and parity</button></div>
-<p class="reading-key">Each line below combines two identical rows of X. Read the four positions from left to right in group order. The highlighted 1 selects the weights for that group.</p>
-<div class="label-pair">
-<div><span>Images</span><span>Group</span><span>One-hot row</span></div>
-<div id="label-rows" class="rows"></div>
-</div>
+<table class="feature-matrix">
+<caption>X · 8 images × 4 features</caption>
+<thead><tr id="feature-columns"></tr></thead>
+<tbody id="label-rows"></tbody>
+</table>
+<p class="reading-key" id="feature-partner" aria-live="polite"></p>
+<p class="lab-label">Keep the matrix fixed and change the prediction task.</p>
 <div class="switches" role="group" aria-label="Probe target"><button type="button" data-task="digit" aria-pressed="true">Predict digit</button><button type="button" data-task="color">Predict color</button></div>
 <div class="scores-row triple"><div><span>Rank</span><b id="basic-rank"></b></div><div><span>Best loss</span><b id="task-loss"></b></div><div><span>Best accuracy</span><b id="accuracy"></b></div></div>
 <figcaption aria-live="polite" id="basic-note"></figcaption>
 </figure>
+<p>The 1 appears in each of the four columns somewhere. Those four distinct one-hot rows are linearly independent. Repeating each row gives us eight samples but no new directions. That is why the rank is four.</p>
 <p>Both feature matrices have rank four. On digit recognition A wins, 100% to 50%. On color B wins by exactly the same margin. A keeps digit identity and discards color. B keeps color but merges two digits in each group. This is why a rank alone cannot be a task loss.</p>
 <details><summary>Does rank always count groups?</summary>
 <p>No. We deliberately chose one-hot features. Distinct dense embeddings can be linearly dependent. Even when all embeddings are distinct, a linear probe may fail to separate their labels.</p></details>
@@ -182,6 +185,14 @@
 <p>For A, the four groups stay intact. For B, four pairs become eight singletons. The labels double the number of distinguishable groups. One doubling is one bit. The probe never gets to see the label at prediction time. We used it to diagnose the representation.</p>
 <p>Give each new group its own one-hot column. If Z is the feature group and Y the digit, the new columns are indexed by the pairs (Z, Y) that actually occur. We count distinct groups on a log scale. Their frequencies play no role in this count.</p>
 <div class="formula focus split"><span>Δ = log₂ rank X<sub>(Z,Y)</sub></span><span>− log₂ rank X<sub>Z</sub>.</span></div>
+<table class="delta-table">
+<caption>Digit recognition · Compare both encoders</caption>
+<thead><tr><th scope="col">Encoder</th><th scope="col">Groups before and after</th><th scope="col">Change in log rank</th></tr></thead>
+<tbody>
+<tr data-delta="shape"><th scope="row">A</th><td>4 → 4</td><td><span>log₂ 4 − log₂ 4</span> <strong>= 0 bits</strong></td></tr>
+<tr data-delta="ink"><th scope="row">B</th><td>4 → 8</td><td><span>log₂ 8 − log₂ 4</span> <strong>= 1 bit</strong></td></tr>
+</tbody></table>
+<p>For A, the digit label tells us nothing new. For B, it tells us which of two digits we have. If we ask for ink color instead, the roles reverse. Each of A’s groups splits by color, so its gain is 1 bit. B already knows the color, so its gain is zero.</p>
 <p>Here Δ equals the best digit loss because every group has the same number of equally likely answers. We will soon change the groups and see the two quantities disagree. The preprint takes the idea of comparing a score before and after revealing an answer much further.</p>
 <p class="refs"><a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L729-L799">§2 · The original label matrices</a></p>
 </section>
@@ -205,7 +216,24 @@
 <section id="spectrum">
 <div class="eyebrow">From a probe to a proof</div>
 <h2>How can we rule out every set of weights?</h2>
-<p>Suppose a linear map must reconstruct the eight exact one-hot class vectors, one per colored image. Either branch has an eight-by-four feature matrix X. Even with arbitrary weights W its output cannot have more than four independent columns.</p>
+<p>The first probe predicted four digits. Now we want one output for each combination of digit and color. Four digits in two colors give eight classes. We keep the same four input features, so the weight matrix W needs four rows and eight columns.</p>
+<figure class="lab product-lab" id="matrix-product" aria-labelledby="product-heading">
+<h3 id="product-heading">How do four features become eight scores?</h3>
+<div class="switches" role="group" aria-label="Choose a frozen encoder"><button type="button" data-code="shape">A · Digit shape</button><button type="button" data-code="ink">B · Color and parity</button></div>
+<div class="product-diagram" role="img" aria-label="An eight by four feature matrix X times a four by eight weight matrix W gives an eight by eight prediction matrix Ŷ.">
+<div class="product-block"><b>X</b><span>Features</span><div class="matrix-box"><div id="grid-x" class="matrix-cells"></div></div><strong>8 × 4</strong></div>
+<i>×</i>
+<div class="product-block"><b>W</b><span>Weights</span><div class="matrix-box"><div id="grid-w" class="matrix-cells"></div></div><strong>4 × 8</strong></div>
+<i>=</i>
+<div class="product-block"><b>Ŷ</b><span>Predictions</span><div class="matrix-box"><div id="grid-y" class="matrix-cells"></div></div><strong>8 × 8</strong></div>
+</div>
+<div class="matrix-legend"><span>Zero</span><span>One</span><span>One half</span></div>
+<p class="reading-key"><b>XW = Ŷ.</b> Read each size as rows × columns. The four columns of X line up with the four rows of W. Each 1 in X selects a row of W and copies it into Ŷ.</p>
+<p class="reading-key">Here is one example of W. Each group gives half a point to each of its two possible classes. The eight classes follow the image order in X, first the four red digits and then the four blue ones.</p>
+<figcaption id="product-note" aria-live="polite"></figcaption>
+<a class="matrix-return" href="#rank">See all eight rows of X</a>
+</figure>
+<p>Could a different W make every prediction exactly equal to its one-hot target? Number the classes in image order. The target matrix is then the identity I₈, with a single 1 on the diagonal in each row. Its eight columns are independent. But every column of Ŷ is a linear combination of just four columns of X.</p>
 <div class="formula focus split"><span>rank(XW) ≤ rank(X) = 4</span><span>&lt; rank(I₈) = 8.</span></div>
 <p>This proves exact reconstruction is impossible from one branch. Predicting the winning class is a different requirement. A rank bound alone does not give the optimal accuracy or cross-entropy. The repeated rows did that work for our probe.</p>
 <p>Can we find a score that plays the same role for tensors? If a layout permits us to transform a source tensor U into a target T using local linear maps, the score should obey F(T) ≤ F(U). If even one such score is larger on the target than on the source, no allowed map exists. We also need rules for combining problems.</p>

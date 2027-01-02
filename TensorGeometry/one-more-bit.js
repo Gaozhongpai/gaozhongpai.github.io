@@ -126,25 +126,69 @@
   });
   window.addEventListener('pagehide', stop);
 
-  function labelRows() {
-    const buckets = groups();
-    $('label-rows').innerHTML = buckets.map((pair, i) => {
-      const label = state.code === 'shape' ? say('Shape ','轮廓 ') + pair[0].y :
-        color(pair[0].ink) + (i%2 ? say(' odd','奇数') : say(' even','偶数'));
-      const row = buckets.map((_,j) => '<i class="' + (i===j?'on':'') + '">' + Number(i===j) + '</i>').join('');
-      return '<div><span>' + pair.map(glyph).join('') + '</span><b>' + label + '</b><span>' + row + '</span></div>';
+  // X is shared by the eight-row table and the matrix product below.
+  function features(mode) {
+    return samples.map(s => digits.map((_, j) => Number(encode(s,mode) === j)));
+  }
+
+  function matrixTable(x) {
+    const shape = state.code === 'shape';
+    const columns = shape ? digits.map(y => say('Shape ','轮廓 ') + y) :
+      [say('Red even','红色偶数'), say('Red odd','红色奇数'),
+       say('Blue even','蓝色偶数'), say('Blue odd','蓝色奇数')];
+    $('feature-columns').innerHTML = '<th scope="col">' + say('Image','图片') + '</th>' +
+      columns.map(label => '<th scope="col">' + label + '</th>').join('');
+    $('label-rows').innerHTML = x.map((row, i) => {
+      const sample = samples[i];
+      return '<tr' + (row[0] ? ' class="matched"' : '') + '><th scope="row"><span>' +
+        glyph(sample) + '<span aria-hidden="true">' + name(sample) + '</span></span></th>' +
+        row.map(v => '<td' + (v ? ' class="on"' : '') + '>' + v + '</td>').join('') + '</tr>';
     }).join('');
+    set('feature-partner', shape ?
+      say('Rows 1 and 5 match. Both the red 2 and the blue 2 select the first column, shape 2.',
+        '第 1 行与第 5 行相同。红色的 2 和蓝色的 2 都选中第一列，也就是数字 2 的轮廓。') :
+      say('Rows 1 and 3 match. Both the red 2 and the red 4 select the first column, red and even.',
+        '第 1 行与第 3 行相同。红色的 2 和红色的 4 都选中第一列，也就是红色偶数。'));
+  }
+
+  function drawMatrix(id, matrix) {
+    const box = $(id);
+    box.style.setProperty('--width',matrix[0].length);
+    box.innerHTML = matrix.map(row => row.map(v =>
+      '<span data-value="' + v + '">' + (v === 0.5 ? '½' : v) + '</span>').join('')).join('');
+  }
+
+  function matrixProduct(x) {
+    // Each group assigns equal scores to its two compatible colored classes.
+    const w = digits.map((_, j) => x.map(row => row[j] / 2));
+    const prediction = x.map(row => samples.map((_, k) =>
+      row.reduce((sum, v, j) => sum + v * w[j][k], 0)));
+    drawMatrix('grid-x', x);
+    drawMatrix('grid-w', w);
+    drawMatrix('grid-y', prediction);
+    set('product-note', state.code === 'shape' ?
+      say('A gives the red 2 and blue 2 the same features. Both copy row 1 of W, so rows 1 and 5 of Ŷ match for every W.',
+        '在 A 中，红色的 2 和蓝色的 2 都取出 W 的第一行。无论怎样改 W，Ŷ 的第 1 行和第 5 行总是相同。') :
+      say('B gives the red 2 and red 4 the same features. Both copy row 1 of W, so rows 1 and 3 of Ŷ match for every W.',
+        '在 B 中，红色的 2 和红色的 4 都取出 W 的第一行。无论怎样改 W，Ŷ 的第 1 行和第 3 行总是相同。'));
+  }
+
+  function labelRows() {
+    const x = features(state.code);
+    matrixTable(x);
+    matrixProduct(x);
     const predictDigit = state.task === 'digit';
     const result = groupByCode(samples.map(s=>encode(s)),samples.map(s=>predictDigit?digit(s):s.ink));
     set('basic-rank',result.rank);
     set('task-loss',bits(result.loss));
     set('accuracy',percent(result.accuracy));
     set('basic-note', result.loss === 0 ?
-      say('Both images on each row need the same answer. A linear probe can get them all right.',
-        '每一行的两张图片都要求相同的答案，线性分类头可以全部答对。') :
-      say('The two images on every row need different answers. Even a perfect optimizer can only get one of them right.',
-        '每一行的两张图片需要不同的答案。优化器再好，每行也只能答对一张。'));
+      say('The two images in each group need the same answer. A linear probe can get them all right.',
+        '每组的两张图片都需要相同的答案，线性分类头可以全部答对。') :
+      say('Each group contains two different answers. The probe can get at most one image right per group.',
+        '每组的两张图片需要不同的答案。分类头每组最多只能答对一张。'));
   }
+
 
   function splitRows() {
     const codes = samples.map(s => encode(s));
@@ -158,6 +202,9 @@
     set('code-rank',r.rank);
     set('final-rank',new Set(samples.map((s,i)=>codes[i] + ':' + s.y)).size);
     set('rank-gain',bits(r.delta));
+    document.querySelectorAll('[data-delta]').forEach(row => {
+      row.setAttribute('aria-current',String(row.dataset.delta === state.code));
+    });
     set('pair-note',r.delta ?
       say('Red 2 and red 4 split. So do the other three pairs. Four groups double to eight.',
         '红色的 2 和 4 分开了。其余三对也各自拆开，四组变成八组。') :
